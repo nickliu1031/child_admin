@@ -1,46 +1,29 @@
-import { Component } from '@angular/core';
-import { FormGroup, FormControl, Validators } from '@angular/forms';
+import { Component, OnInit } from '@angular/core';
+import { FormBuilder, FormGroup, FormControl, Validators } from '@angular/forms';
 import { HttpClient } from '@angular/common/http';
 import { CommonApiService } from '../providers/services/common-api.service';
-import { CityArea } from '../../models/city-area.model'; // 匯入定義的型別
+import { CityArea } from '../../models/city-area.model';
+import { HospitalOrgan } from '../../models/hospital-organ.model';
+import { ParentApplyService } from '../providers/services/parent-apply.service'; 
+import { VerificationService } from '../providers/services/verification.service'; 
 
 @Component({
   selector: 'app-contact-page',
   templateUrl: './contact-page.component.html',
   styleUrl: './contact-page.component.scss'
 })
-export class ContactPageComponent {
+export class ContactPageComponent implements OnInit {
   cityAreaA: CityArea[] = []; // 儲存 AreaType='A' 的資料
   cityAreaB: CityArea[] = []; // 儲存 AreaType='B' 的資料
-  filteredCityAreaB: CityArea[] = []; // 根據選取的 AreaCode 篩選後的 AreaType='B' 的資料
-  selectedAreaCodeA: string | null = null; // 儲存選取的 AreaType='A' 的 AreaCode
+  filteredCityAreaB: CityArea[] = []; //AreaCode 篩選後的 AreaType='B' 的資料
+  selectedAreaCodeA: string | null = null; // AreaType='A' 的 AreaCode
+  selectedAreaCodeB: string | null = null;
+  hospitalOrgans: HospitalOrgan[] = [];
 
-  // 定義表單並設置 email 控件的驗證規則
-  loginForm = new FormGroup({
-    email: new FormControl('', [
-      Validators.required,   // 必填驗證
-      Validators.email       // 檢查是否為有效的電子郵件格式
-    ])
-  });
-
-  // 建立表單並添加驗證
-  verifyEmailForm = new FormGroup({
-    email: new FormControl('', [
-      Validators.required,
-      Validators.email  // 檢查是否為有效的電子郵件格式
-    ]),
-    verificationCode: new FormControl('', [
-      Validators.required // 驗證碼必填
-    ]),
-    queryForm: new FormControl('', [
-      Validators.required // 驗證碼必填
-    ]),
-  });
-
-  queryForm = new FormGroup({
-    caseNumber: new FormControl('', Validators.required), // 案件編號
-    caseverificationCode: new FormControl('', Validators.required) // 驗證代碼
-  });
+  contactStatus: string | null = null;
+  contactStatusDesc: string | null = null;
+  errorMessage: string | null = null;
+  contactForm: FormGroup;
 
   queryResultMessage = ''; // 查詢結果訊息
   showQueryResult = false; // 控制結果訊息的顯示
@@ -48,45 +31,152 @@ export class ContactPageComponent {
   showPopup = false; // 用於控制提示視窗的顯示狀態
   message = ''; // 提示訊息內容
 
-  constructor(private http: HttpClient,private commonApiService: CommonApiService) {}
+  captchaImageUrl: string = ''; // 用於顯示驗證碼圖片的 URL
+  captchaToken: string = ''; // 從後端取得的驗證碼 token
+
+  isSubmitDisabled: boolean = false; // 控制 "送出" 按鈕是否disable
+  submitMessage: string | null = null;
+
+  constructor(
+    private http: HttpClient,
+    private commonApiService: CommonApiService, 
+    private parentApplyService: ParentApplyService, 
+    private fb: FormBuilder,
+    private verificationService: VerificationService, 
+  ) {
+    // 初始化表單並設置預設值
+    this.contactForm = this.fb.group({
+      contactName: [{ value: '', disabled: false }], // 家長聯絡姓名 
+      contactTel: [{ value: '', disabled: false }], // 家長聯絡電話
+      email: [{ value: '', disabled: false },[Validators.required, Validators.email]], // 家長聯絡信箱
+      verificationCode: [{ value: '', disabled: false }], //驗證碼
+      kidsBD: [{ value: '', disabled: false }], // 幼兒出生年月日
+      livingCityCode: [{ value: '', disabled: false }], // 現居所在縣市
+      livingAreaCode: [{ value: '', disabled: false }], // 現居所在區域
+      kidsHopsCode: [{ value: '', disabled: false }], // 選擇加入的醫院機構代碼
+      caseNumber: [{ value: '', disabled: false }], // 案件代碼
+      caseverificationCode: [{ value: '', disabled: false }], //案件驗證代碼
+      captchaInput: ['', Validators.required],  //驗證碼
+    });
+
+  }
 
   // 方便取得 email 控件
-  get email(): FormControl {
-    return this.loginForm.get('email') as FormControl;
+  get email() {
+    return this.contactForm.get('email');
   }
 
   // 方便取得 verificationCode 控件
-  get verificationCode(): FormControl {
-    return this.verifyEmailForm.get('verificationCode') as FormControl;
+  get verificationCode() {
+    return this.contactForm.get('verificationCode');
   }
 
   // 方便取得案件編號控制項
-  get caseNumber(): FormControl {
-    return this.queryForm.get('caseNumber') as FormControl;
+  get caseNumber() {
+    return this.contactForm.get('caseNumber');
   }
 
   // 方便取得驗證代碼控制項
-  get caseverificationCode(): FormControl {
-    return this.queryForm.get('caseverificationCode') as FormControl;
+  get caseverificationCode() {
+    return this.contactForm.get('caseverificationCode');
+  }
+
+  // 加載驗證碼圖片
+  loadCaptcha() {
+    this.http.get('/api/captcha').subscribe({
+      next: (response: any) => {
+        this.captchaImageUrl = response.imageUrl;
+        this.captchaToken = response.token;
+      },
+      error: (error) => {
+        console.error('無法加載驗證碼:', error);
+      },
+    });
   }
 
   // 表單提交並寄送完成mail
   onSubmit() {
-    this.showPopupMessage('案件編號：241010P2303003  已送出成功!');
-    if (this.verifyEmailForm.valid) {
-      const email = this.verifyEmailForm.value.email;
-      
-      // 調用後端 API 寄送完成信
-      this.http.post('https://api.example.com/send-finish-email', { email })
-        .subscribe(response => {
-          console.log('完成信件已寄送', response);
-          this.showPopupMessage('案件編號：241010P2303003  已送出成功!');
-        }, error => {
-          console.error('寄送失敗', error);
-        });
-    } else {
-      this.verifyEmailForm.markAllAsTouched(); // 顯示錯誤提示
-    }
+    //if (this.contactForm.valid) {
+
+      const captchaInput = this.contactForm.value.captchaInput;
+      const formData = this.contactForm.value;
+      const email = this.contactForm.value.email;
+      const verificationCode = this.contactForm.value.verificationCode;
+      const data = {
+          email: email,
+          verificationCode: verificationCode,
+          ContacCaseNO: formData.caseNumber,
+          ContacteMail: formData.email,
+          ContactName: formData.contactName,
+          ContactTel: formData.contactTel,
+          KidsBD: formData.kidsBD,
+          LivingCityCode: formData.livingCityCode,
+          LivingAreaCode: formData.livingAreaCode,
+          KidsHopsCode: formData.kidsHopsCode,
+      };
+      // 將驗證碼 token 與輸入的值發送至後端驗證
+      this.http.post('/api/captcha/validate', { token: this.captchaToken, input: captchaInput }).subscribe({
+        next: (validationResponse: any) => {
+          if (validationResponse.valid) {
+
+            // 繼續其他表單提交邏輯
+            //  VerificationService insert或update
+            // this.verificationService.validateAndSave(data).subscribe(
+            //   (response) => {
+            //     console.log('資料已保存', response);
+            //     this.submitMessage = '資料已成功提交';
+            //   },
+            //   (error) => {
+            //     console.error('資料保存失敗', error);
+            //     this.submitMessage = '驗證碼無效或已過期，請重試';
+            //   }
+            // );
+            // 呼叫後端 API 提交資料
+            this.http.post<{ ContacCaseNO: string; CaseVerifyCode: string }>(
+              '/api/verification/submit',
+              data
+            ).subscribe(
+              (response) => {
+                const { ContacCaseNO, CaseVerifyCode } = response;
+
+                // 顯示彈出訊息
+                this.showPopupMessage(`案件編號：${ContacCaseNO} 已送出成功!`);
+
+                // 呼叫後端 API 寄送完成信
+                this.http.post('/api/verification/send-finish-email', {
+                  email,
+                  ContacCaseNO,
+                  CaseVerifyCode,
+                }).subscribe(
+                  (emailResponse) => {
+                    console.log('完成信件已寄送', emailResponse);
+                  },
+                  (error) => {
+                    console.error('寄送失敗', error);
+                  }
+                );
+              },
+              (error) => {
+                console.error('提交資料失敗', error); 
+                if (error.status === 400) {
+                  console.error('錯誤詳情:', error.error);
+                }
+              }
+            );
+          } else {
+            alert('驗證碼錯誤，請重新輸入');
+            this.loadCaptcha();
+          }
+        },
+        error: (error) => {
+          console.error('驗證碼驗證失敗:', error);
+        },
+      });
+    //} else {
+    //  this.contactForm.markAllAsTouched(); // 顯示表單中的錯誤
+    //}
+
+    
   }
 
   // 顯示提示訊息
@@ -100,27 +190,33 @@ export class ContactPageComponent {
     this.showPopup = false;
   }
 
-  // 發送驗證碼的功能
+  //寄送信件驗證碼
   sendVerificationCode() {
-    if (this.verifyEmailForm.get('email')?.valid) {
-      const email = this.verifyEmailForm.get('email')?.value;
-      
-      // 調用後端 API 發送驗證碼
-      this.http.post('https://api.example.com/send-verification-code', { email })
-        .subscribe(response => {
+    if (this.contactForm.get('email')?.valid) {
+      const email = this.contactForm.get('email')?.value;
+
+      // 使用 VerificationService 調用後端 API 發送驗證碼
+      this.verificationService.sendverificationcode(email).subscribe(
+        (response: any) => {
           console.log('信箱驗證碼已發送', response);
-        }, error => {
+          alert('信箱驗證碼已發送');
+        },
+        (error: any) => {
           console.error('信箱驗證碼發送失敗', error);
-        });
+          alert('信箱驗證碼發送失敗');
+        }
+      );
     } else {
-      this.verifyEmailForm.get('email')?.markAsTouched(); // 顯示 email 欄位錯誤
+      this.contactForm.get('email')?.markAsTouched(); // 顯示 email 欄位錯誤
     }
   }
 
+  
   // 查詢案件
   onQuery() {
-    const caseNumber = this.queryForm.value.caseNumber?.trim();
-    const caseverificationCode = this.queryForm.value.caseverificationCode?.trim();
+
+    const caseNumber = this.contactForm.value.caseNumber?.trim();
+    const caseverificationCode = this.contactForm.value.caseverificationCode?.trim();
 
     // 檢查是否有輸入案件編號和驗證代碼
     if (caseNumber === '' || caseverificationCode === '') {
@@ -131,23 +227,75 @@ export class ContactPageComponent {
     else
     {
       // 呼叫 API 進行查詢
-      this.http.post('https://api.example.com/query-case', { caseNumber, caseverificationCode })
-      .subscribe(
+      this.parentApplyService.queryCase(caseNumber, caseverificationCode).subscribe(
         (response: any) => {
-          // 假設回應結構為 { success: true, message: '進度訊息' }
-          if (response.success) {
-            this.queryResultMessage = `案件查詢成功，目前處理進度：${response.message}`;
-          } else {
+        // 回應結構為 { success: true, message: '進度訊息' }
+        if (response.success) {
+          const record = response.object[0]; 
+          this.contactStatus = record.ContactStatus?.trim();
+          this.contactStatusDesc = record.ContactStatusDesc?.trim();
+          //this.contactName = record.ContactName;     // 取得 ContactName 值
+          this.errorMessage = null;                  // 清除錯誤訊息
+
+          // 使用 patchValue 更新表單值
+          this.contactForm.patchValue({
+            contactName: record.ContactName,
+            contactTel: record.ContactTel,
+            email: record.ContacteMail,
+            verificationCode: record.CaseVerifyCode,
+            kidsBD: record.KidsBD,
+            livingCityCode: record.LivingCityCode,
+            livingAreaCode: record.LivingAreaCode,
+            kidsHopsCode: record.KidsHopsCode,
+          });
+
+          
+          if (this.contactStatus == '1') {  //1-待衛生局處理, 各欄位可修改
+            this.queryResultMessage = `案件查詢成功，目前處理進度：${this.contactStatusDesc}<br>下方資料為您當時填寫內容，若需修改可異動後重新送出。`;
+            
+            this.contactForm.get('contactName')?.enable(); 
+            this.contactForm.get('contactTel')?.enable();
+            this.contactForm.get('email')?.enable();
+            this.contactForm.get('verificationCode')?.enable();
+            this.contactForm.get('kidsBD')?.enable();
+            this.contactForm.get('livingCityCode')?.enable();
+            this.contactForm.get('livingAreaCode')?.enable();
+            this.contactForm.get('kidsHopsCode')?.enable();
+
+            this.isSubmitDisabled = false;
+          }
+          else if (this.contactStatus !== null && ['2', '3', '4', '5'].includes(this.contactStatus)) //各欄位可修改不可修改, 送出按鈕disable
+          {
+            this.queryResultMessage = `案件查詢成功，目前處理進度：${this.contactStatusDesc}<br>下方資料為您當時填寫內容。`;
+
+            this.contactForm.get('contactName')?.disable(); 
+            this.contactForm.get('contactTel')?.disable();
+            this.contactForm.get('email')?.disable();
+            this.contactForm.get('verificationCode')?.disable();
+            this.contactForm.get('kidsBD')?.disable();
+            this.contactForm.get('livingCityCode')?.disable();
+            this.contactForm.get('livingAreaCode')?.disable();
+            this.contactForm.get('kidsHopsCode')?.disable();
+
+            this.isSubmitDisabled = true;
+          }
+          else {
             this.queryResultMessage = '案件查詢失敗，查無此案件編號';
           }
-          this.showQueryResult = true; // 顯示查詢結果
-        },
-        (error) => {
-          // 錯誤處理
+
+          
+          
+        } else {
           this.queryResultMessage = '案件查詢失敗，查無此案件編號';
-          this.showQueryResult = true; // 顯示查詢結果
         }
-      );
+        this.showQueryResult = true; 
+      },
+      (error) => {
+        // 錯誤處理
+        this.queryResultMessage = '案件查詢失敗，查無此案件編號';
+        this.showQueryResult = true; 
+      }
+    );
     }
 
     
@@ -165,27 +313,79 @@ export class ContactPageComponent {
         console.error('Error fetching city area:', error);
       }
     );
+
+    this.loadCaptcha();
   }
 
-  // 當選擇第一層下拉選單 (AreaType='A') 的項目時執行
-  // onAreaTypeAChange(areaCode: string): void {
-  //   this.selectedAreaCodeA = areaCode;
-  //   // 篩選符合選擇的 AreaCode 前兩碼相同的 AreaType='B' 的項目
-  //   this.filteredCityAreaB = this.cityAreaB.filter(
-  //     (area) => area.areaCode.startsWith(areaCode.substring(0, 2))
-  //   );
-  // }
+  //當選擇第一層下拉選單 (AreaType='A') 的項目時執行
   onAreaTypeAChange(event: Event): void {
     const target = event.target as HTMLSelectElement; // 將 EventTarget 轉型為 HTMLSelectElement
     const value = target.value;
   
     if (value) {
       this.selectedAreaCodeA = value;
+      this.contactForm.patchValue({ livingCityCode: value });
+      // 篩選符合的區域並顯示在 citySelectB
       this.filteredCityAreaB = this.cityAreaB.filter((area) =>
         area.areaCode.startsWith(value.substring(0, 2))
       );
+      this.contactForm.patchValue({ LivingCityCode: value });
+    } else {
+      // 重置相關選項和資料
+      this.selectedAreaCodeA = null;
+      this.selectedAreaCodeB = null;
+      this.filteredCityAreaB = [];
+      this.hospitalOrgans = [];
+      this.contactForm.patchValue({ livingCityCode: null, livingAreaCode: null, kidsHopsCode: null });
     }
   }
+
+  // 當選擇 AreaType='B' 的選項後執行
+  onAreaTypeBChange(event: Event): void {
+    const target = event.target as HTMLSelectElement;
+    const value = target.value;
+
+    if (value) {
+      this.selectedAreaCodeB = value;
+      this.contactForm.patchValue({ livingAreaCode: value }); 
+      // 呼叫 API 取得符合的 HospitalOrgan 資料
+      this.commonApiService.getHospitalOrganByAreaCode(value).subscribe(
+        (data: HospitalOrgan[]) => {
+          this.hospitalOrgans = data; // 更新醫院機構列表，觸發 hospitalSelect 啟用
+        },
+        (error) => {
+          console.error('Error fetching hospital organs:', error);
+        }
+      );
+      this.contactForm.patchValue({ LivingAreaCode: value });
+    } else {
+      // 重置醫院機構資料
+      this.selectedAreaCodeB = null;
+      this.hospitalOrgans = [];
+      this.contactForm.patchValue({ livingAreaCode: null, kidsHopsCode: null });
+    }
+  }
+
+  // 當選擇醫院機構時，更新表單值
+  onHospitalChange(event: Event): void {
+    const target = event.target as HTMLSelectElement;
+    const value = target.value;
+
+    this.contactForm.patchValue({ kidsHopsCode: value || null });
+  }
+
+  // 清除表單
+  clearForm() {
+    this.contactForm.reset(); 
+    this.contactForm.enable();
+    this.loadCaptcha(); 
+    this.isSubmitDisabled = false;
+  }
+
+
+  
+
+  
 
   
 }

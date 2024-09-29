@@ -55,3 +55,25 @@
     line-height: 1.5;
   }
   
+
+  /* CSS 檔案或 style 區塊 */
+  .button-container {
+    display: flex; /* 使用 Flexbox 排列按鈕 */
+    gap: 10px; /* 設置按鈕之間的間距，根據需要調整 */
+    justify-content: flex-start; /* 按鈕靠左對齊，可根據需要調整 */
+    margin-top: 10px; /* 設置與其他表單欄位的間距 */
+  }
+
+  .btn-default {
+    padding: 8px 16px; /* 設置按鈕內邊距 */
+    cursor: pointer;
+    border: 1px solid #ccc; /* 設置按鈕邊框 */
+    transition: background-color 0.3s; /* 添加背景顏色變化的過渡效果 */
+    margin-right: 20px;
+  }
+
+  
+  .btn-default:disabled {
+    background-color: #ddd; /* 禁用狀態下的背景顏色 */
+    cursor: not-allowed; /* 禁用狀態下的指標樣式 */
+  }
