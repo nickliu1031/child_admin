@@ -80,6 +80,7 @@
                                         寄送驗證信
                                     </button>
                                 </div>
+                                <div class="red">※ 【若在十分鐘內未收到信件，請再確認Email是否有登打正確】</div>
                             </div>
                             
                             <div class="form-box">
@@ -92,7 +93,7 @@
                                 <div class="fbox-title">您現居所在縣市/區域</div>
                                 <div class="fox-input">
                                     <!-- 第一層下拉選單，顯示 AreaType='A' 的項目 -->
-                                    <select id="citySelectA" (change)="onAreaTypeAChange($event)">
+                                    <select id="citySelectA" formControlName="livingCityCode" #citySelectA (change)="onAreaTypeAChange($event)">
                                         <option value="">請選擇縣市</option>
                                         <option *ngFor="let area of cityAreaA" [value]="area.areaCode">
                                         {{ area.areaName }}
@@ -100,7 +101,7 @@
                                     </select>
                                     
                                     <!-- 第二層下拉選單，僅在選擇 AreaType='A' 項目後啟用 -->
-                                    <select id="citySelectB" [disabled]="!selectedAreaCodeA" (change)="onAreaTypeBChange($event)">
+                                    <select id="citySelectB" formControlName="livingAreaCode" #citySelectB [disabled]="!selectedAreaCodeA" (change)="onAreaTypeBChange($event)">
                                         <option value="">請選擇區域</option>
                                         <option *ngFor="let area of filteredCityAreaB" [value]="area.areaCode">
                                         {{ area.areaName }}
@@ -113,7 +114,7 @@
                                 <div class="fbox-title">選擇欲申請加入幼兒專責醫院</div>
                                 <div class="fox-input">
                                     <!-- 第三層下拉選單，顯示符合 HospitalOrgan 的選項 -->
-                                    <select id="hospitalSelect" [disabled]="!hospitalOrgans.length" (change)="onHospitalChange($event)">
+                                    <select id="hospitalSelect" formControlName="kidsHopsCode" [disabled]="!hospitalOrgans.length" (change)="onHospitalChange($event)">
                                         <option value="">請選擇醫院機構</option>
                                         <option *ngFor="let organ of hospitalOrgans" [value]="organ.OrganCode">
                                         {{ organ.OrganName }}

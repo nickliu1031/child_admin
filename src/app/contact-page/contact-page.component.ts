@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, ViewChild, ElementRef, AfterViewInit, OnInit } from '@angular/core';
 import { FormBuilder, FormGroup, FormControl, Validators } from '@angular/forms';
 import { HttpClient } from '@angular/common/http';
 import { CommonApiService } from '../providers/services/common-api.service';
@@ -6,6 +6,7 @@ import { CityArea } from '../../models/city-area.model';
 import { HospitalOrgan } from '../../models/hospital-organ.model';
 import { ParentApplyService } from '../providers/services/parent-apply.service'; 
 import { VerificationService } from '../providers/services/verification.service'; 
+
 
 @Component({
   selector: 'app-contact-page',
@@ -36,6 +37,7 @@ export class ContactPageComponent implements OnInit {
 
   isSubmitDisabled: boolean = false; // 控制 "送出" 按鈕是否disable
   submitMessage: string | null = null;
+  @ViewChild('citySelectA', { static: false }) citySelectA!: ElementRef<HTMLSelectElement>;
 
   constructor(
     private http: HttpClient,
@@ -201,7 +203,7 @@ export class ContactPageComponent implements OnInit {
       this.verificationService.sendverificationcode(email).subscribe(
         (response: any) => {
           console.log('信箱驗證碼已發送', response);
-          alert('信箱驗證碼已發送');
+          alert('信箱驗證碼已發送!\n【若在十分鐘內未收到信件，請再確認Email是否有登打正確】');
         },
         (error: any) => {
           console.error('信箱驗證碼發送失敗', error);
@@ -228,6 +230,7 @@ export class ContactPageComponent implements OnInit {
     }
     else
     {
+      
       // 呼叫 API 進行查詢
       this.parentApplyService.queryCase(caseNumber, caseverificationCode).subscribe(
         (response: any) => {
@@ -238,6 +241,11 @@ export class ContactPageComponent implements OnInit {
           this.contactStatusDesc = record.ContactStatusDesc?.trim();
           //this.contactName = record.ContactName;     // 取得 ContactName 值
           this.errorMessage = null;                  // 清除錯誤訊息
+          const formattedKidsBD = this.formatDate(record.KidsBD);
+
+          this.onAreaTypeAChange({target: { value: record.LivingCityCode }})
+          this.onAreaTypeBChange({target: { value: record.LivingAreaCode }})
+          this.onHospitalChange({target: { value: record.KidsHopsCode }})
 
           // 使用 patchValue 更新表單值
           this.contactForm.patchValue({
@@ -245,13 +253,12 @@ export class ContactPageComponent implements OnInit {
             contactTel: record.ContactTel,
             email: record.ContacteMail,
             verificationCode: record.CaseVerifyCode,
-            kidsBD: record.KidsBD,
+            kidsBD: formattedKidsBD,
             livingCityCode: record.LivingCityCode,
             livingAreaCode: record.LivingAreaCode,
             kidsHopsCode: record.KidsHopsCode,
             kidsHopsName: record.KidsHopsName,
-          });
-
+          });          
           
           if (this.contactStatus == '1') {  //1-待衛生局處理, 各欄位可修改
             this.queryResultMessage = `案件查詢成功，目前處理進度：${this.contactStatusDesc}<br>下方資料為您當時填寫內容，若需修改可異動後重新送出。`;
@@ -321,7 +328,7 @@ export class ContactPageComponent implements OnInit {
   }
 
   //當選擇第一層下拉選單 (AreaType='A') 的項目時執行
-  onAreaTypeAChange(event: Event): void {
+  onAreaTypeAChange(event: any): void {
     const target = event.target as HTMLSelectElement; // 將 EventTarget 轉型為 HTMLSelectElement
     const value = target.value;
   
@@ -344,7 +351,7 @@ export class ContactPageComponent implements OnInit {
   }
 
   // 當選擇 AreaType='B' 的選項後執行
-  onAreaTypeBChange(event: Event): void {
+  onAreaTypeBChange(event: any): void {
     const target = event.target as HTMLSelectElement;
     const value = target.value;
 
@@ -370,7 +377,7 @@ export class ContactPageComponent implements OnInit {
   }
 
   // 當選擇醫院機構時，更新表單值
-  onHospitalChange(event: Event): void {
+  onHospitalChange(event: any): void {
     const target = event.target as HTMLSelectElement;
     const value = target.value;
     const selectedOrganCode = target.value;
@@ -402,8 +409,14 @@ export class ContactPageComponent implements OnInit {
   }
 
 
-  
+  private formatDate(dateString: string): string {
+    if (!dateString) return '';
+    const date = new Date(dateString);
+    // 將日期轉換為 YYYY-MM-DD 格式
+    return date.toISOString().split('T')[0];
+  }
 
+  
   
 
   

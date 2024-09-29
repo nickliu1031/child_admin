@@ -4,6 +4,7 @@ import express from 'express';
 import { fileURLToPath } from 'node:url';
 import { dirname, join, resolve } from 'node:path';
 import AppServerModule from './src/main.server';
+import { createProxyMiddleware } from 'http-proxy-middleware'; // 加入 proxy middleware
 
 // The Express app is exported so that it can be used by serverless Functions.
 export function app(): express.Express {
@@ -16,6 +17,18 @@ export function app(): express.Express {
 
   server.set('view engine', 'html');
   server.set('views', browserDistFolder);
+
+  // Proxy API requests to the backend server running on http://localhost:3000
+  server.use(
+    '/api',
+    createProxyMiddleware({
+      target: 'http://localhost:3000', // Backend API server
+      changeOrigin: true,
+      pathRewrite: {
+        '^/api': '', // Remove /api prefix when forwarding to target
+      },
+    })
+  );
 
   // Example Express Rest API endpoints
   // server.get('/api/**', (req, res) => { });
@@ -44,7 +57,7 @@ export function app(): express.Express {
 }
 
 function run(): void {
-  const port = process.env['PORT'] || 4000;
+  const port = process.env['PORT'] || 4200;
 
   // Start up the Node server
   const server = app();
