@@ -54,6 +54,7 @@ export class ContactPageComponent implements OnInit {
       livingCityCode: [{ value: '', disabled: false }], // 現居所在縣市
       livingAreaCode: [{ value: '', disabled: false }], // 現居所在區域
       kidsHopsCode: [{ value: '', disabled: false }], // 選擇加入的醫院機構代碼
+      kidsHopsName: [{ value: '', disabled: false }], // 選擇加入的醫院機構名稱
       caseNumber: [{ value: '', disabled: false }], // 案件代碼
       caseverificationCode: [{ value: '', disabled: false }], //案件驗證代碼
       captchaInput: ['', Validators.required],  //驗證碼
@@ -113,6 +114,7 @@ export class ContactPageComponent implements OnInit {
           LivingCityCode: formData.livingCityCode,
           LivingAreaCode: formData.livingAreaCode,
           KidsHopsCode: formData.kidsHopsCode,
+          KidsHopsName: formData.kidsHopsName,
       };
       // 將驗證碼 token 與輸入的值發送至後端驗證
       this.http.post('/api/captcha/validate', { token: this.captchaToken, input: captchaInput }).subscribe({
@@ -247,6 +249,7 @@ export class ContactPageComponent implements OnInit {
             livingCityCode: record.LivingCityCode,
             livingAreaCode: record.LivingAreaCode,
             kidsHopsCode: record.KidsHopsCode,
+            kidsHopsName: record.KidsHopsName,
           });
 
           
@@ -370,8 +373,24 @@ export class ContactPageComponent implements OnInit {
   onHospitalChange(event: Event): void {
     const target = event.target as HTMLSelectElement;
     const value = target.value;
+    const selectedOrganCode = target.value;
 
-    this.contactForm.patchValue({ kidsHopsCode: value || null });
+    //this.contactForm.patchValue({ kidsHopsCode: value || null });
+    const selectedOrgan = this.hospitalOrgans.find(organ => organ.OrganCode === selectedOrganCode);
+
+    // 設定選擇的 OrganCode 和 OrganName 到表單中
+    if (selectedOrgan) {
+      this.contactForm.patchValue({
+        kidsHopsCode: selectedOrgan.OrganCode,
+        kidsHopsName: selectedOrgan.OrganName,
+      });
+    } else {
+      // 如果沒有選擇或選擇清空，重置 kidsHopsCode 和 kidsHopsName
+      this.contactForm.patchValue({
+        kidsHopsCode: null,
+        kidsHopsName: null,
+      });
+    }
   }
 
   // 清除表單
