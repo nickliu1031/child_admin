@@ -3,7 +3,7 @@
   "version": 1,
   "newProjectRoot": "projects",
   "projects": {
-    "child": {
+    "child_admin": {
       "projectType": "application",
       "schematics": {
         "@schematics/angular:component": {
@@ -74,10 +74,10 @@
           "builder": "@angular-devkit/build-angular:dev-server",
           "configurations": {
             "production": {
-              "buildTarget": "child:build:production"
+              "buildTarget": "child_admin:build:production"
             },
             "development": {
-              "buildTarget": "child:build:development"
+              "buildTarget": "child_admin:build:development"
             }
           },
           "defaultConfiguration": "development",
@@ -88,7 +88,7 @@
         "extract-i18n": {
           "builder": "@angular-devkit/build-angular:extract-i18n",
           "options": {
-            "buildTarget": "child:build"
+            "buildTarget": "child_admin:build"
           }
         },
         "test": {
