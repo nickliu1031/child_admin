@@ -1,98 +1,91 @@
 <mat-card class="login-container">
-  <!-- 左側登入區域，已設置為 100% 寬度 -->
   <div class="login-section">
     <div class="left-section">
-      <!-- Tab 選擇按鈕 -->
       <div class="tabs">
-        <button (click)="setActiveTab('tab1')" [class.active]="activeTab === 'tab1'">(機關人員使用)自然人憑證登入</button>
+        <button (click)="setActiveTab('tab1')" [class.active]="activeTab === 'tab1'">自然人憑證登入</button>
         <button (click)="setActiveTab('tab2')" [class.active]="activeTab === 'tab2'">醫事人員帳號登入</button>
         <button (click)="setActiveTab('tab3')" [class.active]="activeTab === 'tab3'">醫事人員卡登入</button>
         <button (click)="setActiveTab('tab4')" [class.active]="activeTab === 'tab4'">驗證重設密碼</button>
       </div>
-  
-      <!-- 當前選擇 Tab 內容 -->
+
       <div *ngIf="activeTab === 'tab1'" class="tab-content">
         <div class="login-form">
           <label for="id">自然人身分證號 ID</label>
           <input type="text" id="id" placeholder="請輸入身分證號">
-          
+
           <label for="pin">PIN碼 PINCODE</label>
           <input type="password" id="pin" placeholder="密碼">
-    
 
           <label for="captcha">驗證碼</label>
           <div class="button-gcode">
             <input type="text" id="captcha" placeholder="驗證碼">
             <img [src]="captchaImageUrl" alt="驗證碼" *ngIf="captchaImageUrl" class="gcode">
-            <button class="btn-secondly" style="width:20%;background-color:#859fbc;" type="button" (click)="loadCaptcha()">更新驗證碼</button>
+            <button class="btn-secondly" type="button" (click)="loadCaptcha()">更新驗證碼</button>
           </div>
 
           <div class="button-flex">
             <button (click)="onLogin()">驗證登入</button>
             <button>申請註冊帳號</button>
           </div>
-          
         </div>
       </div>
-  
+
       <div *ngIf="activeTab === 'tab2'" class="tab-content">
         <div class="login-form">
           <label for="id">醫事人員帳號 ACCOUNT</label>
           <input type="text" id="id" placeholder="請輸入帳號">
-          
+
           <label for="pin">密碼 PASSWORD</label>
-          <input type="password" id="pin" placeholder="密號">
-    
+          <input type="password" id="pin" placeholder="密碼">
+
           <label for="captcha">驗證碼</label>
           <div class="button-gcode">
             <input type="text" id="captcha" placeholder="驗證碼">
             <img [src]="captchaImageUrl" alt="驗證碼" *ngIf="captchaImageUrl" class="gcode">
-            <button class="btn-secondly" style="width:20%;background-color:#859fbc;" type="button" (click)="loadCaptcha()">更新驗證碼</button>
+            <button class="btn-secondly" type="button" (click)="loadCaptcha()">更新驗證碼</button>
           </div>
+
           <div class="button-flex">
             <button (click)="onLogin()">驗證登入</button>
             <button class="btnApply">申請註冊帳號</button>
           </div>
-          
         </div>
       </div>
+
       <div *ngIf="activeTab === 'tab3'" class="tab-content">
         <div class="login-form">
           <label for="id">醫事人員卡PIN碼 PIN Code</label>
           <input type="text" id="id" placeholder="請輸入PIN碼">
-          
-          
+
           <div class="button-flex">
             <button (click)="onLogin()">驗證登入</button>
             <button class="btnApply">申請註冊帳號</button>
           </div>
-          
         </div>
       </div>
+
       <div *ngIf="activeTab === 'tab4'" class="tab-content">
         <div class="login-form">
           <label for="id">醫事人員系統帳號</label>
           <input type="text" id="id" placeholder="請輸入帳號">
-          
+
           <label for="pin">Email電子信箱</label>
           <input type="password" id="pin" placeholder="重設密碼通知信驗證碼">
-    
+
           <label for="captcha">重設密碼通知信驗證碼</label>
           <div class="button-gcode">
             <input type="text" id="captcha" placeholder="驗證碼">
             <img [src]="captchaImageUrl" alt="驗證碼" *ngIf="captchaImageUrl" class="gcode">
-            <button class="btn-secondly" style="width:20%;background-color:#859fbc;" type="button" (click)="loadCaptcha()">更新驗證碼</button>
+            <button class="btn-secondly" type="button" (click)="loadCaptcha()">更新驗證碼</button>
           </div>
 
           <div class="button-flex">
             <button (click)="onLogin()">送出驗證，重設密碼</button>
           </div>
-          
         </div>
       </div>
     </div>
-  
-    <!-- 動態顯示右側說明區塊 -->
+
     <div class="right-section" *ngIf="activeTab === 'tab1'">
       <mat-card class="tab-desc">
         <mat-card-content class="content-desc">
@@ -103,12 +96,10 @@
           <p>2. 將醫師資料提交給所在地衛生局承辦窗口，經衛生局行政程序，方可取得幼兒專責醫師帳號。</p>
           <p>3. 醫師依電子郵件「系統通知信」指示操作，於7日內開通帳號。</p>
           <p>4. 登入醫師帳號，並依科別完成幼兒專責醫師教育訓練學分後，可進行收案。</p>
-          
-
         </mat-card-content>
       </mat-card>
     </div>
-  
+
     <div class="right-section" *ngIf="activeTab === 'tab2'">
       <mat-card class="tab-desc">
         <mat-card-content class="content-desc">
@@ -119,11 +110,10 @@
           <p>2. 將醫師資料提交給所在地衛生局承辦窗口，經衛生局行政程序，方可取得幼兒專責醫師帳號。</p>
           <p>3. 醫師依電子郵件「系統通知信」指示操作，於7日內開通帳號。</p>
           <p>4. 登入醫師帳號，並依科別完成幼兒專責醫師教育訓練學分後，可進行收案。</p>
-          
-
         </mat-card-content>
       </mat-card>
     </div>
+
     <div class="right-section" *ngIf="activeTab === 'tab3'">
       <mat-card class="tab-desc">
         <mat-card-content class="content-desc">
@@ -136,25 +126,20 @@
           <p>2. 將醫師資料提交給所在地衛生局承辦窗口，經衛生局行政程序，方可取得幼兒專責醫師帳號。</p>
           <p>3. 醫師依電子郵件「系統通知信」指示操作，於7日內開通帳號。</p>
           <p>4. 登入醫師帳號，並依科別完成幼兒專責醫師教育訓練學分後，可進行收案。</p>
-          
-
         </mat-card-content>
       </mat-card>
     </div>
+
     <div class="right-section" *ngIf="activeTab === 'tab4'">
       <mat-card class="tab-desc">
         <mat-card-content class="content-desc">
           <p>重設密碼：需至您註冊申請之e-Mail信箱，收取有效期間內之「驗證碼」通過驗證後，方可進行重設密碼作業。</p>
-          
         </mat-card-content>
       </mat-card>
     </div>
   </div>
-  
 
-  <!-- 公告部分，移至下方 -->
   <div class="announcement-section">
-    
     <table>
       <thead>
         <tr>
@@ -171,27 +156,3 @@
     </table>
   </div>
 </mat-card>
-
-
-
-
-<!-- <mat-card>
-    <mat-card-title>Login</mat-card-title>
-    <form [formGroup]="loginForm" (ngSubmit)="onLogin()">
-      <mat-form-field>
-        <mat-label>Username</mat-label>
-        <input matInput formControlName="username" />
-      </mat-form-field>
-  
-      <mat-form-field>
-        <mat-label>Password</mat-label>
-        <input matInput [type]="hide ? 'password' : 'text'" formControlName="password" />
-        <button mat-icon-button matSuffix (click)="hide = !hide" [attr.aria-label]="'Hide password'" [attr.aria-pressed]="hide">
-          <mat-icon>{{hide ? 'visibility_off' : 'visibility'}}</mat-icon>
-        </button>
-      </mat-form-field>
-  
-      <button mat-raised-button color="primary" type="submit">Login</button>
-    </form>
-  </mat-card> -->
-  

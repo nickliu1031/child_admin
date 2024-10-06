@@ -33,7 +33,7 @@ export class SidebarPageComponent implements OnInit  {
 
   ngOnInit(): void {
     this.sidebarService.sidebarVisible$.subscribe(visible => {
-      this.isSidebarVisible = visible;
+      this.isSidebarVisible = true;
     });
 
     this.authService.getPrograms().subscribe(data => {

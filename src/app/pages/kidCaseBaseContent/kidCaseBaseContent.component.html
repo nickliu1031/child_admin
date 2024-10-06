@@ -1,0 +1,76 @@
+<mat-card>
+    <mat-card-header>
+        幼兒資料管理 / 幼兒基本資料
+    </mat-card-header>
+    <div class="formcontent-container">
+        <div class="formcotent-title">
+            幼兒基本資料內容
+        </div>
+        <div class="formcontent-form">
+            <form [formGroup]="kidCaseBaseContentForm">
+
+                <!-- 幼兒基本資料 -->
+                <div class="form_item">
+                    <div class="item-name">幼兒姓名:</div>
+                    <input type="text" id="NAME" formControlName="NAME" class="form-control" placeholder="輸入幼兒姓名">
+                </div>
+
+                <div class="form_item">
+                    <div class="item-name">出生日期:</div>
+                    <input type="date" id="BR_DT" formControlName="BR_DT" class="form-control">
+                </div>
+
+                <div class="form_item">
+                    <div class="item-name">性別:</div>
+                    <select id="GENDER" formControlName="GENDER" class="form-control">
+                        <option value="" disabled selected>選擇性別</option>
+                        <option value="M">男</option>
+                        <option value="F">女</option>
+                    </select>
+                </div>
+
+                <div class="form_item">
+                    <div class="item-name">身分證號:</div>
+                    <input type="text" id="IDNO" formControlName="IDNO" class="form-control" placeholder="輸入身分證號">
+                </div>
+
+                <div class="form_item">
+                    <div class="item-name">電話:</div>
+                    <input type="text" id="CON_TEL" formControlName="CON_TEL" class="form-control" placeholder="輸入聯絡電話">
+                </div>
+
+                <div class="form_item">
+                    <div class="item-name">地址:</div>
+                    <input type="text" id="ADDRESS" formControlName="ADDRESS" class="form-control" placeholder="輸入地址">
+                </div>
+
+                <div class="form_item">
+                    <div class="item-name">郵遞區號:</div>
+                    <input type="text" id="ZIP_CODE" formControlName="ZIP_CODE" class="form-control" placeholder="輸入郵遞區號">
+                </div>
+
+                <div class="form_item">
+                    <div class="item-name">醫療機構:</div>
+                    <input type="text" id="MEDICAL_ID" formControlName="MEDICAL_ID" class="form-control" placeholder="輸入醫療機構">
+                </div>
+
+                <div class="form_item">
+                    <div class="item-name">是否多胞胎:</div>
+                    <div class="radio-group">
+                        <label>
+                          <input type="radio" formControlName="IS_MULTIPLE_BIRTH" value="1"> 是
+                        </label>
+                        <label>
+                          <input type="radio" formControlName="IS_MULTIPLE_BIRTH" value="0"> 否
+                        </label>
+                    </div>
+                </div>
+
+                <!-- 儲存按鈕 -->
+                <div class="form-group text-center">
+                    <button status="success" size="medium" type="submit" (ngSubmit)="onSubmit()" class="save-button">儲存</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</mat-card>

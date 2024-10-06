@@ -34,6 +34,8 @@ import { LoginComponent } from './pages/login/login.component';
 import { DashboardComponent } from './pages/dashboard/dashboard.component';
 import { UseracCountComponent } from './pages/useraccount/useraccount.component';
 import { UseraccountcontentComponent } from './pages/useraccountcontent/useraccountcontent.component';
+import { KidCaseBaseComponent } from './pages/kidCaseBase/kidCaseBase.component';
+import { KidCaseBaseContentComponent } from './pages/kidCaseBaseContent/kidCaseBaseContent.component';
 import { ParentsApplyComponent } from './pages/parents-apply/parents-apply.component';
 import { ParentsApplycontentComponent } from './pages/parents-applycontent/parents-applycontent.component';
 
@@ -54,7 +56,8 @@ import { ParentsApplycontentComponent } from './pages/parents-applycontent/paren
     ParentsApplycontentComponent,
     UseracCountComponent,
     UseraccountcontentComponent,
-    
+    KidCaseBaseComponent,
+    KidCaseBaseContentComponent,
     
     
     

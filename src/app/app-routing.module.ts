@@ -6,6 +6,8 @@ import { UseracCountComponent } from './pages/useraccount/useraccount.component'
 import { ParentsApplyComponent } from './pages/parents-apply/parents-apply.component';
 import { ParentsApplycontentComponent } from './pages/parents-applycontent/parents-applycontent.component';
 import { UseraccountcontentComponent } from './pages/useraccountcontent/useraccountcontent.component';
+import { KidCaseBaseComponent } from './pages/kidCaseBase/kidCaseBase.component';
+import { KidCaseBaseContentComponent } from './pages/kidCaseBaseContent/kidCaseBaseContent.component';
 
 
 const routes: Routes = [
@@ -17,6 +19,9 @@ const routes: Routes = [
   { path: 'dashboard', component: DashboardComponent },
   { path: 'parentsapply', component: ParentsApplyComponent },
   { path: 'parentsapplycontent/:ContacCaseNO', component: ParentsApplycontentComponent },
+  { path: 'kidCaseBase', component: KidCaseBaseComponent },
+  { path: 'kidCaseBaseContent/:id', component: KidCaseBaseContentComponent },
+  { path: 'addkidCaseBaseContent', component: KidCaseBaseContentComponent },
   
   
   
