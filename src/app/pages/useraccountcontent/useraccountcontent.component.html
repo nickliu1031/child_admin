@@ -1,0 +1,108 @@
+<mat-card>
+    <mat-card-header>
+        帳號管理 / 使用者帳號管理內容
+    </mat-card-header>
+    <div class="formcontent-container">
+        <div class="formcotent-title">
+            使用者資訊內容
+        </div>
+        <div class="formcontent-form">
+            <form [formGroup]="accountForm" >
+                
+                <!-- 第一行 帳號和名稱 -->
+                <div class="form_item">
+                    <div class="item-name">帳號:</div>
+                    <input type="text" id="USERNAME" formControlName="USERNAME" class="form-control" placeholder="輸入帳號">
+                </div>
+
+                <div class="form_item">
+                    <div class="item-name">名稱:</div>
+                    <input type="text" id="C_NAME" formControlName="C_NAME" class="form-control" placeholder="輸入名稱">
+                </div>
+
+
+                <!-- 身分證和Email -->
+                <div class="form_item">
+                    <div class="item-name">身分證:</div>
+                    <input type="text" id="IDNO" formControlName="IDNO" class="form-control" placeholder="輸入身分證">
+                </div>
+
+                <div class="form_item">
+                    <div class="item-name">Email:</div>
+                    <input type="email" id="EMAIL" formControlName="EMAIL" class="form-control" placeholder="輸入Email">
+                </div>
+
+
+                <!-- 手機號碼和地址 -->
+                <div class="form_item">
+                    <div class="item-name">手機號碼:</div>
+                    <input type="text" id="CELLPHONE" formControlName="CELLPHONE" class="form-control" placeholder="輸入手機號碼">
+                </div>
+
+           
+                <div class="form_item full-width">
+                    <div class="item-name">地址:</div>
+                    <select id="CNTCODE" formControlName="CNTCODE" class="form-control" (change)="onCityChange($event)">
+                        <option value="" disabled selected>縣市</option>
+                        <option *ngFor="let area of cityAreaA" [value]="area.areaCode">{{ area.areaName }}</option>
+                    </select>
+                    <select id="TWNSPCODE" formControlName="TWNSPCODE" class="form-control" (change)="onAreaChange($event)">
+                        <option value="" disabled selected>區</option>
+                        <option *ngFor="let area of filteredCityAreaB" [value]="area.areaCode">{{ area.areaName }}</option>
+                    </select>
+                    <select id="VILGCODE" formControlName="VILGCODE" class="form-control">
+                        <option value="" disabled selected>里</option>
+                        <!-- <option *ngFor="let village of villages" [value]="village.code">{{ village.name }}</option> -->
+                    </select>
+                    <input type="text" id="ADDR" formControlName="ADDR" class="form-control" placeholder="輸入地址">
+                </div>
+                <div class="form_item full-width">
+                    <div class="item-name">是否啟用:</div>
+                    <div class="radio-group">
+                        <label>
+                          <input type="radio" formControlName="STATUS" value="1"> 是
+                        </label>
+                        <label>
+                          <input type="radio" formControlName="STATUS" value="0"> 否
+                        </label>
+                    </div>
+                </div>
+
+                <!-- 第五行 角色選擇 -->
+                <div class="form_item full-width">
+                    <div class="item-name">角色:</div>
+                    <!-- <div *ngFor="let role of roles">
+                        <input type="checkbox" [formControlName]="role.ROLE_ID"> {{ role.CODE_DESC }}
+        
+                    </div> -->
+                    <section class="checkbox-section">
+                            <!-- 待從API取後使用此段-->
+                            <!-- <mat-checkbox class="checkbox-margin" *ngFor="let role of roles" [formControlName]="role.ROLE_ID">
+                                {{ role.CODE_DESC }}
+                            </mat-checkbox> -->
+                            <mat-checkbox class="checkbox-margin">
+                                管理端
+                            </mat-checkbox>
+                            <mat-checkbox class="checkbox-margin">
+                                衛生局端
+                            </mat-checkbox>
+                            <mat-checkbox class="checkbox-margin">
+                                醫療院所端
+                            </mat-checkbox>
+                    </section>
+
+                </div>
+
+
+                
+
+                <!-- 儲存按鈕 -->
+                <div class="form-group text-center">
+                <button status="success" size="medium" type="submit" (ngSubmit)="onSubmit()" class="save-button">儲存</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</mat-card>
+  
+  

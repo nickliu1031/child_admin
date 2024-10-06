@@ -1,0 +1,125 @@
+<mat-card>
+  <mat-card-header>
+    家長關係經營/家長留言申請加入
+  </mat-card-header>
+
+  <div class="user-search-container">
+    <div class="search-title">
+      查詢條件
+    </div>
+    <div class="search-form">
+      <form>
+        <!-- 帳號 -->
+        <div class="form_item">
+          <div class="item-name">家長居住城市</div>
+          <select [(ngModel)]="selectedCity" name="city">
+            <option *ngFor="let area of cityAreaA" [value]="area.areaCode">{{ area.areaName }}</option>
+          </select>
+        </div>
+  
+        <!-- 使用者姓名 -->
+        <div class="form_item">
+          <div class="item-name">填表日期:</div>
+            <input matInput [matDatepicker]="startDatepicker" placeholder="年/月/日" [(ngModel)]="startDate" name="startDate">
+            <mat-datepicker-toggle matSuffix [for]="startDatepicker"></mat-datepicker-toggle>
+            <mat-datepicker #startDatepicker></mat-datepicker>
+          <span style="padding: 0 10px;">~</span>
+            <input matInput [matDatepicker]="endDatepicker" placeholder="年/月/日" [(ngModel)]="endDate" name="endDate">
+            <mat-datepicker-toggle matSuffix [for]="endDatepicker"></mat-datepicker-toggle>
+            <mat-datepicker #endDatepicker></mat-datepicker>
+        </div>
+  
+        <!-- 處理狀態 -->
+        <div class="form_item">
+          <div class="item-name">處理狀態:</div>
+            <select [(ngModel)]="selectedStatus" name="status">
+              <option value="0">全部</option>
+              <option value="1">待衛生局處理</option>
+              <option value="2">衛生局已聯繫處理中</option>
+              <option value="3">衛生局已轉分派通知院所</option>
+              <option value="4">已完成收案，結案</option>
+              <option value="5">未收案，結案</option>
+            </select>
+        </div>
+
+        <!-- 帳號狀態 -->
+        <div class="form_item">
+          <div class="item-name">結案原因:</div>
+          <select [(ngModel)]="selectedReason" name="reason">
+            <option value="0">全部</option>
+            <option value="1">聯繫後已完成收案</option>
+            <option value="2">聯繫後拒絕加入計畫</option>
+            <option value="3">無法聯繫上(聯繫後為無效資料)</option>
+          </select>
+        </div>
+  
+        <!-- 案件編號 -->
+        <div class="form_item">
+          <div class="item-name">案件編號:</div>
+          <input placeholder="輸入案件編號" name="caseno">
+        </div>
+  
+        
+  
+      </form>
+    </div>
+    <div class="button-container">
+      <button mat-raised-button color="primary" (click)="onSearch()">查詢</button>
+    </div>
+  </div>
+
+  <div class="table-header">
+    <span>家長留言申請加入</span>
+    <div class="split"></div>
+    <button class="export-function">匯出清單</button>
+  </div>
+
+  <div>
+
+  
+    <mat-card class="table-section">
+      <!-- 表格結果 -->
+      <table class="table table-bordered">
+        <thead>
+          <tr>
+            <th>No</th>
+            <th>案件編號</th>
+            <th>家長聯絡姓名</th>
+            <th>幼兒出生日期</th>
+            <th>家長選擇加入幼專院所名稱</th>
+            <th>填表日期</th>
+            <th>衛生局轉派通知幼專院所名稱</th>
+            <th>結案日期</th>
+            <th>處理狀態</th>
+          </tr>
+        </thead>
+        <tbody *ngIf="data.length > 0; else noData">
+          <tr *ngFor="let item of data; let i = index">
+            <td>{{ i + 1 }}</td>
+            <!-- <td><a [routerLink]="['../parentsapplycontent']" class="link">{{ item.ContacCaseNO }}</a></td> -->
+            <td><a [routerLink]="['../parentsapplycontent']" [state]="{ item: item }" class="link">{{ item.ContacCaseNO }}</a></td>
+            <td>{{ item.ContactName }}</td>
+            <td>{{ item.KidsBD | date: 'yyyy-MM-dd' }}</td>
+            <td>{{ item.KidsHopsName }}</td>
+            <td>{{ item.CreateDT | date: 'yyyy-MM-dd' }}</td>
+            <td>{{ item.TransferHospsName }}</td>
+            <td>{{ item.TransferHospsDT | date: 'yyyy-MM-dd' }}</td>
+            <td>{{ item.ContactStatusDesc }}</td>
+          </tr>
+        </tbody>
+        <ng-template #noData>
+          <tr>
+            <td colspan="9" class="text-center">無資料</td>
+          </tr>
+        </ng-template>
+      </table>
+    </mat-card>
+  </div>
+
+</mat-card>
+
+
+
+  
+  
+  

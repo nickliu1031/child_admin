@@ -1,0 +1,58 @@
+:host {
+  width: 100%;
+  display: flex;
+  flex-flow: column;
+  height: auto;
+  position: relative;
+}
+
+.table-section {
+  //margin-top: 20px;
+  background-color: #ecf3f7;
+  height: 100%;
+}
+
+.blue-button {
+  background-color: #019ef7;
+  color: white;
+  border: none;
+  padding: 8px 12px;
+  border-radius: 5px;
+  cursor: pointer;
+  margin-left: 10px;
+}
+
+.orange-button {
+  background-color: #f06445;
+  color: white;
+  border: none;
+  padding: 8px 12px;
+  border-radius: 5px;
+  cursor: pointer;
+  margin-left: 10px;
+}
+
+.red-button {
+  background-color: #f1416c;
+  color: white;
+  border: none;
+  padding: 8px 12px;
+  border-radius: 5px;
+  cursor: pointer;
+  margin-left: 10px;
+}
+
+th, td {
+  padding: 16px;
+  text-align: left;
+}
+
+th {
+  background-color: #f3f4f6;
+  color: #333;
+  font-weight: bold;
+}
+
+td {
+  border-bottom: 1px solid #e0e0e0;
+}

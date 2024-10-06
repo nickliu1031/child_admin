@@ -1,0 +1,126 @@
+import { Component, OnInit } from '@angular/core';
+import { SidebarService } from './sidebar-page.service';
+import { AuthService } from '../auth/auth.service';
+
+// 介面定義
+interface GroupedPrograms {
+  GroupName: string;
+  GroupCode: string;
+  Programs: Program[];
+}
+
+interface Program {
+  GroupName: string;
+  GroupCode: string;
+  ProgramName: string;
+  HREF: string;
+  // 其他屬性可根據需要添加
+}
+
+
+@Component({
+  selector: 'app-sidebar-page',
+  templateUrl: './sidebar-page.component.html',
+  styleUrl: './sidebar-page.component.scss'
+})
+export class SidebarPageComponent implements OnInit  {
+  programs: Program[] = [];
+  
+  isMenuOpen: { [key: string]: boolean } = {};
+  isSidebarVisible = false;
+
+  constructor(private sidebarService: SidebarService, private authService: AuthService) {}
+
+  ngOnInit(): void {
+    this.sidebarService.sidebarVisible$.subscribe(visible => {
+      this.isSidebarVisible = visible;
+    });
+
+    this.authService.getPrograms().subscribe(data => {
+      this.programs = this.groupBy(data, 'GroupName'); // Group by group name
+    });
+
+
+  }
+
+  getSidebarClass() {
+    return this.isSidebarVisible ? 'sidebar active' : 'sidebar';
+  }
+
+  isAccountMenuOpen1 = false; // 用來控制次選單顯示狀態
+
+  toggleAccountMenu1() {
+    this.isAccountMenuOpen1 = !this.isAccountMenuOpen1; // 點擊切換次選單顯示/隱藏
+  }
+
+  isAccountMenuOpen2 = false; // 用來控制次選單顯示狀態
+
+  toggleAccountMenu2() {
+    this.isAccountMenuOpen2 = !this.isAccountMenuOpen2; // 點擊切換次選單顯示/隱藏
+  }
+
+  isAccountMenuOpen3 = false; // 用來控制次選單顯示狀態
+
+  toggleAccountMenu3() {
+    this.isAccountMenuOpen3 = !this.isAccountMenuOpen3; // 點擊切換次選單顯示/隱藏
+  }
+
+  isAccountMenuOpen4 = false; // 用來控制次選單顯示狀態
+
+  toggleAccountMenu4() {
+    this.isAccountMenuOpen4 = !this.isAccountMenuOpen4; // 點擊切換次選單顯示/隱藏
+  }
+
+  isAccountMenuOpen5 = false; // 用來控制次選單顯示狀態
+
+  toggleAccountMenu5() {
+    this.isAccountMenuOpen5 = !this.isAccountMenuOpen5; // 點擊切換次選單顯示/隱藏
+  }
+
+  isAccountMenuOpen6 = false; // 用來控制次選單顯示狀態
+
+  toggleAccountMenu6() {
+    this.isAccountMenuOpen6 = !this.isAccountMenuOpen6; // 點擊切換次選單顯示/隱藏
+  }
+
+  isAccountMenuOpen7 = false; // 用來控制次選單顯示狀態
+
+  toggleAccountMenu7() {
+    this.isAccountMenuOpen7 = !this.isAccountMenuOpen7; // 點擊切換次選單顯示/隱藏
+  }
+
+  isAccountMenuOpen8 = false; // 用來控制次選單顯示狀態
+
+  toggleAccountMenu8() {
+    this.isAccountMenuOpen8 = !this.isAccountMenuOpen8; // 點擊切換次選單顯示/隱藏
+  }
+
+  isAccountMenuOpen9 = false; // 用來控制次選單顯示狀態
+
+  toggleAccountMenu9() {
+    this.isAccountMenuOpen9 = !this.isAccountMenuOpen9; // 點擊切換次選單顯示/隱藏
+  }
+
+
+
+  /// Group programs by GroupName
+  groupBy(array: any[], key: string): any[] {
+    return array.reduce((result, currentValue) => {
+      const group = result.find((r: GroupedPrograms) => r.GroupName === currentValue[key]);
+      if (!group) {
+        result.push({
+          GroupName: currentValue.GroupName,
+          GroupCode: currentValue.GroupCode,
+          Programs: [currentValue]
+        });
+      } else {
+        group.Programs.push(currentValue);
+      }
+      return result;
+    }, []);
+  }
+
+  toggleMenu(groupName: string): void {
+    this.isMenuOpen[groupName] = !this.isMenuOpen[groupName];
+  }
+}

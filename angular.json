@@ -8,13 +8,11 @@
       "schematics": {
         "@schematics/angular:component": {
           "style": "scss",
-          "standalone": false
+          "changeDetection": "OnPush"
         },
         "@schematics/angular:directive": {
-          "standalone": false
         },
         "@schematics/angular:pipe": {
-          "standalone": false
         }
       },
       "root": "",
@@ -24,7 +22,7 @@
         "build": {
           "builder": "@angular-devkit/build-angular:application",
           "options": {
-            "outputPath": "dist/child",
+            "outputPath": "www",
             "index": "src/index.html",
             "browser": "src/main.ts",
             "polyfills": [
@@ -53,8 +51,8 @@
               "budgets": [
                 {
                   "type": "initial",
-                  "maximumWarning": "2mb", 
-                  "maximumError": "3mb"    
+                  "maximumWarning": "2mb",
+                  "maximumError": "3mb"
                 },
                 {
                   "type": "anyComponentStyle",

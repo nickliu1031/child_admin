@@ -1,5 +1,22 @@
+<header>
+    <app-header-page></app-header-page>
+</header>
+<div class="container">
 
-<app-header-page></app-header-page>
-<app-contact-page></app-contact-page>
-<app-footer-page></app-footer-page>
-<router-outlet />
+    <aside>
+        <div class="sidebar" [class.active]="isSidebarOpen">
+          <app-sidebar-page></app-sidebar-page>
+        </div>
+    </aside>
+  
+    <main class="main-container">
+        <router-outlet></router-outlet>
+    </main>
+    
+</div>
+<footer>
+    <app-footer-page></app-footer-page>
+</footer>
+
+
+

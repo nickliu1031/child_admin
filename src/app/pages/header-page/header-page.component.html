@@ -1,0 +1,64 @@
+
+<div class="header-logo">
+    <div></div>
+</div>
+
+<div class="header-cover">
+    <!-- Sidebar toggle button -->
+    <!-- <mat-icon class="toggle-sidebar-btn" (click)="toggleSidebar()">dehaze</mat-icon> -->
+    <mat-icon 
+        *ngIf="showToggleIcon" 
+        class="toggle-sidebar-btn" 
+        (click)="toggleSidebar()">
+        dehaze
+    </mat-icon>
+    <!-- Header title -->
+    <div class="header-title">
+        <span>新幼兒專責醫師資訊整合平台</span>
+    </div>
+
+    <!-- Ministry logo image -->
+    <div class="header-image">
+        <img src="./assets/images/admin_loginpage/u10855.png" alt="衛生福利部" />
+    </div>
+
+    <div class="header-message">
+        <!-- User and institution information -->
+        <div class="user-info" *ngIf="showToggleIcon">
+            <div class="user-details">
+                <div>
+                    <span>&nbsp;(0987654321) 測試用機構院所</span><span>&nbsp; Test_001</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Logout button -->
+        <div class="logout-section">
+            <div class="logout-button">
+                <div class="logout-icon">
+                    <img src="./assets/images/admin_loginpage/u10860.png" alt="Logout Icon" />
+                </div>
+                <div class="text">
+                    <span *ngIf="showToggleIcon; else logoutTemplate">登出</span>
+                    <ng-template #logoutTemplate>
+                        <span>登入</span>
+                    </ng-template>
+                </div>
+            </div>
+        </div>
+
+        <!-- Notification section -->
+        <div class="notification-section">
+            <div class="notification-icon">
+                <img src="./assets/images/admin_loginpage/u10863.png" alt="Notification Icon" />
+            </div>
+            <div class="notification-count" *ngIf="showToggleIcon">
+                <span>999</span>
+            </div>
+        </div>
+    </div>
+</div>
+    
+
+    
+

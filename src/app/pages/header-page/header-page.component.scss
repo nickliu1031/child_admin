@@ -1,0 +1,156 @@
+// 定義常用顏色
+$bg-color-primary: rgba(248, 246, 242, 1);
+$bg-color-secondary: rgba(199, 217, 235, 1);
+$bg-color-hover: rgba(174, 197, 230, 1);
+$bg-color-alert: rgba(247, 94, 11, 1);
+$text-color-primary: #336cb0;
+$text-color-light: #ffffff;
+
+
+.header-cover {
+  position: absolute;
+  left:0px;
+  top:0px;
+  width:100%;
+  height:60px;
+  background:inherit;
+  background-color:rgba(248, 246, 242, 1);
+  border:none;
+  border-radius:0px;
+  //box-shadow: 0px 2px 20px rgba(1, 41, 112, 0.1);
+  padding-left: 15px;
+}
+
+.header-cover .toggle-sidebar-btn {
+  display: flex;           
+  align-items: center;     
+  font-size: 35px; 
+  cursor: pointer;
+  color: $text-color-primary;
+  height: 100%;
+  margin-left: 10px;
+
+  &:hover {
+    color: darken($text-color-primary, 10%);
+  }
+}
+
+// 共用樣式
+.header-logo,
+.header-title,
+.header-image,
+.user-info,
+.logout-section,
+.notification-section {
+  position: absolute;
+  border-width: 0;
+  box-shadow: none;
+  background: inherit;
+  font-family: '微軟正黑體';
+  font-weight: 400;
+  font-style: normal;
+}
+
+// 標題區域
+.header-title {
+  top: 14px;
+  left: 350px;
+  font-family: '微軟正黑體 Bold', '微軟正黑體 Regular', '微軟正黑體';
+  font-weight: 700;
+  font-size: 26px;
+  color: $text-color-primary;
+}
+
+// 衛生部標誌
+.header-image {
+  left: 70px;
+  top: 5px;
+  width: 235px;
+  height: 50px;
+
+  img {
+    width: 100%;
+    height: auto;
+  }
+}
+
+// 用戶區域
+.user-info {
+  right: 160px;
+  top: 10px;
+  width: 215px;
+  height: 40px;
+  font-size: 14px;
+  color: $text-color-primary;
+}
+
+// 登出按鈕區域
+.logout-section {
+    right: 50px;
+    top: 8px;
+    width: auto; // 根據內容自動調整寬度
+    height: 40px;
+  
+    .logout-button {
+      display: flex; // 使用 flexbox 將圖標和文字排列在一行
+      align-items: center; // 讓圖標和文字垂直居中
+      background-color: $bg-color-secondary;
+      border-radius: 122px;
+      padding: 5px 10px; // 為按鈕添加內邊距
+  
+      &:hover {
+        background-color: $bg-color-hover;
+      }
+  
+      .logout-icon {
+        display: flex;
+        img {
+          width: 32px;
+          height: 32px;
+        }
+      }
+  
+      .text {
+        display: flex; // Flexbox 也應用在文本區域
+        align-items: center; // 確保文本在垂直方向上居中
+        color: $text-color-primary;
+        font-size: 14px;
+        cursor: pointer;
+        margin-left: 10px; // 讓 "登出" 文字和圖標之間保持適當間距
+      }
+    }
+  }
+
+// 通知區域
+.notification-section {
+  right: 400px;
+  top: 15px;
+  width: 40px;
+  height: 20px;
+
+  .notification-icon {
+    img {
+      width: 35px;
+      height: 35px;
+    }
+  }
+
+  .notification-count {
+    position: absolute;
+    top: -5px;
+    right: -10px;
+    background-color: $bg-color-alert;
+    border-radius: 50%;
+    width: 30px;
+    height: 30px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-size: 14px;
+    color: $text-color-light;
+    font-weight: bold;
+    z-index: 10; // 確保數字顯示在圖標上方
+  }
+}
+
+

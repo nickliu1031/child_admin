@@ -6,5 +6,11 @@ import { Component } from '@angular/core';
   styleUrl: './app.component.scss'
 })
 export class AppComponent {
-  title = '';
+  // 控制側邊欄展開/縮回的狀態
+  isSidebarOpen = false;
+
+  // 切換側邊欄狀態的方法
+  toggleSidebar() {
+    this.isSidebarOpen = !this.isSidebarOpen;
+  }
 }

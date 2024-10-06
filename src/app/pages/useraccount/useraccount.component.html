@@ -1,0 +1,112 @@
+<!-- Title and header -->
+<mat-card-header>
+  <mat-card-title>帳號管理 / 使用者帳號管理</mat-card-title>
+</mat-card-header>
+
+<div class="user-search-container">
+  <div class="search-title">
+    查詢條件
+  </div>
+  <div class="search-form">
+    <form>
+      <!-- 帳號 -->
+      <div class="form_item">
+        <div class="item-name">帳號:</div>
+        <input placeholder="輸入查詢關鍵字">
+      </div>
+
+      <!-- 使用者姓名 -->
+      <div class="form_item">
+        <div class="item-name">使用者姓名:</div>
+        <input placeholder="輸入查詢關鍵字">
+      </div>
+
+      <!-- 機構單位代碼 -->
+      <div class="form_item">
+        <div class="item-name">機構單位代碼:</div>
+        <input placeholder="輸入查詢關鍵字">
+      </div>
+
+      <!-- 機構單位名稱 -->
+      <div class="form_item">
+        <div class="item-name">機構單位名稱:</div>
+        <input placeholder="輸入查詢關鍵字">
+      </div>
+
+      <!-- 帳號狀態 -->
+      <div class="form_item">
+        <div class="item-name">帳號狀態:</div>
+
+        <select>
+          <option value="all">全部</option>
+          <option value="active">啟用</option>
+          <option value="inactive">停用</option>
+        </select>
+      </div>
+
+    </form>
+  </div>
+  <div class="button-container">
+    <button mat-raised-button color="primary" (click)="onSearch()">查詢</button>
+  </div>
+</div>
+<div class="table-header">
+  <span>使用者帳號</span>
+  <div class="split"></div>
+    <button class="export-function" (click)="addAccount()">新增</button>
+</div>
+<!-- <div class="table-header">
+  <span>家長留言申請加入</span>
+  <div class="split"></div>
+  <button class="export-function">匯出清單</button>
+</div> -->
+
+<!-- Table section -->
+<mat-card class="table-section">
+  <table mat-table [dataSource]="dataSource" class="table table-bordered">
+
+    
+    <ng-container matColumnDef="no">
+      <th mat-header-cell *matHeaderCellDef>No</th>
+      <td mat-cell *matCellDef="let element">{{element.no}}</td>
+    </ng-container>
+  
+    
+    <ng-container matColumnDef="unitCode">
+      <th mat-header-cell *matHeaderCellDef>機構單位代碼</th>
+      <td mat-cell *matCellDef="let element">{{element.unitCode}}</td>
+    </ng-container>
+  
+    
+    <ng-container matColumnDef="unitName">
+      <th mat-header-cell *matHeaderCellDef>機構單位名稱</th>
+      <td mat-cell *matCellDef="let element">{{element.unitName}}</td>
+    </ng-container>
+  
+    
+    <ng-container matColumnDef="account">
+      <th mat-header-cell *matHeaderCellDef>使用者帳號</th>
+      <td mat-cell *matCellDef="let element">{{element.account}}</td>
+    </ng-container>
+  
+    
+    <ng-container matColumnDef="userName">
+      <th mat-header-cell *matHeaderCellDef>使用者姓名</th>
+      <td mat-cell *matCellDef="let element">{{element.userName}}</td>
+    </ng-container>
+  
+    
+    <ng-container matColumnDef="actions">
+      <th mat-header-cell *matHeaderCellDef>功能操作</th>
+      <td mat-cell *matCellDef="let element">
+        <button class="blue-button">檢視</button>
+        <button class="orange-button" (click)="editAccount(element)">修改</button>
+        <button class="red-button">停用</button>
+      </td>
+    </ng-container>
+  
+    <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+    <tr mat-row *matRowDef="let row; columns: displayedColumns;"></tr>
+  </table>
+
+</mat-card>

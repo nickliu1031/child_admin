@@ -1,0 +1,32 @@
+nb-card-header {
+    background-color: #44839e;
+    color: #ffffff;
+  }
+
+.form-container {
+    padding: 10px;
+    background-color: #ecf3f7; /* 調整背景顏色，使其與圖片中的顏色類似 */
+    border-radius: 8px;
+  }
+  
+  label {
+    display: block;
+    margin-bottom: 5px;
+    color: #209da8;
+    font-weight: bold;
+  }
+  
+  input, nb-select, textarea {
+    margin-bottom: 10px;
+  }
+  
+  .table-header {
+    font-size: 16px;
+    font-weight: bolder;
+    margin-bottom: 10px;
+  }
+
+  nbInput {
+    --input-basic-background-color : white; 
+  }
+  

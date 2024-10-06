@@ -18,6 +18,10 @@ export class ParentApplyService {
     });
   }
 
+  search(searchParams: any): Observable<any> {
+    return this.http.post(`/api/applyjoincontact/search`, searchParams);
+  }
+
 //   // 儲存或更新 ApplyJoinContact 的資料
 //   saveApplyJoinContact(data: any): Observable<any> {
 //     return this.http.post(`/api/save-apply-join-contact`, data);

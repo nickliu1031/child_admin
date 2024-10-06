@@ -1,28 +1,87 @@
 import { NgModule } from '@angular/core';
 import { BrowserModule, provideClientHydration } from '@angular/platform-browser';
+import { MatFormFieldModule } from '@angular/material/form-field';
+import { MatCardModule } from '@angular/material/card';
+import { MatIconModule } from '@angular/material/icon';
+import { MatTableModule } from '@angular/material/table';
+import { MatInputModule } from '@angular/material/input';
+import { MatSelectModule } from '@angular/material/select';
+import { MatButtonModule } from '@angular/material/button';
+import { MatPaginatorModule } from '@angular/material/paginator';
+import { MatDatepickerModule } from '@angular/material/datepicker';
+import { MatNativeDateModule } from '@angular/material/core';
+import { MatSidenavModule } from '@angular/material/sidenav';
+import { MatListModule } from '@angular/material/list';
+import { MatCheckboxModule } from '@angular/material/checkbox';
+
+
+
 
 import { ReactiveFormsModule } from '@angular/forms';
+import { FormsModule } from '@angular/forms'; 
 import { AppRoutingModule } from './app-routing.module';
 import { AppComponent } from './app.component';
-import { HeaderPageComponent } from './header-page/header-page.component';
-import { HomePageComponent } from './home-page/home-page.component';
-import { FooterPageComponent } from './footer-page/footer-page.component';
-import { ContactPageComponent } from './contact-page/contact-page.component';
 import { HttpClientModule } from '@angular/common/http';
+import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
+import { RouterModule } from '@angular/router'; 
+
+
+
+import { HeaderPageComponent } from './pages/header-page/header-page.component';
+import { SidebarPageComponent } from './pages/sidebar-page/sidebar-page.component';
+import { FooterPageComponent } from './pages/footer-page/footer-page.component';
+import { LoginComponent } from './pages/login/login.component';
+import { DashboardComponent } from './pages/dashboard/dashboard.component';
+import { UseracCountComponent } from './pages/useraccount/useraccount.component';
+import { UseraccountcontentComponent } from './pages/useraccountcontent/useraccountcontent.component';
+import { ParentsApplyComponent } from './pages/parents-apply/parents-apply.component';
+import { ParentsApplycontentComponent } from './pages/parents-applycontent/parents-applycontent.component';
+
+
+
+
+
 
 @NgModule({
   declarations: [
     AppComponent,
     HeaderPageComponent,
-    HomePageComponent,
+    SidebarPageComponent,
     FooterPageComponent,
-    ContactPageComponent,
+    LoginComponent,
+    DashboardComponent,
+    ParentsApplyComponent,
+    ParentsApplycontentComponent,
+    UseracCountComponent,
+    UseraccountcontentComponent,
+    
+    
+    
+    
   ],
   imports: [
     BrowserModule,
     AppRoutingModule,
     ReactiveFormsModule,
-    HttpClientModule
+    HttpClientModule,  
+    BrowserAnimationsModule, 
+    FormsModule,
+    MatCardModule,
+    MatFormFieldModule,
+    MatIconModule,
+    RouterModule.forRoot([]),
+    MatTableModule,
+    MatInputModule,
+    MatSelectModule,
+    MatButtonModule,
+    MatPaginatorModule,
+    MatDatepickerModule,
+    MatNativeDateModule,
+    MatSidenavModule,
+    MatListModule,
+    MatCheckboxModule
+
+
   ],
   providers: [
     provideClientHydration()
