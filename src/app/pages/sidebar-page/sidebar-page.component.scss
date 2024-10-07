@@ -104,7 +104,15 @@
   border: 1px solid #63abc7;
   color: #333;
   font-weight: bold;
-  // width: 100%;
+
+  &:hover {
+    background-color: #336cb0;
+    color: #ffffff;
+
+    .icon_style {
+      color: #ffffff;
+    }
+  }
 }
 
 .menu-item i {
@@ -131,25 +139,43 @@
   width: 100%;
   
 }
-
-.sub-menu ul {
-  list-style: none;
-  padding: 0;
-  margin: 0;
+.dot {
+  display: inline-block;
+  width: 8px; /* 點的大小 */
+  height: 8px; /* 點的大小 */
+  background-color: #337ab7; /* 點的顏色 */
+  border-radius: 50%; /* 使其圓形 */
+  margin-right: 10px; /* 點與文字之間的間距 */
+  vertical-align: middle; /* 垂直對齊 */
 }
+.sub-menu {
+  font-size: 16px;
+  background-color: #f0f8ff; // 更改背景顏色為淺藍色
+  border-left: 3px solid #337ab7; // 增加左邊框以突出顯示
+  padding-left: 15px;
+  width: 100%;
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1); // 增加陰影效果
 
-.sub-menu ul li {
-  padding: 5px 0;
-  line-height: 1.2;
-}
+  ul {
+    list-style: none;
+    padding: 0;
+    margin: 0;
 
-.sub-menu ul li a {
-  color: #337ab7;
-  text-decoration: none;
-}
+    li {
+      padding: 5px 0;
+      line-height: 1.2;
 
-.sub-menu ul li a:hover {
-  text-decoration: underline;
+      a {
+        color: #337ab7;
+        text-decoration: none; // 去掉底線
+
+        &:hover {
+          text-decoration: none; // 確保 hover 時也不顯示底線
+          background-color: #d1e7ff; // 可以選擇一個 hover 背景顏色
+        }
+      }
+    }
+  }
 }
 
 /* 響應式設計，根據螢幕大小自動調整 */

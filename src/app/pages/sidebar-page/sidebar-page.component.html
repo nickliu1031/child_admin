@@ -26,8 +26,8 @@
   
     <div class="sub-menu" *ngIf="isAccountMenuOpen1">
       <ul>
-        <li><a href="/useraccount">帳號申請及登入</a></li>
-        <li><a href="/useraccount">帳號審核/權限管理</a></li>
+        <li><span class="dot"></span><a [routerLink]="['/useraccount']">帳號申請及登入</a></li>
+        <li><span class="dot"></span><a [routerLink]="['/useraccount']">帳號審核/權限管理</a></li>
       </ul>
     </div>
   </div>
@@ -42,7 +42,7 @@
   
     <div class="sub-menu" *ngIf="isAccountMenuOpen2">
       <ul>
-        <li><a href="/kidCaseBase">全國幼兒清冊管理</a></li>
+        <li><span class="dot"></span><a [routerLink]="['/kidCaseBase']">全國幼兒清冊管理</a></li>
       </ul>
     </div>
   </div>
@@ -57,7 +57,7 @@
   
     <div class="sub-menu" *ngIf="isAccountMenuOpen3">
       <ul>
-        <li><a href="/kidCaseBase">幼兒個案管理</a></li>
+        <li><span class="dot"></span><a [routerLink]="['/kidCaseBase']">幼兒個案管理</a></li>
       </ul>
     </div>
   </div>
@@ -72,7 +72,7 @@
   
     <div class="sub-menu" *ngIf="isAccountMenuOpen4">
       <ul>
-        <li><a href="/parentsapply">承辦縣市管理</a></li>
+        <li><span class="dot"></span><a [routerLink]="['/cityContact']">承辦縣市管理</a></li>
       </ul>
     </div>
   </div>
@@ -87,7 +87,7 @@
   
     <div class="sub-menu" *ngIf="isAccountMenuOpen5">
       <ul>
-        <li><a href="/parentsapply">醫療院所管理</a></li>
+        <li><span class="dot"></span><a [routerLink]="['/parentsapply']">醫療院所管理</a></li>
       </ul>
     </div>
   </div>
@@ -102,7 +102,7 @@
   
     <div class="sub-menu" *ngIf="isAccountMenuOpen6">
       <ul>
-        <li><a href="/parentsapply">統計報表匯出</a></li>
+        <li><span class="dot"></span><a [routerLink]="['/parentsapply']">統計報表匯出</a></li>
       </ul>
     </div>
   </div>
@@ -115,31 +115,31 @@
     </div>
   
   
+    <!-- <div class="sub-menu" *ngIf="isAccountMenuOpen7">
+      <ul>
+        <li><span class="dot"></span><a [routerLink]="['/parentsapply']">系統設定</a></li>
+      </ul>
+    </div> -->
     <div class="sub-menu" *ngIf="isAccountMenuOpen7">
       <ul>
-        <li><a href="/parentsapply">系統設定</a></li>
+        <li><span class="dot"></span><a [routerLink]="['/pgroup']">程式群組功能</a></li>
       </ul>
     </div>
     <div class="sub-menu" *ngIf="isAccountMenuOpen7">
       <ul>
-        <li><a href="/parentsapply">程式群組功能</a></li>
+        <li><span class="dot"></span><a [routerLink]="['/program']">程式功能</a></li>
       </ul>
     </div>
     <div class="sub-menu" *ngIf="isAccountMenuOpen7">
       <ul>
-        <li><a href="/parentsapply">程式功能</a></li>
+        <li><span class="dot"></span><a [routerLink]="['/role']">角色功能</a></li>
       </ul>
     </div>
-    <div class="sub-menu" *ngIf="isAccountMenuOpen7">
+    <!-- <div class="sub-menu" *ngIf="isAccountMenuOpen7">
       <ul>
-        <li><a href="/parentsapply">角色功能</a></li>
+        <li><span class="dot"></span><a [routerLink]="['/parentsapply']">單位主檔</a></li>
       </ul>
-    </div>
-    <div class="sub-menu" *ngIf="isAccountMenuOpen7">
-      <ul>
-        <li><a href="/parentsapply">單位主檔</a></li>
-      </ul>
-    </div>
+    </div> -->
   </div>
   <div class="menu-container">
     <div class="menu-item" (click)="toggleAccountMenu8()">
@@ -152,32 +152,32 @@
   
     <div class="sub-menu" *ngIf="isAccountMenuOpen8">
       <ul>
-        <li><a href="/parentsapply">導覽列管理功能</a></li>
+        <li><span class="dot"></span><a [routerLink]="['/navbar']">導覽列管理功能</a></li>
       </ul>
     </div>
     <div class="sub-menu" *ngIf="isAccountMenuOpen8">
       <ul>
-        <li><a href="/parentsapply">前台網頁設定</a></li>
+        <li><span class="dot"></span><a [routerLink]="['/news']">最新消息管理</a></li>
       </ul>
     </div>
     <div class="sub-menu" *ngIf="isAccountMenuOpen8">
       <ul>
-        <li><a href="/parentsapply">首頁圖片輪播功能</a></li>
+        <li><span class="dot"></span><a [routerLink]="['/parentsapply']">首頁圖片輪播功能</a></li>
       </ul>
     </div>
     <div class="sub-menu" *ngIf="isAccountMenuOpen8">
       <ul>
-        <li><a href="/parentsapply">影音宣傳專區</a></li>
+        <li><span class="dot"></span><a [routerLink]="['/parentsapply']">影音宣傳專區</a></li>
       </ul>
     </div>
     <div class="sub-menu" *ngIf="isAccountMenuOpen8">
       <ul>
-        <li><a href="/parentsapply">宣傳資源專區</a></li>
+        <li><span class="dot"></span><a [routerLink]="['/parentsapply']">宣傳資源專區</a></li>
       </ul>
     </div>
     <div class="sub-menu" *ngIf="isAccountMenuOpen8">
       <ul>
-        <li><a href="/parentsapply">友善連結</a></li>
+        <li><span class="dot"></span><a [routerLink]="['/parentsapply']">友善連結</a></li>
       </ul>
     </div>
   </div>
@@ -192,7 +192,7 @@
   
     <div class="sub-menu" *ngIf="isAccountMenuOpen9">
       <ul>
-        <li><a href="#">教育訓練系統</a></li>
+        <li><span class="dot"></span><a [routerLink]="['/parentsapply']">教育訓練系統</a></li>
       </ul>
     </div>
   </div>

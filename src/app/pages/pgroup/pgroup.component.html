@@ -1,0 +1,96 @@
+<!-- Title and header -->
+<mat-card-header>
+    <mat-card-title>程式群組功能</mat-card-title>
+  </mat-card-header>
+  
+  <div class="user-search-container">
+    <div class="search-title">
+      查詢條件
+    </div>
+    <div class="search-form">
+      <form>
+        <div class="form_item">
+          <div class="item-name">群組名稱:</div>
+          <input placeholder="輸入查詢關鍵字">
+        </div>
+  
+        <div class="form_item">
+          <div class="item-name">群組代碼:</div>
+          <input placeholder="輸入查詢關鍵字">
+        </div>
+  
+        <div class="form_item">
+          <div class="item-name">排序:</div>
+          <input placeholder="輸入查詢關鍵字">
+        </div>
+        <div class="form_item">
+                    <div class="item-name">是否顯示:</div>
+                    <div class="radio-group">
+                        <label>
+                          <input type="radio" name="qisShow" id="qisShow1" > 是
+                        </label>
+                        <label>
+                          <input type="radio" name="qisShow" id="qisShow2" > 否
+                        </label>
+                    </div>
+                </div>
+  
+      </form>
+    </div>
+    <div class="button-container">
+      <button mat-raised-button color="primary" (click)="onSearch()">查詢</button>
+    </div>
+  </div>
+  <div class="table-header">
+    <span>程式群組功能</span>
+    <div class="split"></div>
+      <button class="export-function" (click)="addNavbar()">新增</button>
+  </div>
+  <!-- <div class="table-header">
+    <span>家長留言申請加入</span>
+    <div class="split"></div>
+    <button class="export-function">匯出清單</button>
+  </div> -->
+  
+ <!-- Table section -->
+<mat-card class="table-section">
+  <table mat-table [dataSource]="dataSource" class="table table-bordered">
+
+      <ng-container matColumnDef="no">
+          <th mat-header-cell *matHeaderCellDef>No</th>
+          <td mat-cell *matCellDef="let element">{{element.no}}</td>
+      </ng-container>
+
+      <!-- 新增的欄位 -->
+      <ng-container matColumnDef="name">
+        <th mat-header-cell *matHeaderCellDef>群組名稱</th>
+        <td mat-cell *matCellDef="let element">{{element.name}}</td>
+    </ng-container>
+      <ng-container matColumnDef="code">
+          <th mat-header-cell *matHeaderCellDef>代碼</th>
+          <td mat-cell *matCellDef="let element">{{element.code}}</td>
+      </ng-container>
+
+      <ng-container matColumnDef="seq">
+          <th mat-header-cell *matHeaderCellDef>排序</th>
+          <td mat-cell *matCellDef="let element">{{element.seq}}</td>
+      </ng-container>
+
+      <ng-container matColumnDef="isShow">
+          <th mat-header-cell *matHeaderCellDef>是否顯示</th>
+          <td mat-cell *matCellDef="let element">{{element.isShow ? '是' : '否'}}</td>
+      </ng-container>
+
+      <ng-container matColumnDef="actions">
+          <th mat-header-cell *matHeaderCellDef>功能操作</th>
+          <td mat-cell *matCellDef="let element">
+              <button class="blue-button">檢視</button>
+              <button class="orange-button" (click)="editPgroup(element)">修改</button>
+              <button class="red-button">停用</button>
+          </td>
+      </ng-container>
+
+      <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+      <tr mat-row *matRowDef="let row; columns: displayedColumns;"></tr>
+  </table>
+</mat-card>

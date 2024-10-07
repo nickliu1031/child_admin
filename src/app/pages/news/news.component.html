@@ -1,0 +1,126 @@
+<!-- Title and header -->
+<mat-card-header>
+    <mat-card-title>最新消息管理</mat-card-title>
+  </mat-card-header>
+  
+  <div class="user-search-container">
+    <div class="search-title">
+      查詢條件
+    </div>
+    <div class="search-form">
+      <form>
+        <!-- 新聞標題 -->
+        <div class="form_item">
+            <div class="item-name">新聞標題:</div>
+            <input type="text" id="TITLE"  class="form-control" placeholder="輸入新聞標題">
+        </div>
+
+        <!-- 新聞內容 -->
+        <div class="form_item">
+            <div class="item-name">新聞內容:</div>
+            <textarea id="CONTENT"  class="form-control" placeholder="輸入新聞內容"></textarea>
+        </div>
+
+        <!-- 開始日期 -->
+        <div class="form_item">
+            <div class="item-name">開始日期:</div>
+            <input type="date" id="ST_DT"  class="form-control">
+        </div>
+
+        <!-- 結束日期 -->
+        <div class="form_item">
+            <div class="item-name">結束日期:</div>
+            <input type="date" id="ED_DT"  class="form-control">
+        </div>
+
+        <!-- 類別代碼 -->
+        <div class="form_item">
+            <div class="item-name">類別代碼:</div>
+            <select >
+              <option value="all">全部</option>
+              <option value="1">系統公告</option>
+              <option value="2">衛生局公告</option>
+              <option value="3">民眾公告</option>
+              <option value="4">醫師公告</option>
+          </select>
+        </div>
+        <!-- 是否顯示 -->
+        <div class="form_item">
+            <div class="item-name">是否顯示:</div>
+            <div class="radio-group">
+                <label>
+                  <input type="radio" value="1"> 是
+                </label>
+                <label>
+                  <input type="radio" value="0"> 否
+                </label>
+            </div>
+        </div>
+  
+      </form>
+    </div>
+    <div class="button-container">
+      <button mat-raised-button color="primary" (click)="onSearch()">查詢</button>
+    </div>
+  </div>
+  <div class="table-header">
+    <span>最新消息管理</span>
+    <div class="split"></div>
+      <button class="export-function" (click)="addNews()">新增</button>
+  </div>
+  <!-- <div class="table-header">
+    <span>家長留言申請加入</span>
+    <div class="split"></div>
+    <button class="export-function">匯出清單</button>
+  </div> -->
+  
+ <!-- Table section -->
+<mat-card class="table-section">
+    <table mat-table [dataSource]="dataSource" class="table table-bordered">
+      <ng-container matColumnDef="no">
+        <th mat-header-cell *matHeaderCellDef>No</th>
+        <td mat-cell *matCellDef="let element">{{element.no}}</td>
+    </ng-container>
+        <ng-container matColumnDef="title">
+            <th mat-header-cell *matHeaderCellDef>新聞標題</th>
+            <td mat-cell *matCellDef="let element">{{element.title}}</td>
+        </ng-container>
+
+        <ng-container matColumnDef="content">
+            <th mat-header-cell *matHeaderCellDef>新聞內容</th>
+            <td mat-cell *matCellDef="let element">{{element.content}}</td>
+        </ng-container>
+
+        <ng-container matColumnDef="stDt">
+            <th mat-header-cell *matHeaderCellDef>開始日期</th>
+            <td mat-cell *matCellDef="let element">{{element.stDt | date}}</td>
+        </ng-container>
+
+        <ng-container matColumnDef="edDt">
+            <th mat-header-cell *matHeaderCellDef>結束日期</th>
+            <td mat-cell *matCellDef="let element">{{element.edDt | date}}</td>
+        </ng-container>
+
+        <ng-container matColumnDef="classCode">
+            <th mat-header-cell *matHeaderCellDef>類別代碼</th>
+            <td mat-cell *matCellDef="let element">{{element.classCode}}</td>
+        </ng-container>
+
+        <ng-container matColumnDef="isShow">
+            <th mat-header-cell *matHeaderCellDef>是否顯示</th>
+            <td mat-cell *matCellDef="let element">{{element.isShow}}</td>
+        </ng-container>
+
+        <ng-container matColumnDef="actions">
+            <th mat-header-cell *matHeaderCellDef>功能操作</th>
+            <td mat-cell *matCellDef="let element">
+                <button class="blue-button">檢視</button>
+                <button class="orange-button" (click)="editNews(element)">修改</button>
+                <button class="red-button">刪除</button>
+            </td>
+        </ng-container>
+
+        <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+        <tr mat-row *matRowDef="let row; columns: displayedColumns;"></tr>
+    </table>
+</mat-card>

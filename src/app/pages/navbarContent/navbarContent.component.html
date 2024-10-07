@@ -1,0 +1,97 @@
+<!-- src/app/pages/navbar/navbar.component.html -->
+<mat-card>
+    <mat-card-header>
+        導覽列管理 / 導覽列基本資料
+    </mat-card-header>
+    <div class="formcontent-container">
+        <div class="formcotent-title">
+            導覽列基本資料內容
+        </div>
+        <div class="formcontent-form">
+            <form [formGroup]="navbarContentForm">
+
+                <!-- 導覽列基本資料 -->
+                <div class="form_item">
+                    <div class="item-name">版本:</div>
+                    <input type="number" id="version" formControlName="version" class="form-control" placeholder="輸入版本">
+                </div>
+
+                <div class="form_item">
+                    <div class="item-name">建檔人員:</div>
+                    <input type="text" id="createdBy" formControlName="createdBy" class="form-control" placeholder="輸入建檔人員">
+                </div>
+
+                <div class="form_item">
+                    <div class="item-name">建檔時間:</div>
+                    <input type="datetime-local" id="dateCreated" formControlName="dateCreated" class="form-control">
+                </div>
+
+                <div class="form_item">
+                    <div class="item-name">最後異動人員:</div>
+                    <input type="text" id="lastUpdatedBy" formControlName="lastUpdatedBy" class="form-control" placeholder="輸入最後異動人員">
+                </div>
+
+                <div class="form_item">
+                    <div class="item-name">最後異動時間:</div>
+                    <input type="datetime-local" id="lastUpdated" formControlName="lastUpdated" class="form-control">
+                </div>
+
+                <div class="form_item">
+                    <div class="item-name">導覽列名稱:</div>
+                    <input type="text" id="name" formControlName="name" class="form-control" placeholder="輸入導覽列名稱">
+                </div>
+
+                <div class="form_item">
+                    <div class="item-name">類型:</div>
+                    <input type="text" id="type" formControlName="type" class="form-control" placeholder="輸入類型">
+                </div>
+
+                <div class="form_item">
+                    <div class="item-name">導覽列順序:</div>
+                    <input type="number" id="seq" formControlName="seq" class="form-control" placeholder="輸入導覽列順序">
+                </div>
+
+                <div class="form_item">
+                    <div class="item-name">上層ID:</div>
+                    <input type="number" id="parentId" formControlName="parentId" class="form-control" placeholder="輸入上層ID">
+                </div>
+
+                <div class="form_item">
+                    <div class="item-name">是否顯示:</div>
+                    <div class="radio-group">
+                        <label>
+                          <input type="radio" formControlName="isShow" value="Y"> 是
+                        </label>
+                        <label>
+                          <input type="radio" formControlName="isShow" value="N"> 否
+                        </label>
+                    </div>
+                </div>
+                <div class="form_item">
+                    <div class="item-name">導覽列ID:</div>
+                    <input type="number" id="navbarId" formControlName="navbarId" class="form-control" placeholder="輸入導覽列ID">
+                </div>
+
+                <div class="form_item">
+                    <div class="item-name">URL:</div>
+                    <input type="text" id="url" formControlName="url" class="form-control" placeholder="輸入URL">
+                </div>
+
+                <div class="form_item">
+                    <div class="item-name">內容:</div>
+                    <textarea id="content" formControlName="content" class="form-control" placeholder="輸入內容"></textarea>
+                </div>
+
+                <div class="form_item">
+                    <div class="item-name">連結Table:</div>
+                    <input type="text" id="relatedTable" formControlName="relatedTable" class="form-control" placeholder="輸入連結Table">
+                </div>
+
+                <!-- 儲存按鈕 -->
+                <div class="form-group text-center">
+                    <button status="success" size="medium" type="submit" (ngSubmit)="onSubmit()" class="save-button">儲存</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</mat-card>

@@ -1,0 +1,52 @@
+<!-- src/app/pages/navbar/navbar.component.html -->
+<mat-card>
+    <mat-card-header>
+        程式功能
+    </mat-card-header>
+    <div class="formcontent-container">
+        <div class="formcotent-title">
+            程式基本資料內容
+        </div>
+        <div class="formcontent-form">
+            <form [formGroup]="programContentForm">
+
+                <div class="form_item">
+                    <div class="item-name">名稱:</div>
+                    <input type="text" id="name" formControlName="name" class="form-control" placeholder="輸入名稱">
+                </div>
+
+                <div class="form_item">
+                    <div class="item-name">順序:</div>
+                    <input type="number" id="seq" formControlName="seq" class="form-control" placeholder="輸入順序">
+                </div>
+
+                <div class="form_item">
+                    <div class="item-name">父階層:</div>
+                    <input type="text" id="parentId" formControlName="parentId" class="form-control" placeholder="輸入父階層">
+                </div>
+
+                <div class="form_item">
+                    <div class="item-name">是否顯示:</div>
+                    <div class="radio-group">
+                        <label>
+                          <input type="radio" formControlName="isShow" value="Y"> 是
+                        </label>
+                        <label>
+                          <input type="radio" formControlName="isShow" value="N"> 否
+                        </label>
+                    </div>
+                </div>
+
+                <div class="form_item">
+                    <div class="item-name">連結HREF:</div>
+                    <input type="text" id="url" formControlName="url" class="form-control" placeholder="輸入連結HREF">
+                </div>
+
+                <!-- 儲存按鈕 -->
+                <div class="form-group text-center">
+                    <button status="success" size="medium" type="submit" (ngSubmit)="onSubmit()" class="save-button">儲存</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</mat-card>

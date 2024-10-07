@@ -1,0 +1,34 @@
+<!-- src/app/pages/navbar/navbar.component.html -->
+<mat-card>
+    <mat-card-header>
+       角色管理
+    </mat-card-header>
+    <div class="formcontent-container">
+        <div class="formcotent-title">
+            角色基本資料內容
+        </div>
+        <div class="formcontent-form">
+            <form [formGroup]="roleContentForm">
+
+                <div class="form_item">
+                    <div class="item-name">角色名稱:</div>
+                    <input type="text" id="name" formControlName="name" class="form-control" placeholder="輸入導覽列名稱">
+                </div>
+
+                <div class="form_item">
+                    <div class="item-name">角色代碼:</div>
+                    <input type="text" id="type" formControlName="type" class="form-control" placeholder="輸入類型">
+                </div>
+
+                <div class="form_item">
+                    <div class="item-name">父階層:</div>
+                    <input type="text" id="parentId" formControlName="parentId" class="form-control" placeholder="輸入父階層">
+                </div>
+                <!-- 儲存按鈕 -->
+                <div class="form-group text-center">
+                    <button status="success" size="medium" type="submit" (ngSubmit)="onSubmit()" class="save-button">儲存</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</mat-card>

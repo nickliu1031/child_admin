@@ -1,0 +1,80 @@
+<!-- Title and header -->
+<mat-card-header>
+    <mat-card-title>角色功能</mat-card-title>
+  </mat-card-header>
+  
+  <div class="user-search-container">
+    <div class="search-title">
+      查詢條件
+    </div>
+    <div class="search-form">
+      <form>
+        <div class="form_item">
+          <div class="item-name">角色名稱:</div>
+          <input placeholder="輸入查詢關鍵字">
+        </div>
+  
+        <div class="form_item">
+          <div class="item-name">角色代碼:</div>
+          <input placeholder="輸入查詢關鍵字">
+        </div>
+  
+        <div class="form_item">
+          <div class="item-name">父階層:</div>
+          <input placeholder="輸入查詢關鍵字">
+        </div>
+
+      </form>
+    </div>
+    <div class="button-container">
+      <button mat-raised-button color="primary" (click)="onSearch()">查詢</button>
+    </div>
+  </div>
+  <div class="table-header">
+    <span>角色功能</span>
+    <div class="split"></div>
+      <button class="export-function" (click)="addRole()">新增</button>
+  </div>
+  <!-- <div class="table-header">
+    <span>家長留言申請加入</span>
+    <div class="split"></div>
+    <button class="export-function">匯出清單</button>
+  </div> -->
+  
+  <!-- Table section -->
+<mat-card class="table-section">
+  <table mat-table [dataSource]="dataSource" class="table table-bordered">
+
+      <ng-container matColumnDef="no">
+          <th mat-header-cell *matHeaderCellDef>No</th>
+          <td mat-cell *matCellDef="let element">{{element.no}}</td>
+      </ng-container>
+
+      <ng-container matColumnDef="name">
+          <th mat-header-cell *matHeaderCellDef>角色名稱</th>
+          <td mat-cell *matCellDef="let element">{{element.name}}</td>
+      </ng-container>
+
+      <ng-container matColumnDef="code">
+          <th mat-header-cell *matHeaderCellDef>角色代碼</th>
+          <td mat-cell *matCellDef="let element">{{element.code}}</td>
+      </ng-container>
+
+      <ng-container matColumnDef="parentId">
+          <th mat-header-cell *matHeaderCellDef>父階層</th>
+          <td mat-cell *matCellDef="let element">{{element.parentId}}</td>
+      </ng-container>
+
+      <ng-container matColumnDef="actions">
+          <th mat-header-cell *matHeaderCellDef>功能操作</th>
+          <td mat-cell *matCellDef="let element">
+              <button class="blue-button">檢視</button>
+              <button class="orange-button" (click)="editRole(element)">修改</button>
+              <button class="red-button">停用</button>
+          </td>
+      </ng-container>
+
+      <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+      <tr mat-row *matRowDef="let row; columns: displayedColumns;"></tr>
+  </table>
+</mat-card>

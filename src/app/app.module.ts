@@ -38,6 +38,17 @@ import { KidCaseBaseComponent } from './pages/kidCaseBase/kidCaseBase.component'
 import { KidCaseBaseContentComponent } from './pages/kidCaseBaseContent/kidCaseBaseContent.component';
 import { ParentsApplyComponent } from './pages/parents-apply/parents-apply.component';
 import { ParentsApplycontentComponent } from './pages/parents-applycontent/parents-applycontent.component';
+import { RoleComponent } from './pages/role/role.component';
+import { NavbarComponent } from './pages/navbar/navbar.component';
+import { NavbarContentComponent } from './pages/navbarContent/navbarContent.component';
+import { NewsComponent } from './pages/news/news.component';
+import { NewsContentComponent } from './pages/newsContent/newsContent.component';
+import { PgroupComponent } from './pages/pgroup/pgroup.component';
+import { ProgramComponent } from './pages/program/program.component';
+import { CityContactComponent } from './pages/cityContact/cityContact.component';
+import { ProgramContentComponent } from './pages/programContent/programContent.component';
+import { PgroupContentComponent } from './pages/pgroupContent/pgroupContent.component';
+import { RoleContentComponent } from './pages/roleContent/roleContent.component';
 
 
 
@@ -58,8 +69,19 @@ import { ParentsApplycontentComponent } from './pages/parents-applycontent/paren
     UseraccountcontentComponent,
     KidCaseBaseComponent,
     KidCaseBaseContentComponent,
+    RoleComponent,
+    NavbarComponent,
+    NavbarContentComponent,
+    NewsComponent,
+    NewsContentComponent,
+    PgroupComponent,
+    ProgramComponent,
+    CityContactComponent,
+    ProgramContentComponent,
+    PgroupContentComponent,
+    RoleContentComponent,
     
-    
+
     
   ],
   imports: [
