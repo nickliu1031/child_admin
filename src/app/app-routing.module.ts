@@ -4,7 +4,9 @@ import { LoginComponent } from './pages/login/login.component';
 import { DashboardComponent } from './pages/dashboard/dashboard.component';
 import { UseracCountComponent } from './pages/useraccount/useraccount.component';
 import { ParentsApplyComponent } from './pages/parents-apply/parents-apply.component';
+import { ParentsApplyHBComponent } from './pages/parents-apply-HB/parents-apply-HB.component';
 import { ParentsApplycontentComponent } from './pages/parents-applycontent/parents-applycontent.component';
+import { ParentsApplycontentHBComponent } from './pages/parents-applycontent-HB/parents-applycontent-HB.component';
 import { UseraccountcontentComponent } from './pages/useraccountcontent/useraccountcontent.component';
 import { KidCaseBaseComponent } from './pages/kidCaseBase/kidCaseBase.component';
 import { KidCaseBaseContentComponent } from './pages/kidCaseBaseContent/kidCaseBaseContent.component';
@@ -30,7 +32,9 @@ const routes: Routes = [
   { path: 'adduseraccountcontent', component: UseraccountcontentComponent },
   { path: 'dashboard', component: DashboardComponent },
   { path: 'parentsapply', component: ParentsApplyComponent },
+  { path: 'parentsapplyHB', component: ParentsApplyHBComponent },
   { path: 'parentsapplycontent/:ContacCaseNO', component: ParentsApplycontentComponent },
+  { path: 'parentsapplycontentHB/:ContacCaseNO', component: ParentsApplycontentHBComponent },
   { path: 'kidCaseBase', component: KidCaseBaseComponent },
   { path: 'kidCaseBaseContent/:id', component: KidCaseBaseContentComponent },
   { path: 'addkidCaseBaseContent', component: KidCaseBaseContentComponent },

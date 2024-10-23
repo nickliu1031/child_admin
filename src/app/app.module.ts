@@ -49,6 +49,8 @@ import { CityContactComponent } from './pages/cityContact/cityContact.component'
 import { ProgramContentComponent } from './pages/programContent/programContent.component';
 import { PgroupContentComponent } from './pages/pgroupContent/pgroupContent.component';
 import { RoleContentComponent } from './pages/roleContent/roleContent.component';
+import { ParentsApplyHBComponent } from './pages/parents-apply-HB/parents-apply-HB.component';
+import { ParentsApplycontentHBComponent } from './pages/parents-applycontent-HB/parents-applycontent-HB.component';
 
 
 
@@ -80,7 +82,8 @@ import { RoleContentComponent } from './pages/roleContent/roleContent.component'
     ProgramContentComponent,
     PgroupContentComponent,
     RoleContentComponent,
-    
+    ParentsApplyHBComponent,
+    ParentsApplycontentHBComponent
 
     
   ],
