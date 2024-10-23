@@ -29,4 +29,44 @@ nb-card-header {
   nbInput {
     --input-basic-background-color : white; 
   }
+
+  /* 讓按鈕置中顯示 */
+.button-group {
+  display: flex;
+  justify-content: center; /* 讓按鈕在水平軸上置中 */
+  gap: 20px; /* 讓按鈕之間有間距 */
+  margin-top: 20px; /* 增加上方間距 */
+}
+
+
+
+.full-width {
+  width: 100%;
+}
+
+.save-button {
+  background-color: #4caf50;
+  color: white;
+  padding: 10px 20px;
+  border: none;
+  cursor: pointer;
+  font-size: 16px;
+  border-radius: 4px;
+}
+
+.cancel-button {
+  background-color: #f44336;
+  color: white;
+  padding: 10px 20px;
+  border: none;
+  cursor: pointer;
+  font-size: 16px;
+  border-radius: 4px;
+}
+
+.save-button:hover,
+.cancel-button:hover {
+  opacity: 0.8;
+}
+
   

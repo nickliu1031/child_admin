@@ -1,170 +1,134 @@
-<!-- 表單區塊 -->
 <mat-card>
-    <mat-card-header>
-      家長關係經營/家長留言申請加入
-    </mat-card-header>
+  <mat-card-header>
+      家長關係經營 / 家長留言申請加入
+  </mat-card-header>
+  <div class="formcontent-container">
+      <div class="formcotent-title">
+          家長留言申請加入內容
+      </div>
+      <div class="formcontent-form">
+          <form [formGroup]="parentApplyForm">
+              
+              <!-- 填表日期 和 案件編號 -->
+              <div class="form_item">
+                  <div class="item-name">填表日期:</div>
+                  <input type="date" id="formDate" formControlName="formDate" class="form-control">
+              </div>
+              
+              <div class="form_item">
+                  <div class="item-name">案件編號:</div>
+                  <input type="text" id="caseNumber" formControlName="caseNumber" class="form-control" placeholder="輸入案件編號">
+              </div>
+              
+              <!-- 家長姓名 和 連絡電話 -->
+              <div class="form_item">
+                  <div class="item-name">家長姓名:</div>
+                  <input type="text" id="parentName" formControlName="parentName" class="form-control" placeholder="輸入家長姓名">
+              </div>
 
-  
-      <form [formGroup]="applyForm" class="form-container">
-        <div class="table-header">
-          <span>家長留言申請加入內容</span>
-        </div>
-  
-        <div class="row mb-2">
-          <div class="col-md-3">
-            <label for="createdt">填表日期:</label>
-            <input nbInput fullWidth placeholder="年/月/日" type="text" formControlName="createdt" disabled>
-            <mat-datepicker #reportDate></mat-datepicker>
-          </div>
-          <div class="col-md-3">
-            <label for="contaccaseno">案件編號:</label>
-            <input nbInput fullWidth id="contaccaseno" placeholder="" formControlName="contaccaseno" disabled>
-          </div>
-        </div>
-        <div class="row mb-2">
-          <div class="col-md-3">
-            <label for="contactname">家長姓名:</label>
-            <input nbInput fullWidth id="contactname" placeholder="" formControlName="contactname" disabled>
-          </div>
-          <div class="col-md-3">
-            <label for="contacttel">家長聯絡電話:</label>
-            <input nbInput fullWidth id="contacttel" placeholder="" formControlName="contacttel" disabled>
-          </div>
-          <div class="col-md-3">
-            <label for="kidsbd">幼兒生日:</label>
-            <input nbInput fullWidth placeholder="年/月/日" type="text" formControlName="kidsbd" disabled>
-            <mat-datepicker #childBirthDate></mat-datepicker>
-          </div>
-        </div>
-  
-  
-        <!-- 處理狀態 -->
-        <div class="row mb-2">
-          <div class="col-md-3">
-            <label for="contactstatus">處理狀態:</label>
-            <select id="contactstatus" fullWidth placeholder="選擇狀態" formControlName="contactstatus">
-              <option value="1">待衛生局處理</option>
-              <option value="2">衛生局已聯繫處理中</option>
-              <option value="3">衛生局已轉分派通知院所</option>
-              <option value="4">已完成收案，結案</option>
-              <option value="5">未收案，結案</option>
-            </select>
-          </div>
-          <div class="col-md-3">
-            <label for="processunit">目前處理單位:</label>
-            <select id="processunit" fullWidth placeholder="選擇處理單位" formControlName="processunit">
-              <option value="1">縣市衛生局</option>
-              <option value="2">醫療院所</option>
-            </select>
-          </div>
-        </div>
-        <div class="row mb-2">
-          <div class="col-md-3">
-            <label for="livingcitycode">現居縣市:</label>
-            <!-- <input nbInput fullWidth id="livingcityname" placeholder="" formControlName="livingcityname" disabled> -->
-            <nb-select  id="livingcitycode" fullWidth placeholder="選擇縣市" formControlName="livingcitycode" disabled>
-              <option *ngFor="let area of cityAreaA" [value]="area.areaCode">
-                {{ area.areaName }}
-              </option>
-            </nb-select>
-  
-          </div>
-          <div class="col-md-3">
-            <label for="">區域</label>
-            <!-- <input nbInput fullWidth id="livingareaname" placeholder="" formControlName="livingareaname" disabled> -->
-            <nb-select id="livingareacode" fullWidth placeholder="選擇區域" formControlName="livingareacode" disabled>
-              <option *ngFor="let area of filteredCityAreaB" [value]="area.areaCode">
-                {{ area.areaName }}
-              </option>
-            </nb-select>
-          </div>
-          <div class="col-md-3">
-            <label for="kidshospscode">家長欲加入責任院所:</label>
-            <input nbInput fullWidth id="kidshospscode" placeholder="" formControlName="kidshospscode" disabled>
-  
-          </div>
-          <div class="col-md-3">
-            <label for="responsible-institution">：</label>
-  
-            <input nbInput fullWidth id="kidshospsname" placeholder="" formControlName="kidshospsname" disabled>
-          </div>
-        </div>
-        <div class="row mb-2">
-  
-  
-          <!-- 衛生局轉派專責院所 -->
-          <div class="col-md-3">
-            <label for="transferlivingcitycode">衛生局轉派專責院所:</label>
-            <select id="transferlivingcitycode" fullWidth placeholder="選擇專責院所" formControlName="transferlivingcitycode"
-              (selectedChange)="onAreaTypeAChange($event)">
-              <option [value]=""></option>
-              <option *ngFor="let area of cityAreaA" [value]="area.areaCode">{{ area.areaName }}</option>
-            </select>
-          </div>
-          <div class="col-md-3">
-            <label for="transferlivingareacode">:</label>
-            <select id="transferlivingareacode" fullWidth placeholder="選擇專責院所" formControlName="transferlivingareacode"
-              (selectedChange)="onAreaTypeBChange($event)">
-              <option [value]=""></option>
-              <option *ngFor="let area of filteredCityAreaB" [value]="area.areaCode">{{ area.areaName }}</option>
-            </select>
-          </div>
-          <div class="col-md-3">
-            <label for="transferhospscode">:</label>
-            <nb-select id="transferhospscode" fullWidth placeholder="選擇專責院所" formControlName="transferhospscode">
-              <nb-option *ngFor="let organ of HospitalOrgan" [value]="organ.OrganCode">{{ organ.OrganName
-                }}</nb-option>
-            </nb-select>
-          </div>
-        </div>
-  
-        <div class="row mb-2">
-          <!-- 通知專責院所Email -->
-          <div class="col-md-3">
-            <label for="transferhospsemail">通知專責院所Email:</label>
-            <input nbInput fullWidth id="transferhospsemail" placeholder="" formControlName="transferhospsemail">
-          </div>
-  
-          <!-- 通知轉派時間 -->
-          <div class="col-md-3">
-            <label for="transferhospsdt">通知轉派時間:</label>
-            <input nbInput fullWidth id="transferhospsdt" placeholder="" formControlName="transferhospsdt" disabled>
-          </div>
-        </div>
-  
-        <div class="row mb-2">
-          <!-- 結案原因 -->
-          <div class="col-md-3">
-            <label for="closereason">結案原因:</label>
-            <select id="closereason" fullWidth placeholder="請選擇" formControlName="closereason">
-              <option value="Y">完成</option>
-              <option value="C">取消</option>
-            </select>
-          </div>
-  
-          <!-- 已加入收案幼兒身分證字號 -->
-          <div class="col-md-3">
-            <label for="kidspid">已加入收案幼兒身分證字號:</label>
-            <input nbInput fullWidth id="kidspid" placeholder="輸入個案身分證字號" formControlName="kidspid">
-          </div>
-        </div>
-  
-        <div class="row mb-2">
-          <!-- 申請內容備註 -->
-          <div class="col-md-12">
-            <label for="contactnote">聯繫歷程備註:</label>
-            <textarea nbInput fullWidth rows="5" id="contactnote" placeholder="文字上限：4000字"
-              formControlName="contactnote"></textarea>
-          </div>
-        </div>
-  
-  
-        <div class="row mt-3">
-          <div class="col-md-12 text-center">
-            <button nbButton status="success" size="medium" type="submit" (ngSubmit)="onSubmit()">儲存</button>
-          </div>
-        </div>
-      </form>
-  
+              <div class="form_item">
+                  <div class="item-name">家長連絡電話:</div>
+                  <input type="text" id="contactPhone" formControlName="contactPhone" class="form-control" placeholder="輸入家長連絡電話">
+              </div>
+              
+              <!-- 幼兒相關資料 -->
+              
 
-  </mat-card>
+              <div class="form_item">
+                  <div class="item-name">幼兒姓名:</div>
+                  <input type="text" id="childName" formControlName="childName" class="form-control" placeholder="輸入幼兒姓名">
+              </div>
+
+              <div class="form_item">
+                  <div class="item-name">幼兒身分證字號:</div>
+                  <input type="text" id="childId" formControlName="childId" class="form-control" placeholder="幼兒身分證字號">
+                  <!-- <div>
+                      <input type="checkbox" formControlName="notRegistered" id="notRegistered">
+                      <label for="notRegistered">未完成戶籍登記</label>
+                  </div> -->
+              </div>
+
+              <div class="form_item">
+                  <div class="item-name">幼兒出生年月日:</div>
+                  <input type="date" id="childBirthDate" formControlName="childBirthDate" class="form-control">
+                  
+              </div>
+
+              <div class="form_item">
+                  <div class="item-name">是否為多胞胎:</div>
+                  <select id="multipleBirths" formControlName="multipleBirths" class="form-control">
+                      <option value="" disabled selected>否</option>
+                      <option value="N">否</option>
+                      <option value="Y">是</option>
+
+                  </select>
+                  <span>同胎次序：</span>
+                  <select id="birthOrder" formControlName="birthOrder" class="form-control">
+                      <option value="" disabled selected>1</option>
+                      <option value="first">1</option>
+                      <option value="second">2</option>
+                      <option value="third">3</option>
+                      <option value="third">4</option>
+                      <option value="third">5</option>
+                      <option value="third">6</option>
+                      <option value="third">7</option>
+                      <option value="third">8</option>
+                      <option value="third">9</option>
+                  </select>
+              </div>
+
+              <div class="form_item full-width">
+                  <div class="item-name">幼兒居住地址:</div>
+                  <select id="childCity" formControlName="childCity" class="form-control">
+                      <option value="新北市" disabled selected>新北市</option>
+                      <!-- 其他縣市 -->
+                  </select>
+                  <select id="childDistrict" formControlName="childDistrict" class="form-control">
+                      <option value="三重區" disabled selected>三重區</option>
+                      <!-- 其他區域 -->
+                  </select>
+                  <input type="text" id="childAddress" formControlName="childAddress" class="form-control long" placeholder="輸入詳細地址">
+              </div>
+
+              <div class="form_item full-width">
+                  <div class="item-name">幼兒戶籍地址:</div>
+                  <select id="childRegCity" formControlName="childRegCity" class="form-control">
+                      <option value="" disabled selected>新北市</option>
+                      <!-- 其他縣市 -->
+                  </select>
+                  <select id="childRegDistrict" formControlName="childRegDistrict" class="form-control">
+                      <option value="" disabled selected>三重區</option>
+                      <!-- 其他區域 -->
+                  </select>
+                  <input type="text" id="childRegAddress" formControlName="childRegAddress" class="form-control long" placeholder="輸入詳細地址">
+              </div>
+
+              
+              <!-- 備註 和 儲存按鈕 -->
+              <div class="form_item full-width">
+                  <div class="item-name">聯繫歷程備註:</div>
+                  <textarea id="remark" formControlName="remark" class="form-control" placeholder="文字上限：4000字" rows="4"></textarea>
+              </div>
+
+              <!-- <div class="form-group text-center">
+                  <button status="success" size="medium" type="submit" (ngSubmit)="onSubmit()" class="save-button">收案</button>
+              </div> -->
+
+              <div class="form-group button-group">
+                <button status="success" size="medium" type="button" (click)="onAcceptCase()" class="save-button">收案</button>
+                <button status="danger" size="medium" type="button" (click)="onRejectCase()" class="cancel-button">不收案</button>
+              </div>
+
+              <!-- 不收案原因輸入框 -->
+              <div *ngIf="showRejectionReason" class="form_item full-width">
+                <div class="item-name">不收案原因:</div>
+                <textarea id="rejectionReason" formControlName="rejectionReason" class="form-control" placeholder="請輸入不收案原因" rows="3"></textarea>
+                <button status="warning" size="medium" type="button" (click)="onSubmitRejectionReason()" class="save-button">提交原因</button>
+              </div>
+            
+            
+
+          </form>
+      </div>
+  </div>
+</mat-card>

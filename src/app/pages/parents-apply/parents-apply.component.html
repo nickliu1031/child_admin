@@ -82,6 +82,9 @@
       <table class="table table-bordered">
         <thead>
           <tr>
+            <th>
+              <input type="checkbox" (change)="toggleSelectAll($event)"> 全選
+            </th>
             <th>No</th>
             <th>案件編號</th>
             <th>家長聯絡姓名</th>
@@ -95,9 +98,15 @@
         </thead>
         <tbody *ngIf="data.length > 0; else noData">
           <tr *ngFor="let item of data; let i = index">
+            <td>
+              <input type="checkbox" [(ngModel)]="item.selected">
+            </td>
             <td>{{ i + 1 }}</td>
-            <!-- <td><a [routerLink]="['../parentsapplycontent']" class="link">{{ item.ContacCaseNO }}</a></td> -->
-            <td><a [routerLink]="['../parentsapplycontent']" [state]="{ item: item }" class="link">{{ item.ContacCaseNO }}</a></td>
+            <td>
+              <a [routerLink]="['/parentsapplycontent', item.ContacCaseNO]" class="link">
+                {{ item.ContacCaseNO }}
+              </a>
+            </td>
             <td>{{ item.ContactName }}</td>
             <td>{{ item.KidsBD | date: 'yyyy-MM-dd' }}</td>
             <td>{{ item.KidsHopsName }}</td>
@@ -109,7 +118,7 @@
         </tbody>
         <ng-template #noData>
           <tr>
-            <td colspan="9" class="text-center">無資料</td>
+            <td colspan="10" class="text-center">無資料</td>
           </tr>
         </ng-template>
       </table>
