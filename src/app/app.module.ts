@@ -13,6 +13,7 @@ import { MatNativeDateModule } from '@angular/material/core';
 import { MatSidenavModule } from '@angular/material/sidenav';
 import { MatListModule } from '@angular/material/list';
 import { MatCheckboxModule } from '@angular/material/checkbox';
+import { DatePipe } from '@angular/common';
 
 
 
@@ -112,7 +113,8 @@ import { ParentsApplycontentHBComponent } from './pages/parents-applycontent-HB/
 
   ],
   providers: [
-    provideClientHydration()
+    provideClientHydration(),
+    DatePipe,
   ],
   bootstrap: [AppComponent]
 })

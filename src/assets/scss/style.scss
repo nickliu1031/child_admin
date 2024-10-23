@@ -346,7 +346,7 @@ aside {
   
 		  .item-name {
 			white-space: nowrap;
-			width: 100px;
+			width: 120px;
 			margin-right: 6px;
   
 			font-family: '微軟正黑體';
@@ -446,6 +446,21 @@ aside {
 
 .save-button:hover {
     background-color: #43a866; /* 滑鼠懸停時的顏色 */
+}
+
+.cancel-button {
+    background-color: #336CB0; /* 按鈕的背景顏色，對應圖片中的綠色 */
+    color: white; /* 按鈕文字顏色 */
+    border: none; /* 移除按鈕的預設邊框 */
+    padding: 10px 20px; /* 調整內部的填充 */
+    border-radius: 5px; /* 圓角樣式 */
+    font-family: '微軟正黑體', 'Microsoft JhengHei', sans-serif; /* 字體設置 */
+    font-size: 16px; /* 字體大小 */
+    cursor: pointer; /* 滑鼠移上去的樣式 */
+}
+
+.cancel-button:hover {
+    background-color: #336CB0; /* 滑鼠懸停時的顏色 */
 }
 
 
