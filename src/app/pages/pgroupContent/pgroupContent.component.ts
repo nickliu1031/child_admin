@@ -32,7 +32,7 @@ const PGROUP_CONTENT_DATA: PgroupContent[] = [
   
 })
 export class PgroupContentComponent implements OnInit, AfterViewInit {
-  pgroupContentForm: FormGroup;
+  pgroupContentForm: FormGroup ;
   accountId: string | null = null;
   
   cityAreaA: CityArea[] = []; // 儲存 AreaType='A' 的資料
