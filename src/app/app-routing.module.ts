@@ -34,7 +34,7 @@ const routes: Routes = [
   { path: 'parentsapply', component: ParentsApplyComponent },
   { path: 'parentsapplyHB', component: ParentsApplyHBComponent },
   { path: 'parentsapplycontent/:ContacCaseNO', component: ParentsApplycontentComponent },
-  { path: 'parentsapplycontentHB/:ContacCaseNO', component: ParentsApplycontentHBComponent },
+  { path: 'parentsApplyContentHB/:ContacCaseNO', component: ParentsApplycontentHBComponent },
   { path: 'kidCaseBase', component: KidCaseBaseComponent },
   { path: 'kidCaseBaseContent/:id', component: KidCaseBaseContentComponent },
   { path: 'addkidCaseBaseContent', component: KidCaseBaseContentComponent },

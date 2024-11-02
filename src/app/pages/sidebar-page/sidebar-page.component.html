@@ -15,7 +15,7 @@
   
 
   <!-- 待DB TABLE更新 -->
-  <div class="menu-container">
+  <!-- <div class="menu-container">
     <div class="menu-item" (click)="toggleAccountMenu1()">
       <mat-icon class="icon_style">account_circle</mat-icon>
       <span>帳號管理</span>
@@ -45,7 +45,7 @@
         <li><span class="dot"></span><a [routerLink]="['/kidCaseBase']">全國幼兒清冊管理</a></li>
       </ul>
     </div>
-  </div>
+  </div> -->
   <div class="menu-container">
     <div class="menu-item" (click)="toggleAccountMenu3()">
       <mat-icon class="icon_style">account_circle</mat-icon>
@@ -57,12 +57,13 @@
   
     <div class="sub-menu" *ngIf="isAccountMenuOpen3">
       <ul>
-        <li><span class="dot"></span><a [routerLink]="['/parentsapplyHB']">家長媒合工具申請管理</a></li>
-        <li><span class="dot"></span><a [routerLink]="['/kidCaseBase']">幼兒個案管理</a></li>
+        <li><span class="dot"></span><a [routerLink]="['/parentsapplyHB']">家長媒合工具申請管理(衛生局)</a></li>
+        <li><span class="dot"></span><a [routerLink]="['/parentsapply']">家長媒合工具申請管理(醫療院所)</a></li>
+        <!-- <li><span class="dot"></span><a [routerLink]="['/kidCaseBase']">幼兒個案管理</a></li> -->
       </ul>
     </div>
   </div>
-  <div class="menu-container">
+  <!-- <div class="menu-container">
     <div class="menu-item" (click)="toggleAccountMenu4()">
       <mat-icon class="icon_style">account_circle</mat-icon>
       <span>承辦縣市管理</span>
@@ -106,8 +107,8 @@
         <li><span class="dot"></span><a [routerLink]="['/parentsapply']">統計報表匯出</a></li>
       </ul>
     </div>
-  </div>
-  <div class="menu-container">
+  </div> -->
+  <!-- <div class="menu-container">
     <div class="menu-item" (click)="toggleAccountMenu7()">
       <mat-icon class="icon_style">account_circle</mat-icon>
       <span>系統設定</span>
@@ -115,12 +116,6 @@
       <mat-icon class="icon_style"*ngIf="isAccountMenuOpen7">expand_less</mat-icon>
     </div>
   
-  
-    <!-- <div class="sub-menu" *ngIf="isAccountMenuOpen7">
-      <ul>
-        <li><span class="dot"></span><a [routerLink]="['/parentsapply']">系統設定</a></li>
-      </ul>
-    </div> -->
     <div class="sub-menu" *ngIf="isAccountMenuOpen7">
       <ul>
         <li><span class="dot"></span><a [routerLink]="['/pgroup']">程式群組功能</a></li>
@@ -136,13 +131,9 @@
         <li><span class="dot"></span><a [routerLink]="['/role']">角色功能</a></li>
       </ul>
     </div>
-    <!-- <div class="sub-menu" *ngIf="isAccountMenuOpen7">
-      <ul>
-        <li><span class="dot"></span><a [routerLink]="['/parentsapply']">單位主檔</a></li>
-      </ul>
-    </div> -->
-  </div>
-  <div class="menu-container">
+
+  </div> -->
+  <!-- <div class="menu-container">
     <div class="menu-item" (click)="toggleAccountMenu8()">
       <mat-icon class="icon_style">account_circle</mat-icon>
       <span>前台網頁設定</span>
@@ -181,8 +172,8 @@
         <li><span class="dot"></span><a [routerLink]="['/parentsapply']">友善連結</a></li>
       </ul>
     </div>
-  </div>
-  <div class="menu-container">
+  </div> -->
+  <!-- <div class="menu-container">
     <div class="menu-item" (click)="toggleAccountMenu9()">
       <mat-icon class="icon_style">account_circle</mat-icon>
       <span>教育訓練系統</span>
@@ -196,7 +187,7 @@
         <li><span class="dot"></span><a [routerLink]="['/parentsapply']">教育訓練系統</a></li>
       </ul>
     </div>
-  </div>
+  </div> -->
 
 
 

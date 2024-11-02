@@ -7,6 +7,7 @@ import { HttpClient } from '@angular/common/http';
 import { ParentApplyService } from '../../providers/services/parent-apply.service';
 import { DatePipe } from '@angular/common';
 import { Router } from '@angular/router';
+import Swal from 'sweetalert2';
 
 @Component({
   selector: 'app-parents-applycontent-HB',
@@ -300,6 +301,10 @@ export class ParentsApplycontentHBComponent implements OnInit, AfterViewInit {
   }
 
 
-
+  onAcceptCase() {
+    // 可以在這裡處理收案的邏輯，例如 API 調用等
+    Swal.fire('成功', '案件已收案', 'success');
+    console.log('案件已收案');
+  }
 
 }

@@ -4,7 +4,7 @@ import { ParentApplyService } from '../../providers/services/parent-apply.servic
 import { CityArea } from '../../../models/city-area.model';
 import { MatTableDataSource } from '@angular/material/table';
 import { MatPaginator } from '@angular/material/paginator';
-
+import { Router } from '@angular/router';
 
 interface TreeNode<T> {
   data: T;
@@ -42,7 +42,7 @@ export class ParentsApplyHBComponent implements OnInit {
   endDate: string = '';
   caseno: string = '';
 
-  constructor(private commonApiService: CommonApiService,private parentApplyService: ParentApplyService) {}
+  constructor(private commonApiService: CommonApiService,private parentApplyService: ParentApplyService,private router: Router) {}
 
   ngOnInit(): void {
     // 呼叫 getCityAreaA 獲取家長居住城市清單
@@ -104,5 +104,10 @@ export class ParentsApplyHBComponent implements OnInit {
   //     status: '衛生局已轉分派通知院所',
   //   },
   // ];
+    }
+
+    editParentsApply(parentsApply: any) {
+      console.log(parentsApply);
+      this.router.navigate(['/parentsApplyContentHB', parentsApply.Sno]);
     }
 }
