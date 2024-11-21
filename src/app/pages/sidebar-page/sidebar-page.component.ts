@@ -1,6 +1,7 @@
 import { Component, OnInit } from '@angular/core';
 import { SidebarService } from './sidebar-page.service';
 import { AuthService } from '../auth/auth.service';
+import { Router } from '@angular/router';
 
 // 介面定義
 interface GroupedPrograms {
@@ -27,13 +28,23 @@ export class SidebarPageComponent implements OnInit  {
   programs: Program[] = [];
   
   isMenuOpen: { [key: string]: boolean } = {};
-  isSidebarVisible = false;
+  //isSidebarVisible = false;
+  isSidebarVisible = true;
 
-  constructor(private sidebarService: SidebarService, private authService: AuthService) {}
+  constructor(private sidebarService: SidebarService, private authService: AuthService, private router: Router) {}
 
   ngOnInit(): void {
+    // this.sidebarService.sidebarVisible$.subscribe(visible => {
+    //   this.isSidebarVisible = true;
+    // });
+
     this.sidebarService.sidebarVisible$.subscribe(visible => {
-      this.isSidebarVisible = true;
+      // Set sidebar visibility only if the current URL is not '/login'
+      if (this.router.url == '/') {
+        this.isSidebarVisible = false;
+      } else {
+        this.isSidebarVisible = true;
+      }
     });
 
     this.authService.getPrograms().subscribe(data => {

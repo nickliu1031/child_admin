@@ -44,9 +44,9 @@ export class ParentsApplyComponent implements OnInit {
       ContactName: '王平敏',
       KidsBD: new Date('2022-05-15'), // 小孩的生日
       KidsHopsName: 'OO診所', // 小孩的醫院名稱
-      CreateDT: new Date('2023-10-10'), // 建立日期
+      CreateDT: '員額已滿', // 建立日期
       TransferHospsName: '台北醫院', // 轉院的醫院名稱
-      TransferHospsDT: new Date('2023-10-12'), // 轉院日期
+      TransferHospsDT: '員額已滿', // 轉院日期
       ContactStatusDesc: '已完成', // 狀態描述
       selected: false
     },
@@ -55,9 +55,9 @@ export class ParentsApplyComponent implements OnInit {
       ContactName: '李小華',
       KidsBD: new Date('2021-02-20'),
       KidsHopsName: 'OO診所',
-      CreateDT: new Date('2023-09-25'),
+      CreateDT: '',
       TransferHospsName: '新光醫院',
-      TransferHospsDT: new Date('2023-09-28'),
+      TransferHospsDT: '',
       ContactStatusDesc: '待處理',
       selected: false
     },
@@ -66,9 +66,9 @@ export class ParentsApplyComponent implements OnInit {
       ContactName: '張美麗',
       KidsBD: new Date('2019-11-05'),
       KidsHopsName: 'OO診所',
-      CreateDT: new Date('2023-10-05'),
+      CreateDT: '',
       TransferHospsName: '榮總醫院',
-      TransferHospsDT: new Date('2023-10-08'),
+      TransferHospsDT: '',
       ContactStatusDesc: '轉診中',
       selected: false
     }

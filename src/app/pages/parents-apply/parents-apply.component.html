@@ -1,6 +1,6 @@
 <mat-card>
   <mat-card-header>
-    家長媒合工具申請案件編輯
+    醫療院所-家長媒合工具申請案件查詢
   </mat-card-header>
 
   <div class="user-search-container">
@@ -15,16 +15,19 @@
           <select [(ngModel)]="selectedCity" name="city">
             <option *ngFor="let area of cityAreaA" [value]="area.areaCode">{{ area.areaName }}</option>
           </select>
+          <select [(ngModel)]="selectedCity" name="city">
+            <option *ngFor="let area of cityAreaA" [value]="area.areaCode">{{ area.areaName }}</option>
+          </select>
         </div>
 
         <div class="form_item">
-          <div class="item-name">母親姓名</div>
-          <input placeholder="輸入母親姓名" name="motherName">
+          <div class="item-name">家長身分證字號</div>
+          <input placeholder="輸入家長身分證字號" name="motherName">
         </div>
   
         <!-- 使用者姓名 -->
         <div class="form_item">
-          <div class="item-name">申請日期:</div>
+          <div class="item-name">幼兒出生日期:</div>
             <input matInput [matDatepicker]="startDatepicker" placeholder="年/月/日" [(ngModel)]="startDate" name="startDate">
             <mat-datepicker-toggle matSuffix [for]="startDatepicker"></mat-datepicker-toggle>
             <mat-datepicker #startDatepicker></mat-datepicker>
@@ -51,6 +54,31 @@
           <div class="item-name">案件編號:</div>
           <input placeholder="輸入案件編號" name="caseno">
         </div>
+
+        <!-- 預約狀態 -->
+        <div class="form_item">
+          <div class="item-name">預約狀態</div>
+            <select [(ngModel)]="selectedStatus" name="status">
+              <option value="0">全部</option>
+              <option value="1">待收案</option>
+              <option value="2">收案</option>
+              <option value="3">拒絕收案</option>
+              <option value="4">協助收案</option>
+            </select>
+        </div>
+
+        <!-- 預約狀態 -->
+        <div class="form_item">
+          <div class="item-name">胎次</div>
+            <select [(ngModel)]="selectedStatus" name="status">
+              <option value="0">單胞胎</option>
+              <option value="1">待收案</option>
+              <option value="2">收案</option>
+              <option value="3">拒絕收案</option>
+              <option value="4">協助收案</option>
+            </select>
+            <input placeholder="0" name="motherName">
+        </div>
   
         
   
@@ -58,13 +86,14 @@
     </div>
     <div class="button-container">
       <button mat-raised-button color="primary" (click)="onSearch()">查詢</button>
+      <button mat-raised-button color="primary" (click)="onSearch()" style="margin-left:5px;">關閉分頁</button>
     </div>
   </div>
 
   <div class="table-header">
-    <span>家長留言申請加入</span>
+    <span>查詢結果</span>
     <div class="split"></div>
-    <button class="export-function">匯出清單</button>
+    <button class="export-function">批次匯出幼兒個案資料</button>
   </div>
 
   <div>
@@ -80,13 +109,14 @@
             </th>
             <th>No</th>
             <th>案件編號</th>
-            <th>家長聯絡姓名</th>
-            <th>幼兒出生日期</th>
-            <th>家長選擇加入幼專院所名稱</th>
-            <th>填表日期</th>
-            <th>衛生局轉派通知幼專院所名稱</th>
-            <th>結案日期</th>
-            <th>處理狀態</th>
+            <th>聯絡人姓名</th>
+            <th>幼兒出生日期/預產日期</th>
+            <th>媒合醫療院所</th>
+            <th>預約狀態</th>
+            <th>未能同意收案原因</th>
+            <th>收案狀態</th>
+            
+            
           </tr>
         </thead>
         <tbody *ngIf="data.length > 0; else noData">
@@ -103,10 +133,11 @@
             <td>{{ item.ContactName }}</td>
             <td>{{ item.KidsBD | date: 'yyyy-MM-dd' }}</td>
             <td>{{ item.KidsHopsName }}</td>
+            <td>{{ item.ContactStatusDesc }}</td>
             <td>{{ item.CreateDT | date: 'yyyy-MM-dd' }}</td>
             <td>{{ item.TransferHospsName }}</td>
-            <td>{{ item.TransferHospsDT | date: 'yyyy-MM-dd' }}</td>
-            <td>{{ item.ContactStatusDesc }}</td>
+            
+            
           </tr>
         </tbody>
         <ng-template #noData>

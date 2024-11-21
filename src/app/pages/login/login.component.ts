@@ -45,7 +45,7 @@ export class LoginComponent implements OnInit {
   // }
   onLogin() {
 
-    this.router.navigate(['/dashboard']);
+    this.router.navigate(['/parentsapply']);
   }
 
   // 加載驗證碼圖片
