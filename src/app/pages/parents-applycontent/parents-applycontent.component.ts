@@ -445,7 +445,7 @@ export class ParentsApplycontentComponent implements OnInit {
 
       // 
       this.http.post<{ ContacCaseNO: string }>(
-        'http://localhost:3000/applyjoincontact/update',
+        'http://192.168.60.4:3000/applyjoincontact/update',
         data
       ).subscribe(
         (response) => {

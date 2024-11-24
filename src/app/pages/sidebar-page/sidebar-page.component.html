@@ -1,7 +1,7 @@
 <div [ngClass]="getSidebarClass()">
 
   <mat-sidenav-container>
-    <mat-sidenav #sidenav mode="side" opened>
+    <mat-sidenav #sidenav mode="sidenavMode">
       <mat-nav-list>
         <mat-list-item *ngFor="let group of programs">
           <div matLine>{{ group.GroupName }}</div>

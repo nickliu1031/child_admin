@@ -1,7 +1,9 @@
 import { Component, OnInit } from '@angular/core';
+import { FormBuilder, Validators } from '@angular/forms';
 import { CommonApiService } from '../../providers/services/common-api.service';
-import { ParentApplyService } from '../../providers/services/parent-apply.service'; 
+import { ParentApplyService } from '../../providers/services/parent-apply.service';
 import { CityArea } from '../../../models/city-area.model';
+import { TaiwanIDValidators } from '../../providers/validators/taiwan-id.validator';
 //import * as XLSX from 'xlsx';
 
 interface TreeNode<T> {
@@ -33,50 +35,137 @@ interface CaseItem {
   selector: 'app-parents-apply',
   templateUrl: './parents-apply.component.html',
   styleUrls: ['./parents-apply.component.scss'],
-  
+
 })
 export class ParentsApplyComponent implements OnInit {
   cityAreaA: CityArea[] = [];
+  cityAreaB: CityArea[] = [];
   //data = []; 
   data = [
     {
       ContacCaseNO: '241010P2303003',
+      CreateDT: new Date('2022-05-15'),
       ContactName: '王平敏',
+      MomIdno: 'F123456789', //母親身分證字號
       KidsBD: new Date('2022-05-15'), // 小孩的生日
       KidsHopsName: 'OO診所', // 小孩的醫院名稱
-      CreateDT: '員額已滿', // 建立日期
       TransferHospsName: '台北醫院', // 轉院的醫院名稱
-      TransferHospsDT: '員額已滿', // 轉院日期
-      ContactStatusDesc: '已完成', // 狀態描述
+      TransferHospsCode: '1234655', // 轉院的醫院代碼
+      TransferHospsDT: new Date('2022-05-15'), // 轉院日期
+      ContactStatus: '01', // 預約狀態
+      ContactStatusDesc: '未能同意收案', 
+      STATUS_OTHER: '員額已滿',
+      STATUS: '01', // 收案狀態
+      STATUS_DESC: '已收案',
       selected: false
     },
     {
-      ContacCaseNO: '241010P2303004',
-      ContactName: '李小華',
-      KidsBD: new Date('2021-02-20'),
-      KidsHopsName: 'OO診所',
-      CreateDT: '',
-      TransferHospsName: '新光醫院',
-      TransferHospsDT: '',
-      ContactStatusDesc: '待處理',
+      ContacCaseNO: '241010P2303003',
+      CreateDT: new Date('2022-05-15'),
+      ContactName: '王平敏',
+      MomIdno: 'F123456789',
+      KidsBD: new Date('2022-05-15'), // 小孩的生日
+      KidsHopsName: 'OO診所', // 小孩的醫院名稱
+      TransferHospsName: '台北醫院', // 轉院的醫院名稱
+      TransferHospsCode: '1234655', // 轉院的醫院代碼
+      TransferHospsDT: new Date('2022-05-15'), // 轉院日期
+      ContactStatus: '01',
+      ContactStatusDesc: '未能同意收案',
+      STATUS_OTHER: '員額已滿',
+      STATUS: '01',
+      STATUS_DESC: '已收案',
       selected: false
     },
     {
-      ContacCaseNO: '241010P2303005',
-      ContactName: '張美麗',
-      KidsBD: new Date('2019-11-05'),
-      KidsHopsName: 'OO診所',
-      CreateDT: '',
-      TransferHospsName: '榮總醫院',
-      TransferHospsDT: '',
-      ContactStatusDesc: '轉診中',
+      ContacCaseNO: '241010P2303003',
+      CreateDT: new Date('2022-05-15'),
+      ContactName: '王平敏',
+      MomIdno: 'F123456789',
+      KidsBD: new Date('2022-05-15'), // 小孩的生日
+      KidsHopsName: 'OO診所', // 小孩的醫院名稱
+      TransferHospsName: '台北醫院', // 轉院的醫院名稱
+      TransferHospsCode: '1234655', // 轉院的醫院代碼
+      TransferHospsDT: new Date('2022-05-15'), // 轉院日期
+      ContactStatus: '01',
+      ContactStatusDesc: '未能同意收案',
+      STATUS_OTHER: '員額已滿',
+      STATUS: '02',
+      STATUS_DESC: '未能同意收案',
       selected: false
+    }
+  ];
+
+  match_hosp_code_list = [
+    { "OrganSno": 1, "OrganCode": "3539051390", "OrganCode2": "3539051390", "OrganName": "土庫台全診所", "OrganShortName": "土庫台全診所", "OrganLevel": "", "OrganRole": "", "OrganTel": "05-6629666", "OrganCityCode": "39", "OrganAreaCode": "3905", "ZipCode": "633", "OrganAddress": "中正路110號", "ContactName": "林妍芳", "ContactJobTitle": "行政人員", "OrganContactTel": "", "OrganContactEmail": "", "OrganContactOther": "", "OrganStatus": null, "ContactDoctorMail": "", "ParentID": "", "IsMedicalInstitutionTel": "", "IsMedicalInstitutionMail": "", "ContactDoctorName": "", "IsOther": "", "IsDoctorMail": "", "PreProcess": " ", "PreCancel": " ", "OwnerPID": "", "OwnerPName": "陳關中", "OwnerPJobTitle": "醫師", "OwnerPMail": "", "OwnerCertificateCode": null, "OwnerCertificateID": null, "OwnerCertificateNo": null, "OpenApprID": null, "OpenApprNo": null, "OpenApprDT": null, "OpenLicID": null, "OpenLicNo": null, "OpenLicDT": null, "MulaseFlag": null, "QualStartDate": null, "QualEndDate": null, "CreateDT": null, "ModifyDT": null, "ModifyUser": null },
+    { "OrganSno": 1, "OrganCode": "3539051390", "OrganCode2": "3539051390", "OrganName": "土庫台全診所", "OrganShortName": "土庫台全診所", "OrganLevel": "", "OrganRole": "", "OrganTel": "05-6629666", "OrganCityCode": "39", "OrganAreaCode": "3905", "ZipCode": "633", "OrganAddress": "中正路110號", "ContactName": "林妍芳", "ContactJobTitle": "行政人員", "OrganContactTel": "", "OrganContactEmail": "", "OrganContactOther": "", "OrganStatus": null, "ContactDoctorMail": "", "ParentID": "", "IsMedicalInstitutionTel": "", "IsMedicalInstitutionMail": "", "ContactDoctorName": "", "IsOther": "", "IsDoctorMail": "", "PreProcess": " ", "PreCancel": " ", "OwnerPID": "", "OwnerPName": "陳關中", "OwnerPJobTitle": "醫師", "OwnerPMail": "", "OwnerCertificateCode": null, "OwnerCertificateID": null, "OwnerCertificateNo": null, "OpenApprID": null, "OpenApprNo": null, "OpenApprDT": null, "OpenLicID": null, "OpenLicNo": null, "OpenLicDT": null, "MulaseFlag": null, "QualStartDate": null, "QualEndDate": null, "CreateDT": null, "ModifyDT": null, "ModifyUser": null },
+    { "OrganSno": 1, "OrganCode": "3539051390", "OrganCode2": "3539051390", "OrganName": "土庫台全診所", "OrganShortName": "土庫台全診所", "OrganLevel": "", "OrganRole": "", "OrganTel": "05-6629666", "OrganCityCode": "39", "OrganAreaCode": "3905", "ZipCode": "633", "OrganAddress": "中正路110號", "ContactName": "林妍芳", "ContactJobTitle": "行政人員", "OrganContactTel": "", "OrganContactEmail": "", "OrganContactOther": "", "OrganStatus": null, "ContactDoctorMail": "", "ParentID": "", "IsMedicalInstitutionTel": "", "IsMedicalInstitutionMail": "", "ContactDoctorName": "", "IsOther": "", "IsDoctorMail": "", "PreProcess": " ", "PreCancel": " ", "OwnerPID": "", "OwnerPName": "陳關中", "OwnerPJobTitle": "醫師", "OwnerPMail": "", "OwnerCertificateCode": null, "OwnerCertificateID": null, "OwnerCertificateNo": null, "OpenApprID": null, "OpenApprNo": null, "OpenApprDT": null, "OpenLicID": null, "OpenLicNo": null, "OpenLicDT": null, "MulaseFlag": null, "QualStartDate": null, "QualEndDate": null, "CreateDT": null, "ModifyDT": null, "ModifyUser": null },
+    { "OrganSno": 1, "OrganCode": "3539051390", "OrganCode2": "3539051390", "OrganName": "土庫台全診所", "OrganShortName": "土庫台全診所", "OrganLevel": "", "OrganRole": "", "OrganTel": "05-6629666", "OrganCityCode": "39", "OrganAreaCode": "3905", "ZipCode": "633", "OrganAddress": "中正路110號", "ContactName": "林妍芳", "ContactJobTitle": "行政人員", "OrganContactTel": "", "OrganContactEmail": "", "OrganContactOther": "", "OrganStatus": null, "ContactDoctorMail": "", "ParentID": "", "IsMedicalInstitutionTel": "", "IsMedicalInstitutionMail": "", "ContactDoctorName": "", "IsOther": "", "IsDoctorMail": "", "PreProcess": " ", "PreCancel": " ", "OwnerPID": "", "OwnerPName": "陳關中", "OwnerPJobTitle": "醫師", "OwnerPMail": "", "OwnerCertificateCode": null, "OwnerCertificateID": null, "OwnerCertificateNo": null, "OpenApprID": null, "OpenApprNo": null, "OpenApprDT": null, "OpenLicID": null, "OpenLicNo": null, "OpenLicDT": null, "MulaseFlag": null, "QualStartDate": null, "QualEndDate": null, "CreateDT": null, "ModifyDT": null, "ModifyUser": null },
+  ];
+
+  select_match_hosp_code_list = [
+    { "OrganSno": 1, "OrganCode": "3539051390", "OrganCode2": "3539051390", "OrganName": "土庫台全診所", "OrganShortName": "土庫台全診所", "OrganLevel": "", "OrganRole": "", "OrganTel": "05-6629666", "OrganCityCode": "39", "OrganAreaCode": "3905", "ZipCode": "633", "OrganAddress": "中正路110號", "ContactName": "林妍芳", "ContactJobTitle": "行政人員", "OrganContactTel": "", "OrganContactEmail": "", "OrganContactOther": "", "OrganStatus": null, "ContactDoctorMail": "", "ParentID": "", "IsMedicalInstitutionTel": "", "IsMedicalInstitutionMail": "", "ContactDoctorName": "", "IsOther": "", "IsDoctorMail": "", "PreProcess": " ", "PreCancel": " ", "OwnerPID": "", "OwnerPName": "陳關中", "OwnerPJobTitle": "醫師", "OwnerPMail": "", "OwnerCertificateCode": null, "OwnerCertificateID": null, "OwnerCertificateNo": null, "OpenApprID": null, "OpenApprNo": null, "OpenApprDT": null, "OpenLicID": null, "OpenLicNo": null, "OpenLicDT": null, "MulaseFlag": null, "QualStartDate": null, "QualEndDate": null, "CreateDT": null, "ModifyDT": null, "ModifyUser": null },
+    { "OrganSno": 1, "OrganCode": "3539051390", "OrganCode2": "3539051390", "OrganName": "土庫台全診所", "OrganShortName": "土庫台全診所", "OrganLevel": "", "OrganRole": "", "OrganTel": "05-6629666", "OrganCityCode": "39", "OrganAreaCode": "3905", "ZipCode": "633", "OrganAddress": "中正路110號", "ContactName": "林妍芳", "ContactJobTitle": "行政人員", "OrganContactTel": "", "OrganContactEmail": "", "OrganContactOther": "", "OrganStatus": null, "ContactDoctorMail": "", "ParentID": "", "IsMedicalInstitutionTel": "", "IsMedicalInstitutionMail": "", "ContactDoctorName": "", "IsOther": "", "IsDoctorMail": "", "PreProcess": " ", "PreCancel": " ", "OwnerPID": "", "OwnerPName": "陳關中", "OwnerPJobTitle": "醫師", "OwnerPMail": "", "OwnerCertificateCode": null, "OwnerCertificateID": null, "OwnerCertificateNo": null, "OpenApprID": null, "OpenApprNo": null, "OpenApprDT": null, "OpenLicID": null, "OpenLicNo": null, "OpenLicDT": null, "MulaseFlag": null, "QualStartDate": null, "QualEndDate": null, "CreateDT": null, "ModifyDT": null, "ModifyUser": null },
+    { "OrganSno": 1, "OrganCode": "3539051390", "OrganCode2": "3539051390", "OrganName": "土庫台全診所", "OrganShortName": "土庫台全診所", "OrganLevel": "", "OrganRole": "", "OrganTel": "05-6629666", "OrganCityCode": "39", "OrganAreaCode": "3905", "ZipCode": "633", "OrganAddress": "中正路110號", "ContactName": "林妍芳", "ContactJobTitle": "行政人員", "OrganContactTel": "", "OrganContactEmail": "", "OrganContactOther": "", "OrganStatus": null, "ContactDoctorMail": "", "ParentID": "", "IsMedicalInstitutionTel": "", "IsMedicalInstitutionMail": "", "ContactDoctorName": "", "IsOther": "", "IsDoctorMail": "", "PreProcess": " ", "PreCancel": " ", "OwnerPID": "", "OwnerPName": "陳關中", "OwnerPJobTitle": "醫師", "OwnerPMail": "", "OwnerCertificateCode": null, "OwnerCertificateID": null, "OwnerCertificateNo": null, "OpenApprID": null, "OpenApprNo": null, "OpenApprDT": null, "OpenLicID": null, "OpenLicNo": null, "OpenLicDT": null, "MulaseFlag": null, "QualStartDate": null, "QualEndDate": null, "CreateDT": null, "ModifyDT": null, "ModifyUser": null },
+    { "OrganSno": 1, "OrganCode": "3539051390", "OrganCode2": "3539051390", "OrganName": "土庫台全診所", "OrganShortName": "土庫台全診所", "OrganLevel": "", "OrganRole": "", "OrganTel": "05-6629666", "OrganCityCode": "39", "OrganAreaCode": "3905", "ZipCode": "633", "OrganAddress": "中正路110號", "ContactName": "林妍芳", "ContactJobTitle": "行政人員", "OrganContactTel": "", "OrganContactEmail": "", "OrganContactOther": "", "OrganStatus": null, "ContactDoctorMail": "", "ParentID": "", "IsMedicalInstitutionTel": "", "IsMedicalInstitutionMail": "", "ContactDoctorName": "", "IsOther": "", "IsDoctorMail": "", "PreProcess": " ", "PreCancel": " ", "OwnerPID": "", "OwnerPName": "陳關中", "OwnerPJobTitle": "醫師", "OwnerPMail": "", "OwnerCertificateCode": null, "OwnerCertificateID": null, "OwnerCertificateNo": null, "OpenApprID": null, "OpenApprNo": null, "OpenApprDT": null, "OpenLicID": null, "OpenLicNo": null, "OpenLicDT": null, "MulaseFlag": null, "QualStartDate": null, "QualEndDate": null, "CreateDT": null, "ModifyDT": null, "ModifyUser": null },
+  ];
+
+  reserve_status_list = [
+    {
+      name: '預約中',
+      value: '0'
+    },
+    {
+      name: '同意收案',
+      value: '1'
+    },
+    {
+      name: '未能同意收案',
+      value: '2'
+    },
+    {
+      name: '媒合機構尚未確認',
+      value: '3'
+    },
+    {
+      name: '終止預約',
+      value: '4'
+    }
+  ]
+
+  ccase_status_list = [
+    {
+      name: '未收案',
+      value: '0'
+    },
+    {
+      name: '已收案',
+      value: '1'
     }
   ];
 
   toggleSelectAll(event: any) {
     const checked = event.target.checked;
-    this.data.forEach(item => (item.selected = checked));
+
+    this.data.forEach(item => {
+      if (checked) {
+        if (item.STATUS === '01') {
+          item.selected = checked;
+        }
+      } else {
+        item.selected = checked;
+      }
+    });
+  }
+
+  toggleSelect(i: number, ev: any) {
+    // ev.preventdefault();
+    if (ev.currentTarget.checked) {
+      if (this.data[i].STATUS === '01') {
+        this.data[i].selected = ev.currentTarget.checked;
+      }
+    } else {
+      this.data[i].selected = ev.currentTarget.checked;
+    }
   }
 
   // 下拉選項綁定的變數
@@ -87,21 +176,60 @@ export class ParentsApplyComponent implements OnInit {
   endDate: string = '';
   caseno: string = '';
 
-  constructor(private commonApiService: CommonApiService,private parentApplyService: ParentApplyService) {}
+  constructor(
+    private commonApiService: CommonApiService,
+    private parentApplyService: ParentApplyService,
+    private formBuilder: FormBuilder,
+  ) { }
 
   ngOnInit(): void {
     // 呼叫 getCityAreaA 獲取家長居住城市清單
     this.commonApiService.getCityArea().subscribe(
       (data) => {
-        this.cityAreaA = data;
+        this.cityAreaA = data.filter((options: any) => options.areaType === 'A');
+        this.cityAreaB = data.filter((options: any) => options.areaType === 'B');
+
+        this.form_item_init()
       },
       (error) => {
         console.error('Error fetching cityarea:', error);
       }
     );
-
   }
 
+
+  form_item_init() {
+    // 若院所登入，則鎖定查詢條件
+    this.Form.controls['match_hosp_city_area_a'].disable();
+    this.Form.controls['match_hosp_city_area_b'].disable();
+    this.Form.controls['match_hosp_code'].disable();
+  }
+
+  regex = {
+    clinc_code: /^[0-9]{1,5}$/,
+    nurse_code: /^[a-zA-Z0-9]{1,20}$/,
+    nurse_name: /^[\u4e00-\u9fa5]{1,50}$/,
+    nurse_name_eng: /^[a-zA-Z0-9 ]{1,100}$/,
+    older_first_age: /^[0-9]{1,3}$/
+  };
+
+  Form: any = this.formBuilder.group({
+    city_area_a: [''],
+    city_area_b: [''],
+    match_hosp_city_area_a: [''],
+    match_hosp_city_area_b: [''],
+    match_hosp_code: [''],
+    child_born_sdate: [''],
+    child_born_edate: [''],
+    application_sdate: [''],
+    application_edate: [''],
+    parents_idno: ['', [TaiwanIDValidators.validateTaiwanID()]],
+    ccase_status: ['0'],
+    caseno: [''],
+    reserve_status: ['0'],
+    parity: [''],
+    parity_num: [''],
+  });
 
   onSearch(): void {
     // 若某些條件為 0 或者 null，表示不納入篩選條件
@@ -119,41 +247,41 @@ export class ParentsApplyComponent implements OnInit {
     this.parentApplyService.search(searchParams).subscribe(
       (response: any) => {
         this.data = response; // 將查詢結果賦值到 data 中，顯示在表格內
-        },
-        (error) => {
-          console.error('查詢失敗:', error);
-        }
-      ); 
+      },
+      (error) => {
+        console.error('查詢失敗:', error);
+      }
+    );
 
-  
-    }
 
-    // exportSelectedToExcel() {
-    //   const selectedData = this.data
-    //     .filter(item => item.selected)
-    //     .map(item => ({
-    //       案件編號: item.ContacCaseNO,
-    //       家長聯絡姓名: item.ContactName,
-    //       幼兒出生日期: item.KidsBD,
-    //       家長選擇加入幼專院所名稱: item.KidsHopsName,
-    //       填表日期: item.CreateDT,
-    //       衛生局轉派通知幼專院所名稱: item.TransferHospsName,
-    //       結案日期: item.TransferHospsDT,
-    //       處理狀態: item.ContactStatusDesc
-    //     }));
-  
-    //   if (selectedData.length === 0) {
-    //     alert('請選擇要匯出的資料');
-    //     return;
-    //   }
-  
-    //   const worksheet: XLSX.IWorkSheet = XLSX.utils.aoa_to_sheet(selectedData);
-    //   const workbook: XLSX.IWorkBook = {
-    //     SheetNames: ['選擇資料'],
-    //     Sheets: { '選擇資料': worksheet },
-    //     Props: {} 
-    //   };
-  
-    //   XLSX.writeFile(workbook, 'data.xlsx');
-    // }
+  }
+
+  // exportSelectedToExcel() {
+  //   const selectedData = this.data
+  //     .filter(item => item.selected)
+  //     .map(item => ({
+  //       案件編號: item.ContacCaseNO,
+  //       家長聯絡姓名: item.ContactName,
+  //       幼兒出生日期: item.KidsBD,
+  //       家長選擇加入幼專院所名稱: item.KidsHopsName,
+  //       填表日期: item.CreateDT,
+  //       衛生局轉派通知幼專院所名稱: item.TransferHospsName,
+  //       結案日期: item.TransferHospsDT,
+  //       處理狀態: item.ContactStatusDesc
+  //     }));
+
+  //   if (selectedData.length === 0) {
+  //     alert('請選擇要匯出的資料');
+  //     return;
+  //   }
+
+  //   const worksheet: XLSX.IWorkSheet = XLSX.utils.aoa_to_sheet(selectedData);
+  //   const workbook: XLSX.IWorkBook = {
+  //     SheetNames: ['選擇資料'],
+  //     Sheets: { '選擇資料': worksheet },
+  //     Props: {} 
+  //   };
+
+  //   XLSX.writeFile(workbook, 'data.xlsx');
+  // }
 }

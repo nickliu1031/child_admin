@@ -1,33 +1,41 @@
-
-<div class="header-logo">
-    <div></div>
-</div>
-
 <div class="header-cover">
     <!-- Sidebar toggle button -->
     <!-- <mat-icon class="toggle-sidebar-btn" (click)="toggleSidebar()">dehaze</mat-icon> -->
-    <mat-icon 
-        *ngIf="showToggleIcon" 
-        class="toggle-sidebar-btn" 
-        (click)="toggleSidebar()">
+    <mat-icon *ngIf="showToggleIcon" class="toggle-sidebar-btn" (click)="toggleSidebar()">
         dehaze
     </mat-icon>
-    <!-- Header title -->
-    <div class="header-title">
-        <span>新幼兒專責醫師資訊整合平台</span>
-    </div>
 
     <!-- Ministry logo image -->
     <div class="header-image">
         <img src="./assets/images/admin_loginpage/u10855.png" alt="衛生福利部" />
     </div>
 
+    <!-- Header title -->
+    <div class="header-title">
+        <span>新幼兒專責醫師資訊整合平台</span>
+    </div>
+
+    <div style="flex-grow: 1"></div>
+
     <div class="header-message">
+
+        <!-- Notification section -->
+        <div class="notification-section">
+            <div class="notification-icon">
+                <img src="./assets/images/admin_loginpage/u10863.png" alt="Notification Icon" />
+            </div>
+            <div class="notification-count" *ngIf="showToggleIcon">
+                <span>999</span>
+            </div>
+        </div>
+
         <!-- User and institution information -->
         <div class="user-info" *ngIf="showToggleIcon">
             <div class="user-details">
                 <div>
-                    <span>&nbsp;(0987654321) 測試用機構院所</span><span>&nbsp; Test_001</span>
+                    <span>&nbsp;(0987654321) 測試用機構院所</span>
+                    <br/>
+                    <span>&nbsp; Test_001</span>
                 </div>
             </div>
         </div>
@@ -46,19 +54,5 @@
                 </div>
             </div>
         </div>
-
-        <!-- Notification section -->
-        <div class="notification-section">
-            <div class="notification-icon">
-                <img src="./assets/images/admin_loginpage/u10863.png" alt="Notification Icon" />
-            </div>
-            <div class="notification-count" *ngIf="showToggleIcon">
-                <span>999</span>
-            </div>
-        </div>
     </div>
 </div>
-    
-
-    
-

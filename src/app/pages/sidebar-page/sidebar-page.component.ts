@@ -29,7 +29,7 @@ export class SidebarPageComponent implements OnInit  {
   
   isMenuOpen: { [key: string]: boolean } = {};
   //isSidebarVisible = false;
-  isSidebarVisible = true;
+  isSidebarVisible = false;
 
   constructor(private sidebarService: SidebarService, private authService: AuthService, private router: Router) {}
 
@@ -41,9 +41,9 @@ export class SidebarPageComponent implements OnInit  {
     this.sidebarService.sidebarVisible$.subscribe(visible => {
       // Set sidebar visibility only if the current URL is not '/login'
       if (this.router.url == '/') {
-        this.isSidebarVisible = false;
+        this.isSidebarVisible = visible;
       } else {
-        this.isSidebarVisible = true;
+        this.isSidebarVisible = visible;
       }
     });
 

@@ -22,7 +22,7 @@ export function app(): express.Express {
   server.use(
     '/api',
     createProxyMiddleware({
-      target: 'http://localhost:3000', // Backend API server
+      target: 'http://192.168.60.4:3000', // Backend API server
       changeOrigin: true,
       pathRewrite: {
         '^/api': '', // Remove /api prefix when forwarding to target

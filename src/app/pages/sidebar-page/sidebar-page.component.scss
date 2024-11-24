@@ -181,8 +181,8 @@
 /* 響應式設計，根據螢幕大小自動調整 */
 @media (max-width: 768px) {
   .sidebar {
-    width: 200px;
-    left: -200px; /* 調整隱藏的寬度 */
+    // width: 200px;
+    // left: -200px; /* 調整隱藏的寬度 */
   }
   
   .sidebar.active {
