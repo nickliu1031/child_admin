@@ -2,6 +2,7 @@
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 
+type getTodayDate_option_type = 'yyyymmdd' | 'yyyy/mm/dd' | 'yyymmdd' | 'yyyymmddhhmmss';
 
 @Injectable({
   providedIn: 'root',
@@ -99,4 +100,60 @@ export class CommonService {
 
     return checkSum % 10 == 0
   }
+
+  
+  /**
+   * 取得今日字串日期格式
+   * @param type 傳入日期字串
+   * @returns obj
+   * @example
+   * result = getTodayDate('yyyymmdd')
+   */
+  getTodayDate(type: getTodayDate_option_type, _date?: Date) {
+    const today = _date ?? new Date();
+
+    // 取得年、月、日
+    let year: any = today.getFullYear();
+    const month: any = this.padStartWithZero(today.getMonth() + 1, 2); // 注意月份是從 0 開始，所以要加 1
+    const day: any = this.padStartWithZero(today.getDate(), 2);
+    const hours = this.padStartWithZero(today.getHours(), 2);
+    const minutes = this.padStartWithZero(today.getMinutes(), 2);
+    const seconds = this.padStartWithZero(today.getSeconds(), 2);
+
+    // 處理民國年份
+    if (type === 'yyymmdd') {
+      year = (year - 1911).toString();
+      year = year.length < 2 ? '0' + year : year; // 確保年份為兩位數
+    } else {
+      year = year.toString();
+    }
+
+    let formattedDate = '';
+    if (type === 'yyyymmdd') {
+      formattedDate = `${year}${month}${day}`;
+    } else if (type === 'yyyy/mm/dd') {
+      formattedDate = `${year}/${month}/${day}`;
+    } else if (type === 'yyymmdd') {
+      formattedDate = `${year}${month}${day}`;
+    } else if (type === 'yyyymmddhhmmss') {
+      formattedDate = `${year}${month}${day}${hours}${minutes}${seconds}`;
+    }
+
+    return formattedDate;
+  }
+    /**
+   * 在數字前面補零以達到最大長度
+   * @param {number} num - 要處理的數字
+   * @param {number} maxLength - 目標最大長度
+   * @returns {string} - 補零後的字串
+   * @example
+   * result = padStartWithZero(7, 3)
+   */
+    padStartWithZero(num: number, maxLength: number) {
+      let str = num.toString();
+      while (str.length < maxLength) {
+        str = '0' + str;
+      }
+      return str;
+    };
 }

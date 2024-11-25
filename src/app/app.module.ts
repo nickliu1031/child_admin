@@ -13,18 +13,19 @@ import { MatNativeDateModule } from '@angular/material/core';
 import { MatSidenavModule } from '@angular/material/sidenav';
 import { MatListModule } from '@angular/material/list';
 import { MatCheckboxModule } from '@angular/material/checkbox';
+import { MatRadioModule } from '@angular/material/radio';
 import { DatePipe } from '@angular/common';
 
 
 
 
 import { ReactiveFormsModule } from '@angular/forms';
-import { FormsModule } from '@angular/forms'; 
+import { FormsModule } from '@angular/forms';
 import { AppRoutingModule } from './app-routing.module';
 import { AppComponent } from './app.component';
 import { HttpClientModule } from '@angular/common/http';
 import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
-import { RouterModule } from '@angular/router'; 
+import { RouterModule } from '@angular/router';
 
 
 
@@ -86,14 +87,14 @@ import { ParentsApplycontentHBComponent } from './pages/parents-applycontent-HB/
     ParentsApplyHBComponent,
     ParentsApplycontentHBComponent
 
-    
+
   ],
   imports: [
     BrowserModule,
     AppRoutingModule,
     ReactiveFormsModule,
-    HttpClientModule,  
-    BrowserAnimationsModule, 
+    HttpClientModule,
+    BrowserAnimationsModule,
     FormsModule,
     MatCardModule,
     MatFormFieldModule,
@@ -108,7 +109,8 @@ import { ParentsApplycontentHBComponent } from './pages/parents-applycontent-HB/
     MatNativeDateModule,
     MatSidenavModule,
     MatListModule,
-    MatCheckboxModule
+    MatCheckboxModule,
+    MatRadioModule
 
 
   ],

@@ -6,7 +6,8 @@ import { HospitalOrgan } from '../../../models/hospital-organ.model';
 import { HttpClient } from '@angular/common/http';
 import { ParentApplyService } from '../../providers/services/parent-apply.service';
 import { DatePipe } from '@angular/common';
-import { Router } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
+import { application } from 'express';
 
 interface ProcessingUnit {
   value: string;
@@ -319,81 +320,150 @@ export class ParentsApplycontentComponent implements OnInit {
   //   }
   // }
 
+  cityAreaA: CityArea[] = [];
+  cityAreaB: CityArea[] = [];
 
-  parentApplyForm!: FormGroup; 
+  hosp_code_list = [
+    { "OrganSno": 1, "OrganCode": "3539051390", "OrganCode2": "3539051390", "OrganName": "土庫台全診所", "OrganShortName": "土庫台全診所", "OrganLevel": "", "OrganRole": "", "OrganTel": "05-6629666", "OrganCityCode": "39", "OrganAreaCode": "3905", "ZipCode": "633", "OrganAddress": "中正路110號", "ContactName": "林妍芳", "ContactJobTitle": "行政人員", "OrganContactTel": "", "OrganContactEmail": "", "OrganContactOther": "", "OrganStatus": null, "ContactDoctorMail": "", "ParentID": "", "IsMedicalInstitutionTel": "", "IsMedicalInstitutionMail": "", "ContactDoctorName": "", "IsOther": "", "IsDoctorMail": "", "PreProcess": " ", "PreCancel": " ", "OwnerPID": "", "OwnerPName": "陳關中", "OwnerPJobTitle": "醫師", "OwnerPMail": "", "OwnerCertificateCode": null, "OwnerCertificateID": null, "OwnerCertificateNo": null, "OpenApprID": null, "OpenApprNo": null, "OpenApprDT": null, "OpenLicID": null, "OpenLicNo": null, "OpenLicDT": null, "MulaseFlag": null, "QualStartDate": null, "QualEndDate": null, "CreateDT": null, "ModifyDT": null, "ModifyUser": null },
+    { "OrganSno": 1, "OrganCode": "3539051390", "OrganCode2": "3539051390", "OrganName": "土庫台全診所", "OrganShortName": "土庫台全診所", "OrganLevel": "", "OrganRole": "", "OrganTel": "05-6629666", "OrganCityCode": "39", "OrganAreaCode": "3905", "ZipCode": "633", "OrganAddress": "中正路110號", "ContactName": "林妍芳", "ContactJobTitle": "行政人員", "OrganContactTel": "", "OrganContactEmail": "", "OrganContactOther": "", "OrganStatus": null, "ContactDoctorMail": "", "ParentID": "", "IsMedicalInstitutionTel": "", "IsMedicalInstitutionMail": "", "ContactDoctorName": "", "IsOther": "", "IsDoctorMail": "", "PreProcess": " ", "PreCancel": " ", "OwnerPID": "", "OwnerPName": "陳關中", "OwnerPJobTitle": "醫師", "OwnerPMail": "", "OwnerCertificateCode": null, "OwnerCertificateID": null, "OwnerCertificateNo": null, "OpenApprID": null, "OpenApprNo": null, "OpenApprDT": null, "OpenLicID": null, "OpenLicNo": null, "OpenLicDT": null, "MulaseFlag": null, "QualStartDate": null, "QualEndDate": null, "CreateDT": null, "ModifyDT": null, "ModifyUser": null },
+    { "OrganSno": 1, "OrganCode": "3539051390", "OrganCode2": "3539051390", "OrganName": "土庫台全診所", "OrganShortName": "土庫台全診所", "OrganLevel": "", "OrganRole": "", "OrganTel": "05-6629666", "OrganCityCode": "39", "OrganAreaCode": "3905", "ZipCode": "633", "OrganAddress": "中正路110號", "ContactName": "林妍芳", "ContactJobTitle": "行政人員", "OrganContactTel": "", "OrganContactEmail": "", "OrganContactOther": "", "OrganStatus": null, "ContactDoctorMail": "", "ParentID": "", "IsMedicalInstitutionTel": "", "IsMedicalInstitutionMail": "", "ContactDoctorName": "", "IsOther": "", "IsDoctorMail": "", "PreProcess": " ", "PreCancel": " ", "OwnerPID": "", "OwnerPName": "陳關中", "OwnerPJobTitle": "醫師", "OwnerPMail": "", "OwnerCertificateCode": null, "OwnerCertificateID": null, "OwnerCertificateNo": null, "OpenApprID": null, "OpenApprNo": null, "OpenApprDT": null, "OpenLicID": null, "OpenLicNo": null, "OpenLicDT": null, "MulaseFlag": null, "QualStartDate": null, "QualEndDate": null, "CreateDT": null, "ModifyDT": null, "ModifyUser": null },
+    { "OrganSno": 1, "OrganCode": "3539051390", "OrganCode2": "3539051390", "OrganName": "土庫台全診所", "OrganShortName": "土庫台全診所", "OrganLevel": "", "OrganRole": "", "OrganTel": "05-6629666", "OrganCityCode": "39", "OrganAreaCode": "3905", "ZipCode": "633", "OrganAddress": "中正路110號", "ContactName": "林妍芳", "ContactJobTitle": "行政人員", "OrganContactTel": "", "OrganContactEmail": "", "OrganContactOther": "", "OrganStatus": null, "ContactDoctorMail": "", "ParentID": "", "IsMedicalInstitutionTel": "", "IsMedicalInstitutionMail": "", "ContactDoctorName": "", "IsOther": "", "IsDoctorMail": "", "PreProcess": " ", "PreCancel": " ", "OwnerPID": "", "OwnerPName": "陳關中", "OwnerPJobTitle": "醫師", "OwnerPMail": "", "OwnerCertificateCode": null, "OwnerCertificateID": null, "OwnerCertificateNo": null, "OpenApprID": null, "OpenApprNo": null, "OpenApprDT": null, "OpenLicID": null, "OpenLicNo": null, "OpenLicDT": null, "MulaseFlag": null, "QualStartDate": null, "QualEndDate": null, "CreateDT": null, "ModifyDT": null, "ModifyUser": null },
+  ];
+
+  select_hosp_code_list = [
+    { "OrganSno": 1, "OrganCode": "3539051390", "OrganCode2": "3539051390", "OrganName": "土庫台全診所", "OrganShortName": "土庫台全診所", "OrganLevel": "", "OrganRole": "", "OrganTel": "05-6629666", "OrganCityCode": "39", "OrganAreaCode": "3905", "ZipCode": "633", "OrganAddress": "中正路110號", "ContactName": "林妍芳", "ContactJobTitle": "行政人員", "OrganContactTel": "", "OrganContactEmail": "", "OrganContactOther": "", "OrganStatus": null, "ContactDoctorMail": "", "ParentID": "", "IsMedicalInstitutionTel": "", "IsMedicalInstitutionMail": "", "ContactDoctorName": "", "IsOther": "", "IsDoctorMail": "", "PreProcess": " ", "PreCancel": " ", "OwnerPID": "", "OwnerPName": "陳關中", "OwnerPJobTitle": "醫師", "OwnerPMail": "", "OwnerCertificateCode": null, "OwnerCertificateID": null, "OwnerCertificateNo": null, "OpenApprID": null, "OpenApprNo": null, "OpenApprDT": null, "OpenLicID": null, "OpenLicNo": null, "OpenLicDT": null, "MulaseFlag": null, "QualStartDate": null, "QualEndDate": null, "CreateDT": null, "ModifyDT": null, "ModifyUser": null },
+    { "OrganSno": 1, "OrganCode": "3539051390", "OrganCode2": "3539051390", "OrganName": "土庫台全診所", "OrganShortName": "土庫台全診所", "OrganLevel": "", "OrganRole": "", "OrganTel": "05-6629666", "OrganCityCode": "39", "OrganAreaCode": "3905", "ZipCode": "633", "OrganAddress": "中正路110號", "ContactName": "林妍芳", "ContactJobTitle": "行政人員", "OrganContactTel": "", "OrganContactEmail": "", "OrganContactOther": "", "OrganStatus": null, "ContactDoctorMail": "", "ParentID": "", "IsMedicalInstitutionTel": "", "IsMedicalInstitutionMail": "", "ContactDoctorName": "", "IsOther": "", "IsDoctorMail": "", "PreProcess": " ", "PreCancel": " ", "OwnerPID": "", "OwnerPName": "陳關中", "OwnerPJobTitle": "醫師", "OwnerPMail": "", "OwnerCertificateCode": null, "OwnerCertificateID": null, "OwnerCertificateNo": null, "OpenApprID": null, "OpenApprNo": null, "OpenApprDT": null, "OpenLicID": null, "OpenLicNo": null, "OpenLicDT": null, "MulaseFlag": null, "QualStartDate": null, "QualEndDate": null, "CreateDT": null, "ModifyDT": null, "ModifyUser": null },
+    { "OrganSno": 1, "OrganCode": "3539051390", "OrganCode2": "3539051390", "OrganName": "土庫台全診所", "OrganShortName": "土庫台全診所", "OrganLevel": "", "OrganRole": "", "OrganTel": "05-6629666", "OrganCityCode": "39", "OrganAreaCode": "3905", "ZipCode": "633", "OrganAddress": "中正路110號", "ContactName": "林妍芳", "ContactJobTitle": "行政人員", "OrganContactTel": "", "OrganContactEmail": "", "OrganContactOther": "", "OrganStatus": null, "ContactDoctorMail": "", "ParentID": "", "IsMedicalInstitutionTel": "", "IsMedicalInstitutionMail": "", "ContactDoctorName": "", "IsOther": "", "IsDoctorMail": "", "PreProcess": " ", "PreCancel": " ", "OwnerPID": "", "OwnerPName": "陳關中", "OwnerPJobTitle": "醫師", "OwnerPMail": "", "OwnerCertificateCode": null, "OwnerCertificateID": null, "OwnerCertificateNo": null, "OpenApprID": null, "OpenApprNo": null, "OpenApprDT": null, "OpenLicID": null, "OpenLicNo": null, "OpenLicDT": null, "MulaseFlag": null, "QualStartDate": null, "QualEndDate": null, "CreateDT": null, "ModifyDT": null, "ModifyUser": null },
+    { "OrganSno": 1, "OrganCode": "3539051390", "OrganCode2": "3539051390", "OrganName": "土庫台全診所", "OrganShortName": "土庫台全診所", "OrganLevel": "", "OrganRole": "", "OrganTel": "05-6629666", "OrganCityCode": "39", "OrganAreaCode": "3905", "ZipCode": "633", "OrganAddress": "中正路110號", "ContactName": "林妍芳", "ContactJobTitle": "行政人員", "OrganContactTel": "", "OrganContactEmail": "", "OrganContactOther": "", "OrganStatus": null, "ContactDoctorMail": "", "ParentID": "", "IsMedicalInstitutionTel": "", "IsMedicalInstitutionMail": "", "ContactDoctorName": "", "IsOther": "", "IsDoctorMail": "", "PreProcess": " ", "PreCancel": " ", "OwnerPID": "", "OwnerPName": "陳關中", "OwnerPJobTitle": "醫師", "OwnerPMail": "", "OwnerCertificateCode": null, "OwnerCertificateID": null, "OwnerCertificateNo": null, "OpenApprID": null, "OpenApprNo": null, "OpenApprDT": null, "OpenLicID": null, "OpenLicNo": null, "OpenLicDT": null, "MulaseFlag": null, "QualStartDate": null, "QualEndDate": null, "CreateDT": null, "ModifyDT": null, "ModifyUser": null },
+  ];
+
+  doc_code_list = [
+    { "OrganSno": 1, "OrganCode": "3539051390", "OrganCode2": "3539051390", "OrganName": "土庫台全診所", "OrganShortName": "土庫台全診所", "OrganLevel": "", "OrganRole": "", "OrganTel": "05-6629666", "OrganCityCode": "39", "OrganAreaCode": "3905", "ZipCode": "633", "OrganAddress": "中正路110號", "ContactName": "林妍芳", "ContactJobTitle": "行政人員", "OrganContactTel": "", "OrganContactEmail": "", "OrganContactOther": "", "OrganStatus": null, "ContactDoctorMail": "", "ParentID": "", "IsMedicalInstitutionTel": "", "IsMedicalInstitutionMail": "", "ContactDoctorName": "", "IsOther": "", "IsDoctorMail": "", "PreProcess": " ", "PreCancel": " ", "OwnerPID": "", "OwnerPName": "陳關中", "OwnerPJobTitle": "醫師", "OwnerPMail": "", "OwnerCertificateCode": null, "OwnerCertificateID": null, "OwnerCertificateNo": null, "OpenApprID": null, "OpenApprNo": null, "OpenApprDT": null, "OpenLicID": null, "OpenLicNo": null, "OpenLicDT": null, "MulaseFlag": null, "QualStartDate": null, "QualEndDate": null, "CreateDT": null, "ModifyDT": null, "ModifyUser": null },
+    { "OrganSno": 1, "OrganCode": "3539051390", "OrganCode2": "3539051390", "OrganName": "土庫台全診所", "OrganShortName": "土庫台全診所", "OrganLevel": "", "OrganRole": "", "OrganTel": "05-6629666", "OrganCityCode": "39", "OrganAreaCode": "3905", "ZipCode": "633", "OrganAddress": "中正路110號", "ContactName": "林妍芳", "ContactJobTitle": "行政人員", "OrganContactTel": "", "OrganContactEmail": "", "OrganContactOther": "", "OrganStatus": null, "ContactDoctorMail": "", "ParentID": "", "IsMedicalInstitutionTel": "", "IsMedicalInstitutionMail": "", "ContactDoctorName": "", "IsOther": "", "IsDoctorMail": "", "PreProcess": " ", "PreCancel": " ", "OwnerPID": "", "OwnerPName": "陳關中", "OwnerPJobTitle": "醫師", "OwnerPMail": "", "OwnerCertificateCode": null, "OwnerCertificateID": null, "OwnerCertificateNo": null, "OpenApprID": null, "OpenApprNo": null, "OpenApprDT": null, "OpenLicID": null, "OpenLicNo": null, "OpenLicDT": null, "MulaseFlag": null, "QualStartDate": null, "QualEndDate": null, "CreateDT": null, "ModifyDT": null, "ModifyUser": null },
+    { "OrganSno": 1, "OrganCode": "3539051390", "OrganCode2": "3539051390", "OrganName": "土庫台全診所", "OrganShortName": "土庫台全診所", "OrganLevel": "", "OrganRole": "", "OrganTel": "05-6629666", "OrganCityCode": "39", "OrganAreaCode": "3905", "ZipCode": "633", "OrganAddress": "中正路110號", "ContactName": "林妍芳", "ContactJobTitle": "行政人員", "OrganContactTel": "", "OrganContactEmail": "", "OrganContactOther": "", "OrganStatus": null, "ContactDoctorMail": "", "ParentID": "", "IsMedicalInstitutionTel": "", "IsMedicalInstitutionMail": "", "ContactDoctorName": "", "IsOther": "", "IsDoctorMail": "", "PreProcess": " ", "PreCancel": " ", "OwnerPID": "", "OwnerPName": "陳關中", "OwnerPJobTitle": "醫師", "OwnerPMail": "", "OwnerCertificateCode": null, "OwnerCertificateID": null, "OwnerCertificateNo": null, "OpenApprID": null, "OpenApprNo": null, "OpenApprDT": null, "OpenLicID": null, "OpenLicNo": null, "OpenLicDT": null, "MulaseFlag": null, "QualStartDate": null, "QualEndDate": null, "CreateDT": null, "ModifyDT": null, "ModifyUser": null },
+    { "OrganSno": 1, "OrganCode": "3539051390", "OrganCode2": "3539051390", "OrganName": "土庫台全診所", "OrganShortName": "土庫台全診所", "OrganLevel": "", "OrganRole": "", "OrganTel": "05-6629666", "OrganCityCode": "39", "OrganAreaCode": "3905", "ZipCode": "633", "OrganAddress": "中正路110號", "ContactName": "林妍芳", "ContactJobTitle": "行政人員", "OrganContactTel": "", "OrganContactEmail": "", "OrganContactOther": "", "OrganStatus": null, "ContactDoctorMail": "", "ParentID": "", "IsMedicalInstitutionTel": "", "IsMedicalInstitutionMail": "", "ContactDoctorName": "", "IsOther": "", "IsDoctorMail": "", "PreProcess": " ", "PreCancel": " ", "OwnerPID": "", "OwnerPName": "陳關中", "OwnerPJobTitle": "醫師", "OwnerPMail": "", "OwnerCertificateCode": null, "OwnerCertificateID": null, "OwnerCertificateNo": null, "OpenApprID": null, "OpenApprNo": null, "OpenApprDT": null, "OpenLicID": null, "OpenLicNo": null, "OpenLicDT": null, "MulaseFlag": null, "QualStartDate": null, "QualEndDate": null, "CreateDT": null, "ModifyDT": null, "ModifyUser": null },
+  ];
+
+  select_doc_code_list = [
+    {
+      doc_code: '12346',
+      doc_name: '林醫師',
+    },
+    {
+      doc_code: '12346',
+      doc_name: '林醫師',
+    },
+    {
+      doc_code: '12346',
+      doc_name: '林醫師',
+    },
+    {
+      doc_code: '12346',
+      doc_name: '林醫師',
+    }
+  ];
+
+  parentApplyForm!: FormGroup;
   cities: cities[] = []; // 縣市資料
   districts: districts[] = []; // 區域資料
   hospitals: hospitals[] = []; // 醫院資料
   processingUnits: ProcessingUnit[] = []; // 處理單位選項
   showRejectionReason: boolean = false;
-  
-  
 
   constructor(
     private fb: FormBuilder,
     private http: HttpClient,
-  ) {}
-
-  
+    private activatedRoute: ActivatedRoute,
+    private router: Router,
+    private commonApiService: CommonApiService
+  ) { }
 
   ngOnInit(): void {
-    // 初始化表單
-    // this.parentApplyForm = this.fb.group({
-    //   formDate: ['', Validators.required],
-    //   caseNumber: ['', Validators.required],
-    //   parentName: ['', Validators.required],
-    //   contactPhone: ['', [Validators.required, Validators.pattern('^[0-9]{10}$')]],
-    //   childBirthDate: [''],
-    //   currentProcessingUnit: [''],
-    //   cityCode: ['', Validators.required],
-    //   districtCode: ['', Validators.required],
-    //   hospitalCode: ['', Validators.required],
-    //   notifyDateTime: [''],
-    //   notifyEmail: ['', [Validators.required, Validators.email]],
-    //   remark: ['', Validators.maxLength(4000)]
-    // });
-
     this.parentApplyForm = this.fb.group({
-      formDate: ['2024-10-20', Validators.required], // 預設填表日期
       caseNumber: ['241010P2303003', Validators.required], // 預設案件編號
-      parentName: ['王平敏', Validators.required], // 預設家長姓名
-      contactPhone: ['0988-666123', [Validators.required, Validators.pattern('^[0-9-]+$')]], // 預設連絡電話
+
+      contactRelation: ['', [Validators.required]], //聯絡人關系
+      contactName: ['', [Validators.required]], //聯絡人姓名
+      momNationality: ['0', [Validators.required]], //媽媽身分證國籍
+      momIdno: ['', [Validators.required]], //媽媽身分證字號
+      contactPhone: ['', [Validators.required]], //聯絡人手機
+      contactEmail: ['', [Validators.required]], //聯絡人信箱
+      isborn: [0, [Validators.required]], //是否出生
+
+      childBornDate: ['2022-05-15', Validators.required], // 預產日期
       childName: ['陳曉婷', Validators.required], // 預設幼兒姓名
       childId: ['G232267866', Validators.required], // 預設幼兒身分證號碼
       childBirthDate: ['2022-05-15', Validators.required], // 預設幼兒出生日期
       multipleBirths: ['N', Validators.required], // 預設是否為多胞胎（否）
-      birthOrder: ['first'], // 預設同胎次序（1）
+      birthOrder: [0, Validators.required], // 預設同胎次序
       childCity: ['新北市'], // 預設幼兒現居城市
       childDistrict: ['三重區'], // 預設幼兒現居區域
       childAddress: ['中山路三段123號11樓之2', Validators.required], // 預設幼兒詳細地址
       childRegCity: ['新北市'], // 預設幼兒戶籍城市
       childRegDistrict: ['三重區'], // 預設幼兒戶籍區域
       childRegAddress: ['中山路三段123號11樓之2'], // 預設幼兒戶籍地址
-      remark: ['備註：請於此填寫聯繫歷程', Validators.maxLength(4000)], // 預設聯繫歷程備註
-      rejectionReason: [''], // 不收案原因，初始為空
+
+      hosp_city_area_a: [0, Validators.required], // 幼兒專責院所 市
+      hosp_city_area_b: [0, Validators.required], // 幼兒專責院所 區
+      hosp_code: [0, Validators.required], // 幼兒專責院所
+      childDoc: [0, Validators.required], // 幼兒專責醫師
+      application_status: [0, Validators.required], // 申請狀態
+      application_status_desc: ['申請中', Validators.required], // 申請狀態描述
+      rejectionReasonDesc: ['', Validators.maxLength(4000)], // 未能同意收案原因
+
+      newRejectionReason: [''], // 不收案原因，初始為空
+      newRejectionReasonDesc: ['', Validators.maxLength(4000)], // 未能同意收案原因
     });
 
-    // 加載選項資料
-    this.loadCities();
-    this.loadProcessingUnits();
+    // 呼叫 getCityAreaA 獲取家長居住城市清單
+    this.commonApiService.getCityArea().subscribe(
+      (data) => {
+        this.cityAreaA = data.filter((options: any) => options.areaType === 'A');
+        this.cityAreaB = data.filter((options: any) => options.areaType === 'B');
+      },
+      (error) => {
+        console.error('Error fetching cityarea:', error);
+      }
+    );
   }
 
-  // 模擬從 API 加載城市資料
-  loadCities() {
-    this.cities = [
-      { value: 'taipei', name: '台北市' },
-      { value: 'newTaipei', name: '新北市' },
-      { value: 'taichung', name: '台中市' }
-    ];
-  }
+  contactRelation_list = [
+    {
+      name: '母親',
+      value: ''
+    },
+    {
+      name: '父親',
+      value: ''
+    },
+    {
+      name: '(外)祖父母',
+      value: ''
+    },
+    {
+      name: '其他監護人',
+      value: ''
+    },
+    {
+      name: '主責社工',
+      value: ''
+    },
+    {
+      name: '其他',
+      value: ''
+    }
+  ]
 
-  // 模擬從 API 加載處理單位資料
-  loadProcessingUnits() {
-    this.processingUnits = [
-      { value: 'healthBureau', name: '縣市衛生局' },
-      { value: 'hospital', name: '醫療院所' }
-    ];
-  }
+  Nationality_list = [
+    {
+      name: '本國籍',
+      value: '0'
+    },
+    {
+      name: '外國籍',
+      value: '1'
+    }
+  ];
 
   // 當選擇縣市改變時，根據選擇的城市載入對應的區域
   onCityChange(event: any) {
@@ -428,7 +498,7 @@ export class ParentsApplycontentComponent implements OnInit {
   }
 
   // 儲存按鈕事件
-  
+
   // // 處理表單提交
   onSubmit() {
     if (this.parentApplyForm.valid) {
@@ -469,6 +539,8 @@ export class ParentsApplycontentComponent implements OnInit {
   onAcceptCase() {
     // 可以在這裡處理收案的邏輯，例如 API 調用等
     console.log('案件已收案');
+    // 跳回上一頁
+    this.router.navigateByUrl('/parentsapply');
   }
 
   // 點擊不收案按鈕事件
@@ -483,12 +555,11 @@ export class ParentsApplycontentComponent implements OnInit {
       // 處理不收案邏輯，例如調用 API 提交原因
       console.log('不收案原因:', reason);
       this.showRejectionReason = false; // 提交後隱藏輸入框
+
+      // 跳回上一頁
+      this.router.navigateByUrl('/parentsapply');
     } else {
       alert('請輸入不收案原因');
     }
   }
-
-
-
-
 }

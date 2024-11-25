@@ -1,10 +1,11 @@
 import { Component, OnInit } from '@angular/core';
 import { FormBuilder, Validators } from '@angular/forms';
 import { CommonApiService } from '../../providers/services/common-api.service';
+import { CommonService } from '../../providers/services/common.service';
 import { ParentApplyService } from '../../providers/services/parent-apply.service';
 import { CityArea } from '../../../models/city-area.model';
 import { TaiwanIDValidators } from '../../providers/validators/taiwan-id.validator';
-//import * as XLSX from 'xlsx';
+import { ExportToExcelService } from '../../providers/services/json-to-excel.service';
 
 interface TreeNode<T> {
   data: T;
@@ -53,7 +54,7 @@ export class ParentsApplyComponent implements OnInit {
       TransferHospsCode: '1234655', // 轉院的醫院代碼
       TransferHospsDT: new Date('2022-05-15'), // 轉院日期
       ContactStatus: '01', // 預約狀態
-      ContactStatusDesc: '未能同意收案', 
+      ContactStatusDesc: '未能同意收案',
       STATUS_OTHER: '員額已滿',
       STATUS: '01', // 收案狀態
       STATUS_DESC: '已收案',
@@ -178,8 +179,10 @@ export class ParentsApplyComponent implements OnInit {
 
   constructor(
     private commonApiService: CommonApiService,
+    private commonService: CommonService,
     private parentApplyService: ParentApplyService,
     private formBuilder: FormBuilder,
+    private esxportToExcelService: ExportToExcelService,
   ) { }
 
   ngOnInit(): void {
@@ -256,32 +259,23 @@ export class ParentsApplyComponent implements OnInit {
 
   }
 
-  // exportSelectedToExcel() {
-  //   const selectedData = this.data
-  //     .filter(item => item.selected)
-  //     .map(item => ({
-  //       案件編號: item.ContacCaseNO,
-  //       家長聯絡姓名: item.ContactName,
-  //       幼兒出生日期: item.KidsBD,
-  //       家長選擇加入幼專院所名稱: item.KidsHopsName,
-  //       填表日期: item.CreateDT,
-  //       衛生局轉派通知幼專院所名稱: item.TransferHospsName,
-  //       結案日期: item.TransferHospsDT,
-  //       處理狀態: item.ContactStatusDesc
-  //     }));
+  exportData() {
+    const selectedData = this.data
+      .filter(item => item.selected)
+      .map(item => ({
+        '案件編號': item.ContacCaseNO,
+        '申請日期': this.commonService.getTodayDate('yyyy/mm/dd', item.CreateDT),
+        '聯絡人姓名': item.ContactName,
+        '母親身分證': item.MomIdno,
+        '幼兒出生日期/ 預產日期': this.commonService.getTodayDate('yyyy/mm/dd', item.KidsBD),
+        '媒合醫療院所': item.KidsHopsName,
+        '預約狀態': item.ContactStatusDesc,
+        '未能同意收案原因': item.STATUS_OTHER,
+        '收案狀態': item.STATUS_DESC,
+      }));
 
-  //   if (selectedData.length === 0) {
-  //     alert('請選擇要匯出的資料');
-  //     return;
-  //   }
+    if (selectedData.length <= 0) return;
 
-  //   const worksheet: XLSX.IWorkSheet = XLSX.utils.aoa_to_sheet(selectedData);
-  //   const workbook: XLSX.IWorkBook = {
-  //     SheetNames: ['選擇資料'],
-  //     Sheets: { '選擇資料': worksheet },
-  //     Props: {} 
-  //   };
-
-  //   XLSX.writeFile(workbook, 'data.xlsx');
-  // }
+    this.esxportToExcelService.exportToExcel(selectedData, this.commonService.getTodayDate('yyyy/mm/dd'));
+  }
 }

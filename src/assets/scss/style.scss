@@ -380,9 +380,10 @@ label {
 
 			.form_item {
 				display: flex;
-				width: 33%;
+				width: 100%;
 				align-items: center;
 				position: relative;
+				margin: 4px 0px;
 
 				.item-name {
 					white-space: nowrap;
@@ -397,7 +398,7 @@ label {
 				}
 
 				input,
-				select {
+				select, {
 					flex-grow: 1;
 					height: 30px;
 
@@ -410,9 +411,27 @@ label {
 					text-align: left;
 					border-color: transparent;
 					outline-style: none;
+					margin-right: 6px;
+				}
+				textarea {
+					flex-grow: 1;
+					font-family: '微軟正黑體';
+					font-weight: 400;
+					font-style: normal;
+					font-size: 14px;
+					text-decoration: none;
+					color: #000000;
+					text-align: left;
+					border-color: transparent;
+					outline-style: none;
 				}
 			}
 
+			@media (min-width: 1200px) {
+				.form_item {
+					width: 50%;
+				}
+			}
 
 		}
 	}

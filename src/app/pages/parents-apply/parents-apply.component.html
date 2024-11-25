@@ -123,7 +123,7 @@
   <div class="table-header">
     <mat-icon class="icon_style">list</mat-icon>
     <span>查詢結果</span>
-    <button class="export-function">批次匯出幼兒個案資料</button>
+    <button class="export-function" (click)="exportData()">批次匯出幼兒個案資料</button>
   </div>
 
   <div>
@@ -138,7 +138,7 @@
               <input type="checkbox" (change)="toggleSelectAll($event)"> 全選
             </th>
             <th>#</th>
-            <th>案件編號<br>申請編號</th>
+            <th>案件編號<br>申請日期</th>
             <th>聯絡人姓名</th>
             <th>母親身分證</th>
             <th>幼兒出生日期/預產日期</th>

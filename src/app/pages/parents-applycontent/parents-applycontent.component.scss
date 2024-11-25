@@ -1,44 +1,49 @@
 nb-card-header {
-    background-color: #44839e;
-    color: #ffffff;
-  }
-
-.form-container {
-    padding: 10px;
-    background-color: #ecf3f7; /* 調整背景顏色，使其與圖片中的顏色類似 */
-    border-radius: 8px;
-  }
-  
-  label {
-    display: block;
-    margin-bottom: 5px;
-    color: #209da8;
-    font-weight: bold;
-  }
-  
-  input, nb-select, textarea {
-    margin-bottom: 10px;
-  }
-  
-  .table-header {
-    font-size: 16px;
-    font-weight: bolder;
-    margin-bottom: 10px;
-  }
-
-  nbInput {
-    --input-basic-background-color : white; 
-  }
-
-  /* 讓按鈕置中顯示 */
-.button-group {
-  display: flex;
-  justify-content: center; /* 讓按鈕在水平軸上置中 */
-  gap: 20px; /* 讓按鈕之間有間距 */
-  margin-top: 20px; /* 增加上方間距 */
+  background-color: #44839e;
+  color: #ffffff;
 }
 
+.form_item .item-name {
+  width: 140px !important;
+}
 
+.form-container {
+  padding: 10px;
+  background-color: #ecf3f7;
+  /* 調整背景顏色，使其與圖片中的顏色類似 */
+  border-radius: 8px;
+}
+
+label {
+  display: block;
+  margin-bottom: 5px;
+  color: #209da8;
+  font-weight: bold;
+}
+
+input,
+nb-select,
+textarea {
+  // margin-bottom: 10px;
+}
+
+.table-header {
+  font-size: 16px;
+  font-weight: bolder;
+  margin-bottom: 10px;
+}
+
+nbInput {
+  --input-basic-background-color: white;
+}
+
+/* 讓按鈕置中顯示 */
+.button-group {
+  display: flex;
+  justify-content: start;
+  gap: 6px;
+  margin-top: 20px;
+}
 
 .full-width {
   width: 100%;
@@ -64,9 +69,37 @@ nb-card-header {
   border-radius: 4px;
 }
 
+.back-button {
+  background-color: darkgray;
+  color: white;
+  padding: 10px 20px;
+  border: none;
+  cursor: pointer;
+  font-size: 16px;
+  border-radius: 4px;
+}
+
 .save-button:hover,
-.cancel-button:hover {
+.cancel-button:hover,
+.back-button:hover {
   opacity: 0.8;
 }
 
-  
+form {
+  flex-flow: column;
+}
+
+.area_title {
+  display: flex;
+  align-items: center;
+  font-weight: bold;
+  color: dimgray;
+}
+
+.area_content {
+  display: flex;
+  flex-wrap: wrap;
+  background-color: whitesmoke;
+  border-radius: 6px;
+  padding: 7px;
+}
