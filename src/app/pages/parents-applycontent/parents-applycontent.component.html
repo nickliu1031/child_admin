@@ -164,7 +164,7 @@
                     <button status="danger" size="medium" type="button" (click)="onRejectCase()"
                         class="cancel-button">未能同意收案
                     </button>
-                    <button size="medium" type="button" (click)="onRejectCase()" class="back-button">
+                    <button size="medium" type="button" (click)="back()" class="back-button">
                         回查詢列表
                     </button>
                 </div>
@@ -179,9 +179,8 @@
                         <div class="form_item">
                             <div class="item-name">未能同意收案理由</div>
                             <select id="multipleBirths" formControlName="multipleBirths" class="form-control">
-                                <option value="" disabled selected>否</option>
-                                <option value="N">否</option>
-                                <option value="Y">是</option>
+                                <option value="N">收案員額已滿</option>
+                                <option value="Y">其他</option>
 
                             </select>
                         </div>

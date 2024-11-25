@@ -411,8 +411,10 @@ export class ParentsApplycontentHBComponent implements OnInit {
       application_status_desc: ['申請中', Validators.required], // 申請狀態描述
       rejectionReasonDesc: ['', Validators.maxLength(4000)], // 未能同意收案原因
 
-      newRejectionReason: [''], // 不收案原因，初始為空
-      newRejectionReasonDesc: ['', Validators.maxLength(4000)], // 未能同意收案原因
+      appli_hosp_city_area_a: ['', Validators.required], // 幼兒專責院所 市
+      appli_hosp_city_area_b: ['', Validators.required], // 幼兒專責院所 區
+      appli_hosp_code: ['', Validators.required], // 幼兒專責院所
+      appli_childDoc: ['', Validators.required], // 幼兒專責醫師
     });
 
     // 呼叫 getCityAreaA 獲取家長居住城市清單
@@ -538,28 +540,11 @@ export class ParentsApplycontentHBComponent implements OnInit {
 
   onAcceptCase() {
     // 可以在這裡處理收案的邏輯，例如 API 調用等
-    console.log('案件已收案');
     // 跳回上一頁
-    this.router.navigateByUrl('/parentsapply');
+    this.router.navigateByUrl('/parentsapplyHB');
   }
 
-  // 點擊不收案按鈕事件
-  onRejectCase() {
-    this.showRejectionReason = true; // 顯示不收案原因輸入框
-  }
-
-  // 提交不收案原因
-  onSubmitRejectionReason() {
-    const reason = this.parentApplyForm.get('rejectionReason')?.value;
-    if (reason) {
-      // 處理不收案邏輯，例如調用 API 提交原因
-      console.log('不收案原因:', reason);
-      this.showRejectionReason = false; // 提交後隱藏輸入框
-
-      // 跳回上一頁
-      this.router.navigateByUrl('/parentsapply');
-    } else {
-      alert('請輸入不收案原因');
-    }
+  back() {
+    this.router.navigateByUrl('/parentsapplyHB');
   }
 }

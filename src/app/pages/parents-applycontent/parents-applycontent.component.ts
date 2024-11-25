@@ -548,6 +548,9 @@ export class ParentsApplycontentComponent implements OnInit {
     this.showRejectionReason = true; // 顯示不收案原因輸入框
   }
 
+  back() {
+    this.router.navigateByUrl('/parentsapply');
+  }
   // 提交不收案原因
   onSubmitRejectionReason() {
     const reason = this.parentApplyForm.get('rejectionReason')?.value;
