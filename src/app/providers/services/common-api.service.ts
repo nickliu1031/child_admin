@@ -10,11 +10,22 @@ import { HospitalOrgan } from '../../../models/hospital-organ.model';
   providedIn: 'root',
 })
 export class CommonApiService {
-  constructor(private http: HttpClient) {}
+  constructor(private http: HttpClient) { }
 
   // 獲取家長居住城市清單
   getCityArea(): Observable<any> {
     return this.http.get(`/api/cityarea`);
+  }
+
+  get_hosp_list(data_import: any): Observable<any[]> {
+    let params = new HttpParams().set('cityCode', data_import.cityCode); // 設定查詢參數
+    params = new HttpParams().set('areaCode', data_import.areaCode); // 設定查詢參數
+    return this.http.get<HospitalOrgan[]>(`/api/hospitalorgan/host_list`, { params });
+  }
+
+  get_code_id(data_import: any): Observable<any[]> {
+    let params = new HttpParams().set('codeId', data_import.CODE_ID);
+    return this.http.get<any[]>(`/api/code-dtl/code_id`, { params });
   }
 
   getHospitalOrganByAreaCode(areaCode: string): Observable<HospitalOrgan[]> {
@@ -32,5 +43,4 @@ export class CommonApiService {
       caseVerificationCode
     });
   }
-
 }

@@ -35,7 +35,7 @@
               </select>
               <select formControlName="match_hosp_code" name="match_hosp_code">
                 <option value="" disabled selected>選擇院所</option> <!-- Placeholder -->
-                <option *ngFor="let item of select_match_hosp_code_list" [value]="item.OrganCode">{{ item.OrganName }}
+                <option *ngFor="let item of match_hosp_code_list" [value]="item.OrganCode">{{ item.OrganName }}
                 </option>
               </select>
             </div>
@@ -71,7 +71,7 @@
             <div class="item-name">申請狀態</div>
             <mat-form-field>
               <mat-select formControlName="application_status" name="application_status" multiple placeholder="可複選">
-                @for (item of application_status_list; track item) {
+                @for (item of reserve_status_list; track item) {
                 <mat-option [value]="item.value">{{item.name}}</mat-option>
                 }
               </mat-select>
@@ -99,8 +99,8 @@
             <div class="item-name">案件種類</div>
   
             <mat-form-field>
-              <mat-select formControlName="case_type" name="case_type" multiple placeholder="可複選">
-                @for (item of case_type; track item) {
+              <mat-select formControlName="case_kind" name="case_kind" multiple placeholder="可複選">
+                @for (item of case_kind; track item) {
                 <mat-option [value]="item.value">{{item.name}}</mat-option>
                 }
               </mat-select>

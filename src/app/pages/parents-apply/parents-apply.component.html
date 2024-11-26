@@ -33,9 +33,10 @@
               <option value="" disabled selected>選擇居住區</option> <!-- Placeholder -->
               <option *ngFor="let area of cityAreaB" [value]="area.areaCode">{{ area.areaName }}</option>
             </select>
+
             <select formControlName="match_hosp_code" name="match_hosp_code">
               <option value="" disabled selected>選擇院所</option> <!-- Placeholder -->
-              <option *ngFor="let item of select_match_hosp_code_list" [value]="item.OrganCode">{{ item.OrganName }}
+              <option *ngFor="let item of match_hosp_code_list" [value]="item.OrganCode">{{ item.OrganName }}
               </option>
             </select>
           </div>
