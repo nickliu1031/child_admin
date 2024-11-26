@@ -3,9 +3,9 @@
     <div class="left-section">
       <div class="tabs">
         <button (click)="setActiveTab('tab1')" [class.active]="activeTab === 'tab1'">自然人憑證登入</button>
-        <button (click)="setActiveTab('tab2')" [class.active]="activeTab === 'tab2'">醫事人員帳號登入</button>
-        <button (click)="setActiveTab('tab3')" [class.active]="activeTab === 'tab3'">醫事人員卡登入</button>
-        <button (click)="setActiveTab('tab4')" [class.active]="activeTab === 'tab4'">驗證重設密碼</button>
+        <button (click)="setActiveTab('tab2')" [class.active]="activeTab === 'tab2'">帳號登入</button>
+        <!-- <button (click)="setActiveTab('tab3')" [class.active]="activeTab === 'tab3'">醫事人員卡登入</button>
+        <button (click)="setActiveTab('tab4')" [class.active]="activeTab === 'tab4'">驗證重設密碼</button> -->
       </div>
 
       <div *ngIf="activeTab === 'tab1'" class="tab-content">
