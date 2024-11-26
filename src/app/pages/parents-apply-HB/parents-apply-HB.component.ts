@@ -363,10 +363,10 @@ export class ParentsApplyHBComponent implements OnInit {
     child_born_edate: [''],
     application_sdate: [''],
     application_edate: [''],
-    application_status: [''],
-    ccase_status: ['0'],
+    application_status: [['']],
+    ccase_status: [['0']],
     caseno: [''],
-    case_type: [''],
+    case_type: [['0']],
     reason_query: [''],
   });
 

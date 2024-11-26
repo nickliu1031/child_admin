@@ -227,9 +227,9 @@ export class ParentsApplyComponent implements OnInit {
     application_sdate: [''],
     application_edate: [''],
     parents_idno: ['', [TaiwanIDValidators.validateTaiwanID()]],
-    ccase_status: ['0'],
+    ccase_status: [['0']],
     caseno: [''],
-    reserve_status: ['0'],
+    reserve_status: [['0']],
     parity: [''],
     parity_num: [''],
   });
@@ -243,7 +243,6 @@ export class ParentsApplyComponent implements OnInit {
       startDate: this.startDate ? this.startDate : null,
       endDate: this.endDate ? this.endDate : null,
       caseno: this.caseno ? this.caseno : null
-
     };
 
     // 呼叫 API 進行查詢
@@ -255,8 +254,6 @@ export class ParentsApplyComponent implements OnInit {
         console.error('查詢失敗:', error);
       }
     );
-
-
   }
 
   exportData() {
