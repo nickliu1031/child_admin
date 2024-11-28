@@ -85,10 +85,10 @@
                     <div class="form_item">
                         <div class="item-name">幼兒居住地址:</div>
                         <select formControlName="childCity" class="form-control">
-                            <option value="新北市" disabled selected>新北市</option>
+                            <option *ngFor="let area of cityAreaA" [value]="area.areaCode">{{ area.areaName }}</option>
                         </select>
-                        <select id="childDistrict" formControlName="childDistrict" class="form-control">
-                            <option value="三重區" disabled selected>三重區</option>
+                        <select formControlName="childDistrict" class="form-control">
+                            <option *ngFor="let area of childDistrict_list" [value]="area.areaCode">{{ area.areaName }}</option>
                         </select>
                         <input type="text" formControlName="childAddress" class="form-control long"
                             placeholder="輸入詳細地址">
@@ -97,12 +97,10 @@
                     <div class="form_item">
                         <div class="item-name">幼兒戶籍地址:</div>
                         <select formControlName="childRegCity" class="form-control">
-                            <option value="" disabled selected>新北市</option>
-                            <!-- 其他縣市 -->
+                            <option *ngFor="let area of cityAreaA" [value]="area.areaCode">{{ area.areaName }}</option>
                         </select>
                         <select formControlName="childRegDistrict" class="form-control">
-                            <option value="" disabled selected>三重區</option>
-                            <!-- 其他區域 -->
+                            <option *ngFor="let area of childRegDistrict_list" [value]="area.areaCode">{{ area.areaName }}</option>
                         </select>
                         <input type="text" formControlName="childRegAddress" class="form-control long"
                             placeholder="輸入詳細地址">
@@ -121,13 +119,16 @@
                     <div class="form_item">
                         <div class="item-name">幼兒專責院所</div>
                         <select formControlName="hosp_city_area_a" name="hosp_city_area_a" class="form-control">
+                            <option value="" disabled selected>選擇市</option> <!-- Placeholder -->
                             <option *ngFor="let area of cityAreaA" [value]="area.areaCode">{{ area.areaName }}</option>
                         </select>
                         <select formControlName="hosp_city_area_b" name="hosp_city_area_b" class="form-control">
-                            <option *ngFor="let area of cityAreaB" [value]="area.areaCode">{{ area.areaName }}</option>
+                            <option value="" disabled>選擇區</option> <!-- Placeholder -->
+                            <option *ngFor="let area of hosp_city_area_b_list" [value]="area.areaCode">{{ area.areaName }}</option>
                         </select>
                         <select formControlName="hosp_code" name="hosp_code" class="form-control">
-                            <option *ngFor="let item of select_hosp_code_list" [value]="item.OrganCode">{{
+                            <option value="" disabled>選擇院所</option> <!-- Placeholder -->
+                            <option *ngFor="let item of hosp_code_list" [value]="item.OrganCode">{{
                                 item.OrganName }}
                             </option>
                         </select>
@@ -135,11 +136,14 @@
 
                     <div class="form_item">
                         <div class="item-name">幼兒專責醫師</div>
-                        <select formControlName="childDoc" name="childDoc" class="form-control">
-                            <option *ngFor="let item of select_doc_code_list" [value]="item.doc_code">{{
+                        
+                        <input type="text" formControlName="childDoc" class="form-control long"
+                            placeholder="輸入醫師姓名">
+                        <!-- <select formControlName="childDoc" name="childDoc" class="form-control">
+                            <option *ngFor="let item of doc_code_list" [value]="item.doc_code">{{
                                 item.doc_name }}
                             </option>
-                        </select>
+                        </select> -->
                     </div>
 
                     <div class="form_item">
@@ -179,9 +183,8 @@
                         <div class="form_item">
                             <div class="item-name">未能同意收案理由</div>
                             <select id="multipleBirths" formControlName="multipleBirths" class="form-control">
-                                <option value="N">收案員額已滿</option>
-                                <option value="Y">其他</option>
-
+                                <option value="收案員額已滿">收案員額已滿</option>
+                                <option value="其他">其他</option>
                             </select>
                         </div>
 

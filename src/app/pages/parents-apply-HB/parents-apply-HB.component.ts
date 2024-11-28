@@ -85,16 +85,38 @@ export class ParentsApplyHBComponent implements OnInit {
   }
 
   form_change() {
-    this.Form.valueChanges.subscribe((values: any) => {
-      const { match_hosp_city_area_a, match_hosp_city_area_b } = values;
+    // this.Form.valueChanges.subscribe((values: any) => {
+    //   const { match_hosp_city_area_a, match_hosp_city_area_b } = values;
+
+    //   if (match_hosp_city_area_a && match_hosp_city_area_b) {
+    //     this.search_match_hosp_code();
+    //   }
+
+    // });
+    this.Form.get('match_hosp_city_area_a').valueChanges.subscribe((option: any) => {
+      const match_hosp_city_area_a = this.Form.controls['match_hosp_city_area_a'].value;
+      const match_hosp_city_area_b = this.Form.controls['match_hosp_city_area_b'].value;
 
       if (match_hosp_city_area_a && match_hosp_city_area_b) {
         this.search_match_hosp_code();
       }
+    });
 
+    this.Form.get('match_hosp_city_area_b').valueChanges.subscribe((option: any) => {
+      const match_hosp_city_area_a = this.Form.controls['match_hosp_city_area_a'].value;
+      const match_hosp_city_area_b = this.Form.controls['match_hosp_city_area_b'].value;
+
+      if (match_hosp_city_area_a && match_hosp_city_area_b) {
+        this.search_match_hosp_code();
+      }
+    });
+
+    this.Form.get('city_area_a').valueChanges.subscribe((option: any) => {
+      this.city_area_b_list = this.cityAreaB.filter((option1: any) => option1.areaCode.slice(0, 2) === option);
     });
 
     this.Form.get('match_hosp_city_area_a').valueChanges.subscribe((option: any) => {
+      this.match_hosp_city_area_b_list = this.cityAreaB.filter((option1: any) => option1.areaCode.slice(0, 2) === option);
       this.Form.controls['match_hosp_code'].setValue('')
     });
 
@@ -127,6 +149,9 @@ export class ParentsApplyHBComponent implements OnInit {
     case_kind: [[]],
     reason_query: [''],
   });
+
+  city_area_b_list: any = [];
+  match_hosp_city_area_b_list: any = [];
 
   get_code_id(code_id: string) {
     const data_import = {

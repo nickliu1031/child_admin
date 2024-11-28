@@ -18,7 +18,7 @@
           </select>
           <select formControlName="city_area_b" name="city_area_b">
             <option value="" disabled selected>選擇居住區</option> <!-- Placeholder -->
-            <option *ngFor="let area of cityAreaB" [value]="area.areaCode">{{ area.areaName }}</option>
+            <option *ngFor="let area of city_area_b_list" [value]="area.areaCode">{{ area.areaName }}</option>
           </select>
         </div>
 
@@ -31,7 +31,7 @@
             </select>
             <select formControlName="match_hosp_city_area_b" name="match_hosp_city_area_b">
               <option value="" disabled selected>選擇居住區</option> <!-- Placeholder -->
-              <option *ngFor="let area of cityAreaB" [value]="area.areaCode">{{ area.areaName }}</option>
+              <option *ngFor="let area of match_hosp_city_area_b_list" [value]="area.areaCode">{{ area.areaName }}</option>
             </select>
 
             <select formControlName="match_hosp_code" name="match_hosp_code">
@@ -153,7 +153,7 @@
           <tr *ngFor="let item of data; let i = index">
             <td>
               <!-- [(ngModel)]="item.selected" -->
-              <input type="checkbox" [(ngModel)]="item.selected" [disabled]="item.STATUS !== '01'">
+              <input type="checkbox" [(ngModel)]="item.selected" [disabled]="item.ContactStatus !== '2'">
             </td>
             <td>{{ i + 1 }}</td>
             <td>
