@@ -222,7 +222,7 @@ export class ParentsApplycontentComponent implements OnInit {
 
   //     // 
   //     this.http.post<{ ContacCaseNO: string }>(
-  //       'http://localhost:3000/applyjoincontact/update',
+  //       'http://192.168.50.20:3000/applyjoincontact/update',
   //       data
   //     ).subscribe(
   //       (response) => {
@@ -392,6 +392,7 @@ export class ParentsApplycontentComponent implements OnInit {
     });
 
 
+
     this.parentApplyForm.get('childCity').valueChanges.subscribe((option: any) => {
       this.childDistrict_list = this.cityAreaB.filter((option1: any) => option1.areaCode.slice(0, 2) === option);
     });
@@ -400,14 +401,21 @@ export class ParentsApplycontentComponent implements OnInit {
       this.childRegDistrict_list = this.cityAreaB.filter((option1: any) => option1.areaCode.slice(0, 2) === option);
     });
 
+    //#region 幼兒專責院所
     this.parentApplyForm.get('hosp_city_area_a').valueChanges.subscribe((option: any) => {
       this.hosp_city_area_b_list = this.cityAreaB.filter((option1: any) => option1.areaCode.slice(0, 2) === option);
       this.parentApplyForm.controls['hosp_code'].setValue('')
     });
-
     this.parentApplyForm.get('hosp_city_area_b').valueChanges.subscribe((option: any) => {
       this.parentApplyForm.controls['hosp_code'].setValue('')
     });
+    this.parentApplyForm.get('hosp_code').valueChanges.subscribe( async (option: any) => {
+      const hosp_code = this.parentApplyForm.controls['hosp_code'].value;
+      if (hosp_code) {
+        this.childDoc_list = await this.search_match_hosp_doc(hosp_code);
+      }
+    });
+    //#endregion
   }
 
   parentApplyForm: any = this.fb.group({
@@ -450,6 +458,8 @@ export class ParentsApplycontentComponent implements OnInit {
   childRegDistrict_list: any = [];
   hosp_city_area_b_list: any = [];
   hosp_code_list = [];
+  childDoc_list: any = [];
+
 
   get_code_id(code_id: string) {
     const data_import = {
@@ -492,11 +502,30 @@ export class ParentsApplycontentComponent implements OnInit {
     );
   }
 
+  search_match_hosp_doc(hosp: string) {
+    const data_import = {
+      hosp_code: hosp
+    };
+
+    return new Promise((resolve, reject) => {
+      this.commonApiService.get_hosp_doc(data_import).subscribe(
+        (response: any) => {
+          resolve(response);
+        },
+        (error) => {
+          resolve([])
+        }
+      );
+    })
+  }
 
   // 儲存按鈕事件
 
   // // 處理表單提交
   onSubmit() {
+    const form_values = this.parentApplyForm.getRawValue();
+
+
     if (this.parentApplyForm.valid) {
       const formData = this.parentApplyForm.value;
       const data = {
@@ -511,7 +540,7 @@ export class ParentsApplycontentComponent implements OnInit {
 
       // 
       this.http.post<{ ContacCaseNO: string }>(
-        'http://localhost:3000/applyjoincontact/update',
+        'http://192.168.50.20:3000/applyjoincontact/update',
         data
       ).subscribe(
         (response) => {
@@ -533,6 +562,8 @@ export class ParentsApplycontentComponent implements OnInit {
   }
 
   onAcceptCase() {
+    const form_values = this.parentApplyForm.getRawValue();
+    debugger
     // 可以在這裡處理收案的邏輯，例如 API 調用等
     console.log('案件已收案');
     // 跳回上一頁

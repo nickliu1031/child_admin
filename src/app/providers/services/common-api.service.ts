@@ -23,6 +23,11 @@ export class CommonApiService {
     return this.http.get<HospitalOrgan[]>(`/api/hospitalorgan/host_list`, { params });
   }
 
+  get_hosp_doc(data_import: any): Observable<any[]> {
+    let params = new HttpParams().set('hosp_code', data_import.hosp_code); // 設定查詢參數
+    return this.http.get<any[]>(`/api/hospitalorgan/host_doc`, { params });
+  }
+  
   get_code_id(data_import: any): Observable<any[]> {
     let params = new HttpParams().set('codeId', data_import.CODE_ID);
     return this.http.get<any[]>(`/api/code-dtl/code_id`, { params });

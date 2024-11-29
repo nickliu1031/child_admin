@@ -222,7 +222,7 @@ export class ParentsApplycontentHBComponent implements OnInit {
 
   //     // 
   //     this.http.post<{ ContacCaseNO: string }>(
-  //       'http://localhost:3000/applyjoincontact/update',
+  //       'http://192.168.50.20:3000/applyjoincontact/update',
   //       data
   //     ).subscribe(
   //       (response) => {
@@ -416,6 +416,7 @@ export class ParentsApplycontentHBComponent implements OnInit {
       this.childRegDistrict_list = this.cityAreaB.filter((option1: any) => option1.areaCode.slice(0, 2) === option);
     });
 
+    //#region 預約院所資訊
     this.parentApplyForm.get('hosp_city_area_a').valueChanges.subscribe((option: any) => {
       this.hosp_city_area_b_list = this.cityAreaB.filter((option1: any) => option1.areaCode.slice(0, 2) === option);
       this.parentApplyForm.controls['hosp_code'].setValue('')
@@ -423,7 +424,15 @@ export class ParentsApplycontentHBComponent implements OnInit {
     this.parentApplyForm.get('hosp_city_area_b').valueChanges.subscribe((option: any) => {
       this.parentApplyForm.controls['hosp_code'].setValue('')
     });
+    this.parentApplyForm.get('hosp_code').valueChanges.subscribe(async (option: any) => {
+      const hosp_code = this.parentApplyForm.controls['hosp_code'].value;
+      if (hosp_code) {
+        this.childDoc_list = await this.search_match_hosp_doc(hosp_code);
+      }
+    });
+    //#region 
 
+    //#region 申請院所資訊
     this.parentApplyForm.get('appli_hosp_city_area_a').valueChanges.subscribe((option: any) => {
       this.appli_hosp_city_area_b_list = this.cityAreaB.filter((option1: any) => option1.areaCode.slice(0, 2) === option);
       this.parentApplyForm.controls['appli_hosp_code'].setValue('')
@@ -431,6 +440,13 @@ export class ParentsApplycontentHBComponent implements OnInit {
     this.parentApplyForm.get('appli_hosp_city_area_b').valueChanges.subscribe((option: any) => {
       this.parentApplyForm.controls['appli_hosp_code'].setValue('')
     });
+    this.parentApplyForm.get('appli_hosp_code').valueChanges.subscribe(async (option: any) => {
+      const hosp_code = this.parentApplyForm.controls['appli_hosp_code'].value;
+      if (hosp_code) {
+        this.childDoc_list = await this.search_match_hosp_doc(hosp_code);
+      }
+    });
+    //#region 
   }
 
   parentApplyForm: any = this.fb.group({
@@ -478,9 +494,11 @@ export class ParentsApplycontentHBComponent implements OnInit {
 
   hosp_city_area_b_list: any = [];
   hosp_code_list = [];
+  childDoc_list: any = [];
 
   appli_hosp_city_area_b_list: any = [];
   appli_hosp_code_list = [];
+  appli_childDoc_list: any = [];
 
 
   get_code_id(code_id: string) {
@@ -540,6 +558,24 @@ export class ParentsApplycontentHBComponent implements OnInit {
     );
   }
 
+  search_match_hosp_doc(hosp: string) {
+    const data_import = {
+      hosp_code: hosp
+    };
+
+    return new Promise((resolve, reject) => {
+      this.commonApiService.get_hosp_doc(data_import).subscribe(
+        (response: any) => {
+          resolve(response);
+        },
+        (error) => {
+          resolve([])
+        }
+      );
+    })
+  }
+
+
   // 儲存按鈕事件
 
   // // 處理表單提交
@@ -558,7 +594,7 @@ export class ParentsApplycontentHBComponent implements OnInit {
 
       // 
       this.http.post<{ ContacCaseNO: string }>(
-        'http://localhost:3000/applyjoincontact/update',
+        'http://192.168.50.20:3000/applyjoincontact/update',
         data
       ).subscribe(
         (response) => {
