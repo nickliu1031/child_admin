@@ -17,38 +17,73 @@ export class LoginComponent implements OnInit {
     { content: '【教育訓練】113年度05/02、05/07、05/28「系統教育訓練課程」歡迎踴躍報名！', date: '2024/04/25' },
   ];
 
-
-  activeTab = 'tab1'; // 預設選中的tab
+  activeTab = 'tab2'; // 預設選中的tab
 
   captchaImageUrl: string = ''; // 用於顯示驗證碼圖片的 URL
   captchaToken: string = ''; // 從後端取得的驗證碼 token
+  captchaInput: string = '';
 
   setActiveTab(tab: string) {
     this.activeTab = tab;
   }
 
-  loginForm: FormGroup;
+
   hide = true;
 
-  constructor(private fb: FormBuilder, private authService: AuthService, private router: Router, private http: HttpClient) {
-    this.loginForm = this.fb.group({
-      username: ['', Validators.required],
-      password: ['', Validators.required],
-    });
+  constructor(
+    private formBuilder: FormBuilder,
+    private authService: AuthService,
+    private router: Router,
+    private http: HttpClient
+  ) {
   }
 
-  // onLogin(): void {
-  //   const { username, password } = this.loginForm.value;
-  //   this.authService.login(username, password).subscribe(() => {
-  //     this.router.navigate(['/dashboard']); // Redirect on successful login
-  //   });
-  // }
+  ngOnInit(): void {
+    this.loadCaptcha();
+  }
+
+  loginForm: any = this.formBuilder.group({
+    username: ['', Validators.required],
+    password: ['', Validators.required],
+    captcha: ['', Validators.required],
+  });
+
   onLogin() {
-    if (this.authService.user_obj['ProcessUnit'] === '1') {
-      this.router.navigate(['/parentsapplyHB']);
-    } else if (this.authService.user_obj['ProcessUnit'] === '2') {
-      this.router.navigate(['/parentsapply']);
-    }
+    const form_values = this.loginForm.getRawValue();
+
+    // 將驗證碼 token 與輸入的值發送至後端驗證
+    this.http.post('/api/captcha/validate', { token: this.captchaToken, input: form_values.captcha }).subscribe({
+      next: (validationResponse: any) => {
+
+        this.authService.login(form_values.username, form_values.password).subscribe(() => {
+          if (this.authService.user_obj['ProcessUnit'] === '1') {
+            this.router.navigate(['/parentsapplyHB']);
+          } else if (this.authService.user_obj['ProcessUnit'] === '2') {
+            this.router.navigate(['/parentsapply']);
+          }
+        });
+
+
+        // if (validationResponse.valid) {
+
+        //   this.authService.login(form_values.username, form_values.password).subscribe(() => {
+        //     if (this.authService.user_obj['ProcessUnit'] === '1') {
+        //       this.router.navigate(['/parentsapplyHB']);
+        //     } else if (this.authService.user_obj['ProcessUnit'] === '2') {
+        //       this.router.navigate(['/parentsapply']);
+        //     }
+        //   });
+
+        // } else {
+        //   alert('驗證碼錯誤，請重新輸入');
+        //   this.loadCaptcha();
+        // }
+
+      },
+      error: (error) => {
+        console.error('驗證碼驗證失敗:', error);
+      },
+    });
   }
 
   // 加載驗證碼圖片
@@ -64,8 +99,5 @@ export class LoginComponent implements OnInit {
     });
   }
 
-  ngOnInit(): void {
 
-    this.loadCaptcha();
-  }
 }

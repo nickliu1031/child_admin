@@ -54,10 +54,7 @@ import { RoleContentComponent } from './pages/roleContent/roleContent.component'
 import { ParentsApplyHBComponent } from './pages/parents-apply-HB/parents-apply-HB.component';
 import { ParentsApplycontentHBComponent } from './pages/parents-applycontent-HB/parents-applycontent-HB.component';
 
-
-
-
-
+import { GuardService } from './guard/guard.service';
 
 @NgModule({
   declarations: [
@@ -117,6 +114,7 @@ import { ParentsApplycontentHBComponent } from './pages/parents-applycontent-HB/
   providers: [
     provideClientHydration(),
     DatePipe,
+    GuardService
   ],
   bootstrap: [AppComponent]
 })

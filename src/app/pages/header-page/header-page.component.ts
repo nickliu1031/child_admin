@@ -1,6 +1,7 @@
 import { Component, OnInit } from '@angular/core';
 import { SidebarService } from '../sidebar-page/sidebar-page.service';
 import { Router } from '@angular/router';
+import { AuthService } from '../auth/auth.service';
 
 @Component({
   selector: 'app-header-page',
@@ -10,7 +11,12 @@ import { Router } from '@angular/router';
 export class HeaderPageComponent implements OnInit {
   showToggleIcon: boolean = true;
 
-  constructor(private sidebarService: SidebarService, private router: Router) {}
+  constructor(
+    private sidebarService: SidebarService, 
+    private router: Router,
+    private authService: AuthService,
+
+  ) {}
 
   toggleSidebar() {
     this.sidebarService.toggleSidebar();
@@ -24,7 +30,8 @@ export class HeaderPageComponent implements OnInit {
   }
 
   logout() {
-    this.sidebarService.closeSidebar();
-    this.router.navigate(['/login']);
+    this.authService.logout();
+    // this.sidebarService.closeSidebar();
+    // this.router.navigate(['/login']);
   }
 }

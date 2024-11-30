@@ -1,5 +1,6 @@
 
 import { Injectable } from '@angular/core';
+import { Router } from '@angular/router';
 import { HttpClient } from '@angular/common/http';
 
 type getTodayDate_option_type = 'yyyymmdd' | 'yyyy/mm/dd' | 'yyymmdd' | 'yyyymmddhhmmss';
@@ -8,7 +9,18 @@ type getTodayDate_option_type = 'yyyymmdd' | 'yyyy/mm/dd' | 'yyymmdd' | 'yyyymmd
   providedIn: 'root',
 })
 export class CommonService {
-  constructor() { }
+  constructor(
+    private router: Router,) { }
+
+
+  timeout_alert() {
+    alert('登入逾時，請重新登入');
+    this.router.navigate(['/login']);
+
+    setTimeout(() => {
+      window.location.reload();
+    }, 200);
+  }
 
   CheckTaiwanID(userid: string) {
     let reg = /^[A-Z]{1}[1-2]{1}[0-9]{8}$/;  //身份證的正規表示式
@@ -101,7 +113,7 @@ export class CommonService {
     return checkSum % 10 == 0
   }
 
-  
+
   /**
    * 取得今日字串日期格式
    * @param type 傳入日期字串
@@ -141,19 +153,19 @@ export class CommonService {
 
     return formattedDate;
   }
-    /**
-   * 在數字前面補零以達到最大長度
-   * @param {number} num - 要處理的數字
-   * @param {number} maxLength - 目標最大長度
-   * @returns {string} - 補零後的字串
-   * @example
-   * result = padStartWithZero(7, 3)
-   */
-    padStartWithZero(num: number, maxLength: number) {
-      let str = num.toString();
-      while (str.length < maxLength) {
-        str = '0' + str;
-      }
-      return str;
-    };
+  /**
+ * 在數字前面補零以達到最大長度
+ * @param {number} num - 要處理的數字
+ * @param {number} maxLength - 目標最大長度
+ * @returns {string} - 補零後的字串
+ * @example
+ * result = padStartWithZero(7, 3)
+ */
+  padStartWithZero(num: number, maxLength: number) {
+    let str = num.toString();
+    while (str.length < maxLength) {
+      str = '0' + str;
+    }
+    return str;
+  };
 }

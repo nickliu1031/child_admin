@@ -21,6 +21,7 @@ import { CityContactComponent } from './pages/cityContact/cityContact.component'
 import { ProgramContentComponent } from './pages/programContent/programContent.component';
 import { PgroupContentComponent } from './pages/pgroupContent/pgroupContent.component';
 import { RoleContentComponent } from './pages/roleContent/roleContent.component';
+import { GuardService } from './guard/guard.service';
 
 
 
@@ -31,7 +32,7 @@ const routes: Routes = [
   { path: 'useraccountcontent/:id', component: UseraccountcontentComponent },
   { path: 'adduseraccountcontent', component: UseraccountcontentComponent },
   { path: 'dashboard', component: DashboardComponent },
-  { path: 'parentsapply', component: ParentsApplyComponent },
+  { path: 'parentsapply', component: ParentsApplyComponent},
   { path: 'parentsapplyHB', component: ParentsApplyHBComponent },
   { path: 'parentsapplycontent/:ContacCaseNO', component: ParentsApplycontentComponent },
   { path: 'parentsApplyContentHB/:ContacCaseNO', component: ParentsApplycontentHBComponent },

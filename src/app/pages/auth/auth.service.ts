@@ -1,7 +1,7 @@
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-import { Observable, of } from 'rxjs';
-import { tap } from 'rxjs/operators';
+import { Observable, of, throwError } from 'rxjs';
+import { tap, catchError } from 'rxjs/operators';
 
 @Injectable({
   providedIn: 'root'
@@ -22,8 +22,38 @@ export class AuthService {
 
   login(username: string, password: string): Observable<any> {
     // Replace this with actual API call to your backend
-    return this.http.post<any>('/api/login', { username, password }).pipe(
-      tap(user => this.currentUser = user)
+    return this.http.post<any>('/api/auth/login', { username, password }).pipe(
+      tap(user => this.currentUser = user),
+      catchError(error => {
+        // 在這裡處理錯誤，例如顯示錯誤訊息或記錄錯誤
+        // console.error('Login error:', error);
+        if (error.status === 401) {
+          alert('帳號或密碼錯誤');
+        } else {
+          alert(error.statusText);
+        }
+
+        // 你可以根據需求拋出錯誤或返回自定義的錯誤訊息
+        return throwError(() => new Error('Login failed. Please try again.'));
+      })
+    );
+  }
+
+  logout(): Observable<any> {
+    // Replace this with actual API call to your backend
+    return this.http.post<any>('/api/auth/logout', {}).pipe(
+      tap(user => this.currentUser = user),
+      catchError(error => {
+        // 在這裡處理錯誤，例如顯示錯誤訊息或記錄錯誤
+        // console.error('Login error:', error);
+        if (error.status === 401) {
+          alert('帳號或密碼錯誤');
+        } else {
+          alert(error.statusText);
+        }
+        // 你可以根據需求拋出錯誤或返回自定義的錯誤訊息
+        return throwError(() => new Error('Login failed. Please try again.'));
+      })
     );
   }
 
@@ -32,7 +62,7 @@ export class AuthService {
     if (!this.currentUser) {
       return of([]); // Return empty if no user logged in
     }
-    return this.http.get<any>(`/api/programs/${this.currentUser.accountId}`);
+    return this.http.get<any>(`/api/auth/programs/${this.currentUser.accountId}`);
   }
 
   isAuthenticated(): boolean {

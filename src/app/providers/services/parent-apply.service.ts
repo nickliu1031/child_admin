@@ -1,7 +1,10 @@
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-import { Observable } from 'rxjs';
+import { Observable, throwError } from 'rxjs';
+import { catchError } from 'rxjs/operators';
+import { CommonService } from '../../providers/services/common.service';
 import { AuthService } from '../../pages/auth/auth.service';
+import { Router } from '@angular/router';
 
 @Injectable({
   providedIn: 'root'
@@ -9,8 +12,10 @@ import { AuthService } from '../../pages/auth/auth.service';
 export class ParentApplyService {
 
   constructor(
+    private commonService: CommonService,
     private http: HttpClient,
     private authService: AuthService,
+    private router: Router,
   ) { }
 
   queryCase(data_import: any): Observable<any> {
@@ -19,10 +24,20 @@ export class ParentApplyService {
         hospCode: this.authService.get_usr_obj().priorityHospcode,
         caseNumber: data_import.ContacCaseNO,
       },
-    });
+    }).pipe(
+      catchError((error) => {
+        this.commonService.timeout_alert()
+        return throwError(() => new Error('Failed to fetch case information.'));
+      })
+    );
   }
 
   search(searchParams: any): Observable<any> {
-    return this.http.post(`/api/applyjoincontact/search`, searchParams);
+    return this.http.post(`/api/applyjoincontact/search`, searchParams).pipe(
+      catchError((error) => {
+        this.commonService.timeout_alert()
+        return throwError(() => new Error('Failed to fetch search results. Please try again later.'));
+      })
+    );
   }
 }

@@ -2,53 +2,59 @@
   <div class="login-section">
     <div class="left-section">
       <div class="tabs">
-        <button (click)="setActiveTab('tab1')" [class.active]="activeTab === 'tab1'">自然人憑證登入</button>
+        <!-- <button (click)="setActiveTab('tab1')" [class.active]="activeTab === 'tab1'">自然人憑證登入</button> -->
         <button (click)="setActiveTab('tab2')" [class.active]="activeTab === 'tab2'">帳號登入</button>
         <!-- <button (click)="setActiveTab('tab3')" [class.active]="activeTab === 'tab3'">醫事人員卡登入</button>
         <button (click)="setActiveTab('tab4')" [class.active]="activeTab === 'tab4'">驗證重設密碼</button> -->
       </div>
 
       <div *ngIf="activeTab === 'tab1'" class="tab-content">
-        <div class="login-form">
-          <label for="id">自然人身分證號 ID</label>
-          <input type="text" id="id" placeholder="請輸入身分證號">
+        <form [formGroup]="loginForm">
+          <div class="login-form">
+            <label for="id">自然人身分證號 ID</label>
+            <input type="text" formControlName="username" placeholder="請輸入身分證號">
 
-          <label for="pin">PIN碼 PINCODE</label>
-          <input type="password" id="pin" placeholder="密碼">
+            <label for="pin">PIN碼 PINCODE</label>
+            <input type="password" formControlName="password" placeholder="密碼">
 
-          <label for="captcha">驗證碼</label>
-          <div class="button-gcode">
-            <input type="text" id="captcha" placeholder="驗證碼">
-            <img [src]="captchaImageUrl" alt="驗證碼" *ngIf="captchaImageUrl" class="gcode">
-            <button class="btn-secondly" type="button" (click)="loadCaptcha()">更新驗證碼</button>
+            <label for="captcha">驗證碼</label>
+            <div class="button-gcode">
+              <input type="text" formControlName="captcha" placeholder="驗證碼">
+
+              <img [src]="captchaImageUrl" alt="驗證碼" *ngIf="captchaImageUrl" class="gcode">
+              <button class="btn-secondly" type="button" (click)="loadCaptcha()">更新驗證碼</button>
+            </div>
+
+            <div class="button-flex">
+              <button (click)="onLogin()" [disabled]="!loginForm.valid">驗證登入</button>
+              <button>申請註冊帳號</button>
+            </div>
           </div>
-
-          <div class="button-flex">
-            <button (click)="onLogin()">驗證登入</button>
-            <button>申請註冊帳號</button>
-          </div>
-        </div>
+        </form>
       </div>
 
       <div *ngIf="activeTab === 'tab2'" class="tab-content">
         <div class="login-form">
-          <label for="id">醫事人員帳號 ACCOUNT</label>
-          <input type="text" id="id" placeholder="請輸入帳號">
 
-          <label for="pin">密碼 PASSWORD</label>
-          <input type="password" id="pin" placeholder="密碼">
+          <form [formGroup]="loginForm">
+            <label for="id">醫事人員帳號 ACCOUNT</label>
+            <input type="text" formControlName="username" placeholder="請輸入帳號">
 
-          <label for="captcha">驗證碼</label>
-          <div class="button-gcode">
-            <input type="text" id="captcha" placeholder="驗證碼">
-            <img [src]="captchaImageUrl" alt="驗證碼" *ngIf="captchaImageUrl" class="gcode">
-            <button class="btn-secondly" type="button" (click)="loadCaptcha()">更新驗證碼</button>
-          </div>
+            <label for="pin">密碼 PASSWORD</label>
+            <input type="password" formControlName="password" placeholder="密碼">
 
-          <div class="button-flex">
-            <button (click)="onLogin()">驗證登入</button>
-            <button class="btnApply">申請註冊帳號</button>
-          </div>
+            <label for="captcha">驗證碼</label>
+            <div class="button-gcode">
+              <input type="text" formControlName="captcha" placeholder="驗證碼">
+              <img [src]="captchaImageUrl" alt="驗證碼" *ngIf="captchaImageUrl" class="gcode">
+              <button class="btn-secondly" type="button" (click)="loadCaptcha()">更新驗證碼</button>
+            </div>
+
+            <div class="button-flex">
+              <button (click)="onLogin()" [disabled]="!loginForm.valid">驗證登入</button>
+              <button class="btnApply">申請註冊帳號</button>
+            </div>
+          </form>
         </div>
       </div>
 
