@@ -28,9 +28,9 @@ export class LoginComponent implements OnInit {
   }
 
   loginForm: FormGroup;
-  hide = true; 
+  hide = true;
 
-  constructor(private fb: FormBuilder, private authService: AuthService, private router: Router,private http: HttpClient) {
+  constructor(private fb: FormBuilder, private authService: AuthService, private router: Router, private http: HttpClient) {
     this.loginForm = this.fb.group({
       username: ['', Validators.required],
       password: ['', Validators.required],
@@ -44,8 +44,11 @@ export class LoginComponent implements OnInit {
   //   });
   // }
   onLogin() {
-
-    this.router.navigate(['/parentsapply']);
+    if (this.authService.user_obj['ProcessUnit'] === '1') {
+      this.router.navigate(['/parentsapplyHB']);
+    } else if (this.authService.user_obj['ProcessUnit'] === '2') {
+      this.router.navigate(['/parentsapply']);
+    }
   }
 
   // 加載驗證碼圖片

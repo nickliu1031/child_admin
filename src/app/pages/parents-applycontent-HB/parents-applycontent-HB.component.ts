@@ -443,7 +443,7 @@ export class ParentsApplycontentHBComponent implements OnInit {
     this.parentApplyForm.get('appli_hosp_code').valueChanges.subscribe(async (option: any) => {
       const hosp_code = this.parentApplyForm.controls['appli_hosp_code'].value;
       if (hosp_code) {
-        this.childDoc_list = await this.search_match_hosp_doc(hosp_code);
+        this.appli_childDoc_list = await this.search_match_hosp_doc(hosp_code);
       }
     });
     //#region 
@@ -475,11 +475,10 @@ export class ParentsApplycontentHBComponent implements OnInit {
     childRegDistrict: [''], // 預設幼兒戶籍區域
     childRegAddress: [''], // 預設幼兒戶籍地址
 
-    hosp_city_area_a: [0, Validators.required], // 幼兒專責院所 市
-    hosp_city_area_b: [0, Validators.required], // 幼兒專責院所 區
-    hosp_code: [0, Validators.required], // 幼兒專責院所
-    childDoc: [0, Validators.required], // 幼兒專責醫師
-    application_status: [0, Validators.required], // 申請狀態
+    hosp_city_area_a: ['', Validators.required], // 幼兒專責院所 市
+    hosp_city_area_b: ['', Validators.required], // 幼兒專責院所 區
+    hosp_code: ['', Validators.required], // 幼兒專責院所
+    childDoc: ['', Validators.required], // 幼兒專責醫師
     application_status_desc: ['', Validators.required], // 申請狀態描述
     rejectionReasonDesc: ['', Validators.maxLength(4000)], // 未能同意收案原因
 

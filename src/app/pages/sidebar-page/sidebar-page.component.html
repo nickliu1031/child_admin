@@ -12,7 +12,7 @@
       </mat-nav-list>
     </mat-sidenav>
   </mat-sidenav-container>
-  
+
 
   <!-- 待DB TABLE更新 -->
   <!-- <div class="menu-container">
@@ -51,16 +51,33 @@
       <mat-icon class="icon_style">account_circle</mat-icon>
       <span>幼兒個案管理</span>
       <mat-icon class="icon_style" *ngIf="!isAccountMenuOpen3">expand_more</mat-icon>
-      <mat-icon class="icon_style"*ngIf="isAccountMenuOpen3">expand_less</mat-icon>
+      <mat-icon class="icon_style" *ngIf="isAccountMenuOpen3">expand_less</mat-icon>
     </div>
-  
-  
+
+
     <div class="sub-menu" *ngIf="isAccountMenuOpen3">
-      <ul>
-        <li><span class="dot"></span><a [routerLink]="['/parentsapplyHB']">家長媒合工具申請管理(衛生局)</a></li>
-        <li><span class="dot"></span><a [routerLink]="['/parentsapply']">家長媒合工具申請管理(醫療院所)</a></li>
-        <!-- <li><span class="dot"></span><a [routerLink]="['/kidCaseBase']">幼兒個案管理</a></li> -->
-      </ul>
+
+
+      <ng-container [ngSwitch]="ProcessUnit">
+
+        <ng-container *ngSwitchCase="'1'">
+          <ul>
+            <li><span class="dot"></span><a [routerLink]="['/parentsapplyHB']">家長媒合工具申請管理(衛生局)</a></li>
+            <!-- <li><span class="dot"></span><a [routerLink]="['/kidCaseBase']">幼兒個案管理</a></li> -->
+          </ul>
+        </ng-container>
+
+        <ng-container *ngSwitchCase="'2'">
+          <ul>
+            <li><span class="dot"></span><a [routerLink]="['/parentsapply']">家長媒合工具申請管理(醫療院所)</a></li>
+            <!-- <li><span class="dot"></span><a [routerLink]="['/kidCaseBase']">幼兒個案管理</a></li> -->
+          </ul>
+        </ng-container>
+        <p *ngSwitchDefault>
+          沒有項目權限
+        </p>
+      </ng-container>
+
     </div>
   </div>
   <!-- <div class="menu-container">

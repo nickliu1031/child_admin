@@ -2,6 +2,7 @@ import { Component, OnInit } from '@angular/core';
 import { FormBuilder, Validators } from '@angular/forms';
 import { CommonApiService } from '../../providers/services/common-api.service';
 import { CommonService } from '../../providers/services/common.service';
+import { AuthService } from '../../pages/auth/auth.service';
 import { ParentApplyService } from '../../providers/services/parent-apply.service';
 import { CityArea } from '../../../models/city-area.model';
 import { TaiwanIDValidators } from '../../providers/validators/taiwan-id.validator';
@@ -44,7 +45,7 @@ export class ParentsApplyComponent implements OnInit {
   //data = []; 
   data: any = [];
 
-  match_hosp_code_list = [];
+  match_hosp_code_list: any = [];
 
   reserve_status_list = [];
 
@@ -83,7 +84,10 @@ export class ParentsApplyComponent implements OnInit {
   endDate: string = '';
   caseno: string = '';
 
+  user_obj: any = {};
+
   constructor(
+    private authService: AuthService,
     private commonApiService: CommonApiService,
     private commonService: CommonService,
     private parentApplyService: ParentApplyService,
@@ -92,12 +96,19 @@ export class ParentsApplyComponent implements OnInit {
   ) { }
 
   ngOnInit(): void {
+    this.user_obj = this.authService.get_usr_obj();
+    this.match_hosp_code_list = [{
+      OrganCode: this.user_obj['priorityHospcode'],
+      OrganName: this.user_obj['TransferHospsName'],
+    }]
+
     // 呼叫 getCityAreaA 獲取家長居住城市清單
     this.commonApiService.getCityArea().subscribe(
       (data) => {
         this.cityAreaA = data.filter((options: any) => options.areaType === 'A');
         this.cityAreaB = data.filter((options: any) => options.areaType === 'B');
 
+        this.match_hosp_city_area_b_list = this.cityAreaB;
         this.form_item_init();
         this.form_change()
       },
@@ -113,50 +124,18 @@ export class ParentsApplyComponent implements OnInit {
 
   form_item_init() {
     // 若院所登入，則鎖定查詢條件
-    // this.Form.controls['match_hosp_city_area_a'].disable();
-    // this.Form.controls['match_hosp_city_area_b'].disable();
-    // this.Form.controls['match_hosp_code'].disable();
+    this.Form.controls['match_hosp_city_area_a'].disable();
+    this.Form.controls['match_hosp_city_area_b'].disable();
+    this.Form.controls['match_hosp_code'].disable();
+
+    this.Form.controls['match_hosp_city_area_a'].setValue(this.user_obj['priorityCitycode']);
+    this.Form.controls['match_hosp_city_area_b'].setValue(this.user_obj['priorityAreacode']);
+    this.Form.controls['match_hosp_code'].setValue(this.user_obj['priorityHospcode']);
   }
 
   form_change() {
-    // this.Form.valueChanges.subscribe((values: any) => {
-    //   const { match_hosp_city_area_a, match_hosp_city_area_b } = values;
-
-    //   if (match_hosp_city_area_a && match_hosp_city_area_b) {
-    //     this.search_match_hosp_code();
-    //   }
-
-    // });
-
-    this.Form.get('match_hosp_city_area_a').valueChanges.subscribe((option: any) => {
-      const match_hosp_city_area_a = this.Form.controls['match_hosp_city_area_a'].value;
-      const match_hosp_city_area_b = this.Form.controls['match_hosp_city_area_b'].value;
-
-      if (match_hosp_city_area_a && match_hosp_city_area_b) {
-        this.search_match_hosp_code();
-      }
-    });
-
-    this.Form.get('match_hosp_city_area_b').valueChanges.subscribe((option: any) => {
-      const match_hosp_city_area_a = this.Form.controls['match_hosp_city_area_a'].value;
-      const match_hosp_city_area_b = this.Form.controls['match_hosp_city_area_b'].value;
-
-      if (match_hosp_city_area_a && match_hosp_city_area_b) {
-        this.search_match_hosp_code();
-      }
-    });
-
     this.Form.get('city_area_a').valueChanges.subscribe((option: any) => {
       this.city_area_b_list = this.cityAreaB.filter((option1: any) => option1.areaCode.slice(0, 2) === option);
-    });
-
-    this.Form.get('match_hosp_city_area_a').valueChanges.subscribe((option: any) => {
-      this.match_hosp_city_area_b_list = this.cityAreaB.filter((option1: any) => option1.areaCode.slice(0, 2) === option);
-      this.Form.controls['match_hosp_code'].setValue('')
-    });
-
-    this.Form.get('match_hosp_city_area_b').valueChanges.subscribe((option: any) => {
-      this.Form.controls['match_hosp_code'].setValue('')
     });
   }
 
@@ -217,7 +196,8 @@ export class ParentsApplyComponent implements OnInit {
 
   onSearch(): void {
     const form_values = this.Form.getRawValue();
-
+    form_values['ProcessUnit'] = this.user_obj['ProcessUnit'];
+    
     // 呼叫 API 進行查詢
     this.parentApplyService.search(form_values).subscribe(
       (response: any) => {

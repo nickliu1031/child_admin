@@ -31,6 +31,9 @@ export class SidebarPageComponent implements OnInit  {
   //isSidebarVisible = false;
   isSidebarVisible = false;
 
+  user_obj: any = {};
+  ProcessUnit = '';
+
   constructor(private sidebarService: SidebarService, private authService: AuthService, private router: Router) {}
 
   ngOnInit(): void {
@@ -51,7 +54,8 @@ export class SidebarPageComponent implements OnInit  {
       this.programs = this.groupBy(data, 'GroupName'); // Group by group name
     });
 
-
+    this.user_obj = this.authService.get_usr_obj();
+    this.ProcessUnit = this.user_obj.ProcessUnit;
   }
 
   getSidebarClass() {

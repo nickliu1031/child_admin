@@ -31,14 +31,17 @@
             </select>
             <select formControlName="match_hosp_city_area_b" name="match_hosp_city_area_b">
               <option value="" disabled selected>選擇居住區</option> <!-- Placeholder -->
-              <option *ngFor="let area of match_hosp_city_area_b_list" [value]="area.areaCode">{{ area.areaName }}</option>
-            </select>
-
-            <select formControlName="match_hosp_code" name="match_hosp_code">
-              <option value="" disabled selected>選擇院所</option> <!-- Placeholder -->
-              <option *ngFor="let item of match_hosp_code_list" [value]="item.OrganCode">{{ item.OrganName }}
+              <option *ngFor="let area of match_hosp_city_area_b_list" [value]="area.areaCode">{{ area.areaName }}
               </option>
             </select>
+
+            <ng-container *ngIf="this.user_obj['priorityCitycode']">
+              <select formControlName="match_hosp_code" name="match_hosp_code">
+                <option *ngFor="let item of match_hosp_code_list" [value]="item.OrganCode">{{ item.OrganName }}
+                </option>
+              </select>
+            </ng-container>
+            
           </div>
         </div>
 

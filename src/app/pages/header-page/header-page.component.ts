@@ -22,4 +22,8 @@ export class HeaderPageComponent implements OnInit {
       this.showToggleIcon = this.router.url !== '/login';
     });
   }
+
+  logout() {
+    this.router.navigate(['/login']);
+  }
 }

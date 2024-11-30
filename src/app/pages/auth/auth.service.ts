@@ -9,6 +9,15 @@ import { tap } from 'rxjs/operators';
 export class AuthService {
   private currentUser: any;
 
+  user_obj = {
+    'priorityHospcode': '1501010010',
+    'TransferHospsName': '博仁綜合醫院',
+    'priorityCitycode': '01',
+    'priorityAreacode': '0101',
+    'TransferHospsDT': '2024-09-29T06:11:38.925Z',
+    'ProcessUnit': '2',   // 1:衛生局 /2: 醫療院所
+  }
+
   constructor(private http: HttpClient) { }
 
   login(username: string, password: string): Observable<any> {
@@ -28,5 +37,9 @@ export class AuthService {
 
   isAuthenticated(): boolean {
     return !!this.currentUser; // Check if user is logged in
+  }
+
+  get_usr_obj() {
+    return this.user_obj;
   }
 }
