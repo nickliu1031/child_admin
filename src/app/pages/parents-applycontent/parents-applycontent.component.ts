@@ -1,13 +1,10 @@
 import { Component, OnInit } from '@angular/core';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { CommonApiService } from '../../providers/services/common-api.service';
-import { CityArea } from '../../../models/city-area.model';
-import { HospitalOrgan } from '../../../models/hospital-organ.model';
-import { HttpClient } from '@angular/common/http';
 import { ParentApplyService } from '../../providers/services/parent-apply.service';
-import { DatePipe } from '@angular/common';
+import { CityArea } from '../../../models/city-area.model';
+import { HttpClient } from '@angular/common/http';
 import { ActivatedRoute, Router } from '@angular/router';
-import { application } from 'express';
 
 interface ProcessingUnit {
   value: string;
@@ -320,6 +317,10 @@ export class ParentsApplycontentComponent implements OnInit {
   //   }
   // }
 
+  Page_Param: any;
+
+  ori_data: any;
+
   cityAreaA: CityArea[] = [];
   cityAreaB: CityArea[] = [];
 
@@ -337,79 +338,96 @@ export class ParentsApplycontentComponent implements OnInit {
     private http: HttpClient,
     private activatedRoute: ActivatedRoute,
     private router: Router,
+    private parentApplyService: ParentApplyService,
     private commonApiService: CommonApiService
-  ) { }
-
-  ngOnInit(): void {
-    // 呼叫 getCityAreaA 獲取家長居住城市清單
-    this.commonApiService.getCityArea().subscribe(
-      (data) => {
-        this.cityAreaA = data.filter((options: any) => options.areaType === 'A');
-        this.cityAreaB = data.filter((options: any) => options.areaType === 'B');
-
-        this.form_item_init();
-        this.form_change()
-      },
-      (error) => {
-        console.error('Error fetching cityarea:', error);
-      }
-    );
-
-    this.get_code_id('RELATION_TYPE');
-    this.get_code_id('ApplyJoinContact_Nationality');
-
-
+  ) {
+    // {
+    //   "ContacCaseNO": "240929P1411001",
+    //     "CaseVerifyCode": "251623"
+    // }
+    let param: any = {};
+    param = router.getCurrentNavigation()?.extras.state ?? {};
+    this.Page_Param = param;
   }
 
-  get_data() {
+  async ngOnInit(): Promise<void> {
 
+    await Promise.all([
+      this.get_code_id('RELATION_TYPE'),
+      this.get_code_id('ApplyJoinContact_Nationality'),
+      this.get_city_area_code()
+    ]);
+
+    this.ori_data = await this.get_data();
+
+    this.form_item_init();
+    this.form_change()
+  }
+
+  async get_data() {
+    const data_import: any = {
+      ContacCaseNO: this.Page_Param.ContacCaseNO,
+    };
+
+    return new Promise((resolve, reject) => {
+      this.parentApplyService.queryCase(data_import).subscribe(
+        (response: any) => {
+          resolve(response.object);
+        },
+        (error) => {
+          reject(error)
+        }
+      );
+    })
   }
 
   form_item_init() {
-    // 若院所登入，則鎖定查詢條件
-    // this.Form.controls['match_hosp_city_area_a'].disable();
-    // this.Form.controls['match_hosp_city_area_b'].disable();
-    // this.Form.controls['match_hosp_code'].disable();
+    
+
+
+
   }
 
   form_change() {
-    this.parentApplyForm.get('hosp_city_area_a').valueChanges.subscribe((option: any) => {
-      const hosp_city_area_a = this.parentApplyForm.controls['hosp_city_area_a'].value;
-      const hosp_city_area_b = this.parentApplyForm.controls['hosp_city_area_b'].value;
-
-      if (hosp_city_area_a && hosp_city_area_b) {
-        this.search_match_hosp_code();
-      }
-    });
-
-    this.parentApplyForm.get('hosp_city_area_b').valueChanges.subscribe((option: any) => {
-      const hosp_city_area_a = this.parentApplyForm.controls['hosp_city_area_a'].value;
-      const hosp_city_area_b = this.parentApplyForm.controls['hosp_city_area_b'].value;
-
-      if (hosp_city_area_a && hosp_city_area_b) {
-        this.search_match_hosp_code();
-      }
-    });
-
-
-
     this.parentApplyForm.get('childCity').valueChanges.subscribe((option: any) => {
       this.childDistrict_list = this.cityAreaB.filter((option1: any) => option1.areaCode.slice(0, 2) === option);
+      this.parentApplyForm.controls['childDistrict'].setValue('')
     });
-
     this.parentApplyForm.get('childRegCity').valueChanges.subscribe((option: any) => {
       this.childRegDistrict_list = this.cityAreaB.filter((option1: any) => option1.areaCode.slice(0, 2) === option);
+      this.parentApplyForm.controls['childRegDistrict'].setValue('')
     });
 
     //#region 幼兒專責院所
     this.parentApplyForm.get('hosp_city_area_a').valueChanges.subscribe((option: any) => {
       this.hosp_city_area_b_list = this.cityAreaB.filter((option1: any) => option1.areaCode.slice(0, 2) === option);
+      this.parentApplyForm.controls['hosp_city_area_b'].setValue('')
       this.parentApplyForm.controls['hosp_code'].setValue('')
+      this.parentApplyForm.controls['childDoc'].setValue('')
     });
     this.parentApplyForm.get('hosp_city_area_b').valueChanges.subscribe((option: any) => {
       this.parentApplyForm.controls['hosp_code'].setValue('')
+      this.parentApplyForm.controls['childDoc'].setValue('')
     });
-    this.parentApplyForm.get('hosp_code').valueChanges.subscribe( async (option: any) => {
+
+    this.parentApplyForm.get('hosp_city_area_a').valueChanges.subscribe((option: any) => {
+      const hosp_city_area_a = this.parentApplyForm.controls['hosp_city_area_a'].value;
+      const hosp_city_area_b = this.parentApplyForm.controls['hosp_city_area_b'].value;
+
+      if (hosp_city_area_a && hosp_city_area_b) {
+        this.search_match_hosp_code();
+      }
+    });
+    this.parentApplyForm.get('hosp_city_area_b').valueChanges.subscribe((option: any) => {
+      const hosp_city_area_a = this.parentApplyForm.controls['hosp_city_area_a'].value;
+      const hosp_city_area_b = this.parentApplyForm.controls['hosp_city_area_b'].value;
+
+      if (hosp_city_area_a && hosp_city_area_b) {
+        this.search_match_hosp_code();
+      }
+    });
+
+    this.parentApplyForm.get('hosp_code').valueChanges.subscribe(async (option: any) => {
       const hosp_code = this.parentApplyForm.controls['hosp_code'].value;
       if (hosp_code) {
         this.childDoc_list = await this.search_match_hosp_doc(hosp_code);
@@ -419,7 +437,7 @@ export class ParentsApplycontentComponent implements OnInit {
   }
 
   parentApplyForm: any = this.fb.group({
-    caseNumber: ['', Validators.required], // 預設案件編號
+    ContacCaseNO: ['', Validators.required], // 預設案件編號
 
     contactRelation: ['', [Validators.required]], //聯絡人關系
     contactName: ['', [Validators.required]], //聯絡人姓名
@@ -461,29 +479,48 @@ export class ParentsApplycontentComponent implements OnInit {
   childDoc_list: any = [];
 
 
+  get_city_area_code() {
+    return new Promise((resolve, reject) => {
+      this.commonApiService.getCityArea().subscribe(
+        (data) => {
+          this.cityAreaA = data.filter((options: any) => options.areaType === 'A');
+          this.cityAreaB = data.filter((options: any) => options.areaType === 'B');
+          resolve('');
+        },
+        (error) => {
+          resolve('');
+        }
+      );
+    })
+  }
+
   get_code_id(code_id: string) {
     const data_import = {
       CODE_ID: code_id,
     };
 
-    this.commonApiService.get_code_id(data_import).subscribe(
-      (response: any) => {
-        const list = response.map((option: any) => {
-          return {
-            'name': option.codeDtlDesc,
-            'value': option.codeNo,
+    return new Promise((resolve, reject) => {
+      this.commonApiService.get_code_id(data_import).subscribe(
+        (response: any) => {
+          const list = response.map((option: any) => {
+            return {
+              'name': option.codeDtlDesc,
+              'value': option.codeNo,
+            }
+          });
+          if (code_id === 'RELATION_TYPE') {
+            this.contactRelation_list = list;
+          } else if (code_id === 'ApplyJoinContact_Nationality') {
+            this.Nationality_list = list;
           }
-        });
-        if (code_id === 'RELATION_TYPE') {
-          this.contactRelation_list = list;
-        } else if (code_id === 'ApplyJoinContact_Nationality') {
-          this.Nationality_list = list;
+          resolve('');
+        },
+        (error) => {
+          resolve('');
+          console.error('查詢失敗:', error);
         }
-      },
-      (error) => {
-        console.error('查詢失敗:', error);
-      }
-    );
+      );
+    });
   }
 
   search_match_hosp_code() {

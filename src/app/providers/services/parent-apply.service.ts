@@ -1,19 +1,23 @@
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
+import { AuthService } from '../../pages/auth/auth.service';
 
 @Injectable({
   providedIn: 'root'
 })
 export class ParentApplyService {
 
-  constructor(private http: HttpClient) {}
+  constructor(
+    private http: HttpClient,
+    private authService: AuthService,
+  ) { }
 
-  queryCase(caseNumber: string = '', caseVerificationCode: string = ''): Observable<any> {
-    return this.http.get('/api/applyjoincontact/find', {
+  queryCase(data_import: any): Observable<any> {
+    return this.http.get('/api/applyjoincontact/findhosp', {
       params: {
-        caseNumber: caseNumber,
-        caseverificationCode: caseVerificationCode,
+        hospCode: this.authService.get_usr_obj().priorityHospcode,
+        caseNumber: data_import.ContacCaseNO,
       },
     });
   }
@@ -21,11 +25,4 @@ export class ParentApplyService {
   search(searchParams: any): Observable<any> {
     return this.http.post(`/api/applyjoincontact/search`, searchParams);
   }
-  
-
-//   // 儲存或更新 ApplyJoinContact 的資料
-//   saveApplyJoinContact(data: any): Observable<any> {
-//     return this.http.post(`/api/save-apply-join-contact`, data);
-//   }
-  
 }

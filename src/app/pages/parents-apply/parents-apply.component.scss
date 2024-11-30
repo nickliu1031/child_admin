@@ -14,7 +14,11 @@ td {
   vertical-align: middle;
 
 }
-
+.link {
+  color: blue;
+  text-decoration: underline;
+  cursor: pointer;
+}
 .input-group {
   display: flex;
   align-items: center;

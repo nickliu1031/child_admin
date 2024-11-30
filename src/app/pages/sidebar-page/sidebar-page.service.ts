@@ -23,6 +23,10 @@ export class SidebarService {
     this.sidebarVisible.next(!this.sidebarVisible.value);
   }
 
+  closeSidebar() {
+    this.sidebarVisible.next(false);
+  }
+
   // 假設 API 返回一個 Program 清單
   getUserPrograms(accountId: number): Observable<Program[]> {
     return this.http.get<Program[]>(`/api/user-programs/${accountId}`);

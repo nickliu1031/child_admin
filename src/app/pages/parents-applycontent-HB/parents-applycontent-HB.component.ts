@@ -340,25 +340,16 @@ export class ParentsApplycontentHBComponent implements OnInit {
     private commonApiService: CommonApiService
   ) { }
 
-  ngOnInit(): void {
-    // 呼叫 getCityAreaA 獲取家長居住城市清單
-    this.commonApiService.getCityArea().subscribe(
-      (data) => {
-        this.cityAreaA = data.filter((options: any) => options.areaType === 'A');
-        this.cityAreaB = data.filter((options: any) => options.areaType === 'B');
+  async ngOnInit(): Promise<void> {
+    await Promise.all([
+      this.get_code_id('RELATION_TYPE'),
+      this.get_code_id('ApplyJoinContact_Nationality'),
+      this.get_city_area_code()
+    ]);
 
-        this.form_item_init();
-        this.form_change()
-      },
-      (error) => {
-        console.error('Error fetching cityarea:', error);
-      }
-    );
-
-    this.get_code_id('RELATION_TYPE');
-    this.get_code_id('ApplyJoinContact_Nationality');
+    this.form_item_init();
+    this.form_change()
   }
-
 
   form_item_init() {
     // 若院所登入，則鎖定查詢條件
@@ -368,6 +359,15 @@ export class ParentsApplycontentHBComponent implements OnInit {
   }
 
   form_change() {
+    this.parentApplyForm.get('childCity').valueChanges.subscribe((option: any) => {
+      this.childDistrict_list = this.cityAreaB.filter((option1: any) => option1.areaCode.slice(0, 2) === option);
+    });
+    this.parentApplyForm.get('childRegCity').valueChanges.subscribe((option: any) => {
+      this.childRegDistrict_list = this.cityAreaB.filter((option1: any) => option1.areaCode.slice(0, 2) === option);
+    });
+
+    //#region 預約院所資訊
+
     //#region 觸發查詢 市、區內的院所
     this.parentApplyForm.get('hosp_city_area_a').valueChanges.subscribe((option: any) => {
       const hosp_city_area_a = this.parentApplyForm.controls['hosp_city_area_a'].value;
@@ -388,7 +388,26 @@ export class ParentsApplycontentHBComponent implements OnInit {
     });
     //#endregion
 
+    this.parentApplyForm.get('hosp_city_area_a').valueChanges.subscribe((option: any) => {
+      this.hosp_city_area_b_list = this.cityAreaB.filter((option1: any) => option1.areaCode.slice(0, 2) === option);
+      this.parentApplyForm.controls['hosp_city_area_b'].setValue('')
+      this.parentApplyForm.controls['hosp_code'].setValue('')
+      this.parentApplyForm.controls['childDoc'].setValue('')
+    });
+    this.parentApplyForm.get('hosp_city_area_b').valueChanges.subscribe((option: any) => {
+      this.parentApplyForm.controls['hosp_code'].setValue('')
+      this.parentApplyForm.controls['childDoc'].setValue('')
+    });
+    this.parentApplyForm.get('hosp_code').valueChanges.subscribe(async (option: any) => {
+      const hosp_code = this.parentApplyForm.controls['hosp_code'].value;
+      if (hosp_code) {
+        this.childDoc_list = await this.search_match_hosp_doc(hosp_code);
+      }
+      this.parentApplyForm.controls['childDoc'].setValue('')
+    });
+    //#endregion 
 
+    //#region 申請院所資訊
     //#region 觸發查詢 市、區內的院所
     this.parentApplyForm.get('appli_hosp_city_area_a').valueChanges.subscribe((option: any) => {
       const hosp_city_area_a = this.parentApplyForm.controls['appli_hosp_city_area_a'].value;
@@ -409,42 +428,22 @@ export class ParentsApplycontentHBComponent implements OnInit {
     });
     //#endregion
 
-    this.parentApplyForm.get('childCity').valueChanges.subscribe((option: any) => {
-      this.childDistrict_list = this.cityAreaB.filter((option1: any) => option1.areaCode.slice(0, 2) === option);
-    });
-    this.parentApplyForm.get('childRegCity').valueChanges.subscribe((option: any) => {
-      this.childRegDistrict_list = this.cityAreaB.filter((option1: any) => option1.areaCode.slice(0, 2) === option);
-    });
-
-    //#region 預約院所資訊
-    this.parentApplyForm.get('hosp_city_area_a').valueChanges.subscribe((option: any) => {
-      this.hosp_city_area_b_list = this.cityAreaB.filter((option1: any) => option1.areaCode.slice(0, 2) === option);
-      this.parentApplyForm.controls['hosp_code'].setValue('')
-    });
-    this.parentApplyForm.get('hosp_city_area_b').valueChanges.subscribe((option: any) => {
-      this.parentApplyForm.controls['hosp_code'].setValue('')
-    });
-    this.parentApplyForm.get('hosp_code').valueChanges.subscribe(async (option: any) => {
-      const hosp_code = this.parentApplyForm.controls['hosp_code'].value;
-      if (hosp_code) {
-        this.childDoc_list = await this.search_match_hosp_doc(hosp_code);
-      }
-    });
-    //#region 
-
-    //#region 申請院所資訊
     this.parentApplyForm.get('appli_hosp_city_area_a').valueChanges.subscribe((option: any) => {
       this.appli_hosp_city_area_b_list = this.cityAreaB.filter((option1: any) => option1.areaCode.slice(0, 2) === option);
+      this.parentApplyForm.controls['appli_hosp_city_area_b'].setValue('')
       this.parentApplyForm.controls['appli_hosp_code'].setValue('')
+      this.parentApplyForm.controls['appli_childDoc'].setValue('')
     });
     this.parentApplyForm.get('appli_hosp_city_area_b').valueChanges.subscribe((option: any) => {
       this.parentApplyForm.controls['appli_hosp_code'].setValue('')
+      this.parentApplyForm.controls['appli_childDoc'].setValue('')
     });
     this.parentApplyForm.get('appli_hosp_code').valueChanges.subscribe(async (option: any) => {
       const hosp_code = this.parentApplyForm.controls['appli_hosp_code'].value;
       if (hosp_code) {
         this.appli_childDoc_list = await this.search_match_hosp_doc(hosp_code);
       }
+      this.parentApplyForm.controls['appli_childDoc'].setValue('')
     });
     //#region 
   }
@@ -499,30 +498,48 @@ export class ParentsApplycontentHBComponent implements OnInit {
   appli_hosp_code_list = [];
   appli_childDoc_list: any = [];
 
+  get_city_area_code() {
+    return new Promise((resolve, reject) => {
+      this.commonApiService.getCityArea().subscribe(
+        (data) => {
+          this.cityAreaA = data.filter((options: any) => options.areaType === 'A');
+          this.cityAreaB = data.filter((options: any) => options.areaType === 'B');
+          resolve('');
+        },
+        (error) => {
+          resolve('');
+        }
+      );
+    })
+  }
 
   get_code_id(code_id: string) {
     const data_import = {
       CODE_ID: code_id,
     };
 
-    this.commonApiService.get_code_id(data_import).subscribe(
-      (response: any) => {
-        const list = response.map((option: any) => {
-          return {
-            'name': option.codeDtlDesc,
-            'value': option.codeNo,
+    return new Promise((resolve, reject) => {
+      this.commonApiService.get_code_id(data_import).subscribe(
+        (response: any) => {
+          const list = response.map((option: any) => {
+            return {
+              'name': option.codeDtlDesc,
+              'value': option.codeNo,
+            }
+          });
+          if (code_id === 'RELATION_TYPE') {
+            this.contactRelation_list = list;
+          } else if (code_id === 'ApplyJoinContact_Nationality') {
+            this.Nationality_list = list;
           }
-        });
-        if (code_id === 'RELATION_TYPE') {
-          this.contactRelation_list = list;
-        } else if (code_id === 'ApplyJoinContact_Nationality') {
-          this.Nationality_list = list;
+          resolve('');
+        },
+        (error) => {
+          resolve('');
+          console.error('查詢失敗:', error);
         }
-      },
-      (error) => {
-        console.error('查詢失敗:', error);
-      }
-    );
+      );
+    });
   }
 
   search_match_hosp_code() {

@@ -121,16 +121,16 @@
                     <div class="form_item">
                         <div class="item-name">幼兒專責院所</div>
                         <select formControlName="hosp_city_area_a" name="hosp_city_area_a" class="form-control">
-                            <option value="" disabled selected>選擇市</option> <!-- Placeholder -->
+                            <option value="" selected>選擇市</option> <!-- Placeholder -->
                             <option *ngFor="let area of cityAreaA" [value]="area.areaCode">{{ area.areaName }}</option>
                         </select>
                         <select formControlName="hosp_city_area_b" name="hosp_city_area_b" class="form-control">
-                            <option value="" disabled selected>選擇區</option> <!-- Placeholder -->
+                            <option value="" selected>選擇區</option> <!-- Placeholder -->
                             <option *ngFor="let area of hosp_city_area_b_list" [value]="area.areaCode">{{ area.areaName
                                 }}</option>
                         </select>
                         <select formControlName="hosp_code" name="hosp_code" class="form-control">
-                            <option value="" disabled selected>選擇院所</option> <!-- Placeholder -->
+                            <option value="" selected>選擇院所</option> <!-- Placeholder -->
                             <option *ngFor="let item of hosp_code_list" [value]="item.OrganCode">{{
                                 item.OrganName }}
                             </option>

@@ -7,6 +7,7 @@ import { ParentApplyService } from '../../providers/services/parent-apply.servic
 import { CityArea } from '../../../models/city-area.model';
 import { TaiwanIDValidators } from '../../providers/validators/taiwan-id.validator';
 import { ExportToExcelService } from '../../providers/services/json-to-excel.service';
+import { Router } from '@angular/router';
 
 interface TreeNode<T> {
   data: T;
@@ -87,6 +88,7 @@ export class ParentsApplyComponent implements OnInit {
   user_obj: any = {};
 
   constructor(
+    private router: Router,
     private authService: AuthService,
     private commonApiService: CommonApiService,
     private commonService: CommonService,
@@ -136,6 +138,7 @@ export class ParentsApplyComponent implements OnInit {
   form_change() {
     this.Form.get('city_area_a').valueChanges.subscribe((option: any) => {
       this.city_area_b_list = this.cityAreaB.filter((option1: any) => option1.areaCode.slice(0, 2) === option);
+      this.Form.controls['city_area_b'].setValue('');
     });
   }
 
@@ -197,7 +200,7 @@ export class ParentsApplyComponent implements OnInit {
   onSearch(): void {
     const form_values = this.Form.getRawValue();
     form_values['ProcessUnit'] = this.user_obj['ProcessUnit'];
-    
+
     // 呼叫 API 進行查詢
     this.parentApplyService.search(form_values).subscribe(
       (response: any) => {
@@ -244,5 +247,15 @@ export class ParentsApplyComponent implements OnInit {
     if (selectedData.length <= 0) return;
 
     this.esxportToExcelService.exportToExcel(selectedData, this.commonService.getTodayDate('yyyy/mm/dd'));
+  }
+
+  nav(item: any) {
+    const ContacCaseNO = item.ContacCaseNO;
+    const CaseVerifyCode = item.CaseVerifyCode;
+    const obj = {
+      ContacCaseNO: ContacCaseNO,
+      CaseVerifyCode: CaseVerifyCode
+    }
+    this.router.navigate(['/parentsapplycontent/' + ContacCaseNO], { state: obj });
   }
 }

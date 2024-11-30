@@ -24,6 +24,7 @@ export class HeaderPageComponent implements OnInit {
   }
 
   logout() {
+    this.sidebarService.closeSidebar();
     this.router.navigate(['/login']);
   }
 }
