@@ -35,7 +35,7 @@
 
                     <div class="form_item">
                         <div class="item-name">聯絡人手機</div>
-                        <input type="text" formControlName="contactPhone" class="form-control" placeholder="">
+                        <input type="text" formControlName="contactTel" class="form-control" placeholder="">
                     </div>
 
                     <div class="form_item">
@@ -75,36 +75,36 @@
 
                     <div class="form_item">
                         <div class="item-name">是否為多胞胎</div>
-                        <mat-radio-group formControlName="multipleBirths">
+                        <mat-radio-group formControlName="parity">
                             <mat-radio-button value="Y">是</mat-radio-button>
                             <mat-radio-button value="N">否</mat-radio-button>
                         </mat-radio-group>
-                        <input type="number" formControlName="birthOrder" class="form-control">
+                        <input type="number" formControlName="parity_num" class="form-control">
                     </div>
 
                     <div class="form_item">
                         <div class="item-name">幼兒居住地址:</div>
-                        <select formControlName="childCity" class="form-control">
+                        <select formControlName="livingCityCode" class="form-control">
                             <option *ngFor="let area of cityAreaA" [value]="area.areaCode">{{ area.areaName }}</option>
                         </select>
-                        <select formControlName="childDistrict" class="form-control">
-                            <option *ngFor="let area of childDistrict_list" [value]="area.areaCode">{{ area.areaName }}
+                        <select formControlName="livingAreaCode" class="form-control">
+                            <option *ngFor="let area of livingAreaCode_list" [value]="area.areaCode">{{ area.areaName }}
                             </option>
                         </select>
-                        <input type="text" formControlName="childAddress" class="form-control long"
+                        <input type="text" formControlName="livingAddress" class="form-control long"
                             placeholder="輸入詳細地址">
                     </div>
 
                     <div class="form_item">
                         <div class="item-name">幼兒戶籍地址:</div>
-                        <select formControlName="childRegCity" class="form-control">
+                        <select formControlName="regCityCode" class="form-control">
                             <option *ngFor="let area of cityAreaA" [value]="area.areaCode">{{ area.areaName }}</option>
                         </select>
-                        <select formControlName="childRegDistrict" class="form-control">
-                            <option *ngFor="let area of childRegDistrict_list" [value]="area.areaCode">{{ area.areaName
+                        <select formControlName="regAreaCode" class="form-control">
+                            <option *ngFor="let area of regAreaCode_list" [value]="area.areaCode">{{ area.areaName
                                 }}</option>
                         </select>
-                        <input type="text" formControlName="childRegAddress" class="form-control long"
+                        <input type="text" formControlName="regAddress" class="form-control long"
                             placeholder="輸入詳細地址">
                     </div>
 

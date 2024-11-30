@@ -389,13 +389,13 @@ export class ParentsApplycontentComponent implements OnInit {
   }
 
   form_change() {
-    this.parentApplyForm.get('childCity').valueChanges.subscribe((option: any) => {
-      this.childDistrict_list = this.cityAreaB.filter((option1: any) => option1.areaCode.slice(0, 2) === option);
-      this.parentApplyForm.controls['childDistrict'].setValue('')
+    this.parentApplyForm.get('livingCityCode').valueChanges.subscribe((option: any) => {
+      this.livingAreaCode_list = this.cityAreaB.filter((option1: any) => option1.areaCode.slice(0, 2) === option);
+      this.parentApplyForm.controls['livingAreaCode'].setValue('')
     });
-    this.parentApplyForm.get('childRegCity').valueChanges.subscribe((option: any) => {
-      this.childRegDistrict_list = this.cityAreaB.filter((option1: any) => option1.areaCode.slice(0, 2) === option);
-      this.parentApplyForm.controls['childRegDistrict'].setValue('')
+    this.parentApplyForm.get('regCityCode').valueChanges.subscribe((option: any) => {
+      this.regAreaCode_list = this.cityAreaB.filter((option1: any) => option1.areaCode.slice(0, 2) === option);
+      this.parentApplyForm.controls['regAreaCode'].setValue('')
     });
 
     //#region 幼兒專責院所
@@ -443,7 +443,7 @@ export class ParentsApplycontentComponent implements OnInit {
     contactName: ['', [Validators.required]], //聯絡人姓名
     momNationality: ['0', [Validators.required]], //媽媽身分證國籍
     momIdno: ['', [Validators.required]], //媽媽身分證字號
-    contactPhone: ['', [Validators.required]], //聯絡人手機
+    contactTel: ['', [Validators.required]], //聯絡人手機
     contactEmail: ['', [Validators.required]], //聯絡人信箱
     isborn: [0, [Validators.required]], //是否出生
 
@@ -451,14 +451,14 @@ export class ParentsApplycontentComponent implements OnInit {
     childName: ['', Validators.required], // 預設幼兒姓名
     childId: ['', Validators.required], // 預設幼兒身分證號碼
     childBirthDate: ['', Validators.required], // 預設幼兒出生日期
-    multipleBirths: ['N', Validators.required], // 預設是否為多胞胎（否）
-    birthOrder: [0, Validators.required], // 預設同胎次序
-    childCity: [''], // 預設幼兒現居城市
-    childDistrict: [''], // 預設幼兒現居區域
-    childAddress: ['', Validators.required], // 預設幼兒詳細地址
-    childRegCity: [''], // 預設幼兒戶籍城市
-    childRegDistrict: [''], // 預設幼兒戶籍區域
-    childRegAddress: [''], // 預設幼兒戶籍地址
+    parity: ['N', Validators.required], // 預設是否為多胞胎（否）
+    parity_num: [0, Validators.required], // 預設同胎次序
+    livingCityCode: [''], // 預設幼兒現居城市
+    livingAreaCode: [''], // 預設幼兒現居區域
+    livingAddress: ['', Validators.required], // 預設幼兒詳細地址
+    regCityCode: [''], // 預設幼兒戶籍城市
+    regAreaCode: [''], // 預設幼兒戶籍區域
+    regAddress: [''], // 預設幼兒戶籍地址
 
     hosp_city_area_a: ['', Validators.required], // 幼兒專責院所 市
     hosp_city_area_b: ['', Validators.required], // 幼兒專責院所 區
@@ -472,8 +472,8 @@ export class ParentsApplycontentComponent implements OnInit {
     newRejectionReasonDesc: ['', Validators.maxLength(4000)], // 未能同意收案原因
   });
 
-  childDistrict_list: any = [];
-  childRegDistrict_list: any = [];
+  livingAreaCode_list: any = [];
+  regAreaCode_list: any = [];
   hosp_city_area_b_list: any = [];
   hosp_code_list = [];
   childDoc_list: any = [];
