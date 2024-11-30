@@ -219,7 +219,7 @@ export class ParentsApplycontentComponent implements OnInit {
 
   //     // 
   //     this.http.post<{ ContacCaseNO: string }>(
-  //       'http://localhost:3000/applyjoincontact/update',
+  //       'http://192.168.50.20:3000/applyjoincontact/update',
   //       data
   //     ).subscribe(
   //       (response) => {
@@ -577,7 +577,7 @@ export class ParentsApplycontentComponent implements OnInit {
 
       // 
       this.http.post<{ ContacCaseNO: string }>(
-        'http://localhost:3000/applyjoincontact/update',
+        'http://192.168.50.20:3000/applyjoincontact/update',
         data
       ).subscribe(
         (response) => {

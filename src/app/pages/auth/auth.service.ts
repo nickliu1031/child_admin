@@ -41,20 +41,7 @@ export class AuthService {
 
   logout(): Observable<any> {
     // Replace this with actual API call to your backend
-    return this.http.post<any>('/api/auth/logout', {}).pipe(
-      tap(user => this.currentUser = user),
-      catchError(error => {
-        // 在這裡處理錯誤，例如顯示錯誤訊息或記錄錯誤
-        // console.error('Login error:', error);
-        if (error.status === 401) {
-          alert('帳號或密碼錯誤');
-        } else {
-          alert(error.statusText);
-        }
-        // 你可以根據需求拋出錯誤或返回自定義的錯誤訊息
-        return throwError(() => new Error('Login failed. Please try again.'));
-      })
-    );
+    return this.http.post<any>('/api/auth/logout', {});
   }
 
   getPrograms(): Observable<any> {

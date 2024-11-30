@@ -12,11 +12,11 @@ export class HeaderPageComponent implements OnInit {
   showToggleIcon: boolean = true;
 
   constructor(
-    private sidebarService: SidebarService, 
+    private sidebarService: SidebarService,
     private router: Router,
     private authService: AuthService,
 
-  ) {}
+  ) { }
 
   toggleSidebar() {
     this.sidebarService.toggleSidebar();
@@ -30,8 +30,13 @@ export class HeaderPageComponent implements OnInit {
   }
 
   logout() {
-    this.authService.logout();
-    // this.sidebarService.closeSidebar();
-    // this.router.navigate(['/login']);
+    this.authService.logout().subscribe(() => {
+      this.sidebarService.closeSidebar();
+      this.router.navigate(['/login']);
+
+      setTimeout(() => {
+        window.location.reload();
+      }, 200);
+    });
   }
 }
