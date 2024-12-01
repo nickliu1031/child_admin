@@ -2,6 +2,7 @@ import { Component, OnInit } from '@angular/core';
 import { SidebarService } from './sidebar-page.service';
 import { AuthService } from '../auth/auth.service';
 import { Router } from '@angular/router';
+import { AppInitializationService } from '../../providers/services/app-initialization';
 
 // 介面定義
 interface GroupedPrograms {
@@ -24,9 +25,9 @@ interface Program {
   templateUrl: './sidebar-page.component.html',
   styleUrl: './sidebar-page.component.scss'
 })
-export class SidebarPageComponent implements OnInit  {
+export class SidebarPageComponent implements OnInit {
   programs: Program[] = [];
-  
+
   isMenuOpen: { [key: string]: boolean } = {};
   //isSidebarVisible = false;
   isSidebarVisible = false;
@@ -34,28 +35,42 @@ export class SidebarPageComponent implements OnInit  {
   user_obj: any = {};
   ProcessUnit = '';
 
-  constructor(private sidebarService: SidebarService, private authService: AuthService, private router: Router) {}
+  constructor(private sidebarService: SidebarService,
+    private authService: AuthService,
+    private router: Router, 
+    private appInitializationService: AppInitializationService
+  ) { }
 
   ngOnInit(): void {
-    // this.sidebarService.sidebarVisible$.subscribe(visible => {
-    //   this.isSidebarVisible = true;
-    // });
+    this.appInitializationService.onAppInitialized().subscribe(async () => {
+      this.listenForLoginEvents();
+      // this.sidebarService.sidebarVisible$.subscribe(visible => {
+      //   this.isSidebarVisible = true;
+      // });
 
-    this.sidebarService.sidebarVisible$.subscribe(visible => {
-      // Set sidebar visibility only if the current URL is not '/login'
-      if (this.router.url == '/') {
-        this.isSidebarVisible = visible;
-      } else {
-        this.isSidebarVisible = visible;
-      }
+      this.sidebarService.sidebarVisible$.subscribe(visible => {
+        // Set sidebar visibility only if the current URL is not '/login'
+        if (this.router.url == '/') {
+          this.isSidebarVisible = visible;
+        } else {
+          this.isSidebarVisible = visible;
+        }
+      });
+
+      // this.authService.getPrograms().subscribe(data => {
+      //   this.programs = this.groupBy(data, 'GroupName'); // Group by group name
+      // });
+
+      this.user_obj = this.authService.get_usr_obj();
+      this.ProcessUnit = this.user_obj.ProcessUnit;
     });
+  }
 
-    this.authService.getPrograms().subscribe(data => {
-      this.programs = this.groupBy(data, 'GroupName'); // Group by group name
+  listenForLoginEvents() {
+    window.addEventListener('sidebar-page:updatemenu', (evt: any) => {
+      this.user_obj = this.authService.get_usr_obj();
+      this.ProcessUnit = this.user_obj.ProcessUnit;
     });
-
-    this.user_obj = this.authService.get_usr_obj();
-    this.ProcessUnit = this.user_obj.ProcessUnit;
   }
 
   getSidebarClass() {

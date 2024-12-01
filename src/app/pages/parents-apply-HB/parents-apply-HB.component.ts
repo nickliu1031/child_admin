@@ -7,6 +7,7 @@ import { CityArea } from '../../../models/city-area.model';
 import { LoadingService } from '../../providers/services/loading.service';
 import { finalize } from 'rxjs/operators';
 import { Router } from '@angular/router';
+import { AppInitializationService } from '../../providers/services/app-initialization';
 
 interface TreeNode<T> {
   data: T;
@@ -64,26 +65,29 @@ export class ParentsApplyHBComponent implements OnInit {
     private commonService: CommonService,
     private parentApplyService: ParentApplyService,
     private loadingService: LoadingService,
+    private appInitializationService: AppInitializationService,
     private formBuilder: FormBuilder
   ) { }
 
   ngOnInit(): void {
-    // 呼叫 getCityAreaA 獲取家長居住城市清單
-    this.commonApiService.getCityArea().subscribe(
-      (data) => {
-        this.cityAreaA = data.filter((options: any) => options.areaType === 'A');
-        this.cityAreaB = data.filter((options: any) => options.areaType === 'B');
+    this.appInitializationService.onAppInitialized().subscribe(async () => {
+      // 呼叫 getCityAreaA 獲取家長居住城市清單
+      this.commonApiService.getCityArea().subscribe(
+        (data) => {
+          this.cityAreaA = data.filter((options: any) => options.areaType === 'A');
+          this.cityAreaB = data.filter((options: any) => options.areaType === 'B');
 
-        this.form_item_init();
-        this.form_change()
-      },
-      (error) => {
-        console.error('Error fetching cityarea:', error);
-      }
-    );
-    this.get_code_id('CONTACT_STATUS');
-    this.get_code_id('CASE_ACCEPT_LIST_STATUS');
-    this.get_code_id('CASE_KIND');
+          this.form_item_init();
+          this.form_change()
+        },
+        (error) => {
+          console.error('Error fetching cityarea:', error);
+        }
+      );
+      this.get_code_id('CONTACT_STATUS');
+      this.get_code_id('CASE_ACCEPT_LIST_STATUS');
+      this.get_code_id('CASE_KIND');
+    });
   }
 
   form_item_init() {

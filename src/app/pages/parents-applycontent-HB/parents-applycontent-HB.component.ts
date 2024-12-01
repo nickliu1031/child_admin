@@ -8,6 +8,7 @@ import { ParentApplyService } from '../../providers/services/parent-apply.servic
 import { ActivatedRoute, Router } from '@angular/router';
 import { LoadingService } from '../../providers/services/loading.service';
 import { finalize } from 'rxjs/operators';
+import { AppInitializationService } from '../../providers/services/app-initialization';
 
 interface ProcessingUnit {
   value: string;
@@ -59,6 +60,7 @@ export class ParentsApplycontentHBComponent implements OnInit {
     private commonApiService: CommonApiService,
     private authService: AuthService,
     private loadingService: LoadingService,
+    private appInitializationService: AppInitializationService,
   ) {
     // {
     //   "ContacCaseNO": "240929P1411001",
@@ -70,18 +72,21 @@ export class ParentsApplycontentHBComponent implements OnInit {
   }
 
   async ngOnInit(): Promise<void> {
-    this.loadingService.OpenLoading();
-    await Promise.all([
-      this.get_code_id('RELATION_TYPE'),
-      this.get_code_id('ApplyJoinContact_Nationality'),
-      this.get_city_area_code()
-    ]);
+    this.appInitializationService.onAppInitialized().subscribe(async () => {
 
-    this.ori_data = await this.get_data();
+      this.loadingService.OpenLoading();
+      await Promise.all([
+        this.get_code_id('RELATION_TYPE'),
+        this.get_code_id('ApplyJoinContact_Nationality'),
+        this.get_city_area_code()
+      ]);
 
-    await this.form_item_init();
-    this.form_change()
-    this.loadingService.CloseLoading();
+      this.ori_data = await this.get_data();
+
+      await this.form_item_init();
+      this.form_change()
+      this.loadingService.CloseLoading();
+    });
   }
 
   async get_data() {
@@ -90,7 +95,7 @@ export class ParentsApplycontentHBComponent implements OnInit {
     };
 
     return new Promise((resolve, reject) => {
-      this.parentApplyService.queryCase(data_import).subscribe(
+      this.parentApplyService.findbureau(data_import).subscribe(
         (response: any) => {
           if (response.object.length > 0) {
             resolve(response.object[0]);

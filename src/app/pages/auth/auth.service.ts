@@ -2,29 +2,34 @@ import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable, of, throwError } from 'rxjs';
 import { tap, catchError } from 'rxjs/operators';
+import { StorageService } from '../auth/storage.service';
 
 @Injectable({
   providedIn: 'root'
 })
 export class AuthService {
-  private currentUser: any;
 
-  user_obj = {
-    'useraccount': 'M031800',
-    'priorityHospcode': '379140000I',
-    'TransferHospsName': '博仁綜合醫院',
-    'priorityCitycode': '01',
-    'priorityAreacode': '0101',
-    'TransferHospsDT': '2024-09-29T06:11:38.925Z',
-    'ProcessUnit': '1',   // 1:衛生局 /2: 醫療院所
-  }
+  // 'useraccount': 'M031800',
+  // 'username': 'M031800',
+  // 'priorityHospcode': '379140000I',
+  // 'priorityHospcode': '379140000I',
+  // 'TransferHospsName': '博仁綜合醫院',
+  // 'TransferHospsName': '博仁綜合醫院',
+  // 'priorityCitycode': '01',
+  // 'priorityAreacode': '0101',
+  // 'TransferHospsDT': '2024-09-29T06:11:38.925Z',
+  // 'ProcessUnit': '1',   // 1:衛生局 /2: 醫療院所
 
-  constructor(private http: HttpClient) { }
+  user_obj: any = {}
+
+  constructor(
+    private http: HttpClient,
+    private storageService: StorageService,
+  ) { }
 
   login(username: string, password: string): Observable<any> {
     // Replace this with actual API call to your backend
     return this.http.post<any>('/api/auth/login', { username, password }).pipe(
-      tap(user => this.currentUser = user),
       catchError(error => {
         // 在這裡處理錯誤，例如顯示錯誤訊息或記錄錯誤
         // console.error('Login error:', error);
@@ -42,19 +47,30 @@ export class AuthService {
 
   logout(): Observable<any> {
     // Replace this with actual API call to your backend
+    this.storageService.remove('user');
     return this.http.post<any>('/api/auth/logout', {});
   }
 
-  getPrograms(): Observable<any> {
-    // Fetch available programs for logged-in user
-    if (!this.currentUser) {
-      return of([]); // Return empty if no user logged in
-    }
-    return this.http.get<any>(`/api/auth/programs/${this.currentUser.accountId}`);
+  // getPrograms(): Observable<any> {
+  //   // Fetch available programs for logged-in user
+  //   if (!this.currentUser) {
+  //     return of([]); // Return empty if no user logged in
+  //   }
+  //   return this.http.get<any>(`/api/auth/programs/${this.currentUser.accountId}`);
+  // }
+
+  // isAuthenticated(): boolean {
+  //   return !!this.currentUser; // Check if user is logged in
+  // }
+
+  async get_storage_usr() {
+    const usr = await this.storageService.get('user');
+    this.user_obj = usr ?? {};
   }
 
-  isAuthenticated(): boolean {
-    return !!this.currentUser; // Check if user is logged in
+  async set_usr_obj(usr: any) {
+    await this.storageService.set('user', usr);
+    this.user_obj = usr;
   }
 
   get_usr_obj() {

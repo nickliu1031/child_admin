@@ -1,13 +1,27 @@
-import { Component } from '@angular/core';
+import { Component, OnInit } from '@angular/core';
+import { AuthService } from './pages/auth/auth.service';
+import { AppInitializationService } from './providers/services/app-initialization';
 
 @Component({
   selector: 'app-root',
   templateUrl: './app.component.html',
   styleUrl: './app.component.scss'
 })
-export class AppComponent {
+export class AppComponent implements OnInit {
+
+  constructor(
+    private authService: AuthService,
+    private appInitializationService: AppInitializationService,
+  ) {
+  }
+
   // 控制側邊欄展開/縮回的狀態
   isSidebarOpen = false;
+
+  async ngOnInit() {
+    await this.authService.get_storage_usr();
+    this.appInitializationService.appInitialized();
+  }
 
   // 切換側邊欄狀態的方法
   toggleSidebar() {

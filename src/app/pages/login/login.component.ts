@@ -55,18 +55,15 @@ export class LoginComponent implements OnInit {
     this.http.post('/api/captcha/validate', { token: this.captchaToken, input: form_values.captcha }).subscribe({
       next: (validationResponse: any) => {
 
-        // this.authService.login(form_values.username, form_values.password).subscribe(() => {
-        //   if (this.authService.user_obj['ProcessUnit'] === '1') {
-        //     this.router.navigate(['/parentsapplyHB']);
-        //   } else if (this.authService.user_obj['ProcessUnit'] === '2') {
-        //     this.router.navigate(['/parentsapply']);
-        //   }
-        // });
-
-
         if (validationResponse.valid) {
 
-          this.authService.login(form_values.username, form_values.password).subscribe(() => {
+          this.authService.login(form_values.username, form_values.password).subscribe(async (res: any) => {
+
+            await this.authService.set_usr_obj(res);
+
+
+            window.dispatchEvent(new CustomEvent('sidebar-page:updatemenu'));
+
             if (this.authService.user_obj['ProcessUnit'] === '1') {
               this.router.navigate(['/parentsapplyHB']);
             } else if (this.authService.user_obj['ProcessUnit'] === '2') {

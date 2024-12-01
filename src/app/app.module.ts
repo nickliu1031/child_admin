@@ -18,9 +18,6 @@ import { MatProgressBarModule } from '@angular/material/progress-bar';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { DatePipe } from '@angular/common';
 
-
-
-
 import { ReactiveFormsModule } from '@angular/forms';
 import { FormsModule } from '@angular/forms';
 import { AppRoutingModule } from './app-routing.module';
@@ -29,7 +26,7 @@ import { HttpClientModule } from '@angular/common/http';
 import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
 import { RouterModule } from '@angular/router';
 
-
+import { IonicStorageModule } from '@ionic/storage-angular';
 
 import { HeaderPageComponent } from './pages/header-page/header-page.component';
 import { SidebarPageComponent } from './pages/sidebar-page/sidebar-page.component';
@@ -59,6 +56,7 @@ import { ThLoaderComponent } from './components/th-loader/th-loader.component';
 
 
 import { GuardService } from './guard/guard.service';
+import { AppInitializationService } from './providers/services/app-initialization';
 
 @NgModule({
   declarations: [
@@ -90,6 +88,7 @@ import { GuardService } from './guard/guard.service';
     ThLoaderComponent
   ],
   imports: [
+    IonicStorageModule.forRoot(),
     BrowserModule,
     AppRoutingModule,
     ReactiveFormsModule,
@@ -119,7 +118,8 @@ import { GuardService } from './guard/guard.service';
   providers: [
     provideClientHydration(),
     DatePipe,
-    GuardService
+    GuardService,
+    AppInitializationService
   ],
   bootstrap: [AppComponent]
 })

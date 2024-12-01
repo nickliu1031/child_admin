@@ -2,6 +2,7 @@
 import { Injectable } from '@angular/core';
 import { Router } from '@angular/router';
 import { HttpClient } from '@angular/common/http';
+import { StorageService } from '../../pages/auth/storage.service';
 
 type getTodayDate_option_type = 'yyyymmdd' | 'yyyy/mm/dd' | 'yyymmdd' | 'yyyymmddhhmmss';
 
@@ -10,13 +11,15 @@ type getTodayDate_option_type = 'yyyymmdd' | 'yyyy/mm/dd' | 'yyymmdd' | 'yyyymmd
 })
 export class CommonService {
   constructor(
-    private router: Router,) { }
+    private router: Router,
+    private storageService: StorageService,
+  ) { }
 
 
-  timeout_alert() {
+  async timeout_alert() {
+    await this.storageService.remove('user')
     alert('登入逾時，請重新登入');
     this.router.navigate(['/login']);
-
     setTimeout(() => {
       window.location.reload();
     }, 200);

@@ -19,10 +19,30 @@ export class ParentApplyService {
   ) { }
 
   queryCase(data_import: any): Observable<any> {
+
+    const user: any = this.authService.get_usr_obj();
+
     return this.http.get('/api/applyjoincontact/findhosp', {
       params: {
-        hospCode: this.authService.get_usr_obj().priorityHospcode,
-        ProcessUnit: this.authService.get_usr_obj().ProcessUnit,
+        hospCode: user.priorityHospcode,
+        ProcessUnit: user.ProcessUnit,
+        caseNumber: data_import.ContacCaseNO,
+      },
+    }).pipe(
+      catchError((error) => {
+        this.commonService.timeout_alert()
+        return throwError(() => new Error('Failed to fetch case information.'));
+      })
+    );
+
+  }
+
+  findbureau(data_import: any): Observable<any> {
+    const user: any = this.authService.get_usr_obj();
+    return this.http.get('/api/applyjoincontact/findbureau', {
+      params: {
+        hospCode: user.priorityHospcode,
+        ProcessUnit: user.ProcessUnit,
         caseNumber: data_import.ContacCaseNO,
       },
     }).pipe(
@@ -43,7 +63,9 @@ export class ParentApplyService {
   }
 
   hosp_update(searchParams: any): Observable<any> {
-    searchParams['useraccount'] = this.authService.get_usr_obj().useraccount;
+    const user: any = this.authService.get_usr_obj();
+
+    searchParams['useraccount'] = user.useraccount;
     return this.http.post(`/api/applyjoincontact/updateApplyJoinContactCaseAcceptList`, searchParams).pipe(
       catchError((error) => {
         if (error.status === 401) {

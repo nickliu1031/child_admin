@@ -81,6 +81,8 @@ $text-color-light: #ffffff;
   margin: 0px 12px;
   font-size: 14px;
   color: $text-color-primary;
+  display: flex;
+  align-items: center;
 }
 
 // 登出按鈕區域

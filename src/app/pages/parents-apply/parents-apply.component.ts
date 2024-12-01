@@ -8,6 +8,7 @@ import { CityArea } from '../../../models/city-area.model';
 import { TaiwanIDValidators } from '../../providers/validators/taiwan-id.validator';
 import { ExportToExcelService } from '../../providers/services/json-to-excel.service';
 import { Router } from '@angular/router';
+import { AppInitializationService } from '../../providers/services/app-initialization';
 
 interface TreeNode<T> {
   data: T;
@@ -88,6 +89,7 @@ export class ParentsApplyComponent implements OnInit {
   user_obj: any = {};
 
   constructor(
+    private appInitializationService: AppInitializationService,
     private router: Router,
     private authService: AuthService,
     private commonApiService: CommonApiService,
@@ -98,29 +100,31 @@ export class ParentsApplyComponent implements OnInit {
   ) { }
 
   ngOnInit(): void {
-    this.user_obj = this.authService.get_usr_obj();
-    this.match_hosp_code_list = [{
-      OrganCode: this.user_obj['priorityHospcode'],
-      OrganName: this.user_obj['TransferHospsName'],
-    }]
+    this.appInitializationService.onAppInitialized().subscribe(async () => {
+      this.user_obj = this.authService.get_usr_obj();
+      this.match_hosp_code_list = [{
+        OrganCode: this.user_obj['priorityHospcode'],
+        OrganName: this.user_obj['TransferHospsName'],
+      }]
 
-    // 呼叫 getCityAreaA 獲取家長居住城市清單
-    this.commonApiService.getCityArea().subscribe(
-      (data) => {
-        this.cityAreaA = data.filter((options: any) => options.areaType === 'A');
-        this.cityAreaB = data.filter((options: any) => options.areaType === 'B');
+      // 呼叫 getCityAreaA 獲取家長居住城市清單
+      this.commonApiService.getCityArea().subscribe(
+        (data) => {
+          this.cityAreaA = data.filter((options: any) => options.areaType === 'A');
+          this.cityAreaB = data.filter((options: any) => options.areaType === 'B');
 
-        this.match_hosp_city_area_b_list = this.cityAreaB;
-        this.form_item_init();
-        this.form_change()
-      },
-      (error) => {
-        console.error('Error fetching cityarea:', error);
-      }
-    );
+          this.match_hosp_city_area_b_list = this.cityAreaB;
+          this.form_item_init();
+          this.form_change()
+        },
+        (error) => {
+          console.error('Error fetching cityarea:', error);
+        }
+      );
 
-    this.get_code_id('CONTACT_STATUS');
-    this.get_code_id('CASE_ACCEPT_LIST_STATUS');
+      this.get_code_id('CONTACT_STATUS');
+      this.get_code_id('CASE_ACCEPT_LIST_STATUS');
+    });
   }
 
 
