@@ -19,7 +19,11 @@ td {
   display: flex;
   align-items: center;
 }
-
+.link {
+  color: blue;
+  text-decoration: underline;
+  cursor: pointer;
+}
 .input-group input {
   width: calc(50% - 10px);
   margin-right: 1px;

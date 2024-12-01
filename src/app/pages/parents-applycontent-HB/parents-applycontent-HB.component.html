@@ -76,8 +76,8 @@
                     <div class="form_item">
                         <div class="item-name">是否為多胞胎</div>
                         <mat-radio-group formControlName="parity">
-                            <mat-radio-button value="Y">是</mat-radio-button>
-                            <mat-radio-button value="N">否</mat-radio-button>
+                            <mat-radio-button value="2">是</mat-radio-button>
+                            <mat-radio-button value="1">否</mat-radio-button>
                         </mat-radio-group>
                         <input type="number" formControlName="parity_num" class="form-control">
                     </div>
@@ -124,18 +124,18 @@
 
                     <div class="form_item">
                         <div class="item-name">幼兒專責院所</div>
-                        <select formControlName="hosp_city_area_a" name="hosp_city_area_a" class="form-control">
+                        <select formControlName="p1_hosp_city_area_a" name="p1_hosp_city_area_a" class="form-control">
                             <option value="" disabled selected>選擇市</option> <!-- Placeholder -->
                             <option *ngFor="let area of cityAreaA" [value]="area.areaCode">{{ area.areaName }}</option>
                         </select>
-                        <select formControlName="hosp_city_area_b" name="hosp_city_area_b" class="form-control">
+                        <select formControlName="p1_hosp_city_area_b" name="p1_hosp_city_area_b" class="form-control">
                             <option value="" disabled >選擇區</option> <!-- Placeholder -->
-                            <option *ngFor="let area of hosp_city_area_b_list" [value]="area.areaCode">{{ area.areaName
+                            <option *ngFor="let area of p1_hosp_city_area_b_list" [value]="area.areaCode">{{ area.areaName
                                 }}</option>
                         </select>
-                        <select formControlName="hosp_code" name="hosp_code" class="form-control">
+                        <select formControlName="p1_hosp_code" name="p1_hosp_code" class="form-control">
                             <option value="" disabled >選擇院所</option> <!-- Placeholder -->
-                            <option *ngFor="let item of hosp_code_list" [value]="item.OrganCode">{{
+                            <option *ngFor="let item of p1_hosp_code_list" [value]="item.OrganCode">{{
                                 item.OrganName }}
                             </option>
                         </select>
@@ -144,9 +144,9 @@
                     <div class="form_item">
                         <div class="item-name">幼兒專責醫師</div>
 
-                        <select formControlName="childDoc" name="childDoc" class="form-control">
+                        <select formControlName="p1_childDoc" name="p1_childDoc" class="form-control">
                             <option value="">請選擇</option>
-                            <option *ngFor="let item of childDoc_list" [value]="item.account">{{
+                            <option *ngFor="let item of p1_childDoc_list" [value]="item.account">{{
                                 item.doctorName }}
                             </option>
                         </select>
@@ -154,18 +154,104 @@
 
                     <div class="form_item">
                         <div class="item-name">申請狀態</div>
-                        <div> {{ this.parentApplyForm.controls['application_status_desc'].value }} </div>
+                        <div> {{ this.parentApplyForm.controls['p1_application_status_desc'].value }} </div>
                     </div>
 
                     <div class="form_item full-width">
                         <div class="item-name">未能同意收案原因 </div>
-                        <textarea formControlName="rejectionReasonDesc" class="form-control" placeholder="文字上限：4000字"
+                        <textarea formControlName="p1_rejectionReasonDesc" class="form-control" placeholder="文字上限：4000字"
                             rows="4"></textarea>
                     </div>
 
                     <!-- <div class="form-group text-center">
                   <button status="success" size="medium" type="submit" (ngSubmit)="onSubmit()" class="save-button">收案</button>
               </div> -->
+                </div>
+                <div class="area_content">
+
+                    <div class="form_item">
+                        <div class="item-name">幼兒專責院所</div>
+                        <select formControlName="p2_hosp_city_area_a" name="p2_hosp_city_area_a" class="form-control">
+                            <option value="" disabled selected>選擇市</option> <!-- Placeholder -->
+                            <option *ngFor="let area of cityAreaA" [value]="area.areaCode">{{ area.areaName }}</option>
+                        </select>
+                        <select formControlName="p2_hosp_city_area_b" name="p2_hosp_city_area_b" class="form-control">
+                            <option value="" disabled >選擇區</option> <!-- Placeholder -->
+                            <option *ngFor="let area of p2_hosp_city_area_b_list" [value]="area.areaCode">{{ area.areaName
+                                }}</option>
+                        </select>
+                        <select formControlName="p2_hosp_code" name="p2_hosp_code" class="form-control">
+                            <option value="" disabled >選擇院所</option> <!-- Placeholder -->
+                            <option *ngFor="let item of p2_hosp_code_list" [value]="item.OrganCode">{{
+                                item.OrganName }}
+                            </option>
+                        </select>
+                    </div>
+
+                    <div class="form_item">
+                        <div class="item-name">幼兒專責醫師</div>
+
+                        <select formControlName="p2_childDoc" name="p2_childDoc" class="form-control">
+                            <option value="">請選擇</option>
+                            <option *ngFor="let item of p2_childDoc_list" [value]="item.account">{{
+                                item.doctorName }}
+                            </option>
+                        </select>
+                    </div>
+
+                    <div class="form_item">
+                        <div class="item-name">申請狀態</div>
+                        <div> {{ this.parentApplyForm.controls['p2_application_status_desc'].value }} </div>
+                    </div>
+
+                    <div class="form_item full-width">
+                        <div class="item-name">未能同意收案原因 </div>
+                        <textarea formControlName="p2_rejectionReasonDesc" class="form-control" placeholder="文字上限：4000字"
+                            rows="4"></textarea>
+                    </div>
+                </div>
+                <div class="area_content">
+
+                    <div class="form_item">
+                        <div class="item-name">幼兒專責院所</div>
+                        <select formControlName="p3_hosp_city_area_a" name="p3_hosp_city_area_a" class="form-control">
+                            <option value="" disabled selected>選擇市</option> <!-- Placeholder -->
+                            <option *ngFor="let area of cityAreaA" [value]="area.areaCode">{{ area.areaName }}</option>
+                        </select>
+                        <select formControlName="p3_hosp_city_area_b" name="p3_hosp_city_area_b" class="form-control">
+                            <option value="" disabled >選擇區</option> <!-- Placeholder -->
+                            <option *ngFor="let area of p3_hosp_city_area_b_list" [value]="area.areaCode">{{ area.areaName
+                                }}</option>
+                        </select>
+                        <select formControlName="p3_hosp_code" name="p3_hosp_code" class="form-control">
+                            <option value="" disabled >選擇院所</option> <!-- Placeholder -->
+                            <option *ngFor="let item of p3_hosp_code_list" [value]="item.OrganCode">{{
+                                item.OrganName }}
+                            </option>
+                        </select>
+                    </div>
+
+                    <div class="form_item">
+                        <div class="item-name">幼兒專責醫師</div>
+
+                        <select formControlName="p3_childDoc" name="p3_childDoc" class="form-control">
+                            <option value="">請選擇</option>
+                            <option *ngFor="let item of p3_childDoc_list" [value]="item.account">{{
+                                item.doctorName }}
+                            </option>
+                        </select>
+                    </div>
+
+                    <div class="form_item">
+                        <div class="item-name">申請狀態</div>
+                        <div> {{ this.parentApplyForm.controls['p3_application_status_desc'].value }} </div>
+                    </div>
+
+                    <div class="form_item full-width">
+                        <div class="item-name">未能同意收案原因 </div>
+                        <textarea formControlName="p3_rejectionReasonDesc" class="form-control" placeholder="文字上限：4000字"
+                            rows="4"></textarea>
+                    </div>
                 </div>
 
                 <div class="area_title">

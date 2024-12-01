@@ -141,6 +141,7 @@ export class ParentsApplyHBComponent implements OnInit {
     match_hosp_code: [''],
     child_born_sdate: [''],
     child_born_edate: [''],
+    application_status: [''],
     application_sdate: [''],
     application_edate: [''],
     reserve_status: [[]],
@@ -221,7 +222,6 @@ export class ParentsApplyHBComponent implements OnInit {
       ContacCaseNO: ContacCaseNO,
       CaseVerifyCode: CaseVerifyCode
     }
-    debugger
-    this.router.navigate(['/parentsapplycontentHB/' + ContacCaseNO], { state: obj });
+    this.router.navigate(['/parentsApplyContentHB/' + ContacCaseNO], { state: obj });
   }
 }
