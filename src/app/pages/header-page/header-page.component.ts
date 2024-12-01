@@ -11,7 +11,9 @@ import { AppInitializationService } from '../../providers/services/app-initializ
 })
 export class HeaderPageComponent implements OnInit {
   showToggleIcon: boolean = true;
-  user_obj: any;
+  user_obj: any = {
+    username: ''
+  };
   
   constructor(
     private appInitializationService: AppInitializationService,

@@ -8,6 +8,7 @@ import { LoadingService } from '../../providers/services/loading.service';
 import { finalize } from 'rxjs/operators';
 import { Router } from '@angular/router';
 import { AppInitializationService } from '../../providers/services/app-initialization';
+import { AuthService } from '../../pages/auth/auth.service';
 
 interface TreeNode<T> {
   data: T;
@@ -66,6 +67,7 @@ export class ParentsApplyHBComponent implements OnInit {
     private parentApplyService: ParentApplyService,
     private loadingService: LoadingService,
     private appInitializationService: AppInitializationService,
+    private authService: AuthService,
     private formBuilder: FormBuilder
   ) { }
 
@@ -91,6 +93,9 @@ export class ParentsApplyHBComponent implements OnInit {
   }
 
   form_item_init() {
+    const usr = this.authService.get_usr_obj();
+    this.Form.controls['match_hosp_city_area_a'].setValue(usr.priorityCitycode);
+    this.match_hosp_city_area_b_list = this.cityAreaB.filter((option1: any) => option1.areaCode.slice(0, 2) === usr.priorityCitycode);
   }
 
   form_change() {
@@ -140,7 +145,7 @@ export class ParentsApplyHBComponent implements OnInit {
   Form: any = this.formBuilder.group({
     city_area_a: [''],
     city_area_b: [''],
-    match_hosp_city_area_a: [''],
+    match_hosp_city_area_a: [{ value: '', disabled: true }],
     match_hosp_city_area_b: [''],
     match_hosp_code: [''],
     child_born_sdate: [''],
