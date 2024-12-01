@@ -53,6 +53,7 @@ import { RoleContentComponent } from './pages/roleContent/roleContent.component'
 import { ParentsApplyHBComponent } from './pages/parents-apply-HB/parents-apply-HB.component';
 import { ParentsApplycontentHBComponent } from './pages/parents-applycontent-HB/parents-applycontent-HB.component';
 import { ThLoaderComponent } from './components/th-loader/th-loader.component';
+import { changePassWordComponent } from './components/change_pass_word/change_pass_wordcomponent';
 
 
 import { GuardService } from './guard/guard.service';
@@ -85,7 +86,8 @@ import { AppInitializationService } from './providers/services/app-initializatio
     RoleContentComponent,
     ParentsApplyHBComponent,
     ParentsApplycontentHBComponent,
-    ThLoaderComponent
+    ThLoaderComponent,
+    changePassWordComponent
   ],
   imports: [
     IonicStorageModule.forRoot(),

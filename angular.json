@@ -24,6 +24,8 @@
           "options": {
             "outputPath": "www",
             "index": "src/index.html",
+            "baseHref": "/admin/",
+            "deployUrl": "/admin/",
             "browser": "src/main.ts",
             "polyfills": [
               "zone.js"

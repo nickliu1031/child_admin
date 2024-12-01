@@ -1,8 +1,12 @@
 import { Component, OnInit } from '@angular/core';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
+import { MatDialog } from '@angular/material/dialog';
+import { Subscription, lastValueFrom } from 'rxjs';
+
 import { Router } from '@angular/router';
 import { AuthService } from '../auth/auth.service';
 import { HttpClient } from '@angular/common/http';
+import { changePassWordComponent } from '../../components/change_pass_word/change_pass_wordcomponent';
 
 @Component({
   selector: 'app-login',
@@ -31,6 +35,7 @@ export class LoginComponent implements OnInit {
   hide = true;
 
   constructor(
+    private matDialog: MatDialog,
     private formBuilder: FormBuilder,
     private authService: AuthService,
     private router: Router,
@@ -39,17 +44,46 @@ export class LoginComponent implements OnInit {
   }
 
   ngOnInit(): void {
+    this.listenForLoginEvents()
     this.loadCaptcha();
+  }
+
+  listenForLoginEvents() {
+    window.addEventListener('login:send_mail_gcode', (evt: any) => {
+      this.send_mail_gcode();
+    });
   }
 
   loginForm: any = this.formBuilder.group({
     username: ['', Validators.required],
-    password: ['', Validators.required],
-    captcha: ['', Validators.required],
+    password: [''],
+    captcha: [''],
   });
 
-  onLogin() {
+  async onLogin() {
     const form_values = this.loginForm.getRawValue();
+
+    let first = true;
+    // 檢查是否第一次登入，第一次登入就開啟修改密碼
+    first = await this.check_first();
+
+    //開啟修改密碼
+    if (first) {
+      const change_pass = await this.open_change_pass_dialog();
+      if (!change_pass) return;
+
+      // 重設密碼
+      const reset_pass_success = await this.set_password(change_pass);
+
+      if (reset_pass_success.success) {
+        alert('密碼更新成功，請重新登入');
+        window.location.reload();
+      } else {
+        alert(reset_pass_success.message);
+      }
+
+      return;
+    }
 
     // 將驗證碼 token 與輸入的值發送至後端驗證
     this.http.post('/api/captcha/validate', { token: this.captchaToken, input: form_values.captcha }).subscribe({
@@ -83,6 +117,62 @@ export class LoginComponent implements OnInit {
     });
   }
 
+  async check_first(): Promise<any> {
+    return new Promise((resolve, reject) => {
+      this.authService.first_check(this.loginForm.controls['username'].value).subscribe(
+        (response: any) => {
+          resolve(response.isFirstLogin);
+        },
+        (error) => {
+          resolve(false);
+        }
+      );
+    })
+  }
+
+  async send_mail_gcode(): Promise<any> {
+    return new Promise((resolve, reject) => {
+      this.authService.send_mail_gcode(this.loginForm.controls['username'].value).subscribe(
+        (response: any) => {
+        },
+        (error) => {
+          resolve(false);
+        }
+      );
+    })
+  }
+
+  async set_password(change_pass_obj: any): Promise<any> {
+    const username = this.loginForm.controls['username'].value;
+    const verificationCode = change_pass_obj.gcode;
+    const password = change_pass_obj.reset_password;
+
+    return new Promise((resolve, reject) => {
+      this.authService.set_password(username, verificationCode, password).subscribe(
+        (response: any) => {
+          resolve(response)
+        },
+        (error) => {
+          resolve({ success: false, message: error.message });
+        }
+      );
+    })
+  }
+
+  async open_change_pass_dialog() {
+    const dialogRef = this.matDialog.open(changePassWordComponent, {
+      hasBackdrop: true,
+      backdropClass: 'open_change_pass_backdrop',
+      panelClass: 'open_change_pass_dialog'
+    })
+
+    const dialogData: any = await lastValueFrom(dialogRef.afterClosed());
+
+    if (!dialogData) return false;
+
+    return dialogData;
+  }
+
   // 加載驗證碼圖片
   loadCaptcha() {
     this.http.get('/api/captcha').subscribe({
@@ -95,6 +185,4 @@ export class LoginComponent implements OnInit {
       },
     });
   }
-
-
 }

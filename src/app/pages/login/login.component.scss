@@ -164,6 +164,7 @@
   .button-gcode {
     display: flex;
     width: 80%;
+    align-items: center;
   }
 
   .login-form button {
@@ -190,7 +191,11 @@
   .btn-secondly:hover {
     background-color: #fcd13f;
   }
-
+  
+  .button-flex button:disabled {
+    background-color: #ddd; /* 禁用狀態下的背景顏色 */
+    cursor: not-allowed; /* 禁用狀態下的指標樣式 */
+  }
 
 
 

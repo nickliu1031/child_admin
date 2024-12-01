@@ -234,7 +234,8 @@ label {
 					outline-style: none;
 				}
 
-				mat-select, mat-form-field {
+				mat-select,
+				mat-form-field {
 					flex-grow: 1;
 					// height: 30px;
 				}
@@ -243,7 +244,8 @@ label {
 					display: flex;
 					flex-grow: 1;
 					flex-wrap: wrap;
-					*{
+
+					* {
 						width: 50%;
 					}
 				}
@@ -305,15 +307,15 @@ label {
 
 .export-function {
 	border-width: 0px;
-    width: 200px;
-    /* height: 40px; */
-    background-color: darkcyan;
-    padding: 4px 0px;
-    border: none;
-    border-radius: 5px;
-    font-weight: 400;
-    font-size: 16px;
-    color: #ffffff;
+	width: 200px;
+	/* height: 40px; */
+	background-color: darkcyan;
+	padding: 4px 0px;
+	border: none;
+	border-radius: 5px;
+	font-weight: 400;
+	font-size: 16px;
+	color: #ffffff;
 }
 
 .formcontent-container {
@@ -413,6 +415,7 @@ label {
 					outline-style: none;
 					margin-right: 6px;
 				}
+
 				textarea {
 					flex-grow: 1;
 					font-family: '微軟正黑體';
@@ -539,4 +542,22 @@ label {
 .cancel-button:hover {
 	background-color: #336CB0;
 	/* 滑鼠懸停時的顏色 */
+}
+
+.open_change_pass_dialog {
+	width: 40%;
+	// height: 80%;
+
+	.mat-dialog-container {
+		padding: 8px;
+		overflow: hidden;
+	}
+}
+
+.cdk-overlay-container {
+	.cdk-global-overlay-wrapper {
+		background-color: #80808045;
+		pointer-events: auto;
+		/* 禁用所有背後元素的點擊 */
+	}
 }

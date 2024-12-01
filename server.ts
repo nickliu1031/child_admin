@@ -20,7 +20,7 @@ export function app(): express.Express {
 
   // Proxy API requests to the backend server running on http://localhost:3000
   server.use(
-    '/api',
+    '/admin/api',
     createProxyMiddleware({
       target: 'http://localhost:3000', // Backend API server
       changeOrigin: true,
@@ -33,7 +33,7 @@ export function app(): express.Express {
   // Example Express Rest API endpoints
   // server.get('/api/**', (req, res) => { });
   // Serve static files from /browser
-  server.get('*.*', express.static(browserDistFolder, {
+  server.get('/admin', express.static(browserDistFolder, {
     maxAge: '1y'
   }));
 

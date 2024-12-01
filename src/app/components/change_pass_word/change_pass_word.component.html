@@ -1,0 +1,33 @@
+<div class="left-section">
+  <div class="tabs">
+    <button class="active">第一次登入，請點擊發送驗證碼</button>
+  </div>
+
+  <div class="login-form">
+
+    <form [formGroup]="Form">
+      <label for="id">*信箱驗證碼</label>
+      <div class="button-gcode">
+        <input type="text" formControlName="gcode" placeholder="驗證碼">
+        <button class="btn-secondly" type="button" (click)="send_mail_gcode()">發送驗證碼</button>
+      </div>
+
+      <label for="pin">*重設密碼</label>
+      <input type="password" formControlName="reset_password" placeholder="密碼">
+
+      <label for="captcha">*確認重設密碼</label>
+      <input type="text" formControlName="check_reset_password" placeholder="請輸入帳號">
+
+
+      <div style="color: red;" class="need_same" *ngIf="!need_same()">
+        兩次輸入的密碼不相同~
+      </div>
+
+      <div class="button-flex">
+        <button class="submit_button" [disabled]="!check_submit()" (click)="submit()">送出</button>
+        <button class="btnApply" (click)="close()">關閉</button>
+      </div>
+    </form>
+  </div>
+
+</div>

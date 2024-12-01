@@ -27,6 +27,31 @@ export class AuthService {
     private storageService: StorageService,
   ) { }
 
+
+  first_check(username: string): Observable<any> {
+    return this.http.post<any>('/api/account/check-first-login', { username }).pipe(
+      catchError(error => {
+        return throwError(() => new Error(error.statusText));
+      })
+    );
+  }
+
+  send_mail_gcode(username: string): Observable<any> {
+    return this.http.post<any>('/api/account/send-password-VerificationCode', { username }).pipe(
+      catchError(error => {
+        return throwError(() => new Error(error.statusText));
+      })
+    );
+  }
+  
+  set_password(username: string, verificationCode: string, password: string): Observable<any> {
+    return this.http.post<any>('/api/account/set-password', { username, verificationCode, password }).pipe(
+      catchError(error => {
+        return throwError(() => new Error(error.statusText));
+      })
+    );
+  }
+
   login(username: string, password: string): Observable<any> {
     // Replace this with actual API call to your backend
     return this.http.post<any>('/api/auth/login', { username, password }).pipe(
