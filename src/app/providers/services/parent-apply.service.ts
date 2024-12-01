@@ -40,4 +40,17 @@ export class ParentApplyService {
       })
     );
   }
+
+  hosp_update(searchParams: any): Observable<any> {
+    return this.http.post(`/api/applyjoincontact/updateApplyJoinContactCaseAcceptList`, searchParams).pipe(
+      catchError((error) => {
+        if (error.status === 401) {
+          this.commonService.timeout_alert()
+        } else {
+          alert(error.statusText);
+        }
+        return throwError(() => new Error('Failed to fetch search results. Please try again later.'));
+      })
+    );
+  }
 }

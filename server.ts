@@ -18,11 +18,11 @@ export function app(): express.Express {
   server.set('view engine', 'html');
   server.set('views', browserDistFolder);
 
-  // Proxy API requests to the backend server running on http://192.168.50.20:3000
+  // Proxy API requests to the backend server running on http://localhost:3000
   server.use(
     '/api',
     createProxyMiddleware({
-      target: 'http://192.168.50.20:3000', // Backend API server
+      target: 'http://localhost:3000', // Backend API server
       changeOrigin: true,
       pathRewrite: {
         '^/api': '', // Remove /api prefix when forwarding to target

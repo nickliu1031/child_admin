@@ -10,12 +10,13 @@ export class AuthService {
   private currentUser: any;
 
   user_obj = {
+    'useraccount': 'testHos01',
     'priorityHospcode': '1501010010',
     'TransferHospsName': '博仁綜合醫院',
     'priorityCitycode': '01',
     'priorityAreacode': '0101',
     'TransferHospsDT': '2024-09-29T06:11:38.925Z',
-    'ProcessUnit': '2',   // 1:衛生局 /2: 醫療院所
+    'ProcessUnit': '1',   // 1:衛生局 /2: 醫療院所
   }
 
   constructor(private http: HttpClient) { }

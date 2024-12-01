@@ -164,7 +164,7 @@
               </div> -->
                 </div>
                 <div class="form-group button-group">
-                    <button status="success" size="medium" type="button" (click)="onAcceptCase()"
+                    <button status="success" size="medium" type="button" (click)="onAcceptCase()" [disabled]="!parentApplyForm.valid || showRejectionReason"
                         class="save-button">同意收案
                     </button>
                     <button status="danger" size="medium" type="button" (click)="onRejectCase()"
@@ -184,7 +184,8 @@
                     <div class="area_content" style="display: block;">
                         <div class="form_item">
                             <div class="item-name">未能同意收案理由</div>
-                            <select id="parity" formControlName="parity" class="form-control">
+                            <select formControlName="newRejectionReason" class="form-control">
+                                <option value="" disabled>選擇理由</option>
                                 <option value="收案員額已滿">收案員額已滿</option>
                                 <option value="其他">其他</option>
                             </select>
@@ -192,15 +193,15 @@
 
                         <div class="form_item">
                             <div class="item-name">未能同意收案原因</div>
-                            <textarea formControlName="rejectionReasonDesc" class="form-control"
-                                placeholder="備註：請於此填寫原因" rows="4">
+                            <textarea formControlName="newRejectionReasonDesc" class="form-control"
+                                placeholder="若選其他，請於此填寫原因" rows="4">
                             </textarea>
                         </div>
                         <div class="form-group button-group">
-                            <button status="warning" size="medium" type="button" (click)="onSubmitRejectionReason()"
+                            <button status="warning" size="medium" type="button" (click)="onSubmitRejectionReason()" [disabled]="!parentApplyForm.valid"
                                 class="save-button">提交原因</button>
 
-                            <button status="warning" size="medium" type="button" (click)="showRejectionReason = false"
+                            <button status="warning" size="medium" type="button" (click)="close_RejectionReason()"
                                 class="back-button">關閉</button>
                         </div>
                     </div>

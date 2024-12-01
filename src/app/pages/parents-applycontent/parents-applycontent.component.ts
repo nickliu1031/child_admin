@@ -1,5 +1,6 @@
 import { Component, OnInit } from '@angular/core';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
+import { AuthService } from '../auth/auth.service';
 import { CommonApiService } from '../../providers/services/common-api.service';
 import { ParentApplyService } from '../../providers/services/parent-apply.service';
 import { CityArea } from '../../../models/city-area.model';
@@ -219,7 +220,7 @@ export class ParentsApplycontentComponent implements OnInit {
 
   //     // 
   //     this.http.post<{ ContacCaseNO: string }>(
-  //       'http://192.168.50.20:3000/applyjoincontact/update',
+  //       'http://localhost:3000/applyjoincontact/update',
   //       data
   //     ).subscribe(
   //       (response) => {
@@ -339,7 +340,8 @@ export class ParentsApplycontentComponent implements OnInit {
     private activatedRoute: ActivatedRoute,
     private router: Router,
     private parentApplyService: ParentApplyService,
-    private commonApiService: CommonApiService
+    private commonApiService: CommonApiService,
+    private authService: AuthService,
   ) {
     // {
     //   "ContacCaseNO": "240929P1411001",
@@ -360,7 +362,7 @@ export class ParentsApplycontentComponent implements OnInit {
 
     this.ori_data = await this.get_data();
 
-    this.form_item_init();
+    await this.form_item_init();
     this.form_change()
   }
 
@@ -385,13 +387,51 @@ export class ParentsApplycontentComponent implements OnInit {
     })
   }
 
-  form_item_init() {
+  async form_item_init() {
+    const formFieldOrder = Object.keys(this.parentApplyForm.controls);
+
+    const reorderedX: any = {};
+    formFieldOrder.forEach((field) => {
+      if (this.ori_data.hasOwnProperty(field)) {
+        reorderedX[field] = this.ori_data[field];
+      }
+    });
+
+    this.ori_data = reorderedX;
+
     for (const key of Object.keys(this.ori_data) as (keyof any)[]) {
       let item = this.ori_data[key];
 
       if (this.parentApplyForm.controls[key]) {
         this.parentApplyForm.controls[key].setValue(item);
+
+        if (!(['newRejectionReason', 'newRejectionReasonDesc'].includes(key.toString()))) {
+          this.parentApplyForm.controls[key].disable();
+        }
       }
+
+      if (key === 'livingCityCode') {
+        this.livingAreaCode_list = this.cityAreaB.filter((option1: any) => option1.areaCode.slice(0, 2) === item);
+      }
+
+      if (key === 'regCityCode') {
+        this.regAreaCode_list = this.cityAreaB.filter((option1: any) => option1.areaCode.slice(0, 2) === item);
+      }
+
+      //#region 幼兒專責院所 項目初始
+      if (key === 'hosp_city_area_a') {
+        this.hosp_city_area_b_list = this.cityAreaB.filter((option1: any) => option1.areaCode.slice(0, 2) === item);
+      }
+      if (this.parentApplyForm.get('hosp_city_area_a').value && this.parentApplyForm.get('hosp_city_area_b').value) {
+        if (!this.hosp_code_list.length) {
+          await this.search_match_hosp_code();
+        }
+      }
+      if (this.parentApplyForm.get('hosp_city_area_a').value && this.parentApplyForm.get('hosp_city_area_b').value && this.parentApplyForm.get('hosp_code').value) {
+        if (!this.childDoc_list.length)
+          this.childDoc_list = await this.search_match_hosp_doc(this.parentApplyForm.get('hosp_code').value);
+      }
+      //#endregion
     }
   }
 
@@ -536,14 +576,18 @@ export class ParentsApplycontentComponent implements OnInit {
       areaCode: this.parentApplyForm.controls['hosp_city_area_b'].value
     };
 
-    this.commonApiService.get_hosp_list(data_import).subscribe(
-      (response: any) => {
-        this.hosp_code_list = response; // 將查詢結果賦值到 data 中，顯示在表格內
-      },
-      (error) => {
-        console.error('查詢失敗:', error);
-      }
-    );
+    return new Promise((resolve) => {
+      this.commonApiService.get_hosp_list(data_import).subscribe(
+        (response: any) => {
+          this.hosp_code_list = response; // 將查詢結果賦值到 data 中，顯示在表格內
+          resolve('')
+        },
+        (error) => {
+          resolve('')
+          console.error('查詢失敗:', error);
+        }
+      );
+    })
   }
 
   search_match_hosp_doc(hosp: string) {
@@ -565,75 +609,54 @@ export class ParentsApplycontentComponent implements OnInit {
 
   // 儲存按鈕事件
 
-  // // 處理表單提交
-  onSubmit() {
-    const form_values = this.parentApplyForm.getRawValue();
-
-
-    if (this.parentApplyForm.valid) {
-      const formData = this.parentApplyForm.value;
-      const data = {
-        ContactStatus: formData.contactstatus,
-        ContactNote: formData.contactnote,
-        CloseReason: formData.closereason,
-        TransferHospsCode: formData.transferhospscode,
-        TransferHospsName: formData.transferhospsname,
-        ProcessUnit: formData.processunit,
-        KidsPID: formData.kidspid,
-      };
-
-      // 
-      this.http.post<{ ContacCaseNO: string }>(
-        'http://192.168.50.20:3000/applyjoincontact/update',
-        data
-      ).subscribe(
-        (response) => {
-          const { ContacCaseNO } = response;
-
-          // 顯示彈出訊息
-          alert(`案件編號：${ContacCaseNO} 儲存完成!`);
-
-        },
-        (error) => {
-          console.error('提交資料失敗', error);
-          if (error.status === 400) {
-            console.error('錯誤詳情:', error.error);
-          }
-        }
-      );
-
-    }
-  }
-
   onAcceptCase() {
     const form_values = this.parentApplyForm.getRawValue();
-    debugger
-    // 可以在這裡處理收案的邏輯，例如 API 調用等
-    console.log('案件已收案');
-    // 跳回上一頁
-    this.router.navigateByUrl('/parentsapply');
+    form_values.application_status = '2';
+    form_values.useraccount = this.authService.get_usr_obj().useraccount;
+    if (this.parentApplyForm.valid) {
+      // 呼叫 API 進行查詢
+      this.parentApplyService.hosp_update(form_values).subscribe(
+        (response: any) => {
+          this.router.navigateByUrl('/parentsapply');
+        },
+        (error) => {
+          console.error('查詢失敗:', error);
+        }
+      );
+    }
   }
-
-  // 點擊不收案按鈕事件
   onRejectCase() {
-    this.showRejectionReason = true; // 顯示不收案原因輸入框
+    this.showRejectionReason = true;
+    this.parentApplyForm.controls['newRejectionReason'].setValidators([Validators.required]);
+    this.parentApplyForm.controls['newRejectionReason'].updateValueAndValidity();
   }
-
   back() {
     this.router.navigateByUrl('/parentsapply');
   }
+
+
   // 提交不收案原因
   onSubmitRejectionReason() {
-    const reason = this.parentApplyForm.get('rejectionReason')?.value;
-    if (reason) {
-      // 處理不收案邏輯，例如調用 API 提交原因
-      console.log('不收案原因:', reason);
-      this.showRejectionReason = false; // 提交後隱藏輸入框
-
-      // 跳回上一頁
-      this.router.navigateByUrl('/parentsapply');
-    } else {
-      alert('請輸入不收案原因');
+    const form_values = this.parentApplyForm.getRawValue();
+    form_values.application_status = '3';
+    form_values.useraccount = this.authService.get_usr_obj().useraccount;
+    if (this.parentApplyForm.valid) {
+      // 呼叫 API 進行查詢
+      this.parentApplyService.hosp_update(form_values).subscribe(
+        (response: any) => {
+          this.router.navigateByUrl('/parentsapply');
+        },
+        (error) => {
+          console.error('查詢失敗:', error);
+        }
+      );
     }
+  }
+  close_RejectionReason() {
+    this.showRejectionReason = false;
+    this.parentApplyForm.controls['newRejectionReason'].setValidators(null);
+    this.parentApplyForm.controls['newRejectionReason'].updateValueAndValidity();
+    this.parentApplyForm.controls['newRejectionReason'].setValue('');
+    this.parentApplyForm.controls['newRejectionReasonDesc'].setValue('')
   }
 }
