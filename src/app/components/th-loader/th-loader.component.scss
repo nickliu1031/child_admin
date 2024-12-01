@@ -1,0 +1,23 @@
+.content {
+    height: 100%;
+    width: 100%;
+}
+
+mat-card {
+    min-width: 180px;
+    max-width: 260px;
+
+    mat-card-title {
+        word-break: break-all;
+    }
+
+    mat-card-header {
+        text-align: center;
+        display: flex;
+        justify-content: center;
+        background-color: white;
+        color: black;
+        padding: 12px;
+        font-weight: bolder;
+    }
+}

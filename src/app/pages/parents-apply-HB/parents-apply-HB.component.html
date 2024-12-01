@@ -147,7 +147,7 @@
             <tr *ngFor="let item of data; let i = index">
               <td>{{ i + 1 }}</td>
               <td>
-                <a [routerLink]="['/parentsApplyContentHB', item.ContacCaseNO]" class="link">
+                <a (click)="nav(item)" class="link">
                   {{ item.CreateDT | date: 'yyyy-MM-dd' }} <br>
                   {{ item.ContacCaseNO }}
                 </a>

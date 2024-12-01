@@ -2,12 +2,12 @@ import { Component, OnInit } from '@angular/core';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { CommonApiService } from '../../providers/services/common-api.service';
 import { CityArea } from '../../../models/city-area.model';
-import { HospitalOrgan } from '../../../models/hospital-organ.model';
+import { AuthService } from '../auth/auth.service';
 import { HttpClient } from '@angular/common/http';
 import { ParentApplyService } from '../../providers/services/parent-apply.service';
-import { DatePipe } from '@angular/common';
 import { ActivatedRoute, Router } from '@angular/router';
-import { application } from 'express';
+import { LoadingService } from '../../providers/services/loading.service';
+import { finalize } from 'rxjs/operators';
 
 interface ProcessingUnit {
   value: string;
@@ -320,6 +320,9 @@ export class ParentsApplycontentHBComponent implements OnInit {
   //   }
   // }
 
+  Page_Param: any;
+  ori_data: any;
+
   cityAreaA: CityArea[] = [];
   cityAreaB: CityArea[] = [];
 
@@ -337,25 +340,102 @@ export class ParentsApplycontentHBComponent implements OnInit {
     private http: HttpClient,
     private activatedRoute: ActivatedRoute,
     private router: Router,
-    private commonApiService: CommonApiService
-  ) { }
+    private parentApplyService: ParentApplyService,
+    private commonApiService: CommonApiService,
+    private authService: AuthService,
+    private loadingService: LoadingService,
+  ) {
+    // {
+    //   "ContacCaseNO": "240929P1411001",
+    //     "CaseVerifyCode": "251623"
+    // }
+    let param: any = {};
+    param = router.getCurrentNavigation()?.extras.state ?? {};
+    this.Page_Param = param;
+  }
 
   async ngOnInit(): Promise<void> {
+    this.loadingService.OpenLoading();
     await Promise.all([
       this.get_code_id('RELATION_TYPE'),
       this.get_code_id('ApplyJoinContact_Nationality'),
       this.get_city_area_code()
     ]);
 
-    this.form_item_init();
+    this.ori_data = await this.get_data();
+
+    await this.form_item_init();
     this.form_change()
+    this.loadingService.CloseLoading();
   }
 
-  form_item_init() {
-    // 若院所登入，則鎖定查詢條件
-    // this.Form.controls['match_hosp_city_area_a'].disable();
-    // this.Form.controls['match_hosp_city_area_b'].disable();
-    // this.Form.controls['match_hosp_code'].disable();
+  async get_data() {
+    const data_import: any = {
+      ContacCaseNO: this.Page_Param.ContacCaseNO,
+    };
+
+    return new Promise((resolve, reject) => {
+      this.parentApplyService.queryCase(data_import).subscribe(
+        (response: any) => {
+          if (response.object.length > 0) {
+            resolve(response.object[0]);
+          } else {
+            resolve({});
+          }
+        },
+        (error) => {
+          reject(error)
+        }
+      );
+    })
+  }
+
+  async form_item_init() {
+    const formFieldOrder = Object.keys(this.parentApplyForm.controls);
+
+    const reorderedX: any = {};
+    formFieldOrder.forEach((field) => {
+      if (this.ori_data.hasOwnProperty(field)) {
+        reorderedX[field] = this.ori_data[field];
+      }
+    });
+
+    this.ori_data = reorderedX;
+
+    for (const key of Object.keys(this.ori_data) as (keyof any)[]) {
+      let item = this.ori_data[key];
+
+      if (this.parentApplyForm.controls[key]) {
+        this.parentApplyForm.controls[key].setValue(item);
+
+        if (!(['appli_hosp_city_area_a', 'appli_hosp_city_area_b', 'appli_hosp_code', 'appli_childDoc'].includes(key.toString()))) {
+          this.parentApplyForm.controls[key].disable();
+        }
+      }
+
+      if (key === 'livingCityCode') {
+        this.livingAreaCode_list = this.cityAreaB.filter((option1: any) => option1.areaCode.slice(0, 2) === item);
+      }
+
+      if (key === 'regCityCode') {
+        this.regAreaCode_list = this.cityAreaB.filter((option1: any) => option1.areaCode.slice(0, 2) === item);
+      }
+
+      //#region 幼兒專責院所 項目初始
+      if (key === 'hosp_city_area_a') {
+        this.hosp_city_area_b_list = this.cityAreaB.filter((option1: any) => option1.areaCode.slice(0, 2) === item);
+      }
+      if (this.parentApplyForm.get('hosp_city_area_a').value && this.parentApplyForm.get('hosp_city_area_b').value) {
+        if (!this.hosp_code_list.length) {
+          await this.search_match_hosp_code();
+        }
+      }
+      if (this.parentApplyForm.get('hosp_city_area_a').value && this.parentApplyForm.get('hosp_city_area_b').value && this.parentApplyForm.get('hosp_code').value) {
+        if (!this.childDoc_list.length)
+          this.childDoc_list = await this.search_match_hosp_doc(this.parentApplyForm.get('hosp_code').value);
+      }
+      //#endregion
+    }
   }
 
   form_change() {
@@ -449,26 +529,26 @@ export class ParentsApplycontentHBComponent implements OnInit {
   }
 
   parentApplyForm: any = this.fb.group({
-    caseNumber: ['', Validators.required], // 預設案件編號
+    ContacCaseNO: ['', Validators.required], // 預設案件編號
 
-    contactRelation: ['', [Validators.required]], //聯絡人關系
+    contactRelation: ['', [Validators.required]], //聯絡人關係
     contactName: ['', [Validators.required]], //聯絡人姓名
-    momNationality: ['', [Validators.required]], //媽媽身分證國籍
+    momNationality: ['0', [Validators.required]], //媽媽身分證國籍
     momIdno: ['', [Validators.required]], //媽媽身分證字號
     contactTel: ['', [Validators.required]], //聯絡人手機
     contactEmail: ['', [Validators.required]], //聯絡人信箱
-    isborn: [0, [Validators.required]], //是否出生
+    isborn: [true, [Validators.required]], //是否出生
 
     childBornDate: ['', Validators.required], // 預產日期
     childName: ['', Validators.required], // 預設幼兒姓名
     childId: ['', Validators.required], // 預設幼兒身分證號碼
     childBirthDate: ['', Validators.required], // 預設幼兒出生日期
-    parity: ['N', Validators.required], // 預設是否為多胞胎（否）
+    parity: ['1', Validators.required], // 預設是否為多胞胎（否）
     parity_num: [0, Validators.required], // 預設同胎次序
 
     livingCityCode: [''], // 預設幼兒現居城市
     livingAreaCode: [''], // 預設幼兒現居區域
-    livingAddress: ['', Validators.required], // 預設幼兒詳細地址
+    livingAdress: ['', Validators.required], // 預設幼兒詳細地址
 
     regCityCode: [''], // 預設幼兒戶籍城市
     regAreaCode: [''], // 預設幼兒戶籍區域
@@ -478,6 +558,7 @@ export class ParentsApplycontentHBComponent implements OnInit {
     hosp_city_area_b: ['', Validators.required], // 幼兒專責院所 區
     hosp_code: ['', Validators.required], // 幼兒專責院所
     childDoc: ['', Validators.required], // 幼兒專責醫師
+    application_status: [''], // 申請狀態
     application_status_desc: ['', Validators.required], // 申請狀態描述
     rejectionReasonDesc: ['', Validators.maxLength(4000)], // 未能同意收案原因
 
@@ -591,50 +672,24 @@ export class ParentsApplycontentHBComponent implements OnInit {
     })
   }
 
-
-  // 儲存按鈕事件
-
-  // // 處理表單提交
-  onSubmit() {
+  onAcceptCase() {
+    const form_values = this.parentApplyForm.getRawValue();
+    form_values.application_status = '5'; 
     if (this.parentApplyForm.valid) {
-      const formData = this.parentApplyForm.value;
-      const data = {
-        ContactStatus: formData.contactstatus,
-        ContactNote: formData.contactnote,
-        CloseReason: formData.closereason,
-        TransferHospsCode: formData.transferhospscode,
-        TransferHospsName: formData.transferhospsname,
-        ProcessUnit: formData.processunit,
-        KidsPID: formData.kidspid,
-      };
-
-      // 
-      this.http.post<{ ContacCaseNO: string }>(
-        'http://localhost:3000/applyjoincontact/update',
-        data
+      this.loadingService.OpenLoading();
+      this.parentApplyService.hosp_update(form_values).pipe(
+        finalize(() => {
+          this.loadingService.CloseLoading();
+        })
       ).subscribe(
-        (response) => {
-          const { ContacCaseNO } = response;
-
-          // 顯示彈出訊息
-          alert(`案件編號：${ContacCaseNO} 儲存完成!`);
-
+        (response: any) => {
+          this.router.navigateByUrl('/parentsapplyHB');
         },
         (error) => {
-          console.error('提交資料失敗', error);
-          if (error.status === 400) {
-            console.error('錯誤詳情:', error.error);
-          }
+          console.error('查詢失敗:', error);
         }
       );
-
     }
-  }
-
-  onAcceptCase() {
-    // 可以在這裡處理收案的邏輯，例如 API 調用等
-    // 跳回上一頁
-    this.router.navigateByUrl('/parentsapplyHB');
   }
 
   back() {

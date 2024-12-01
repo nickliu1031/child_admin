@@ -22,6 +22,7 @@ export class ParentApplyService {
     return this.http.get('/api/applyjoincontact/findhosp', {
       params: {
         hospCode: this.authService.get_usr_obj().priorityHospcode,
+        ProcessUnit: this.authService.get_usr_obj().ProcessUnit,
         caseNumber: data_import.ContacCaseNO,
       },
     }).pipe(
@@ -42,6 +43,7 @@ export class ParentApplyService {
   }
 
   hosp_update(searchParams: any): Observable<any> {
+    searchParams['useraccount'] = this.authService.get_usr_obj().useraccount;
     return this.http.post(`/api/applyjoincontact/updateApplyJoinContactCaseAcceptList`, searchParams).pipe(
       catchError((error) => {
         if (error.status === 401) {

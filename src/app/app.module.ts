@@ -14,6 +14,8 @@ import { MatSidenavModule } from '@angular/material/sidenav';
 import { MatListModule } from '@angular/material/list';
 import { MatCheckboxModule } from '@angular/material/checkbox';
 import { MatRadioModule } from '@angular/material/radio';
+import { MatProgressBarModule } from '@angular/material/progress-bar';
+import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { DatePipe } from '@angular/common';
 
 
@@ -53,6 +55,8 @@ import { PgroupContentComponent } from './pages/pgroupContent/pgroupContent.comp
 import { RoleContentComponent } from './pages/roleContent/roleContent.component';
 import { ParentsApplyHBComponent } from './pages/parents-apply-HB/parents-apply-HB.component';
 import { ParentsApplycontentHBComponent } from './pages/parents-applycontent-HB/parents-applycontent-HB.component';
+import { ThLoaderComponent } from './components/th-loader/th-loader.component';
+
 
 import { GuardService } from './guard/guard.service';
 
@@ -82,9 +86,8 @@ import { GuardService } from './guard/guard.service';
     PgroupContentComponent,
     RoleContentComponent,
     ParentsApplyHBComponent,
-    ParentsApplycontentHBComponent
-
-
+    ParentsApplycontentHBComponent,
+    ThLoaderComponent
   ],
   imports: [
     BrowserModule,
@@ -107,7 +110,9 @@ import { GuardService } from './guard/guard.service';
     MatSidenavModule,
     MatListModule,
     MatCheckboxModule,
-    MatRadioModule
+    MatRadioModule,
+    MatProgressBarModule,
+    MatProgressSpinnerModule
 
 
   ],

@@ -4,6 +4,9 @@ import { CommonApiService } from '../../providers/services/common-api.service';
 import { CommonService } from '../../providers/services/common.service';
 import { ParentApplyService } from '../../providers/services/parent-apply.service';
 import { CityArea } from '../../../models/city-area.model';
+import { LoadingService } from '../../providers/services/loading.service';
+import { finalize } from 'rxjs/operators';
+import { Router } from '@angular/router';
 
 interface TreeNode<T> {
   data: T;
@@ -56,9 +59,11 @@ export class ParentsApplyHBComponent implements OnInit {
   caseno: string = '';
 
   constructor(
+    private router: Router,
     private commonApiService: CommonApiService,
     private commonService: CommonService,
     private parentApplyService: ParentApplyService,
+    private loadingService: LoadingService,
     private formBuilder: FormBuilder
   ) { }
 
@@ -178,8 +183,12 @@ export class ParentsApplyHBComponent implements OnInit {
   onSearch(): void {
     const form_values = this.Form.getRawValue();
 
-
-    this.parentApplyService.search(form_values).subscribe(
+    this.loadingService.OpenLoading();
+    this.parentApplyService.search(form_values).pipe(
+      finalize(() => {
+        this.loadingService.CloseLoading();
+      })
+    ).subscribe(
       (response: any) => {
         this.data = response; // 將查詢結果賦值到 data 中，顯示在表格內
       },
@@ -203,5 +212,16 @@ export class ParentsApplyHBComponent implements OnInit {
         console.error('查詢失敗:', error);
       }
     );
+  }
+
+  nav(item: any) {
+    const ContacCaseNO = item.ContacCaseNO;
+    const CaseVerifyCode = item.CaseVerifyCode;
+    const obj = {
+      ContacCaseNO: ContacCaseNO,
+      CaseVerifyCode: CaseVerifyCode
+    }
+    debugger
+    this.router.navigate(['/parentsapplycontentHB/' + ContacCaseNO], { state: obj });
   }
 }

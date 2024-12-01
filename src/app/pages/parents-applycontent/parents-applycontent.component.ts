@@ -319,7 +319,6 @@ export class ParentsApplycontentComponent implements OnInit {
   // }
 
   Page_Param: any;
-
   ori_data: any;
 
   cityAreaA: CityArea[] = [];
@@ -486,7 +485,7 @@ export class ParentsApplycontentComponent implements OnInit {
   parentApplyForm: any = this.fb.group({
     ContacCaseNO: ['', Validators.required], // 預設案件編號
 
-    contactRelation: ['', [Validators.required]], //聯絡人關系
+    contactRelation: ['', [Validators.required]], //聯絡人關係
     contactName: ['', [Validators.required]], //聯絡人姓名
     momNationality: ['0', [Validators.required]], //媽媽身分證國籍
     momIdno: ['', [Validators.required]], //媽媽身分證字號
@@ -521,6 +520,7 @@ export class ParentsApplycontentComponent implements OnInit {
 
   livingAreaCode_list: any = [];
   regAreaCode_list: any = [];
+
   hosp_city_area_b_list: any = [];
   hosp_code_list = [];
   childDoc_list: any = [];
@@ -612,7 +612,6 @@ export class ParentsApplycontentComponent implements OnInit {
   onAcceptCase() {
     const form_values = this.parentApplyForm.getRawValue();
     form_values.application_status = '2';
-    form_values.useraccount = this.authService.get_usr_obj().useraccount;
     if (this.parentApplyForm.valid) {
       // 呼叫 API 進行查詢
       this.parentApplyService.hosp_update(form_values).subscribe(

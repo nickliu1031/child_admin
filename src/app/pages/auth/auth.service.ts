@@ -10,8 +10,8 @@ export class AuthService {
   private currentUser: any;
 
   user_obj = {
-    'useraccount': 'testHos01',
-    'priorityHospcode': '1501010010',
+    'useraccount': 'M031800',
+    'priorityHospcode': '379140000I',
     'TransferHospsName': '博仁綜合醫院',
     'priorityCitycode': '01',
     'priorityAreacode': '0101',
