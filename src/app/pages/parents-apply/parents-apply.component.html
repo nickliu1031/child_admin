@@ -1,186 +1,188 @@
-<mat-card>
-  <mat-card-header>
-    醫療院所-家長媒合工具申請案件查詢
-  </mat-card-header>
+<ng-container *ngIf="start">
+  <mat-card>
+    <mat-card-header>
+      醫療院所-家長媒合工具申請案件查詢
+    </mat-card-header>
 
-  <div class="user-search-container">
-    <div class="search-title">
-      查詢條件
-    </div>
-    <div class="search-form">
-      <form [formGroup]="Form">
-        <!-- 帳號 -->
-        <div class="form_item">
-          <div class="item-name">家長居住城市</div>
-          <select formControlName="city_area_a" name="city_area_a">
-            <option value="" selected>選擇居住市</option> <!-- Placeholder -->
-            <option *ngFor="let area of cityAreaA" [value]="area.areaCode">{{ area.areaName }}</option>
-          </select>
-          <select formControlName="city_area_b" name="city_area_b">
-            <option value="" selected>選擇居住區</option> <!-- Placeholder -->
-            <option *ngFor="let area of city_area_b_list" [value]="area.areaCode">{{ area.areaName }}</option>
-          </select>
-        </div>
-
-        <div class="form_item">
-          <div class="item-name">家長媒合幼兒專責<br>醫療院所名稱</div>
-          <div class="item-content">
-            <select formControlName="match_hosp_city_area_a" name="match_hosp_city_area_a">
-              <option value="" disabled selected>選擇居住市</option> <!-- Placeholder -->
+    <div class="user-search-container">
+      <div class="search-title">
+        查詢條件
+      </div>
+      <div class="search-form">
+        <form [formGroup]="Form">
+          <!-- 帳號 -->
+          <div class="form_item">
+            <div class="item-name">家長居住城市</div>
+            <select formControlName="city_area_a" name="city_area_a">
+              <option value="" selected>選擇居住市</option> <!-- Placeholder -->
               <option *ngFor="let area of cityAreaA" [value]="area.areaCode">{{ area.areaName }}</option>
             </select>
-            <select formControlName="match_hosp_city_area_b" name="match_hosp_city_area_b">
-              <option value="" disabled selected>選擇居住區</option> <!-- Placeholder -->
-              <option *ngFor="let area of match_hosp_city_area_b_list" [value]="area.areaCode">{{ area.areaName }}
-              </option>
+            <select formControlName="city_area_b" name="city_area_b">
+              <option value="" selected>選擇居住區</option> <!-- Placeholder -->
+              <option *ngFor="let area of city_area_b_list" [value]="area.areaCode">{{ area.areaName }}</option>
             </select>
+          </div>
 
-            <ng-container *ngIf="this.user_obj['priorityCitycode']">
-              <select formControlName="match_hosp_code" name="match_hosp_code">
-                <option *ngFor="let item of match_hosp_code_list" [value]="item.OrganCode">{{ item.OrganName }}
+          <div class="form_item">
+            <div class="item-name">家長媒合幼兒專責<br>醫療院所名稱</div>
+            <div class="item-content">
+              <select formControlName="match_hosp_city_area_a" name="match_hosp_city_area_a">
+                <option value="" disabled selected>選擇居住市</option> <!-- Placeholder -->
+                <option *ngFor="let area of cityAreaA" [value]="area.areaCode">{{ area.areaName }}</option>
+              </select>
+              <select formControlName="match_hosp_city_area_b" name="match_hosp_city_area_b">
+                <option value="" disabled selected>選擇居住區</option> <!-- Placeholder -->
+                <option *ngFor="let area of match_hosp_city_area_b_list" [value]="area.areaCode">{{ area.areaName }}
                 </option>
               </select>
-            </ng-container>
-            
+
+              <ng-container *ngIf="this.user_obj['priorityCitycode']">
+                <select formControlName="match_hosp_code" name="match_hosp_code">
+                  <option *ngFor="let item of match_hosp_code_list" [value]="item.OrganCode">{{ item.OrganName }}
+                  </option>
+                </select>
+              </ng-container>
+
+            </div>
           </div>
-        </div>
 
-        <div class="form_item">
-          <div class="item-name">幼兒出生日期</div>
-          <input matInput [matDatepicker]="child_born_sdate_datepicker" placeholder="年/月/日"
-            formControlName="child_born_sdate" name="child_born_sdate">
-          <mat-datepicker-toggle matSuffix [for]="child_born_sdate_datepicker"></mat-datepicker-toggle>
-          <mat-datepicker #child_born_sdate_datepicker></mat-datepicker>
-          <span style="padding: 0 10px;">~</span>
-          <input matInput [matDatepicker]="child_born_edate_datepicker" placeholder="年/月/日"
-            formControlName="child_born_edate" name="child_born_edate">
-          <mat-datepicker-toggle matSuffix [for]="child_born_edate_datepicker"></mat-datepicker-toggle>
-          <mat-datepicker #child_born_edate_datepicker></mat-datepicker>
-        </div>
+          <div class="form_item">
+            <div class="item-name">幼兒出生日期</div>
+            <input matInput [matDatepicker]="child_born_sdate_datepicker" placeholder="年/月/日"
+              formControlName="child_born_sdate" name="child_born_sdate">
+            <mat-datepicker-toggle matSuffix [for]="child_born_sdate_datepicker"></mat-datepicker-toggle>
+            <mat-datepicker #child_born_sdate_datepicker></mat-datepicker>
+            <span style="padding: 0 10px;">~</span>
+            <input matInput [matDatepicker]="child_born_edate_datepicker" placeholder="年/月/日"
+              formControlName="child_born_edate" name="child_born_edate">
+            <mat-datepicker-toggle matSuffix [for]="child_born_edate_datepicker"></mat-datepicker-toggle>
+            <mat-datepicker #child_born_edate_datepicker></mat-datepicker>
+          </div>
 
-        <div class="form_item">
-          <div class="item-name">申請日期</div>
-          <input matInput [matDatepicker]="application_sdate_datepicker" placeholder="年/月/日"
-            formControlName="application_sdate" name="application_sdate">
-          <mat-datepicker-toggle matSuffix [for]="application_sdate_datepicker"></mat-datepicker-toggle>
-          <mat-datepicker #application_sdate_datepicker></mat-datepicker>
-          <span style="padding: 0 10px;">~</span>
-          <input matInput [matDatepicker]="application_edate_datepicker" placeholder="年/月/日"
-            formControlName="application_edate" name="application_edate">
-          <mat-datepicker-toggle matSuffix [for]="application_edate_datepicker"></mat-datepicker-toggle>
-          <mat-datepicker #application_edate_datepicker></mat-datepicker>
-        </div>
+          <div class="form_item">
+            <div class="item-name">申請日期</div>
+            <input matInput [matDatepicker]="application_sdate_datepicker" placeholder="年/月/日"
+              formControlName="application_sdate" name="application_sdate">
+            <mat-datepicker-toggle matSuffix [for]="application_sdate_datepicker"></mat-datepicker-toggle>
+            <mat-datepicker #application_sdate_datepicker></mat-datepicker>
+            <span style="padding: 0 10px;">~</span>
+            <input matInput [matDatepicker]="application_edate_datepicker" placeholder="年/月/日"
+              formControlName="application_edate" name="application_edate">
+            <mat-datepicker-toggle matSuffix [for]="application_edate_datepicker"></mat-datepicker-toggle>
+            <mat-datepicker #application_edate_datepicker></mat-datepicker>
+          </div>
 
-        <div class="form_item">
-          <div class="item-name">家長身分證字號</div>
-          <input placeholder="輸入家長身分證字號" formControlName="parents_idno" name="parents_idno">
-          <span class="input-error" *ngIf="Form.controls['parents_idno'].hasError('invalidTaiwanID')">
-            身分證字號格式不正確！
-          </span>
-        </div>
+          <div class="form_item">
+            <div class="item-name">家長身分證字號</div>
+            <input placeholder="輸入家長身分證字號" formControlName="parents_idno" name="parents_idno">
+            <span class="input-error" *ngIf="Form.controls['parents_idno'].hasError('invalidTaiwanID')">
+              身分證字號格式不正確！
+            </span>
+          </div>
 
-        <div class="form_item">
-          <div class="item-name">案件編號:</div>
-          <input placeholder="輸入案件編號" formControlName="caseno" name="caseno">
-        </div>
+          <div class="form_item">
+            <div class="item-name">案件編號:</div>
+            <input placeholder="輸入案件編號" formControlName="caseno" name="caseno">
+          </div>
 
-        <div class="form_item">
-          <div class="item-name">胎次</div>
-          <select formControlName="parity" name="parity">
-            <option value="0">單胞胎</option>
-            <option value="1">多胞胎</option>
-          </select>
-          <input formControlName="parity_num" name="parity_num">
-        </div>
+          <div class="form_item">
+            <div class="item-name">胎次</div>
+            <select formControlName="parity" name="parity">
+              <option value="0">單胞胎</option>
+              <option value="1">多胞胎</option>
+            </select>
+            <input formControlName="parity_num" name="parity_num">
+          </div>
 
-        <div class="form_item">
-          <div class="item-name">預約狀態</div>
-          <mat-form-field>
-            <mat-select formControlName="reserve_status" name="reserve_status" multiple placeholder="可複選">
-              @for (item of reserve_status_list; track item) {
-              <mat-option [value]="item.value">{{item.name}}</mat-option>
-              }
-            </mat-select>
-          </mat-form-field>
-        </div>
+          <div class="form_item">
+            <div class="item-name">預約狀態</div>
+            <mat-form-field>
+              <mat-select formControlName="reserve_status" name="reserve_status" multiple placeholder="可複選">
+                @for (item of reserve_status_list; track item) {
+                <mat-option [value]="item.value">{{item.name}}</mat-option>
+                }
+              </mat-select>
+            </mat-form-field>
+          </div>
 
-        <div class="form_item">
-          <div class="item-name">收案狀態</div>
+          <div class="form_item">
+            <div class="item-name">收案狀態</div>
 
-          <mat-form-field>
-            <mat-select formControlName="ccase_status" name="ccase_status" multiple placeholder="可複選">
-              @for (item of ccase_status_list; track item) {
-              <mat-option [value]="item.value">{{item.name}}</mat-option>
-              }
-            </mat-select>
-          </mat-form-field>
-        </div>
+            <mat-form-field>
+              <mat-select formControlName="ccase_status" name="ccase_status" multiple placeholder="可複選">
+                @for (item of ccase_status_list; track item) {
+                <mat-option [value]="item.value">{{item.name}}</mat-option>
+                }
+              </mat-select>
+            </mat-form-field>
+          </div>
 
-      </form>
+        </form>
+      </div>
+      <div class="button-container">
+        <button mat-raised-button color="primary" (click)="onSearch()">查詢</button>
+        <button mat-raised-button color="primary" (click)="onSearch()" style="margin-left:5px;">關閉分頁</button>
+      </div>
     </div>
-    <div class="button-container">
-      <button mat-raised-button color="primary" (click)="onSearch()">查詢</button>
-      <button mat-raised-button color="primary" (click)="onSearch()" style="margin-left:5px;">關閉分頁</button>
+
+    <div class="table-header">
+      <mat-icon class="icon_style">list</mat-icon>
+      <span>查詢結果</span>
+      <button class="export-function" (click)="exportData()">批次匯出幼兒個案資料</button>
     </div>
-  </div>
 
-  <div class="table-header">
-    <mat-icon class="icon_style">list</mat-icon>
-    <span>查詢結果</span>
-    <button class="export-function" (click)="exportData()">批次匯出幼兒個案資料</button>
-  </div>
-
-  <div>
+    <div>
 
 
-    <mat-card class="table-section">
-      <!-- 表格結果 -->
-      <table class="table table-bordered">
-        <thead>
-          <tr>
-            <th>
-              <input type="checkbox" (change)="toggleSelectAll($event)"> 全選
-            </th>
-            <th>#</th>
-            <th>案件編號<br>申請日期</th>
-            <th>聯絡人姓名</th>
-            <th>母親身分證</th>
-            <th>幼兒出生日期/預產日期</th>
-            <th>媒合醫療院所</th>
-            <th>預約狀態</th>
-            <th>未能同意收案原因</th>
-            <th>收案狀態</th>
-          </tr>
-        </thead>
-        <tbody *ngIf="data.length > 0; else noData">
-          <tr *ngFor="let item of data; let i = index">
-            <td>
-              <!-- [(ngModel)]="item.selected" -->
-              <input type="checkbox" [(ngModel)]="item.selected" [disabled]="item.ContactStatus !== '2'">
-            </td>
-            <td>{{ i + 1 }}</td>
-            <td>
-              <a (click)="nav(item)" class="link">
-                {{ item.CreateDT | date: 'yyyy-MM-dd' }} <br>
-                {{ item.ContacCaseNO }}
-              </a>
-            </td>
-            <td>{{ item.ContactName }}</td>
-            <td>{{ item.MomIdno }}</td>
-            <td>{{ item.KidsBD | date: 'yyyy-MM-dd' }}</td>
-            <td>{{ item.KidsHopsName }}</td>
-            <td>{{ item.ContactStatusDesc }}</td>
-            <td>{{ item.STATUS_OTHER }}</td>
-            <td>{{ item.STATUS_DESC }}</td>
-          </tr>
-        </tbody>
-        <ng-template #noData>
-          <tr>
-            <td colspan="10" class="text-center">無資料</td>
-          </tr>
-        </ng-template>
-      </table>
-    </mat-card>
-  </div>
+      <mat-card class="table-section">
+        <!-- 表格結果 -->
+        <table class="table table-bordered">
+          <thead>
+            <tr>
+              <th>
+                <input type="checkbox" (change)="toggleSelectAll($event)"> 全選
+              </th>
+              <th>#</th>
+              <th>案件編號<br>申請日期</th>
+              <th>聯絡人姓名</th>
+              <th>母親身分證</th>
+              <th>幼兒出生日期/預產日期</th>
+              <th>媒合醫療院所</th>
+              <th>預約狀態</th>
+              <th>未能同意收案原因</th>
+              <th>收案狀態</th>
+            </tr>
+          </thead>
+          <tbody *ngIf="data.length > 0; else noData">
+            <tr *ngFor="let item of data; let i = index">
+              <td>
+                <!-- [(ngModel)]="item.selected" -->
+                <input type="checkbox" [(ngModel)]="item.selected" [disabled]="item.ContactStatus !== '2'">
+              </td>
+              <td>{{ i + 1 }}</td>
+              <td>
+                <a (click)="nav(item)" class="link">
+                  {{ item.CreateDT | date: 'yyyy-MM-dd' }} <br>
+                  {{ item.ContacCaseNO }}
+                </a>
+              </td>
+              <td>{{ item.ContactName }}</td>
+              <td>{{ item.MomIdno }}</td>
+              <td>{{ item.KidsBD | date: 'yyyy-MM-dd' }}</td>
+              <td>{{ item.KidsHopsName }}</td>
+              <td>{{ item.ContactStatusDesc }}</td>
+              <td>{{ item.STATUS_OTHER }}</td>
+              <td>{{ item.STATUS_DESC }}</td>
+            </tr>
+          </tbody>
+          <ng-template #noData>
+            <tr>
+              <td colspan="10" class="text-center">無資料</td>
+            </tr>
+          </ng-template>
+        </table>
+      </mat-card>
+    </div>
 
-</mat-card>
+  </mat-card>
+</ng-container>

@@ -71,8 +71,12 @@ export class ParentsApplyHBComponent implements OnInit {
     private formBuilder: FormBuilder
   ) { }
 
+  start = false;
+
   ngOnInit(): void {
     this.appInitializationService.onAppInitialized().subscribe(async () => {
+      this.start = true;
+      
       // 呼叫 getCityAreaA 獲取家長居住城市清單
       this.commonApiService.getCityArea().subscribe(
         (data) => {

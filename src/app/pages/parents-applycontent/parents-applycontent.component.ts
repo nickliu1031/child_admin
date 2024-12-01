@@ -69,8 +69,12 @@ export class ParentsApplycontentComponent implements OnInit {
     this.Page_Param = param;
   }
 
+  start = false;
+
   async ngOnInit(): Promise<void> {
     this.appInitializationService.onAppInitialized().subscribe(async () => {
+      this.start = true;
+
       await Promise.all([
         this.get_code_id('RELATION_TYPE'),
         this.get_code_id('ApplyJoinContact_Nationality'),

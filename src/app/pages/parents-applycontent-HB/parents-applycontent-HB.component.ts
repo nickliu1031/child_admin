@@ -71,8 +71,11 @@ export class ParentsApplycontentHBComponent implements OnInit {
     this.Page_Param = param;
   }
 
+  start = false;
+
   async ngOnInit(): Promise<void> {
     this.appInitializationService.onAppInitialized().subscribe(async () => {
+      this.start = true;
 
       this.loadingService.OpenLoading();
       await Promise.all([

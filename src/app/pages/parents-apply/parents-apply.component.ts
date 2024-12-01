@@ -99,8 +99,12 @@ export class ParentsApplyComponent implements OnInit {
     private esxportToExcelService: ExportToExcelService,
   ) { }
 
+  start = false;
+
   ngOnInit(): void {
     this.appInitializationService.onAppInitialized().subscribe(async () => {
+      this.start = true;
+
       this.user_obj = this.authService.get_usr_obj();
       this.match_hosp_code_list = [{
         OrganCode: this.user_obj['priorityHospcode'],
