@@ -372,7 +372,11 @@ export class ParentsApplycontentComponent implements OnInit {
     return new Promise((resolve, reject) => {
       this.parentApplyService.queryCase(data_import).subscribe(
         (response: any) => {
-          resolve(response.object);
+          if (response.object.length > 0) {
+            resolve(response.object[0]);
+          } else {
+            resolve({});
+          }
         },
         (error) => {
           reject(error)
@@ -382,10 +386,13 @@ export class ParentsApplycontentComponent implements OnInit {
   }
 
   form_item_init() {
-    
+    for (const key of Object.keys(this.ori_data) as (keyof any)[]) {
+      let item = this.ori_data[key];
 
-
-
+      if (this.parentApplyForm.controls[key]) {
+        this.parentApplyForm.controls[key].setValue(item);
+      }
+    }
   }
 
   form_change() {
@@ -445,17 +452,17 @@ export class ParentsApplycontentComponent implements OnInit {
     momIdno: ['', [Validators.required]], //媽媽身分證字號
     contactTel: ['', [Validators.required]], //聯絡人手機
     contactEmail: ['', [Validators.required]], //聯絡人信箱
-    isborn: [0, [Validators.required]], //是否出生
+    isborn: [true, [Validators.required]], //是否出生
 
     childBornDate: ['', Validators.required], // 預產日期
     childName: ['', Validators.required], // 預設幼兒姓名
     childId: ['', Validators.required], // 預設幼兒身分證號碼
     childBirthDate: ['', Validators.required], // 預設幼兒出生日期
-    parity: ['N', Validators.required], // 預設是否為多胞胎（否）
+    parity: ['1', Validators.required], // 預設是否為多胞胎（否）
     parity_num: [0, Validators.required], // 預設同胎次序
     livingCityCode: [''], // 預設幼兒現居城市
     livingAreaCode: [''], // 預設幼兒現居區域
-    livingAddress: ['', Validators.required], // 預設幼兒詳細地址
+    livingAdress: ['', Validators.required], // 預設幼兒詳細地址
     regCityCode: [''], // 預設幼兒戶籍城市
     regAreaCode: [''], // 預設幼兒戶籍區域
     regAddress: [''], // 預設幼兒戶籍地址

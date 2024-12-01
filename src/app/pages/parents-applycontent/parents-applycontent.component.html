@@ -46,8 +46,8 @@
                     <div class="form_item">
                         <div class="item-name">幼兒是否已出生</div>
                         <mat-radio-group formControlName="isborn">
-                            <mat-radio-button value="1">是</mat-radio-button>
-                            <mat-radio-button value="0">否</mat-radio-button>
+                            <mat-radio-button [value]="true">是</mat-radio-button>
+                            <mat-radio-button [value]="false">否</mat-radio-button>
                         </mat-radio-group>
                     </div>
                 </div>
@@ -76,8 +76,8 @@
                     <div class="form_item">
                         <div class="item-name">是否為多胞胎</div>
                         <mat-radio-group formControlName="parity">
-                            <mat-radio-button value="Y">是</mat-radio-button>
-                            <mat-radio-button value="N">否</mat-radio-button>
+                            <mat-radio-button [value]="'2'">是</mat-radio-button>
+                            <mat-radio-button [value]="'1'">否</mat-radio-button>
                         </mat-radio-group>
                         <input type="number" formControlName="parity_num" class="form-control">
                     </div>
@@ -93,7 +93,7 @@
                             <option *ngFor="let area of livingAreaCode_list" [value]="area.areaCode">{{ area.areaName }}
                             </option>
                         </select>
-                        <input type="text" formControlName="livingAddress" class="form-control long"
+                        <input type="text" formControlName="livingAdress" class="form-control long"
                             placeholder="輸入詳細地址">
                     </div>
 
