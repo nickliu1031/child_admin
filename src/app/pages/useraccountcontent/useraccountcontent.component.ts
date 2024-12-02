@@ -80,7 +80,7 @@ export class UseraccountcontentComponent implements OnInit, AfterViewInit {
   }
 
   // loadAccountData(): void {
-  //   this.http.get(`/api/account/${this.accountId}`).subscribe((account: any) => {
+  //   this.http.get(`/admin/api/account/${this.accountId}`).subscribe((account: any) => {
   //     this.accountForm.patchValue({
   //       USERNAME: account.USERNAME,
   //       C_NAME: account.C_NAME,
@@ -99,7 +99,7 @@ export class UseraccountcontentComponent implements OnInit, AfterViewInit {
   // }
 
   getRoles(): void {
-    // this.http.get<Role[]>('/api/roles').subscribe((roles: Role[]) => {
+    // this.http.get<Role[]>('/admin/api/roles').subscribe((roles: Role[]) => {
     //   this.roles = roles;
     //   const roleGroup = this.fb.group({});
     
@@ -110,7 +110,7 @@ export class UseraccountcontentComponent implements OnInit, AfterViewInit {
     //   this.accountForm.setControl('roles', roleGroup);
     
     //   // 加載指定的帳號角色
-    //   this.http.get<Role[]>(`/api/account/${this.accountId}/roles`).subscribe((assignedRoles: Role[]) => {
+    //   this.http.get<Role[]>(`/admin/api/account/${this.accountId}/roles`).subscribe((assignedRoles: Role[]) => {
     //     assignedRoles.forEach((role) => {
     //       this.accountForm.controls['roles'].get(role.ROLE_ID.toString())?.setValue(true);
     //     });
@@ -118,7 +118,7 @@ export class UseraccountcontentComponent implements OnInit, AfterViewInit {
     // });
 
 
-    // this.http.get('/api/roles').subscribe((roles: any) => {
+    // this.http.get('/admin/api/roles').subscribe((roles: any) => {
     //   this.roles = roles;
     //   const roleGroup = this.fb.group({});
       
@@ -154,7 +154,7 @@ export class UseraccountcontentComponent implements OnInit, AfterViewInit {
     //     area.areaCode.startsWith(cityCode.substring(0, 2))
     //   );
     // }
-    // this.http.get(`/api/cityarea/${cityCode}/areas`).subscribe((areas: any) => {
+    // this.http.get(`/admin/api/cityarea/${cityCode}/areas`).subscribe((areas: any) => {
     //   this.cityAreaB = areas;
     //   this.villages = []; // 清空里資料
     //   //this.accountForm.controls['TWNSPCODE'].setValue('');
@@ -167,7 +167,7 @@ export class UseraccountcontentComponent implements OnInit, AfterViewInit {
   onAreaChange(event: any): void {
     const areaCode = event.target ? event.target.value : event;
     //無"里"清單先mark
-    // this.http.get(`/api/areas/${areaCode}/villages`).subscribe((villages: any) => {
+    // this.http.get(`/admin/api/areas/${areaCode}/villages`).subscribe((villages: any) => {
       // this.villages = villages;
     //   this.accountForm.controls['VILGCODE'].setValue('');
     // });
@@ -176,7 +176,7 @@ export class UseraccountcontentComponent implements OnInit, AfterViewInit {
   onSubmit(): void {
     if (this.accountForm.valid) {
       const formData = this.accountForm.value;
-      this.http.post(`/api/account/${this.accountId}/update`, formData).subscribe(
+      this.http.post(`/admin/api/account/${this.accountId}/update`, formData).subscribe(
         (response) => {
           alert('帳號資料已更新');
         },

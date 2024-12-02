@@ -2291,25 +2291,25 @@ export interface LegendItem {
 
   /**
    * For box border.
-   * @see https://developer.mozilla.org/en/docs/Web/API/CanvasRenderingContext2D/lineCap
+   * @see https://developer.mozilla.org/en/docs/Web/admin/api/CanvasRenderingContext2D/lineCap
    */
   lineCap?: CanvasLineCap;
 
   /**
    * For box border.
-   * @see https://developer.mozilla.org/en-US/docs/Web/API/CanvasRenderingContext2D/setLineDash
+   * @see https://developer.mozilla.org/en-US/docs/Web/admin/api/CanvasRenderingContext2D/setLineDash
    */
   lineDash?: number[];
 
   /**
    * For box border.
-   * @see https://developer.mozilla.org/en-US/docs/Web/API/CanvasRenderingContext2D/lineDashOffset
+   * @see https://developer.mozilla.org/en-US/docs/Web/admin/api/CanvasRenderingContext2D/lineDashOffset
    */
   lineDashOffset?: number;
 
   /**
    * For box border.
-   * @see https://developer.mozilla.org/en-US/docs/Web/API/CanvasRenderingContext2D/lineJoin
+   * @see https://developer.mozilla.org/en-US/docs/Web/admin/api/CanvasRenderingContext2D/lineJoin
    */
   lineJoin?: CanvasLineJoin;
 

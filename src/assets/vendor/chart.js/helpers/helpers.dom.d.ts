@@ -39,7 +39,7 @@ export declare function getMaximumSize(canvas: HTMLCanvasElement, bbWidth?: numb
 export declare function retinaScale(chart: Chart, forceRatio: number, forceStyle?: boolean): boolean | void;
 /**
  * Detects support for options object argument in addEventListener.
- * https://developer.mozilla.org/en-US/docs/Web/API/EventTarget/addEventListener#Safely_detecting_option_support
+ * https://developer.mozilla.org/en-US/docs/Web/admin/api/EventTarget/addEventListener#Safely_detecting_option_support
  * @private
  */
 export declare const supportsEventListenerOptions: boolean;

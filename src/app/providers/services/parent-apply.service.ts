@@ -22,7 +22,7 @@ export class ParentApplyService {
 
     const user: any = this.authService.get_usr_obj();
 
-    return this.http.get('/api/applyjoincontact/findhosp', {
+    return this.http.get('/admin/api/applyjoincontact/findhosp', {
       params: {
         hospCode: user.priorityHospcode,
         ProcessUnit: user.ProcessUnit,
@@ -39,7 +39,7 @@ export class ParentApplyService {
 
   findbureau(data_import: any): Observable<any> {
     const user: any = this.authService.get_usr_obj();
-    return this.http.get('/api/applyjoincontact/findbureau', {
+    return this.http.get('/admin/api/applyjoincontact/findbureau', {
       params: {
         hospCode: user.priorityHospcode,
         ProcessUnit: user.ProcessUnit,
@@ -54,7 +54,7 @@ export class ParentApplyService {
   }
 
   search(searchParams: any): Observable<any> {
-    return this.http.post(`/api/applyjoincontact/search`, searchParams).pipe(
+    return this.http.post(`/admin/api/applyjoincontact/search`, searchParams).pipe(
       catchError((error) => {
         this.commonService.timeout_alert()
         return throwError(() => new Error('Failed to fetch search results. Please try again later.'));
@@ -66,7 +66,7 @@ export class ParentApplyService {
     const user: any = this.authService.get_usr_obj();
 
     searchParams['useraccount'] = user.useraccount;
-    return this.http.post(`/api/applyjoincontact/updateApplyJoinContactCaseAcceptList`, searchParams).pipe(
+    return this.http.post(`/admin/api/applyjoincontact/updateApplyJoinContactCaseAcceptList`, searchParams).pipe(
       catchError((error) => {
         if (error.status === 401) {
           this.commonService.timeout_alert()

@@ -17303,7 +17303,7 @@
         fontWeight: 'normal'
       },
       // http://blogs.adobe.com/webplatform/2014/02/24/using-blend-modes-in-html-canvas/
-      // https://developer.mozilla.org/en-US/docs/Web/API/CanvasRenderingContext2D/globalCompositeOperation
+      // https://developer.mozilla.org/en-US/docs/Web/admin/api/CanvasRenderingContext2D/globalCompositeOperation
       // Default is source-over
       blendMode: null,
       stateAnimation: {

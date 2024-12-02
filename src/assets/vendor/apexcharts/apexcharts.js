@@ -29200,7 +29200,7 @@
 
     // Add CustomEvent to IE9 and IE10
     if (typeof window.CustomEvent !== 'function') {
-      // Code from: https://developer.mozilla.org/en-US/docs/Web/API/CustomEvent
+      // Code from: https://developer.mozilla.org/en-US/docs/Web/admin/api/CustomEvent
       var CustomEventPoly = function CustomEventPoly(event, options) {
         options = options || {
           bubbles: false,

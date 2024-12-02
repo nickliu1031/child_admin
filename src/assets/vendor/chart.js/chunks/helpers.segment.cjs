@@ -1403,7 +1403,7 @@ function decorateText(ctx, x, y, line, opts) {
      * of the TextMetrics object. The actual bounding boxes
      * are unflagged in Chrome, Firefox, Edge, and Safari so they
      * can be safely used.
-     * See https://developer.mozilla.org/en-US/docs/Web/API/TextMetrics#Browser_compatibility
+     * See https://developer.mozilla.org/en-US/docs/Web/admin/api/TextMetrics#Browser_compatibility
      */ const metrics = ctx.measureText(line);
         const left = x - metrics.actualBoundingBoxLeft;
         const right = x + metrics.actualBoundingBoxRight;
@@ -2327,7 +2327,7 @@ function getMaximumSize(canvas, bbWidth, bbHeight, aspectRatio) {
 }
 /**
  * Detects support for options object argument in addEventListener.
- * https://developer.mozilla.org/en-US/docs/Web/API/EventTarget/addEventListener#Safely_detecting_option_support
+ * https://developer.mozilla.org/en-US/docs/Web/admin/api/EventTarget/addEventListener#Safely_detecting_option_support
  * @private
  */ const supportsEventListenerOptions = function() {
     let passiveSupported = false;

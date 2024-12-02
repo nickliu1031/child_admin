@@ -29,7 +29,7 @@ export class AuthService {
 
 
   first_check(username: string): Observable<any> {
-    return this.http.post<any>('/api/account/check-first-login', { username }).pipe(
+    return this.http.post<any>('/admin/api/account/check-first-login', { username }).pipe(
       catchError(error => {
         return throwError(() => new Error(error.statusText));
       })
@@ -37,7 +37,7 @@ export class AuthService {
   }
 
   send_mail_gcode(username: string): Observable<any> {
-    return this.http.post<any>('/api/account/send-password-VerificationCode', { username }).pipe(
+    return this.http.post<any>('/admin/api/account/send-password-VerificationCode', { username }).pipe(
       catchError(error => {
         return throwError(() => new Error(error.statusText));
       })
@@ -45,7 +45,7 @@ export class AuthService {
   }
   
   set_password(username: string, verificationCode: string, password: string): Observable<any> {
-    return this.http.post<any>('/api/account/set-password', { username, verificationCode, password }).pipe(
+    return this.http.post<any>('/admin/api/account/set-password', { username, verificationCode, password }).pipe(
       catchError(error => {
         return throwError(() => new Error(error.statusText));
       })
@@ -54,7 +54,7 @@ export class AuthService {
 
   login(username: string, password: string): Observable<any> {
     // Replace this with actual API call to your backend
-    return this.http.post<any>('/api/auth/login', { username, password }).pipe(
+    return this.http.post<any>('/admin/api/auth/login', { username, password }).pipe(
       catchError(error => {
         // 在這裡處理錯誤，例如顯示錯誤訊息或記錄錯誤
         // console.error('Login error:', error);
@@ -73,7 +73,7 @@ export class AuthService {
   logout(): Observable<any> {
     // Replace this with actual API call to your backend
     this.storageService.remove('user');
-    return this.http.post<any>('/api/auth/logout', {});
+    return this.http.post<any>('/admin/api/auth/logout', {});
   }
 
   // getPrograms(): Observable<any> {
@@ -81,7 +81,7 @@ export class AuthService {
   //   if (!this.currentUser) {
   //     return of([]); // Return empty if no user logged in
   //   }
-  //   return this.http.get<any>(`/api/auth/programs/${this.currentUser.accountId}`);
+  //   return this.http.get<any>(`/admin/api/auth/programs/${this.currentUser.accountId}`);
   // }
 
   // isAuthenticated(): boolean {

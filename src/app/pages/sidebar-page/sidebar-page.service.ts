@@ -29,7 +29,7 @@ export class SidebarService {
 
   // 假設 API 返回一個 Program 清單
   getUserPrograms(accountId: number): Observable<Program[]> {
-    return this.http.get<Program[]>(`/api/user-programs/${accountId}`);
+    return this.http.get<Program[]>(`/admin/api/user-programs/${accountId}`);
   }
 
 }

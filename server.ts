@@ -25,7 +25,7 @@ export function app(): express.Express {
       target: 'http://localhost:3000', // Backend API server
       changeOrigin: true,
       pathRewrite: {
-        '^/api': '', // Remove /api prefix when forwarding to target
+        '^/admin/api': '', // Remove /api prefix when forwarding to target
       },
     })
   );
@@ -34,11 +34,29 @@ export function app(): express.Express {
   // server.get('/api/**', (req, res) => { });
   // Serve static files from /browser
   server.get('/admin', express.static(browserDistFolder, {
-    maxAge: '1y'
+    maxAge: '1y',
+    index: false,
   }));
 
+  // 动态调整路径，处理静态文件请求
+  server.get('/admin/*', (req, res, next) => {
+    const staticFilePath = req.path.replace('/admin', ''); // 去掉 /child 前缀
+    const filePath = join(browserDistFolder, staticFilePath);
+
+    // 检查文件是否存在
+    if (req.path.includes('.') && filePath.startsWith(browserDistFolder)) {
+      res.sendFile(filePath, (err) => {
+        if (err) {
+          next(); // 如果文件不存在，继续交由 Angular SSR 处理
+        }
+      });
+    } else {
+      next(); // 将请求交给 Angular SSR 处理
+    }
+  });
+
   // All regular routes use the Angular engine
-  server.get('*', (req, res, next) => {
+  server.get('/admin/*', (req, res, next) => {
     const { protocol, originalUrl, baseUrl, headers } = req;
 
     commonEngine

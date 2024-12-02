@@ -12,10 +12,10 @@ export class VerificationService {
 
   sendverificationcode(email: string = ''): Observable<any> {
     // 調用後端 API 發送驗證碼
-      return this.http.post(`/api/verification/send-verification-code`, { email });
+      return this.http.post(`/admin/api/verification/send-verification-code`, { email });
   }
 
   validateAndSave(data: any): Observable<any> {
-    return this.http.post(`/api/verification/submit`, data);
+    return this.http.post(`/admin/api/verification/submit`, data);
   }
 }

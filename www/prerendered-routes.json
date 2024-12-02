@@ -1,0 +1,23 @@
+{
+  "routes": [
+    "/addkidCaseBaseContent",
+    "/addnavbarContent",
+    "/addnewsContent",
+    "/addpgroupContent",
+    "/addprogramContent",
+    "/addroleContent",
+    "/adduseraccountcontent",
+    "/cityContact",
+    "/dashboard",
+    "/kidCaseBase",
+    "/login",
+    "/navbar",
+    "/news",
+    "/parentsapply",
+    "/parentsapplyHB",
+    "/pgroup",
+    "/program",
+    "/role",
+    "/useraccount"
+  ]
+}

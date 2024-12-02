@@ -86,7 +86,7 @@ export class LoginComponent implements OnInit {
     }
 
     // 將驗證碼 token 與輸入的值發送至後端驗證
-    this.http.post('/api/captcha/validate', { token: this.captchaToken, input: form_values.captcha }).subscribe({
+    this.http.post('/admin/api/captcha/validate', { token: this.captchaToken, input: form_values.captcha }).subscribe({
       next: (validationResponse: any) => {
 
         if (validationResponse.valid) {
@@ -175,7 +175,7 @@ export class LoginComponent implements OnInit {
 
   // 加載驗證碼圖片
   loadCaptcha() {
-    this.http.get('/api/captcha').subscribe({
+    this.http.get('/admin/api/captcha').subscribe({
       next: (response: any) => {
         this.captchaImageUrl = response.imageUrl;
         this.captchaToken = response.token;
