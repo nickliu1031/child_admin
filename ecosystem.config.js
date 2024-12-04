@@ -1,7 +1,7 @@
 ﻿module.exports = {
     apps: [{
         name: "child_admin",
-        script: "./server.bundle.js",
+        script: "./server.mjs",
         cwd: "./",
         watch: false,
         exec_mode: "fork", //cluster , default:fork
