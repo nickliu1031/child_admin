@@ -28,13 +28,15 @@ export class HeaderPageComponent implements OnInit {
   }
 
   ngOnInit(): void {
+    this.router.events.subscribe(() => {
+      // Check if the current route is 'login'
+      this.showToggleIcon = this.router.url !== '/login';
+    });
+
     this.appInitializationService.onAppInitialized().subscribe(async () => {
       
       this.user_obj = this.authService.get_usr_obj();
-      this.router.events.subscribe(() => {
-        // Check if the current route is 'login'
-        this.showToggleIcon = this.router.url !== '/login';
-      });
+
     });
   }
 
