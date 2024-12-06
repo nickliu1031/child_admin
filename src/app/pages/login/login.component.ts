@@ -66,7 +66,7 @@ export class LoginComponent implements OnInit {
     let first = true;
     // 檢查是否第一次登入，第一次登入就開啟修改密碼
     first = await this.check_first();
-
+    console.log('first: ' + first)
     //開啟修改密碼
     if (first) {
       const change_pass = await this.open_change_pass_dialog();
@@ -89,14 +89,17 @@ export class LoginComponent implements OnInit {
     this.http.post('/admin/api/captcha/validate', { token: this.captchaToken, input: form_values.captcha }).subscribe({
       next: (validationResponse: any) => {
 
+        console.log('validationResponse: ' + validationResponse.valid);
         if (validationResponse.valid) {
 
           this.authService.login(form_values.username, form_values.password).subscribe(async (res: any) => {
 
             await this.authService.set_usr_obj(res);
-
+            console.log('login: ' + res)
 
             window.dispatchEvent(new CustomEvent('sidebar-page:updatemenu'));
+
+            console.log('user_obj: ' + this.authService.user_obj);
 
             if (this.authService.user_obj['ProcessUnit'] === '1') {
               this.router.navigate(['/parentsapplyHB']);
