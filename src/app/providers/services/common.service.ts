@@ -124,8 +124,9 @@ export class CommonService {
    * @example
    * result = getTodayDate('yyyymmdd')
    */
-  getTodayDate(type: getTodayDate_option_type, _date?: Date) {
-    const today = _date ?? new Date();
+
+  getTodayDate(type: getTodayDate_option_type, _date?: any) {
+    const today = _date ? new Date(_date) : new Date();
 
     // 取得年、月、日
     let year: any = today.getFullYear();

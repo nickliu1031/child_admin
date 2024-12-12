@@ -42,7 +42,6 @@
                   </option>
                 </select>
               </ng-container>
-
             </div>
           </div>
 
@@ -107,7 +106,6 @@
 
           <div class="form_item">
             <div class="item-name">收案狀態</div>
-
             <mat-form-field>
               <mat-select formControlName="ccase_status" name="ccase_status" multiple placeholder="可複選">
                 @for (item of ccase_status_list; track item) {
@@ -132,8 +130,6 @@
     </div>
 
     <div>
-
-
       <mat-card class="table-section">
         <!-- 表格結果 -->
         <table class="table table-bordered">
@@ -157,7 +153,7 @@
             <tr *ngFor="let item of data; let i = index">
               <td>
                 <!-- [(ngModel)]="item.selected" -->
-                <input type="checkbox" [(ngModel)]="item.selected" [disabled]="item.ContactStatus !== '2'">
+                <input type="checkbox" [(ngModel)]="item.selected" [disabled]="item.ContactStatus !== '2'">   
               </td>
               <td>{{ i + 1 }}</td>
               <td>
@@ -172,7 +168,7 @@
               <td>{{ item.KidsHopsName }}</td>
               <td>{{ item.ContactStatusDesc }}</td>
               <td>{{ item.STATUS_OTHER }}</td>
-              <td>{{ item.STATUS_DESC }}</td>
+              <td>{{ (item.ContactStatus === '2') ? '已收案' : '未收案' }}</td>
             </tr>
           </tbody>
           <ng-template #noData>

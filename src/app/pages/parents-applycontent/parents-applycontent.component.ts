@@ -48,7 +48,13 @@ export class ParentsApplycontentComponent implements OnInit {
   districts: districts[] = []; // 區域資料
   hospitals: hospitals[] = []; // 醫院資料
   processingUnits: ProcessingUnit[] = []; // 處理單位選項
-  showRejectionReason: boolean = false;
+  showRejectionReason: boolean = false; // 控制拒絕原因表單顯示
+  rejectionReasonOptions = [
+    { value: '收案員額已滿', label: '收案員額已滿' },
+    { value: '其他', label: '其他' },
+  ]; // **[新增] 定義下拉選單選項**
+  caseAcceptListRepository: any;
+
 
   constructor(
     private appInitializationService: AppInitializationService,
@@ -85,6 +91,15 @@ export class ParentsApplycontentComponent implements OnInit {
 
       await this.form_item_init();
       this.form_change()
+    });
+
+    // **[新增] 監聽下拉選單的變化**
+    this.parentApplyForm.get('newRejectionReason')!.valueChanges.subscribe((value: string) => {
+      if (value === '收案員額已滿') {
+        this.parentApplyForm.patchValue({ newRejectionReasonDesc: value });
+      } else {
+        this.parentApplyForm.patchValue({ newRejectionReasonDesc: '' });
+      }
     });
   }
 
@@ -330,27 +345,128 @@ export class ParentsApplycontentComponent implements OnInit {
     })
   }
 
-  // 儲存按鈕事件
-
-  onAcceptCase() {
+  //儲存按鈕事件
+  async onAcceptCase() {
     const form_values = this.parentApplyForm.getRawValue();
-    form_values.application_status = '2';
+    console.log('Sending data to API:', form_values);
+    const requestData = { ...form_values, application_status: '2' };
+    
     if (this.parentApplyForm.valid) {
-      // 呼叫 API 進行查詢
-      this.parentApplyService.hosp_update(form_values).subscribe(
-        (response: any) => {
-          this.router.navigateByUrl('/parentsapply');
-        },
-        (error) => {
-          console.error('查詢失敗:', error);
-        }
-      );
+      try {
+        // 重新查詢案件資料
+        const caseData: any = await this.parentApplyService.queryCase({
+          ContacCaseNO: form_values.ContacCaseNO
+        }).toPromise();
+        
+        const hospName = caseData.object[0]?.hosp_name;
+        console.log('Hospital Name:', hospName);
+
+        this.parentApplyService.hosp_update(requestData).subscribe({
+          next: (response: any) => {
+            if (form_values.contactEmail && form_values.ContacCaseNO) {
+              this.http.post('/admin/api/verification/sendemail', {
+                email: form_values.contactEmail,
+                ContacCaseNO: form_values.ContacCaseNO,
+                UserType: 'AgreeToParent',
+                HospName: hospName,
+                ListContent: null,
+                StartDate: null,
+                EndDate: null,
+                AppointmentListContent: null,
+                SuccessListContent: null,
+                PenddingListContent: null,
+                NotPairListContent: null
+              }).subscribe({
+                next: (emailResponse) => {
+                  console.log('同意信件已寄送', emailResponse);
+                  this.router.navigateByUrl('/parentsapply');
+                },
+                error: (emailError) => {
+                  console.error('信件寄送失敗', emailError);
+                  alert('信件寄送失敗，但已完成狀態更新。');
+                  this.router.navigateByUrl('/parentsapply');
+                }
+              });
+            }
+          },
+          error: (error) => {
+            console.error('更新狀態失敗:', error);
+          }
+        });
+      } catch (error) {
+        console.error('查詢案件資料失敗:', error);
+      }
+    } else {
+      console.log('Form is invalid');
     }
   }
+
+  // //儲存按鈕事件
+  // async onAcceptCase() {
+  //   const form_values = this.parentApplyForm.getRawValue();
+  //   console.log('Sending data to API:', form_values);
+  //   const requestData = { ...form_values, application_status: '2' };    
+    
+  //   if (this.parentApplyForm.valid) {
+  //     // 呼叫 API 進行查詢
+  //     this.parentApplyService.hosp_update(requestData).subscribe({
+  //       next: (response: any) => {
+  //         // 從 this.ori_data 直接取得醫院名稱
+  //         const hospName = this.ori_data?.hosp_name;
+  //         console.log('Hospital Name:', hospName); // 加入 debug 訊息
+    
+  //         if (form_values.contactEmail && form_values.ContacCaseNO) {
+  //           // 發送確認信件
+  //           this.http.post('/admin/api/verification/sendemail', {
+  //             email: form_values.contactEmail,
+  //             ContacCaseNO: form_values.ContacCaseNO,
+  //             UserType: 'AgreeToParent',
+  //             HospName: hospName,
+  //             ListContent: null,
+  //             StartDate: null,
+  //             EndDate: null,
+  //             AppointmentListContent: null,
+  //             SuccessListContent: null,
+  //             PenddingListContent: null,
+  //             NotPairListContent: null
+  //           }).subscribe({
+  //             next: (emailResponse) => {
+  //               console.log('同意信件已寄送', emailResponse);
+  //             },
+  //             error: (emailError) => {
+  //               console.error('信件寄送失敗', emailError);
+  //               alert('信件寄送失敗，但已完成狀態更新。');
+  //             },
+  //             complete: () => {
+  //               this.router.navigateByUrl('/parentsapply'); // 確保導航
+  //             }
+  //           });
+  //         } else {
+  //           console.error('缺少必要的資料，無法發送確認信件');
+  //           this.router.navigateByUrl('/parentsapply'); // 直接導航
+  //         }
+  //       },
+  //       error: (error) => {
+  //         console.error('更新狀態失敗:', error);
+  //       }
+  //     });
+  //   } else {
+  //     console.log('Form is invalid');
+  //   }
+  // }
+ 
+
   onRejectCase() {
+    // 顯示不收案原因表單
     this.showRejectionReason = true;
+
+    // 設置 newRejectionReason 欄位為必填
     this.parentApplyForm.controls['newRejectionReason'].setValidators([Validators.required]);
     this.parentApplyForm.controls['newRejectionReason'].updateValueAndValidity();
+
+    // 設置 newRejectionReasonDesc 欄位為必填
+    this.parentApplyForm.controls['newRejectionReasonDesc'].setValidators([Validators.required]);
+    this.parentApplyForm.controls['newRejectionReasonDesc'].updateValueAndValidity();
   }
   back() {
     this.router.navigateByUrl('/parentsapply');

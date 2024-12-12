@@ -58,6 +58,7 @@ export class ParentsApplyComponent implements OnInit {
 
     this.data.forEach((item: any) => {
       if (checked) {
+        // 只有 ContactStatus 為 '2' 的項目才可以被選取
         if (item.ContactStatus === '2') {
           item.selected = checked;
         }
@@ -105,6 +106,7 @@ export class ParentsApplyComponent implements OnInit {
     this.appInitializationService.onAppInitialized().subscribe(async () => {
       this.start = true;
 
+      // 初始化用戶資料
       this.user_obj = this.authService.get_usr_obj();
       this.match_hosp_code_list = [{
         OrganCode: this.user_obj['priorityHospcode'],
@@ -126,6 +128,7 @@ export class ParentsApplyComponent implements OnInit {
         }
       );
 
+      // 獲取選項清單
       this.get_code_id('CONTACT_STATUS');
       this.get_code_id('CASE_ACCEPT_LIST_STATUS');
     });

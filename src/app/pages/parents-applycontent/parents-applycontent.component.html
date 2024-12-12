@@ -193,9 +193,10 @@
                                 <div class="item-name">未能同意收案理由</div>
                                 <select formControlName="newRejectionReason" class="form-control">
                                     <option value="" disabled>選擇理由</option>
-                                    <option value="收案員額已滿">收案員額已滿</option>
-                                    <option value="其他">其他</option>
-                                </select>
+                                    <option *ngFor="let option of rejectionReasonOptions" [value]="option.value">
+                                      {{ option.label }}
+                                    </option>
+                                  </select>                            
                             </div>
 
                             <div class="form_item">

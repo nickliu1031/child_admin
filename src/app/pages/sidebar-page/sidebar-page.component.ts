@@ -73,6 +73,8 @@ export class SidebarPageComponent implements OnInit {
     });
   }
 
+
+
   getSidebarClass() {
     return this.isSidebarVisible ? 'sidebar active' : 'sidebar';
   }
