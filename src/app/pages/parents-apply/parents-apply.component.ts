@@ -243,22 +243,55 @@ export class ParentsApplyComponent implements OnInit {
   exportData() {
     const selectedData = this.data
       .filter((item: any) => item.selected)
-      .map((item: any) => ({
-        '案件編號': item.ContacCaseNO,
-        '申請日期': this.commonService.getTodayDate('yyyy/mm/dd', item.CreateDT),
-        '聯絡人姓名': item.ContactName,
-        '母親身分證': item.MomIdno,
-        '幼兒出生日期/ 預產日期': this.commonService.getTodayDate('yyyy/mm/dd', item.KidsBD),
-        '媒合醫療院所': item.KidsHopsName,
-        '預約狀態': item.ContactStatusDesc,
-        '未能同意收案原因': item.STATUS_OTHER,
-        '收案狀態': item.STATUS_DESC,
-      }));
+      .map((item: any) => {
+        // 找到對應的縣市名稱
+        const cityName = this.cityAreaA.find(
+          city => city.areaCode === item.LivingCityCode
+        )?.areaName || '';
+
+        // 找到對應的地區名稱
+        const areaName = this.cityAreaB.find(
+          area => area.areaCode === item.LivingAreaCode
+        )?.areaName || '';
+
+        return {
+          '幼兒姓名': item.ChildName,
+          '幼兒暫無身分證字號': item.ChildIdno === '' ? '1' : '',
+          '幼兒身分證字號': item.ChildIdno,  
+          '性別': item.ChildSex,
+          '是否為多胞胎': item.Parity,
+          '同胎次序': item.Parity_num,
+          '出生日期': item.KidsBD ? this.formatToTWDate(item.KidsBD) : '',
+          '收案日期': '',
+          '聯絡人姓名': item.ContactName,
+          '聯絡人身分證字號': item.Relation === '1' ? item.MomIdno : '',
+          '關係': item.Relation,
+          '關係說明': '',
+          '聯絡電話': item.ContactTel,
+          '聯絡地址(縣市)': cityName,
+          '聯絡地址(區域)': areaName,
+          '聯絡地址(郵遞區號)': item.LivingAdressZip === null ? '' : item.LivingAdressZip,
+          '聯絡地址': item.LivingAdress,
+          '父親資料': item.Relation === '2' ? '1' : '2',
+          '父親姓名': item.Relation === '2' ? item.ContactName : '',
+          '父親身分證字號': item.Relation === '2' ? item.ContactIdno : '',
+          '無法取得父親資料之原因': '',
+          '母親資料': item.Relation === '1' ? '1' : '2',
+          '母親姓名': item.Relation === '1' ? item.ContactName : '',
+          '母親身分證字號': item.MomIdno,
+          '無法取得母親資料之原因': '',
+          '轉介院所醫事機構代碼': '',
+          '轉介院所醫師姓名': '',
+          '國籍': item.Nationality === '1' ? '1' : '2',
+          '非本國籍之說明': '',
+          '幼兒醫療史或健康相關說明': ''
+        };
+      });
 
     if (selectedData.length <= 0) return;
 
     this.esxportToExcelService.exportToExcel(selectedData, this.commonService.getTodayDate('yyyy/mm/dd'));
-  }
+}
 
   nav(item: any) {
     const ContacCaseNO = item.ContacCaseNO;
@@ -269,4 +302,13 @@ export class ParentsApplyComponent implements OnInit {
     }
     this.router.navigate(['/parentsapplycontent/' + ContacCaseNO], { state: obj });
   }
+
+  formatToTWDate(dateStr: string): string {
+    const date = new Date(dateStr);
+    const year = date.getFullYear() - 1911; // 轉換成民國年
+    const month = (date.getMonth() + 1).toString().padStart(2, '0'); // 月份補0
+    const day = date.getDate().toString().padStart(2, '0'); // 日期補0
+    
+    return `${year}/${month}/${day}`;
+}
 }
