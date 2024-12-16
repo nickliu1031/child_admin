@@ -28,6 +28,7 @@ interface hospitals {
   name: string;
 }
 
+
 @Component({
   selector: 'app-parents-applycontent',
   templateUrl: './parents-applycontent.component.html',
@@ -54,6 +55,8 @@ export class ParentsApplycontentComponent implements OnInit {
     { value: '其他', label: '其他' },
   ]; // **[新增] 定義下拉選單選項**
   caseAcceptListRepository: any;
+  caseAcceptList: any;
+  priorityList: any;
 
 
   constructor(
@@ -471,7 +474,7 @@ export class ParentsApplycontentComponent implements OnInit {
   back() {
     this.router.navigateByUrl('/parentsapply');
   }
-
+   
 
   // 提交不收案原因
   onSubmitRejectionReason() {
@@ -491,6 +494,7 @@ export class ParentsApplycontentComponent implements OnInit {
       );
     }
   }
+
   close_RejectionReason() {
     this.showRejectionReason = false;
     this.parentApplyForm.controls['newRejectionReason'].setValidators(null);
