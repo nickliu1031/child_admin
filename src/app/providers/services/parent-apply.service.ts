@@ -77,4 +77,13 @@ export class ParentApplyService {
       })
     );
   }
+
+  nextHosp(searchParams: any): Observable<any> {
+    return this.http.post(`/admin/api/applyjoincontact/findNextHosp`, searchParams).pipe(
+      catchError((error) => {
+        this.commonService.timeout_alert()
+        return throwError(() => new Error('Failed to fetch search results. Please try again later.'));
+      })
+    );
+  }
 }
