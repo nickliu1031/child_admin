@@ -403,60 +403,6 @@ export class ParentsApplycontentComponent implements OnInit {
       console.log('Form is invalid');
     }
   }
-
-  // //儲存按鈕事件
-  // async onAcceptCase() {
-  //   const form_values = this.parentApplyForm.getRawValue();
-  //   console.log('Sending data to API:', form_values);
-  //   const requestData = { ...form_values, application_status: '2' };    
-    
-  //   if (this.parentApplyForm.valid) {
-  //     // 呼叫 API 進行查詢
-  //     this.parentApplyService.hosp_update(requestData).subscribe({
-  //       next: (response: any) => {
-  //         // 從 this.ori_data 直接取得醫院名稱
-  //         const hospName = this.ori_data?.hosp_name;
-  //         console.log('Hospital Name:', hospName); // 加入 debug 訊息
-    
-  //         if (form_values.contactEmail && form_values.ContacCaseNO) {
-  //           // 發送確認信件
-  //           this.http.post('/admin/api/verification/sendemail', {
-  //             email: form_values.contactEmail,
-  //             ContacCaseNO: form_values.ContacCaseNO,
-  //             UserType: 'AgreeToParent',
-  //             HospName: hospName,
-  //             ListContent: null,
-  //             StartDate: null,
-  //             EndDate: null,
-  //             AppointmentListContent: null,
-  //             SuccessListContent: null,
-  //             PenddingListContent: null,
-  //             NotPairListContent: null
-  //           }).subscribe({
-  //             next: (emailResponse) => {
-  //               console.log('同意信件已寄送', emailResponse);
-  //             },
-  //             error: (emailError) => {
-  //               console.error('信件寄送失敗', emailError);
-  //               alert('信件寄送失敗，但已完成狀態更新。');
-  //             },
-  //             complete: () => {
-  //               this.router.navigateByUrl('/parentsapply'); // 確保導航
-  //             }
-  //           });
-  //         } else {
-  //           console.error('缺少必要的資料，無法發送確認信件');
-  //           this.router.navigateByUrl('/parentsapply'); // 直接導航
-  //         }
-  //       },
-  //       error: (error) => {
-  //         console.error('更新狀態失敗:', error);
-  //       }
-  //     });
-  //   } else {
-  //     console.log('Form is invalid');
-  //   }
-  // }
  
 
   onRejectCase() {
@@ -475,25 +421,68 @@ export class ParentsApplycontentComponent implements OnInit {
     this.router.navigateByUrl('/parentsapply');
   }
    
-
   // 提交不收案原因
   onSubmitRejectionReason() {
     const form_values = this.parentApplyForm.getRawValue();
+  
+    // 修改欄位值
     form_values.application_status = '3';
     form_values.useraccount = this.authService.get_usr_obj().useraccount;
-
+  
     if (this.parentApplyForm.valid) {
-      // 呼叫 API 進行查詢
-      this.parentApplyService.hosp_update(form_values).subscribe(
-        (response: any) => {
-          this.router.navigateByUrl('/parentsapply');
+      // 呼叫 API，傳遞單一物件
+      const searchParams = {
+        ContacCaseNO: form_values.ContacCaseNO,
+        hosp_code: form_values.hosp_code,
+        childDoc: form_values.childDoc,
+      };
+  
+      this.parentApplyService.nextHosp(searchParams).subscribe(
+        (nextHospResponse: any) => {
+          if (nextHospResponse) {
+            this.http.post('/admin/api/verification/sendemail', {
+              email: nextHospResponse.data.account.EMAIL,
+              ContacCaseNO: form_values.ContacCaseNO,
+              UserType: 'FinishToHosp',
+              HospName: null,
+              ListContent: null,
+              StartDate: null,
+              EndDate: null,
+              AppointmentListContent: null,
+              SuccessListContent: null,
+              PenddingListContent: null,
+              NotPairListContent: null
+            }).subscribe({
+              next: (emailResponse) => {
+                console.log('同意信件已寄送', emailResponse);
+                this.router.navigateByUrl('/parentsapply');
+              },
+              error: (emailError) => {
+                console.error('信件寄送失敗', emailError);
+                alert('信件寄送失敗，但已完成狀態更新。');
+                this.router.navigateByUrl('/parentsapply');
+              }
+            });
+          }
+  
+          // 繼續呼叫 hosp_update API
+          this.parentApplyService.hosp_update(form_values).subscribe(
+            (response: any) => {
+              console.log('不收案原因已提交:', response);
+              this.router.navigateByUrl('/parentsapply');
+            },
+            (error: any) => {
+              console.error('提交不收案原因失敗:', error);
+            }
+          );
         },
-        (error) => {
-          console.error('查詢失敗:', error);
+        (error: any) => {
+          console.error('查詢下一順位醫院失敗:', error);
         }
       );
     }
   }
+
 
   close_RejectionReason() {
     this.showRejectionReason = false;

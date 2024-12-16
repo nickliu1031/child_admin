@@ -9,6 +9,7 @@ import { TaiwanIDValidators } from '../../providers/validators/taiwan-id.validat
 import { ExportToExcelService } from '../../providers/services/json-to-excel.service';
 import { Router } from '@angular/router';
 import { AppInitializationService } from '../../providers/services/app-initialization';
+import { LoadingService } from '../../providers/services/loading.service';
 
 interface TreeNode<T> {
   data: T;
@@ -52,6 +53,7 @@ export class ParentsApplyComponent implements OnInit {
   reserve_status_list = [];
 
   ccase_status_list = [];
+  loadingService: any;
 
   toggleSelectAll(event: any) {
     const checked = event.target.checked;
@@ -240,7 +242,7 @@ export class ParentsApplyComponent implements OnInit {
   }
 
 
-  exportData() {
+  exportData() {    
     // 定義前三列固定值
     const fixedRows = [
       {
@@ -311,6 +313,7 @@ export class ParentsApplyComponent implements OnInit {
       }
     ];
 
+    
     const selectedData = this.data
       .filter((item: any) => item.selected)
       .map((item: any) => {
@@ -364,6 +367,7 @@ export class ParentsApplyComponent implements OnInit {
     const exportData = [...fixedRows, ...selectedData];
 
     this.esxportToExcelService.exportToExcel(exportData, this.commonService.getTodayDate('yyyy/mm/dd'));
+
   }
 
   nav(item: any) {

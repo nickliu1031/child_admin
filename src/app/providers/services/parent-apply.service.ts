@@ -10,6 +10,9 @@ import { Router } from '@angular/router';
   providedIn: 'root'
 })
 export class ParentApplyService {
+  findNextHosp(form_values: any) {
+    throw new Error('Method not implemented.');
+  }
 
   constructor(
     private commonService: CommonService,
@@ -79,11 +82,12 @@ export class ParentApplyService {
   }
 
   nextHosp(searchParams: any): Observable<any> {
-    return this.http.post(`/admin/api/applyjoincontact/findNextHosp`, searchParams).pipe(
+    return this.http.post('/admin/api/applyjoincontact/findNextHosp', searchParams).pipe(
       catchError((error) => {
-        this.commonService.timeout_alert()
+        this.commonService.timeout_alert();
         return throwError(() => new Error('Failed to fetch search results. Please try again later.'));
       })
     );
   }
+  
 }
