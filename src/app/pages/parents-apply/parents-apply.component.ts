@@ -337,7 +337,7 @@ export class ParentsApplyComponent implements OnInit {
           '出生日期': item.KidsBD ? this.formatToTWDate(item.KidsBD) : '',
           '收案日期': '',
           '聯絡人姓名': item.ContactName,
-          '聯絡人身分證字號': item.Relation === '1' ? item.MomIdno : '',
+          '聯絡人身分證字號': item.ContactIdno,
           '關係': item.Relation,
           '關係說明': '',
           '聯絡電話': item.ContactTel,
