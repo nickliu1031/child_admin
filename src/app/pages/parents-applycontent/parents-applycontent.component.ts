@@ -351,7 +351,6 @@ export class ParentsApplycontentComponent implements OnInit {
   //儲存按鈕事件
   async onAcceptCase() {
     const form_values = this.parentApplyForm.getRawValue();
-    console.log('Sending data to API:', form_values);
     const requestData = { ...form_values, application_status: '2' };
     
     if (this.parentApplyForm.valid) {
@@ -362,7 +361,6 @@ export class ParentsApplycontentComponent implements OnInit {
         }).toPromise();
         
         const hospName = caseData.object[0]?.hosp_name;
-        console.log('Hospital Name:', hospName);
 
         this.parentApplyService.hosp_update(requestData).subscribe({
           next: (response: any) => {
@@ -380,8 +378,7 @@ export class ParentsApplycontentComponent implements OnInit {
                 PenddingListContent: null,
                 NotPairListContent: null
               }).subscribe({
-                next: (emailResponse) => {
-                  console.log('同意信件已寄送', emailResponse);
+                next: () => {
                   this.router.navigateByUrl('/parentsapply');
                 },
                 error: (emailError) => {
@@ -399,8 +396,6 @@ export class ParentsApplycontentComponent implements OnInit {
       } catch (error) {
         console.error('查詢案件資料失敗:', error);
       }
-    } else {
-      console.log('Form is invalid');
     }
   }
  
@@ -453,8 +448,7 @@ export class ParentsApplycontentComponent implements OnInit {
               PenddingListContent: null,
               NotPairListContent: null
             }).subscribe({
-              next: (emailResponse) => {
-                console.log('同意信件已寄送', emailResponse);
+              next: () => {
                 this.router.navigateByUrl('/parentsapply');
               },
               error: (emailError) => {
@@ -467,8 +461,7 @@ export class ParentsApplycontentComponent implements OnInit {
   
           // 繼續呼叫 hosp_update API
           this.parentApplyService.hosp_update(form_values).subscribe(
-            (response: any) => {
-              console.log('不收案原因已提交:', response);
+            () => {
               this.router.navigateByUrl('/parentsapply');
             },
             (error: any) => {

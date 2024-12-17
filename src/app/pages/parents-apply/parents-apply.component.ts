@@ -241,6 +241,8 @@ export class ParentsApplyComponent implements OnInit {
     );
   }
 
+  
+
 
   exportData() {    
     // 定義前三列固定值

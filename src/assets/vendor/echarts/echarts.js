@@ -82428,7 +82428,7 @@
             }
           }
         });
-        // console.log(JSON.stringify(visualMetaList.map(a => a.stops)));
+        
         seriesModel.getData().setVisual('visualMeta', visualMetaList);
       }
     }];

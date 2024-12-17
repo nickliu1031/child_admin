@@ -382,7 +382,6 @@
               } else {
                 numRetries--;
                 if (numRetries < 0) {
-                  console.log('Could not load emojis from url: ' + databaseUrl);
                   clearInterval(interval);
                   reject(false);
                 }

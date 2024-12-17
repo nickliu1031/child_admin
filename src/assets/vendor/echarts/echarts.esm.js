@@ -32062,7 +32062,6 @@ function getIntervalTicks(bottomUnitName, approxInterval, isUTC, extent) {
     for (var i = 0; i < newAddedTicks.length; i++) {
       levelTicks.push(newAddedTicks[i]);
     }
-    // newAddedTicks.length && console.log(unitName, newAddedTicks);
     return newAddedTicks;
   }
   var levelsTicks = [];
@@ -80830,7 +80829,7 @@ var SliderZoomView = /** @class */function (_super) {
     brushRect.attr('ignore', true);
     var brushShape = brushRect.shape;
     var brushEndTime = +new Date();
-    // console.log(brushEndTime - this._brushStartTime);
+    
     if (brushEndTime - this._brushStartTime < 200 && Math.abs(brushShape.width) < 5) {
       // Will treat it as a click
       return;
@@ -82422,7 +82421,7 @@ var visualMapEncodingHandlers = [{
         }
       }
     });
-    // console.log(JSON.stringify(visualMetaList.map(a => a.stops)));
+    
     seriesModel.getData().setVisual('visualMeta', visualMetaList);
   }
 }];

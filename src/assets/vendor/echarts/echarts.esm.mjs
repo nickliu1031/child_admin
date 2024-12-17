@@ -80830,7 +80830,7 @@ var SliderZoomView = /** @class */function (_super) {
     brushRect.attr('ignore', true);
     var brushShape = brushRect.shape;
     var brushEndTime = +new Date();
-    // console.log(brushEndTime - this._brushStartTime);
+    
     if (brushEndTime - this._brushStartTime < 200 && Math.abs(brushShape.width) < 5) {
       // Will treat it as a click
       return;
@@ -82422,7 +82422,7 @@ var visualMapEncodingHandlers = [{
         }
       }
     });
-    // console.log(JSON.stringify(visualMetaList.map(a => a.stops)));
+    
     seriesModel.getData().setVisual('visualMeta', visualMetaList);
   }
 }];
