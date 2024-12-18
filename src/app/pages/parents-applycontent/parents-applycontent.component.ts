@@ -7,6 +7,7 @@ import { CityArea } from '../../../models/city-area.model';
 import { HttpClient } from '@angular/common/http';
 import { ActivatedRoute, Router } from '@angular/router';
 import { AppInitializationService } from '../../providers/services/app-initialization';
+import { LoadingService } from '../../providers/services/loading.service';
 
 interface ProcessingUnit {
   value: string;
@@ -45,6 +46,7 @@ export class ParentsApplycontentComponent implements OnInit {
   contactRelation_list = [];
   Nationality_list = [];
 
+
   cities: cities[] = []; // 縣市資料
   districts: districts[] = []; // 區域資料
   hospitals: hospitals[] = []; // 醫院資料
@@ -66,6 +68,7 @@ export class ParentsApplycontentComponent implements OnInit {
     private activatedRoute: ActivatedRoute,
     private router: Router,
     private parentApplyService: ParentApplyService,
+    private loadingService: LoadingService,
     private commonApiService: CommonApiService,
     private authService: AuthService,
   ) {
@@ -96,14 +99,14 @@ export class ParentsApplycontentComponent implements OnInit {
       this.form_change()
     });
 
-    // **[新增] 監聽下拉選單的變化**
+    // 監聽下拉選單的變化
     this.parentApplyForm.get('newRejectionReason')!.valueChanges.subscribe((value: string) => {
       if (value === '收案員額已滿') {
         this.parentApplyForm.patchValue({ newRejectionReasonDesc: value });
       } else {
         this.parentApplyForm.patchValue({ newRejectionReasonDesc: '' });
       }
-    });
+    });    
   }
 
   async get_data() {
@@ -350,6 +353,8 @@ export class ParentsApplycontentComponent implements OnInit {
 
   //儲存按鈕事件
   async onAcceptCase() {
+    this.loadingService.CloseLoading(); // 確保無論成功或失敗都關閉 Loading 畫面
+
     const form_values = this.parentApplyForm.getRawValue();
     const requestData = { ...form_values, application_status: '2' };
     
@@ -397,6 +402,7 @@ export class ParentsApplycontentComponent implements OnInit {
         console.error('查詢案件資料失敗:', error);
       }
     }
+    this.loadingService.CloseLoading(); // 確保無論成功或失敗都關閉 Loading 畫面
   }
  
 

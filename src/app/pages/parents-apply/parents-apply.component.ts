@@ -53,7 +53,6 @@ export class ParentsApplyComponent implements OnInit {
   reserve_status_list = [];
 
   ccase_status_list = [];
-  loadingService: any;
 
   toggleSelectAll(event: any) {
     const checked = event.target.checked;
@@ -98,6 +97,7 @@ export class ParentsApplyComponent implements OnInit {
     private commonApiService: CommonApiService,
     private commonService: CommonService,
     private parentApplyService: ParentApplyService,
+    private loadingService: LoadingService,
     private formBuilder: FormBuilder,
     private esxportToExcelService: ExportToExcelService,
   ) { }
@@ -335,7 +335,7 @@ export class ParentsApplyComponent implements OnInit {
           '幼兒身分證字號': item.ChildIdno,  
           '性別': item.ChildSex,
           '是否為多胞胎': item.Parity,
-          '同胎次序': item.Parity_num,
+          '同胎次序': item.Parity_num === 0 ? '' : item.Parity_num,
           '出生日期': item.KidsBD ? this.formatToTWDate(item.KidsBD) : '',
           '收案日期': '',
           '聯絡人姓名': item.ContactName,

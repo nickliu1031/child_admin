@@ -89,7 +89,7 @@ export class ParentsApplycontentHBComponent implements OnInit {
       await this.form_item_init();
       this.form_change()
       this.loadingService.CloseLoading();
-    });
+    });    
   }
 
   async get_data() {

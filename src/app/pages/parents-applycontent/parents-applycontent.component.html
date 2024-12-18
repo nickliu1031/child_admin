@@ -81,7 +81,11 @@
                                 <mat-radio-button [value]="'2'">是</mat-radio-button>
                                 <mat-radio-button [value]="'1'">否</mat-radio-button>
                             </mat-radio-group>
-                            <input type="number" formControlName="parity_num" class="form-control">
+                        </div>
+
+                        <div class="form_item">
+                            <div class="item-name parity-label">同胎次序</div>
+                            <input type="number" formControlName="parity_num" class="form-control" [value]="parentApplyForm.get('parity_num').value === '0' ? '' : parentApplyForm.get('parity_num').value">
                         </div>
 
                         <div class="form_item">
