@@ -49,7 +49,6 @@
               <img [src]="captchaImageUrl" alt="驗證碼" *ngIf="captchaImageUrl" class="gcode">
               <button class="btn-secondly" type="button" (click)="loadCaptcha()">更新驗證碼</button>
             </div>
-            <!-- [disabled]="!loginForm.valid" -->
             <div class="button-flex">
               <button (click)="onLogin()" [disabled]="!loginForm.valid">驗證登入</button>
               <!-- <button class="btnApply">申請註冊帳號</button> -->

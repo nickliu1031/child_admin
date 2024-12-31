@@ -100,6 +100,7 @@ export class LoginComponent implements OnInit {
 
             window.dispatchEvent(new CustomEvent('sidebar-page:updatemenu'));
 
+            // 1:衛生局 /2: 醫療院所
             if (this.authService.user_obj['ProcessUnit'] === '1') {
               this.router.navigate(['/parentsapplyHB']);
             } else if (this.authService.user_obj['ProcessUnit'] === '2') {
