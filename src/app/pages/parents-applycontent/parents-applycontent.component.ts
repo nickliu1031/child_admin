@@ -367,6 +367,7 @@ export class ParentsApplycontentComponent implements OnInit {
         
         const hospName = caseData.object[0]?.hosp_name;
 
+        // 呼叫後端 API 寄送完成信 (To Parent)
         this.parentApplyService.hosp_update(requestData).subscribe({
           next: (response: any) => {
             if (form_values.contactEmail && form_values.ContacCaseNO) {
