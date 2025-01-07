@@ -31,12 +31,11 @@ export class HeaderPageComponent implements OnInit {
     this.router.events.subscribe(() => {
       // Check if the current route is 'login'
       this.showToggleIcon = this.router.url !== '/login';
+      this.user_obj = this.authService.get_usr_obj();
     });
 
     this.appInitializationService.onAppInitialized().subscribe(async () => {
-      
       this.user_obj = this.authService.get_usr_obj();
-
     });
   }
 

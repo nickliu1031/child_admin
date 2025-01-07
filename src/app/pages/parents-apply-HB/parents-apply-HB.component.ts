@@ -52,6 +52,8 @@ export class ParentsApplyHBComponent implements OnInit {
   ccase_status_list = [];
   case_kind = [];
 
+  user_obj: any = {};
+
   // 下拉選項綁定的變數
   selectedCity = '0';
   selectedStatus = '0';
@@ -76,6 +78,9 @@ export class ParentsApplyHBComponent implements OnInit {
   ngOnInit(): void {
     this.appInitializationService.onAppInitialized().subscribe(async () => {
       this.start = true;
+
+      // 初始化用戶資料
+      this.user_obj = this.authService.get_usr_obj();
       
       // 呼叫 getCityAreaA 獲取家長居住城市清單
       this.commonApiService.getCityArea().subscribe(
@@ -196,6 +201,7 @@ export class ParentsApplyHBComponent implements OnInit {
 
   onSearch(): void {
     const form_values = this.Form.getRawValue();
+    form_values['ProcessUnit'] = this.user_obj['ProcessUnit'];
 
     this.loadingService.OpenLoading();
     this.parentApplyService.search(form_values).pipe(

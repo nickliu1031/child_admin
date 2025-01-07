@@ -8,6 +8,11 @@
       <div class="search-title">
         查詢條件
       </div>
+
+      <div class="search-info">
+        <p>※【待簽署通知函】是媒合狀態-同意收案及收案狀態-未收案</p>
+      </div>
+
       <div class="search-form">
         <form [formGroup]="Form">
           <!-- 帳號 -->
@@ -94,7 +99,7 @@
           </div>
 
           <div class="form_item">
-            <div class="item-name">預約狀態</div>
+            <div class="item-name">媒合狀態</div>
             <mat-form-field>
               <mat-select formControlName="reserve_status" name="reserve_status" multiple placeholder="可複選">
                 @for (item of reserve_status_list; track item) {
@@ -144,7 +149,7 @@
               <th>母親身分證</th>
               <th>幼兒出生日期/預產日期</th>
               <th>媒合醫療院所</th>
-              <th>預約狀態</th>
+              <th>媒合狀態</th>
               <th>未能同意收案原因</th>
               <th>收案狀態</th>
             </tr>

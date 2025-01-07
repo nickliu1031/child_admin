@@ -179,6 +179,7 @@ export class ParentsApplyComponent implements OnInit {
     reserve_status: [[]],
     parity: [''],
     parity_num: [''],
+    useraccount: [''],
   });
 
   city_area_b_list: any = [];
@@ -213,6 +214,7 @@ export class ParentsApplyComponent implements OnInit {
   onSearch(): void {
     const form_values = this.Form.getRawValue();
     form_values['ProcessUnit'] = this.user_obj['ProcessUnit'];
+    form_values['useraccount'] = this.user_obj['useraccount'];
 
     // 呼叫 API 進行查詢
     this.parentApplyService.search(form_values).subscribe(

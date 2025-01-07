@@ -441,7 +441,23 @@ export class ParentsApplycontentComponent implements OnInit {
   
       this.parentApplyService.nextHosp(searchParams).subscribe(
         (nextHospResponse: any) => {
-          if (nextHospResponse) {
+          // 先檢查回應狀態
+          if (nextHospResponse.status === 'error') {
+            
+            // 如果沒有下一順位醫院，直接呼叫 hosp_update API
+            this.parentApplyService.hosp_update(form_values).subscribe(
+              () => {
+                this.router.navigateByUrl('/parentsapply');
+              },
+              (error: any) => {
+                console.error('提交不收案原因失敗:', error);
+              }
+            );
+            return;
+          }
+
+          // 如果有下一順位醫院，才執行寄信
+          if (nextHospResponse.data && nextHospResponse.data.account) {
             this.http.post('/admin/api/verification/sendemail', {
               email: nextHospResponse.data.account.EMAIL,
               ContacCaseNO: form_values.ContacCaseNO,
@@ -465,6 +481,32 @@ export class ParentsApplycontentComponent implements OnInit {
               }
             });
           }
+
+          // if (nextHospResponse) {
+          //   this.http.post('/admin/api/verification/sendemail', {
+          //     email: nextHospResponse.data.account.EMAIL,
+          //     ContacCaseNO: form_values.ContacCaseNO,
+          //     UserType: 'FinishToHosp',
+          //     HospName: null,
+          //     ListContent: null,
+          //     StartDate: null,
+          //     EndDate: null,
+          //     AppointmentListContent: null,
+          //     SuccessListContent: null,
+          //     PenddingListContent: null,
+          //     NotPairListContent: null
+          //   }).subscribe({
+          //     next: () => {
+          //       this.router.navigateByUrl('/parentsapply');
+          //     },
+          //     error: (emailError) => {
+          //       console.error('信件寄送失敗', emailError);
+          //       alert('信件寄送失敗，但已完成狀態更新。');
+          //       this.router.navigateByUrl('/parentsapply');
+          //     }
+          //   });
+          // }
+        
   
           // 繼續呼叫 hosp_update API
           this.parentApplyService.hosp_update(form_values).subscribe(
