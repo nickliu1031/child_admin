@@ -76,7 +76,7 @@
           </div>
 
           <div class="form_item">
-            <div class="item-name">申請狀態</div>
+            <div class="item-name">媒合狀態</div>
             <mat-form-field>
               <mat-select formControlName="application_status" name="application_status" multiple placeholder="可複選">
                 @for (item of reserve_status_list; track item) {
@@ -170,7 +170,7 @@
               <td>{{ item.KidsHopsName }}</td>
               <td>{{ item.ContactStatusDesc }}</td>
               <td>{{ item.STATUS_OTHER }}</td>
-              <td>{{ item.STATUS_DESC }}</td>
+              <td>{{ item.ContactStatus === '2' ? '已收案' : '未收案' }}</td>
             </tr>
           </tbody>
           <ng-template #noData>

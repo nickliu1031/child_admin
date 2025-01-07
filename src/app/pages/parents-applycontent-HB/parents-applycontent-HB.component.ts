@@ -406,10 +406,10 @@ export class ParentsApplycontentHBComponent implements OnInit {
     p3_application_status_desc: [{ value: '', disabled: true }, Validators.required], // 申請狀態描述
     p3_rejectionReasonDesc: [{ value: '', disabled: true }, Validators.maxLength(4000)], // 未能同意收案原因
 
-    appli_hosp_city_area_a: [{ value: '', disabled: false }, Validators.required], // 幼兒專責院所 市
-    appli_hosp_city_area_b: [{ value: '', disabled: false }, Validators.required], // 幼兒專責院所 區
-    appli_hosp_code: [{ value: '', disabled: false }, Validators.required], // 幼兒專責院所
-    appli_childDoc: [{ value: '', disabled: false }, Validators.required], // 幼兒專責醫師
+    appli_hosp_city_area_a: [{ value: '', disabled: true }, Validators.required], // 幼兒專責院所 市
+    appli_hosp_city_area_b: [{ value: '', disabled: true }, Validators.required], // 幼兒專責院所 區
+    appli_hosp_code: [{ value: '', disabled: true }, Validators.required], // 幼兒專責院所
+    appli_childDoc: [{ value: '', disabled: true }, Validators.required], // 幼兒專責醫師
   });
 
   livingAreaCode_list: any = [];
@@ -528,7 +528,7 @@ export class ParentsApplycontentHBComponent implements OnInit {
 
   onAcceptCase() {
     const form_values = this.parentApplyForm.getRawValue();
-    form_values.application_status = '5';
+    //form_values.application_status = '5';
     if (this.parentApplyForm.valid) {
       this.loadingService.OpenLoading();
       this.parentApplyService.hosp_update(form_values).pipe(
