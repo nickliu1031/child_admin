@@ -356,7 +356,7 @@ export class ParentsApplycontentComponent implements OnInit {
     this.loadingService.CloseLoading(); // 確保無論成功或失敗都關閉 Loading 畫面
 
     const form_values = this.parentApplyForm.getRawValue();
-    const requestData = { ...form_values, application_status: '2' };
+    const requestData = { ...form_values, application_status: '1' };
     
     if (this.parentApplyForm.valid) {
       try {

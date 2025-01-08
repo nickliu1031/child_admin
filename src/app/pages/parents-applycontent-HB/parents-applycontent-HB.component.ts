@@ -320,12 +320,12 @@ export class ParentsApplycontentHBComponent implements OnInit {
 
     //#region 申請院所資訊
     //#region 觸發查詢 市、區內的院所
-    this.parentApplyForm.get('appli_hosp_city_area_a').valueChanges.subscribe((option: any) => {
+    this.parentApplyForm.get('appli_hosp_city_area_a').valueChanges.subscribe(async (option: any) => {
       const city = this.parentApplyForm.controls['appli_hosp_city_area_a'].value;
       const area = this.parentApplyForm.controls['appli_hosp_city_area_b'].value;
 
       if (city && area) {
-        this.search_appli_hosp_code()
+        this.search_appli_hosp_code();
       }
     });
 
@@ -406,10 +406,10 @@ export class ParentsApplycontentHBComponent implements OnInit {
     p3_application_status_desc: [{ value: '', disabled: true }, Validators.required], // 申請狀態描述
     p3_rejectionReasonDesc: [{ value: '', disabled: true }, Validators.maxLength(4000)], // 未能同意收案原因
 
-    appli_hosp_city_area_a: [{ value: '', disabled: true }, Validators.required], // 幼兒專責院所 市
-    appli_hosp_city_area_b: [{ value: '', disabled: true }, Validators.required], // 幼兒專責院所 區
-    appli_hosp_code: [{ value: '', disabled: true }, Validators.required], // 幼兒專責院所
-    appli_childDoc: [{ value: '', disabled: true }, Validators.required], // 幼兒專責醫師
+    appli_hosp_city_area_a: [{ value: '', disabled: false }, Validators.required], // 幼兒專責院所 市
+    appli_hosp_city_area_b: [{ value: '', disabled: false }, Validators.required], // 幼兒專責院所 區
+    appli_hosp_code: [{ value: '', disabled: false }, Validators.required], // 幼兒專責院所
+    appli_childDoc: [{ value: '', disabled: false }, Validators.required], // 幼兒專責醫師
   });
 
   livingAreaCode_list: any = [];
@@ -428,7 +428,7 @@ export class ParentsApplycontentHBComponent implements OnInit {
   p3_childDoc_list: any = [];
 
   appli_hosp_city_area_b_list: any = [];
-  appli_hosp_code_list = [];
+  appli_hosp_code_list: any = [];
   appli_childDoc_list: any = [];
 
   get_city_area_code() {
@@ -528,6 +528,14 @@ export class ParentsApplycontentHBComponent implements OnInit {
 
   onAcceptCase() {
     const form_values = this.parentApplyForm.getRawValue();
+    const appliHospName: any = this.appli_hosp_code_list.find((option: any) => option.OrganCode === form_values.appli_hosp_code) ?? {};
+    form_values['appli_hosp_name'] = appliHospName['OrganName'] ?? '';
+
+    const appliDocName: any = this.appli_childDoc_list.find((option: any) => option.account === form_values.appli_childDoc) ?? {};
+    form_values['appli_doc_name'] = appliDocName['doctorName'] ?? '';
+
+    if (!form_values.application_status) { form_values.application_status = '2'}
+
     //form_values.application_status = '5';
     if (this.parentApplyForm.valid) {
       this.loadingService.OpenLoading();
