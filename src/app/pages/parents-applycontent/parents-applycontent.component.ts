@@ -422,7 +422,7 @@ export class ParentsApplycontentComponent implements OnInit {
   back() {
     this.router.navigateByUrl('/parentsapply');
   }
-   
+  
   // 提交不收案原因
   onSubmitRejectionReason() {
     const form_values = this.parentApplyForm.getRawValue();
