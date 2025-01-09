@@ -97,9 +97,20 @@
             </select>
             <input formControlName="parity_num" name="parity_num">
           </div>
-
+          
           <div class="form_item">
             <div class="item-name">媒合狀態</div>
+            <mat-form-field>
+              <mat-select formControlName="ccase_status" name="ccase_status" multiple placeholder="可複選">
+                @for (item of ccase_status_list; track item) {
+                <mat-option [value]="item.value">{{item.name}}</mat-option>
+                }
+              </mat-select>
+            </mat-form-field>            
+          </div>
+
+          <div class="form_item">
+            <div class="item-name">收案狀態</div>
             <mat-form-field>
               <mat-select formControlName="reserve_status" name="reserve_status" multiple placeholder="可複選">
                 @for (item of reserve_status_list; track item) {
@@ -109,8 +120,8 @@
             </mat-form-field>
           </div>
 
-          <div class="form_item">
-            <div class="item-name">收案狀態</div>
+          <!-- <div class="form_item">
+            <div class="item-name">媒合狀態</div>
             <mat-form-field>
               <mat-select formControlName="ccase_status" name="ccase_status" multiple placeholder="可複選">
                 @for (item of ccase_status_list; track item) {
@@ -119,6 +130,17 @@
               </mat-select>
             </mat-form-field>
           </div>
+
+          <div class="form_item">
+            <div class="item-name">收案狀態</div>
+            <mat-form-field>
+              <mat-select formControlName="application_status" name="application_status" multiple placeholder="可複選">
+                @for (item of reserve_status_list; track item) {
+                <mat-option [value]="item.value">{{item.name}}</mat-option>
+                }
+              </mat-select>
+            </mat-form-field>
+          </div> -->
 
         </form>
       </div>
@@ -173,7 +195,7 @@
               <td>{{ item.KidsHopsName }}</td>
               <td>{{ item.ContactStatusDesc }}</td>
               <td>{{ item.STATUS_OTHER }}</td>  
-              <td>{{ (item.ContactStatus === '2') ? '已收案' : '未收案' }}</td>
+              <td>{{ item.STATUS_DESC }}</td>
             </tr>
           </tbody>
           <ng-template #noData>

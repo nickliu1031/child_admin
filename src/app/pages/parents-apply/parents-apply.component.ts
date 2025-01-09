@@ -230,7 +230,7 @@ export class ParentsApplyComponent implements OnInit {
   search_match_hosp_code() {
     const data_import = {
       cityCode: this.Form.controls['match_hosp_city_area_a'].value,
-      areaCode: this.Form.controls['match_hosp_city_area_b'].value
+      areaCode: this.Form.controls['match_hosp_city_area_b'].value,
     };
 
     this.commonApiService.get_hosp_list(data_import).subscribe(

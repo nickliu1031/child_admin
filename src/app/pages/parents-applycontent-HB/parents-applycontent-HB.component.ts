@@ -475,10 +475,11 @@ export class ParentsApplycontentHBComponent implements OnInit {
     });
   }
 
-  search_match_hosp_code(city: string, area: string) {
+  search_match_hosp_code(city: string, area: string, role: string = '2') {
     const data_import = {
       cityCode: city,
-      areaCode: area
+      areaCode: area,
+      roleCode: role,
     };
 
     return new Promise((resolve, reject) => {
@@ -490,13 +491,14 @@ export class ParentsApplycontentHBComponent implements OnInit {
           resolve([])
         }
       );
-    });
+    })
   }
 
-  search_appli_hosp_code() {
+  search_appli_hosp_code(role: string = '2') {
     const data_import = {
       cityCode: this.parentApplyForm.controls['appli_hosp_city_area_a'].value,
-      areaCode: this.parentApplyForm.controls['appli_hosp_city_area_b'].value
+      areaCode: this.parentApplyForm.controls['appli_hosp_city_area_b'].value,
+      roleCode: role,
     };
 
     this.commonApiService.get_hosp_list(data_import).subscribe(
@@ -526,25 +528,52 @@ export class ParentsApplycontentHBComponent implements OnInit {
     })
   }
 
-  onAcceptCase() {
+  async onAcceptCase() {
     const form_values = this.parentApplyForm.getRawValue();
+    const requestData = { ...form_values, application_status: '3' };
+    
     const appliHospName: any = this.appli_hosp_code_list.find((option: any) => option.OrganCode === form_values.appli_hosp_code) ?? {};
-    form_values['appli_hosp_name'] = appliHospName['OrganName'] ?? '';
+    requestData['appli_hosp_name'] = appliHospName['OrganName'] ?? '';
 
     const appliDocName: any = this.appli_childDoc_list.find((option: any) => option.account === form_values.appli_childDoc) ?? {};
-    form_values['appli_doc_name'] = appliDocName['doctorName'] ?? '';
+    requestData['appli_doc_name'] = appliDocName['doctorName'] ?? '';
 
-    if (!form_values.application_status) { form_values.application_status = '2'}
+    // const hospbureauObj: any = await this.search_match_hosp_code(requestData.livingCityCode, '', '1'); //OrganRole: 1.衛生局 2.醫療院所
+    // const bureau_email = hospbureauObj.OrganContactEmail;
 
-    //form_values.application_status = '5';
+    // let listcontent_obj = {
+    //   childid: requestData.childId,
+    //   hospname: requestData.appli_hosp_name
+    // }
+
+      
     if (this.parentApplyForm.valid) {
       this.loadingService.OpenLoading();
-      this.parentApplyService.hosp_update(form_values).pipe(
-        finalize(() => {
+      this.parentApplyService.hosp_update(requestData).pipe(
+        finalize(() => {   
           this.loadingService.CloseLoading();
         })
       ).subscribe(
         (response: any) => {
+          // 呼叫後端 API 寄送完成信 (To 家長)
+          this.http.post('/admin/api/verification/sendemail', {
+            email: requestData.contactEmail,
+            ContacCaseNO: requestData.ContacCaseNO,
+            UserType: 'AgreeToParent',
+            HospName: requestData.appli_hosp_name,
+            ListContent: null,
+            StartDate: null,
+            EndDate: null,
+            AppointmentListContent: null,
+            SuccessListContent: null,
+            PenddingListContent: null,
+            NotPairListContent: null
+          }).subscribe({
+            error: (error) => {
+              console.error('Email寄送失敗 (To 家長)', error);
+            }
+          });
+
           this.router.navigateByUrl('/parentsapplyHB');
         },
         (error) => {

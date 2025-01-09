@@ -17,9 +17,19 @@ export class CommonApiService {
     return this.http.get(`/admin/api/cityarea`);
   }
 
+  get_bureau_list(data_import: any): Observable<any[]> {
+    let params = new HttpParams()
+      .set('cityCode', data_import.cityCode)
+      .set('areaCode', data_import.areaCode)
+      .set('roleCode', data_import.roleCode);
+    return this.http.get<HospitalOrgan[]>(`/admin/api/hospitalorgan/host_list`, { params });
+  }
+
   get_hosp_list(data_import: any): Observable<any[]> {
-    let params = new HttpParams().set('cityCode', data_import.cityCode); // 設定查詢參數
-    params = new HttpParams().set('areaCode', data_import.areaCode); // 設定查詢參數
+    let params = new HttpParams()
+      .set('cityCode', data_import.cityCode)
+      .set('areaCode', data_import.areaCode)
+      .set('roleCode', '2');
     return this.http.get<HospitalOrgan[]>(`/admin/api/hospitalorgan/host_list`, { params });
   }
 

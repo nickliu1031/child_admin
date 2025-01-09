@@ -317,7 +317,7 @@ export class ParentsApplycontentComponent implements OnInit {
   search_match_hosp_code() {
     const data_import = {
       cityCode: this.parentApplyForm.controls['hosp_city_area_a'].value,
-      areaCode: this.parentApplyForm.controls['hosp_city_area_b'].value
+      areaCode: this.parentApplyForm.controls['hosp_city_area_b'].value,
     };
 
     return new Promise((resolve) => {
@@ -351,12 +351,32 @@ export class ParentsApplycontentComponent implements OnInit {
     })
   }
 
+  search_match_bureau_code(city: string, area: string, role: string): Promise<any> {
+    const data_import = {
+      cityCode: city,
+      areaCode: area,
+      roleCode: role,
+    };
+  
+    return new Promise((resolve, reject) => {
+      this.commonApiService.get_bureau_list(data_import).subscribe(
+        (response: any) => {
+          resolve(response); // 將查詢結果返回給調用者
+        },
+        (error) => {
+          console.error('查詢失敗:', error);
+          reject(error); // 返回錯誤給調用者
+        }
+      );
+    });
+  }
+
   //儲存按鈕事件
   async onAcceptCase() {
     this.loadingService.CloseLoading(); // 確保無論成功或失敗都關閉 Loading 畫面
 
     const form_values = this.parentApplyForm.getRawValue();
-    const requestData = { ...form_values, application_status: '1' };
+    const requestData = { ...form_values, application_status: '3' };
     
     if (this.parentApplyForm.valid) {
       try {
@@ -367,7 +387,7 @@ export class ParentsApplycontentComponent implements OnInit {
         
         const hospName = caseData.object[0]?.hosp_name;
 
-        // 呼叫後端 API 寄送完成信 (To Parent)
+        // 呼叫後端 API 寄送完成信 (To 家長)
         this.parentApplyService.hosp_update(requestData).subscribe({
           next: (response: any) => {
             if (form_values.contactEmail && form_values.ContacCaseNO) {
@@ -424,12 +444,19 @@ export class ParentsApplycontentComponent implements OnInit {
   }
   
   // 提交不收案原因
-  onSubmitRejectionReason() {
+  async onSubmitRejectionReason() {
     const form_values = this.parentApplyForm.getRawValue();
   
     // 修改欄位值
-    form_values.application_status = '3';
+    form_values.application_status = '4';  // 媒合狀態 CASE_ACCEPT_LIST_STATUS
     form_values.useraccount = this.authService.get_usr_obj().useraccount;
+
+    const hospbureauObj: any = await this.search_match_bureau_code(form_values.livingCityCode, '', '1'); //OrganRole: 1.衛生局 2.醫療院所
+    const bureau_email = hospbureauObj[0].OrganContactEmail;
+
+    let listcontent_obj = {
+      childid: form_values.childId
+    }
   
     if (this.parentApplyForm.valid) {
       // 呼叫 API，傳遞單一物件
@@ -446,7 +473,27 @@ export class ParentsApplycontentComponent implements OnInit {
             
             // 如果沒有下一順位醫院，直接呼叫 hosp_update API
             this.parentApplyService.hosp_update(form_values).subscribe(
-              () => {
+              (response: any) => {
+                // 呼叫後端 API 寄送媒合通知信 (To 衛生局)
+                this.http.post('/admin/api/verification/sendemail', {
+                  email: bureau_email,
+                  ContacCaseNO: form_values.ContacCaseNO,
+                  UserType: 'NonAgreeToBureau',
+                  HospName: null,
+                  ListContent: JSON.stringify(listcontent_obj),
+                  StartDate: null,
+                  EndDate: null,
+                  AppointmentListContent: null,
+                  SuccessListContent: null,
+                  PenddingListContent: null,
+                  NotPairListContent: null
+                }).subscribe({
+                  error: (error) => {
+                    console.error('Email寄送失敗 (To 衛生局)', error);
+                  }
+                });
+
+
                 this.router.navigateByUrl('/parentsapply');
               },
               (error: any) => {
@@ -480,33 +527,7 @@ export class ParentsApplycontentComponent implements OnInit {
                 this.router.navigateByUrl('/parentsapply');
               }
             });
-          }
-
-          // if (nextHospResponse) {
-          //   this.http.post('/admin/api/verification/sendemail', {
-          //     email: nextHospResponse.data.account.EMAIL,
-          //     ContacCaseNO: form_values.ContacCaseNO,
-          //     UserType: 'FinishToHosp',
-          //     HospName: null,
-          //     ListContent: null,
-          //     StartDate: null,
-          //     EndDate: null,
-          //     AppointmentListContent: null,
-          //     SuccessListContent: null,
-          //     PenddingListContent: null,
-          //     NotPairListContent: null
-          //   }).subscribe({
-          //     next: () => {
-          //       this.router.navigateByUrl('/parentsapply');
-          //     },
-          //     error: (emailError) => {
-          //       console.error('信件寄送失敗', emailError);
-          //       alert('信件寄送失敗，但已完成狀態更新。');
-          //       this.router.navigateByUrl('/parentsapply');
-          //     }
-          //   });
-          // }
-        
+          }        
   
           // 繼續呼叫 hosp_update API
           this.parentApplyService.hosp_update(form_values).subscribe(
