@@ -88,6 +88,19 @@ export class ParentsApplycontentHBComponent implements OnInit {
 
       await this.form_item_init();
       this.form_change()
+
+      // 監聽協助媒合欄位
+      if (this.parentApplyForm.get('application_status').value !== '5') {
+        this.parentApplyForm.get('appli_hosp_city_area_a').disable();
+        this.parentApplyForm.get('appli_hosp_city_area_b').disable();
+        this.parentApplyForm.get('appli_hosp_code').disable();
+        this.parentApplyForm.get('appli_childDoc').disable();
+      } else {
+        this.parentApplyForm.get('appli_hosp_city_area_a').enable();
+        this.parentApplyForm.get('appli_hosp_city_area_b').enable();
+        this.parentApplyForm.get('appli_hosp_code').enable();
+        this.parentApplyForm.get('appli_childDoc').enable();
+      }
       this.loadingService.CloseLoading();
     });    
   }
@@ -406,10 +419,12 @@ export class ParentsApplycontentHBComponent implements OnInit {
     p3_application_status_desc: [{ value: '', disabled: true }, Validators.required], // 申請狀態描述
     p3_rejectionReasonDesc: [{ value: '', disabled: true }, Validators.maxLength(4000)], // 未能同意收案原因
 
-    appli_hosp_city_area_a: [{ value: '', disabled: false }, Validators.required], // 幼兒專責院所 市
-    appli_hosp_city_area_b: [{ value: '', disabled: false }, Validators.required], // 幼兒專責院所 區
-    appli_hosp_code: [{ value: '', disabled: false }, Validators.required], // 幼兒專責院所
-    appli_childDoc: [{ value: '', disabled: false }, Validators.required], // 幼兒專責醫師
+    appli_hosp_city_area_a: [{ value: '', disabled: true }, Validators.required], // 幼兒專責院所 市
+    appli_hosp_city_area_b: [{ value: '', disabled: true }, Validators.required], // 幼兒專責院所 區
+    appli_hosp_code: [{ value: '', disabled: true }, Validators.required], // 幼兒專責院所
+    appli_childDoc: [{ value: '', disabled: true }, Validators.required], // 幼兒專責醫師
+
+    application_status: [{ value: '', disabled: true }, Validators.required], // 媒合狀態
   });
 
   livingAreaCode_list: any = [];

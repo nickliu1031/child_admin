@@ -83,7 +83,7 @@
                 <mat-option [value]="item.value">{{item.name}}</mat-option>
                 }
               </mat-select>
-            </mat-form-field>            
+            </mat-form-field>          
           </div>
 
           <div class="form_item">
@@ -167,9 +167,9 @@
               <td>{{ item.MomIdno }}</td>
               <td>{{ item.KidsBD | date: 'yyyy-MM-dd' }}</td>
               <td>{{ item.KidsHopsName }}</td>
-              <td>{{ item.ContactStatusDesc }}</td>
-              <td>{{ item.STATUS_OTHER }}</td>  
               <td>{{ item.STATUS_DESC }}</td>
+              <td>{{ item.STATUS_OTHER }}</td>  
+              <td>{{ item.ContactStatusDesc }}</td>
             </tr>
           </tbody>
           <ng-template #noData>

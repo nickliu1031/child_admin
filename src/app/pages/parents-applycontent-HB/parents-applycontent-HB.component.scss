@@ -74,6 +74,11 @@ nbInput {
   border-radius: 4px;
 }
 
+.cancel-button:disabled {
+  background-color: #ddd; /* 禁用狀態下的背景顏色 */
+  cursor: not-allowed; /* 禁用狀態下的指標樣式 */
+}
+
 .back-button {
   background-color: darkgray;
   color: white;

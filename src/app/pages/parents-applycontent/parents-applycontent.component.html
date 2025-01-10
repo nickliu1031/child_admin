@@ -176,10 +176,10 @@
                     </div>
                     <div class="form-group button-group">
                         <button status="success" size="medium" type="button" (click)="onAcceptCase()"
-                            [disabled]="!parentApplyForm.valid || showRejectionReason" class="save-button">同意收案
+                            [disabled]="!parentApplyForm.valid || showRejectionReason || parentApplyForm.get('application_status').value !== '1'" class="save-button">同意收案
                         </button>
                         <button status="danger" size="medium" type="button" (click)="onRejectCase()"
-                            class="cancel-button">未能同意收案
+                            [disabled]="parentApplyForm.get('application_status').value !== '1'" class="cancel-button">未能同意收案
                         </button>
                         <button size="medium" type="button" (click)="back()" class="back-button">
                             回查詢列表
