@@ -402,21 +402,21 @@ export class ParentsApplycontentHBComponent implements OnInit {
     p1_hosp_city_area_b: [{ value: '', disabled: true }, Validators.required], // 幼兒專責院所 區
     p1_hosp_code: [{ value: '', disabled: true }, Validators.required], // 幼兒專責院所
     p1_childDoc: [{ value: '', disabled: true }, Validators.required], // 幼兒專責醫師
-    p1_application_status_desc: [{ value: '', disabled: true }, Validators.required], // 申請狀態描述
+    p1_application_status_desc: [{ value: '', disabled: true }, Validators.required], // 媒合狀態描述
     p1_rejectionReasonDesc: [{ value: '', disabled: true }, Validators.maxLength(4000)], // 未能同意收案原因
 
     p2_hosp_city_area_a: [{ value: '', disabled: true }, Validators.required], // 幼兒專責院所 市
     p2_hosp_city_area_b: [{ value: '', disabled: true }, Validators.required], // 幼兒專責院所 區
     p2_hosp_code: [{ value: '', disabled: true }, Validators.required], // 幼兒專責院所
     p2_childDoc: [{ value: '', disabled: true }, Validators.required], // 幼兒專責醫師
-    p2_application_status_desc: [{ value: '', disabled: true }, Validators.required], // 申請狀態描述
+    p2_application_status_desc: [{ value: '', disabled: true }, Validators.required], // 媒合狀態描述
     p2_rejectionReasonDesc: [{ value: '', disabled: true }, Validators.maxLength(4000)], // 未能同意收案原因
 
     p3_hosp_city_area_a: [{ value: '', disabled: true }, Validators.required], // 幼兒專責院所 市
     p3_hosp_city_area_b: [{ value: '', disabled: true }, Validators.required], // 幼兒專責院所 區
     p3_hosp_code: [{ value: '', disabled: true }, Validators.required], // 幼兒專責院所
     p3_childDoc: [{ value: '', disabled: true }, Validators.required], // 幼兒專責醫師
-    p3_application_status_desc: [{ value: '', disabled: true }, Validators.required], // 申請狀態描述
+    p3_application_status_desc: [{ value: '', disabled: true }, Validators.required], // 媒合狀態描述
     p3_rejectionReasonDesc: [{ value: '', disabled: true }, Validators.maxLength(4000)], // 未能同意收案原因
 
     appli_hosp_city_area_a: [{ value: '', disabled: true }, Validators.required], // 幼兒專責院所 市

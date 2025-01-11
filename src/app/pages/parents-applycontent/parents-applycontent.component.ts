@@ -254,8 +254,8 @@ export class ParentsApplycontentComponent implements OnInit {
     hosp_city_area_b: ['', Validators.required], // 幼兒專責院所 區
     hosp_code: ['', Validators.required], // 幼兒專責院所
     childDoc: ['', Validators.required], // 幼兒專責醫師
-    application_status: ['', Validators.required], // 申請狀態
-    application_status_desc: ['', Validators.required], // 申請狀態描述
+    application_status: ['', Validators.required], // 媒合狀態
+    application_status_desc: ['', Validators.required], // 媒合狀態描述
     rejectionReasonDesc: ['', Validators.maxLength(4000)], // 未能同意收案原因
 
     newRejectionReason: [''], // 不收案原因，初始為空

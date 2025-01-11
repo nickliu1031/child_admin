@@ -44,7 +44,7 @@ interface CaseItem {
 export class ParentsApplyHBComponent implements OnInit {
   cityAreaA: CityArea[] = [];
   cityAreaB: CityArea[] = [];
-  //data = []; 
+ 
   data = [];
 
   match_hosp_code_list = [];
