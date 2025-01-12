@@ -453,10 +453,6 @@ export class ParentsApplycontentComponent implements OnInit {
 
     const hospbureauObj: any = await this.search_match_bureau_code(form_values.livingCityCode, '', '1'); //OrganRole: 1.衛生局 2.醫療院所
     const bureau_email = hospbureauObj[0].OrganContactEmail;
-
-    let listcontent_obj = {
-      childid: form_values.childId
-    }
   
     if (this.parentApplyForm.valid) {
       // 呼叫 API，傳遞單一物件
@@ -474,13 +470,19 @@ export class ParentsApplycontentComponent implements OnInit {
             // 如果沒有下一順位醫院，直接呼叫 hosp_update API
             this.parentApplyService.hosp_update(form_values).subscribe(
               (response: any) => {
+                // 先將資料整理成所需的格式
+                const listContent = [{
+                  ContacCaseNO: form_values.ContacCaseNO,
+                  ContactName: form_values.contactName
+                }];
+
                 // 呼叫後端 API 寄送媒合通知信 (To 衛生局)
                 this.http.post('/admin/api/verification/sendemail', {
                   email: bureau_email,
-                  ContacCaseNO: form_values.ContacCaseNO,
+                  ContacCaseNO: null,
                   UserType: 'NonAgreeToBureau',
                   HospName: null,
-                  ListContent: JSON.stringify(listcontent_obj),
+                  ListContent: listContent,
                   StartDate: null,
                   EndDate: null,
                   AppointmentListContent: null,
