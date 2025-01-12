@@ -103,8 +103,8 @@ export class ParentsApplyHBComponent implements OnInit {
 
   form_item_init() {
     const usr = this.authService.get_usr_obj();
-    this.Form.controls['match_hosp_city_area_a'].setValue(usr.priorityCitycode);
-    this.match_hosp_city_area_b_list = this.cityAreaB.filter((option1: any) => option1.areaCode.slice(0, 2) === usr.priorityCitycode);
+    this.Form.controls['city_area_a'].setValue(usr.priorityCitycode);
+    this.city_area_b_list = this.cityAreaB.filter((option1: any) => option1.areaCode.slice(0, 2) === usr.priorityCitycode);
   }
 
   form_change() {
@@ -152,9 +152,9 @@ export class ParentsApplyHBComponent implements OnInit {
   };
 
   Form: any = this.formBuilder.group({
-    city_area_a: [''],
+    city_area_a: [{ value: '', disabled: true }],
     city_area_b: [''],
-    match_hosp_city_area_a: [{ value: '', disabled: true }],
+    match_hosp_city_area_a: [''],
     match_hosp_city_area_b: [''],
     match_hosp_code: [''],
     child_born_sdate: [''],
