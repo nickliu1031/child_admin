@@ -149,32 +149,81 @@ export class LoginComponent implements OnInit {
     const username = this.loginForm.controls['username'].value;
     const verificationCode = change_pass_obj.gcode;
     const password = change_pass_obj.reset_password;
-
+  
+    // 再次進行密碼格式驗證
+    if (!this.validatePassword(password)) {
+      return { success: false, message: '密碼格式不符合規範' };
+    }
+  
     return new Promise((resolve, reject) => {
       this.authService.set_password(username, verificationCode, password).subscribe(
         (response: any) => {
-          resolve(response)
+          resolve(response);
         },
         (error) => {
           resolve({ success: false, message: error.message });
         }
       );
-    })
+    });
   }
+  
+
+  // async set_password(change_pass_obj: any): Promise<any> {
+  //   const username = this.loginForm.controls['username'].value;
+  //   const verificationCode = change_pass_obj.gcode;
+  //   const password = change_pass_obj.reset_password;
+
+  //   return new Promise((resolve, reject) => {
+  //     this.authService.set_password(username, verificationCode, password).subscribe(
+  //       (response: any) => {
+  //         resolve(response)
+  //       },
+  //       (error) => {
+  //         resolve({ success: false, message: error.message });
+  //       }
+  //     );
+  //   })
+  // }
 
   async open_change_pass_dialog() {
     const dialogRef = this.matDialog.open(changePassWordComponent, {
       hasBackdrop: true,
       backdropClass: 'open_change_pass_backdrop',
       panelClass: 'open_change_pass_dialog'
-    })
-
+    });
+  
     const dialogData: any = await lastValueFrom(dialogRef.afterClosed());
-
+  
     if (!dialogData) return false;
-
+  
+    // 新增密碼複雜性驗證
+    if (!this.validatePassword(dialogData.reset_password)) {
+      alert('密碼必須至少包含 8 碼，且混合大小寫英文字母、數字及特殊符號');
+      return false;
+    }
+  
     return dialogData;
   }
+
+  // 密碼驗證方法
+  validatePassword(password: string): boolean {
+    const passwordRegex = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[!@#$%^&*])[A-Za-z\d!@#$%^&*]{8,}$/;
+    return passwordRegex.test(password);
+  }
+
+  // async open_change_pass_dialog() {
+  //   const dialogRef = this.matDialog.open(changePassWordComponent, {
+  //     hasBackdrop: true,
+  //     backdropClass: 'open_change_pass_backdrop',
+  //     panelClass: 'open_change_pass_dialog'
+  //   })
+
+  //   const dialogData: any = await lastValueFrom(dialogRef.afterClosed());
+
+  //   if (!dialogData) return false;
+
+  //   return dialogData;
+  // }
 
   // 加載驗證碼圖片
   loadCaptcha() {

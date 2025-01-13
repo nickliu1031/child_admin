@@ -70,4 +70,6 @@ export class changePassWordComponent implements OnInit {
     window.dispatchEvent(new CustomEvent('login:send_mail_gcode'));
     alert('已發送驗證碼到您的信箱,請輸入郵件內的驗證碼。')
   }
+
+  
 }

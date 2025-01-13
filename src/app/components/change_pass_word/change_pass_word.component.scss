@@ -204,3 +204,14 @@ input[type="text"] {
   cursor: not-allowed !important;
   /* 禁用狀態下的指標樣式 */
 }
+
+.password-rule {
+  color: #555;
+  font-size: 0.9rem;
+  margin-top: 5px;
+  margin-bottom: 15px; /* 增加與下方的間距 */
+}
+
+.confirm-password-label {
+  margin-top: 15px; /* 增加與上方規則提醒的間距 */
+}
