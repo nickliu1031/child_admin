@@ -112,6 +112,7 @@ export class ParentsApplycontentComponent implements OnInit {
   async get_data() {
     const data_import: any = {
       ContacCaseNO: this.Page_Param.ContacCaseNO,
+      caseAcceptListId: this.Page_Param.caseAcceptListId,
     };
 
     return new Promise((resolve, reject) => {

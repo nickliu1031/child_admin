@@ -54,13 +54,14 @@ export class ParentsApplyComponent implements OnInit {
 
   ccase_status_list = [];
 
+
   toggleSelectAll(event: any) {
     const checked = event.target.checked;
 
     this.data.forEach((item: any) => {
       if (checked) {
         // 只有 ContactStatus 為 '2' 的項目才可以被選取
-        if (item.ContactStatus === '2') {
+        if (item.STATUS_DESC === '待簽署同意書' || item.STATUS_DESC === '同意收案') {
           item.selected = checked;
         }
       } else {
@@ -374,15 +375,28 @@ export class ParentsApplyComponent implements OnInit {
 
   }
 
+  // nav(item: any) {
+  //   const ContacCaseNO = item.ContacCaseNO;
+  //   const CaseVerifyCode = item.CaseVerifyCode;
+  //   const obj = {
+  //     ContacCaseNO: ContacCaseNO,
+  //     CaseVerifyCode: CaseVerifyCode
+  //   }
+  //   this.router.navigate(['/parentsapplycontent/' + ContacCaseNO], { state: obj });
+  // }
+
   nav(item: any) {
     const ContacCaseNO = item.ContacCaseNO;
     const CaseVerifyCode = item.CaseVerifyCode;
+    const caseAcceptListId = item.CaseAcceptListId;
     const obj = {
       ContacCaseNO: ContacCaseNO,
-      CaseVerifyCode: CaseVerifyCode
+      CaseVerifyCode: CaseVerifyCode,
+      caseAcceptListId: caseAcceptListId
     }
     this.router.navigate(['/parentsapplycontent/' + ContacCaseNO], { state: obj });
   }
+
 
   formatToTWDate(dateStr: string): string {
     const date = new Date(dateStr);

@@ -15,10 +15,21 @@
       <label for="pin">*重設密碼</label>
       <input type="password" formControlName="reset_password" placeholder="密碼">
 
-      <!-- 密碼規則提醒 -->
-      <div class="password-rule">
-        密碼規則：至少 8 碼，需包含大小寫字母、數字及特殊符號
+      <!-- 密碼策略說明區塊開始 -->
+      <div class="password-policy">
+        <h4>密碼策略</h4>
+        <ul>
+          <li>密碼長度應至少 8 碼</li>
+          <li>混合大小寫英文字母、數字及特殊符號</li>
+        </ul>
       </div>
+      <!-- 密碼策略說明區塊結束 -->
+
+
+      <!-- 密碼規則提醒 -->
+      <!-- <div class="password-rule">
+        密碼規則：至少 8 碼，需包含大小寫字母、數字及特殊符號
+      </div> -->
 
       <label for="captcha">*確認重設密碼</label>
       <input type="password" formControlName="check_reset_password" placeholder="請輸入帳號">

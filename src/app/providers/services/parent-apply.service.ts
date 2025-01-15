@@ -30,6 +30,7 @@ export class ParentApplyService {
         hospCode: user.priorityHospcode,
         ProcessUnit: user.ProcessUnit,
         caseNumber: data_import.ContacCaseNO,
+        caseAcceptListId: data_import.caseAcceptListId
       },
     }).pipe(
       catchError((error) => {
