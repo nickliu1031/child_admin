@@ -61,7 +61,7 @@ export class ParentsApplyComponent implements OnInit {
     this.data.forEach((item: any) => {
       if (checked) {
         // 只有 ContactStatus 為 '2' 的項目才可以被選取
-        if (item.STATUS_DESC === '待簽署同意書' || item.STATUS_DESC === '同意收案') {
+        if (item.STATUS_DESC === '待簽署通知函' || item.STATUS_DESC === '同意收案') {
           item.selected = checked;
         }
       } else {
