@@ -387,7 +387,6 @@ export class ParentsApplycontentComponent implements OnInit {
           ContacCaseNO: form_values.ContacCaseNO,
           caseAcceptListId: this.ori_data.CaseAcceptListId // 從ori_data傳入
         }).toPromise();
-        console.log(caseData);
         const hospName = caseData.object[0]?.hosp_name;
 
         // 呼叫後端 API 寄送完成信 (To 家長)
