@@ -229,6 +229,7 @@ export class ParentsApplycontentComponent implements OnInit {
 
   parentApplyForm: any = this.fb.group({
     ContacCaseNO: ['', Validators.required], // 預設案件編號
+    CaseAcceptListId: [null], // 預設caseAcceptListId
 
     contactRelation: ['', [Validators.required]], //聯絡人關係
     contactName: ['', [Validators.required]], //聯絡人姓名
@@ -383,9 +384,10 @@ export class ParentsApplycontentComponent implements OnInit {
       try {
         // 重新查詢案件資料
         const caseData: any = await this.parentApplyService.queryCase({
-          ContacCaseNO: form_values.ContacCaseNO
+          ContacCaseNO: form_values.ContacCaseNO,
+          caseAcceptListId: this.ori_data.CaseAcceptListId // 從ori_data傳入
         }).toPromise();
-        
+        console.log(caseData);
         const hospName = caseData.object[0]?.hosp_name;
 
         // 呼叫後端 API 寄送完成信 (To 家長)
