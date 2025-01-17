@@ -62,10 +62,7 @@ export class ParentsApplycontentHBComponent implements OnInit {
     private loadingService: LoadingService,
     private appInitializationService: AppInitializationService,
   ) {
-    // {
-    //   "ContacCaseNO": "240929P1411001",
-    //     "CaseVerifyCode": "251623"
-    // }
+
     let param: any = {};
     param = router.getCurrentNavigation()?.extras.state ?? {};
     this.Page_Param = param;
@@ -77,35 +74,76 @@ export class ParentsApplycontentHBComponent implements OnInit {
 
   async ngOnInit(): Promise<void> {
     this.appInitializationService.onAppInitialized().subscribe(async () => {
-      this.start = true;
+      try {
+        this.start = true;
+        this.loadingService.OpenLoading();
 
-      this.loadingService.OpenLoading();
-      await Promise.all([
-        this.get_code_id('RELATION_TYPE'),
-        this.get_code_id('ApplyJoinContact_Nationality'),
-        this.get_city_area_code()
-      ]);
+        // 先取得所有基礎資料
+        await Promise.all([
+          this.get_code_id('RELATION_TYPE'),
+          this.get_code_id('ApplyJoinContact_Nationality'),
+          this.get_city_area_code()
+        ]);
 
-      this.ori_data = await this.get_data(); //帶入ContacCaseNO獲取所需資料
-      this.ori_data_save = { ...this.ori_data };
-      
+        // 取得表單資料
+        this.ori_data = await this.get_data();
+        this.ori_data_save = { ...this.ori_data };
 
-      await this.form_item_init();
-      this.form_change()
+        // 初始化表單
+        await this.form_item_init();
 
-      // 監聽協助媒合欄位
-      if (this.parentApplyForm.get('application_status').value !== '5') {
-        this.parentApplyForm.get('appli_hosp_city_area_a').disable();
-        this.parentApplyForm.get('appli_hosp_city_area_b').disable();
-        this.parentApplyForm.get('appli_hosp_code').disable();
-        this.parentApplyForm.get('appli_childDoc').disable();
-      } else {
-        this.parentApplyForm.get('appli_hosp_city_area_a').enable();
-        this.parentApplyForm.get('appli_hosp_city_area_b').enable();
-        this.parentApplyForm.get('appli_hosp_code').enable();
-        this.parentApplyForm.get('appli_childDoc').enable();
+        // 設定表單監聽
+        this.form_change();
+
+        // 初始化連動資料
+        if (this.ori_data.appli_hosp_city_area_a) {
+          // 設定區域選項
+          this.appli_hosp_city_area_b_list = this.cityAreaB.filter(
+            (option1: any) => option1.areaCode.slice(0, 2) === this.ori_data.appli_hosp_city_area_a
+          );
+          
+          // 設定醫院選項
+          if (this.ori_data.appli_hosp_city_area_b) {
+            const hospitals = await this.search_match_hosp_code(
+              this.ori_data.appli_hosp_city_area_a, 
+              this.ori_data.appli_hosp_city_area_b
+            );
+            this.appli_hosp_code_list = hospitals;
+            
+            // 設定醫師選項
+            if (this.ori_data.appli_hosp_code) {
+              const doctors = await this.search_match_hosp_doc(
+                this.ori_data.appli_hosp_code
+              );
+              this.appli_childDoc_list = doctors;
+              
+              // 手動設定表單值
+              this.parentApplyForm.patchValue({
+                appli_hosp_code: this.ori_data.appli_hosp_code,
+                appli_childDoc: this.ori_data.appli_childDoc
+              }, { emitEvent: false });
+            }
+          }
+        }
+
+        // 檢查表單狀態並設定欄位啟用狀態
+        if (this.parentApplyForm.get('application_status').value !== '5') {
+          this.parentApplyForm.get('appli_hosp_city_area_a').disable();
+          this.parentApplyForm.get('appli_hosp_city_area_b').disable();
+          this.parentApplyForm.get('appli_hosp_code').disable();
+          this.parentApplyForm.get('appli_childDoc').disable();
+        } else {
+          this.parentApplyForm.get('appli_hosp_city_area_a').enable();
+          this.parentApplyForm.get('appli_hosp_city_area_b').enable();
+          this.parentApplyForm.get('appli_hosp_code').enable();
+          this.parentApplyForm.get('appli_childDoc').enable();
+        }
+      } catch (error) {
+        console.error('Error during initialization:', error);
+      } finally {
+        // **確保 loading 停止**
+        this.loadingService.CloseLoading();
       }
-      this.loadingService.CloseLoading();
     });    
   }
 
@@ -132,21 +170,20 @@ export class ParentsApplycontentHBComponent implements OnInit {
 
   async form_item_init() {
     const formFieldOrder = Object.keys(this.parentApplyForm.controls);
-
     const reorderedX: any = {};
     formFieldOrder.forEach((field) => {
       if (this.ori_data.hasOwnProperty(field)) {
         reorderedX[field] = this.ori_data[field];
       }
     });
-
     this.ori_data = reorderedX;
 
     for (const key of Object.keys(this.ori_data) as (keyof any)[]) {
       let item = this.ori_data[key];
 
       if (this.parentApplyForm.controls[key]) {
-        this.parentApplyForm.controls[key].setValue(item);
+        //this.parentApplyForm.controls[key].setValue(item);
+        this.parentApplyForm.controls[key].patchValue(item, { emitEvent: false });
       }
 
       if (key === 'livingCityCode') {
@@ -199,6 +236,21 @@ export class ParentsApplycontentHBComponent implements OnInit {
       if (this.parentApplyForm.get('p3_hosp_city_area_a').value && this.parentApplyForm.get('p3_hosp_city_area_b').value && this.parentApplyForm.get('p3_hosp_code').value) {
         if (!this.p3_childDoc_list.length)
           this.p3_childDoc_list = await this.search_match_hosp_doc(this.parentApplyForm.get('p3_hosp_code').value);
+      }
+      //#endregion
+
+      //#region 衛生局媒合 幼兒專責院所
+      if (key === 'appli_hosp_city_area_a') {
+        this.appli_hosp_city_area_b_list = this.cityAreaB.filter((option1: any) => option1.areaCode.slice(0, 2) === item);
+      }
+      if (this.parentApplyForm.get('appli_hosp_city_area_a').value && this.parentApplyForm.get('appli_hosp_city_area_b').value) {
+        if (!this.appli_hosp_code_list.length) {
+          this.appli_hosp_code_list = await this.search_match_hosp_code(this.parentApplyForm.get('appli_hosp_city_area_a').value, this.parentApplyForm.get('appli_hosp_city_area_b').value);
+        }
+      }
+      if (this.parentApplyForm.get('appli_hosp_city_area_a').value && this.parentApplyForm.get('appli_hosp_city_area_b').value && this.parentApplyForm.get('appli_hosp_code').value) {
+        if (!this.appli_childDoc_list.length)
+          this.appli_childDoc_list = await this.search_match_hosp_doc(this.parentApplyForm.get('appli_hosp_code').value);
       }
       //#endregion
     }
@@ -335,45 +387,36 @@ export class ParentsApplycontentHBComponent implements OnInit {
     });
     //#endregion 
 
-    //#region 申請院所資訊
-    //#region 觸發查詢 市、區內的院所
+    // 市區連動
     this.parentApplyForm.get('appli_hosp_city_area_a').valueChanges.subscribe(async (option: any) => {
-      const city = this.parentApplyForm.controls['appli_hosp_city_area_a'].value;
-      const area = this.parentApplyForm.controls['appli_hosp_city_area_b'].value;
-
-      if (city && area) {
-        this.search_appli_hosp_code();
+      if (option) {
+        // 更新區域選項
+        this.appli_hosp_city_area_b_list = this.cityAreaB.filter((option1: any) => 
+          option1.areaCode.slice(0, 2) === option
+        );
+        
+        const area = this.parentApplyForm.get('appli_hosp_city_area_b').value;
+        if (area) {
+          // 更新醫院選項
+          this.appli_hosp_code_list = await this.search_match_hosp_code(option, area);
+        }
       }
     });
 
-    this.parentApplyForm.get('appli_hosp_city_area_b').valueChanges.subscribe((option: any) => {
-      const hosp_city_area_a = this.parentApplyForm.controls['appli_hosp_city_area_a'].value;
-      const hosp_city_area_b = this.parentApplyForm.controls['appli_hosp_city_area_b'].value;
-
-      if (hosp_city_area_a && hosp_city_area_b) {
-        this.search_appli_hosp_code();
+    // 區域變更時更新醫院
+    this.parentApplyForm.get('appli_hosp_city_area_b').valueChanges.subscribe(async (option: any) => {
+      if (option) {
+        const city = this.parentApplyForm.get('appli_hosp_city_area_a').value;
+        this.appli_hosp_code_list = await this.search_match_hosp_code(city, option);
       }
     });
-    //#endregion
 
-    this.parentApplyForm.get('appli_hosp_city_area_a').valueChanges.subscribe((option: any) => {
-      this.appli_hosp_city_area_b_list = this.cityAreaB.filter((option1: any) => option1.areaCode.slice(0, 2) === option);
-      this.parentApplyForm.controls['appli_hosp_city_area_b'].setValue('')
-      this.parentApplyForm.controls['appli_hosp_code'].setValue('')
-      this.parentApplyForm.controls['appli_childDoc'].setValue('')
-    });
-    this.parentApplyForm.get('appli_hosp_city_area_b').valueChanges.subscribe((option: any) => {
-      this.parentApplyForm.controls['appli_hosp_code'].setValue('')
-      this.parentApplyForm.controls['appli_childDoc'].setValue('')
-    });
+    // 醫院變更時更新醫師
     this.parentApplyForm.get('appli_hosp_code').valueChanges.subscribe(async (option: any) => {
-      const hosp_code = this.parentApplyForm.controls['appli_hosp_code'].value;
-      if (hosp_code) {
-        this.appli_childDoc_list = await this.search_match_hosp_doc(hosp_code);
+      if (option) {
+        this.appli_childDoc_list = await this.search_match_hosp_doc(option);
       }
-      this.parentApplyForm.controls['appli_childDoc'].setValue('')
     });
-    //#endregion 
   }
 
   parentApplyForm: any = this.fb.group({
@@ -450,7 +493,7 @@ export class ParentsApplycontentHBComponent implements OnInit {
   appli_hosp_code_list: any = [];
   appli_childDoc_list: any = [];
 
-  get_city_area_code() {
+  async get_city_area_code() {
     return new Promise((resolve, reject) => {
       this.commonApiService.getCityArea().subscribe(
         (data) => {
@@ -459,6 +502,7 @@ export class ParentsApplycontentHBComponent implements OnInit {
           resolve('');
         },
         (error) => {
+          console.error('CityArea search error:', error);
           resolve('');
         }
       );
@@ -507,6 +551,7 @@ export class ParentsApplycontentHBComponent implements OnInit {
           resolve(response);
         },
         (error) => {
+          console.error('Hospital search error:', error);
           resolve([])
         }
       );
@@ -541,6 +586,7 @@ export class ParentsApplycontentHBComponent implements OnInit {
           resolve(response);
         },
         (error) => {
+          console.error('Doctor search error:', error);
           resolve([])
         }
       );

@@ -290,20 +290,20 @@
                             <div class="item-name">幼兒專責院所</div>
                             <select formControlName="appli_hosp_city_area_a" name="appli_hosp_city_area_a"
                                 class="form-control">
-                                <option value="" disabled selected>選擇市</option> <!-- Placeholder -->
+                                <option value="">選擇市</option>
                                 <option *ngFor="let area of cityAreaA" [value]="area.areaCode">{{ area.areaName }}
                                 </option>
                             </select>
                             <select formControlName="appli_hosp_city_area_b" name="appli_hosp_city_area_b"
                                 class="form-control">
-                                <option value="" disabled selected>選擇區</option> <!-- Placeholder -->
-                                <option *ngFor="let area of appli_hosp_city_area_b_list" [value]="area.areaCode" [disabled]="parentApplyForm.get('application_status').value !== '5'">{{
+                                <option value="">選擇區</option>
+                                <option *ngFor="let area of appli_hosp_city_area_b_list" [value]="area.areaCode">{{
                                     area.areaName }}</option>
                             </select>
                             <select formControlName="appli_hosp_code" name="appli_hosp_code" class="form-control">
-                                <option value="" disabled selected>選擇院所</option> <!-- Placeholder -->
-                                <option *ngFor="let item of appli_hosp_code_list" [value]="item.OrganCode" [disabled]="parentApplyForm.get('application_status').value !== '5'">{{
-                                    item.OrganName }}
+                                <option value="">選擇院所</option>
+                                <option *ngFor="let item of appli_hosp_code_list" [ngValue]="item.OrganCode">
+                                  {{item.OrganName}}
                                 </option>
                             </select>
                         </div>
@@ -312,8 +312,8 @@
                             <div class="item-name">幼兒專責醫師</div>
                             <select formControlName="appli_childDoc" name="appli_childDoc" class="form-control">
                                 <option value="">請選擇</option>
-                                <option *ngFor="let item of appli_childDoc_list" [value]="item.account" [disabled]="parentApplyForm.get('application_status').value !== '5'">{{
-                                    item.doctorName }}
+                                <option *ngFor="let item of appli_childDoc_list" [ngValue]="item.account">
+                                  {{item.doctorName}}
                                 </option>
                             </select>
                         </div>
