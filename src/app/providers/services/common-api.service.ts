@@ -29,7 +29,7 @@ export class CommonApiService {
     let params = new HttpParams()
       .set('cityCode', data_import.cityCode)
       .set('areaCode', data_import.areaCode)
-      .set('roleCode', '2');
+      .set('roleCode', data_import.roleCode);
     return this.http.get<HospitalOrgan[]>(`/admin/api/hospitalorgan/host_list`, { params });
   }
 

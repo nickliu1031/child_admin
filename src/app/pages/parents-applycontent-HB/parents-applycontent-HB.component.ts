@@ -72,6 +72,8 @@ export class ParentsApplycontentHBComponent implements OnInit {
   }
 
   start = false;
+  ori_data_save: any;
+  
 
   async ngOnInit(): Promise<void> {
     this.appInitializationService.onAppInitialized().subscribe(async () => {
@@ -84,7 +86,9 @@ export class ParentsApplycontentHBComponent implements OnInit {
         this.get_city_area_code()
       ]);
 
-      this.ori_data = await this.get_data();
+      this.ori_data = await this.get_data(); //帶入ContacCaseNO獲取所需資料
+      this.ori_data_save = { ...this.ori_data };
+      
 
       await this.form_item_init();
       this.form_change()
@@ -552,15 +556,6 @@ export class ParentsApplycontentHBComponent implements OnInit {
 
     const appliDocName: any = this.appli_childDoc_list.find((option: any) => option.account === form_values.appli_childDoc) ?? {};
     requestData['appli_doc_name'] = appliDocName['doctorName'] ?? '';
-
-    // const hospbureauObj: any = await this.search_match_hosp_code(requestData.livingCityCode, '', '1'); //OrganRole: 1.衛生局 2.醫療院所
-    // const bureau_email = hospbureauObj.OrganContactEmail;
-
-    // let listcontent_obj = {
-    //   childid: requestData.childId,
-    //   hospname: requestData.appli_hosp_name
-    // }
-
       
     if (this.parentApplyForm.valid) {
       this.loadingService.OpenLoading();
@@ -569,7 +564,7 @@ export class ParentsApplycontentHBComponent implements OnInit {
           this.loadingService.CloseLoading();
         })
       ).subscribe(
-        (response: any) => {
+        async (response: any) => {
           // 呼叫後端 API 寄送完成信 (To 家長)
           this.http.post('/admin/api/verification/sendemail', {
             email: requestData.contactEmail,
@@ -590,6 +585,64 @@ export class ParentsApplycontentHBComponent implements OnInit {
           });
 
           this.router.navigateByUrl('/parentsapplyHB');
+
+          // 呼叫後端 API 寄送完成信 (To 衛生局)
+          try {
+            if (this.ori_data_save.OldCaseId) {
+              interface OldCaseResponse {
+                success: boolean;
+                message: string;
+                object: Array<{
+                  KidsHopsName: string;
+                }>;
+              }
+              const oldCaseResponse = await this.http.post<OldCaseResponse>(
+                '/admin/api/applyjoincontact/findOldCase',
+                {
+                  OldCaseID: this.ori_data_save.OldCaseId
+                }
+              ).toPromise();
+
+              const oldCaseHosp = oldCaseResponse?.object?.[0]?.KidsHopsName || '';
+
+              if (oldCaseHosp && this.ori_data_save.CaseType === '2') {
+                const bureauCityCode = requestData.p1_hosp_city_area_a
+                const hospbureauObj: any = await this.search_match_hosp_code(bureauCityCode, '', '1');
+                
+                // 先將資料整理成所需的格式
+                const listContent = [{
+                  ChildId: requestData.childId,
+                  ContactName: requestData.contactName,
+                  ContactTel: requestData.contactTel,
+                  hospname: oldCaseHosp
+                }];
+  
+                const bureau_email = hospbureauObj[0].OrganContactEmail;
+                if (bureau_email) {            
+                  this.http.post('/admin/api/verification/sendemail', {
+                    email: bureau_email,
+                    ContacCaseNO: requestData.ContacCaseNO,
+                    UserType: 'ChangeToBureau',
+                    HospName: null,
+                    ListContent: listContent,
+                    StartDate: null,
+                    EndDate: null,
+                    AppointmentListContent: null,
+                    SuccessListContent: null,
+                    PenddingListContent: null,
+                    NotPairListContent: null
+                  }).subscribe({
+                    error: (error) => {
+                      console.error('Email寄送失敗 (To 衛生局)', error);
+                    }
+                  });
+                }
+                this.router.navigateByUrl('/parentsapplyHB');
+              };
+            }
+          } catch (error) {
+            console.error('查詢舊案件資料失敗:', error);
+          }
         },
         (error) => {
           console.error('查詢失敗:', error);

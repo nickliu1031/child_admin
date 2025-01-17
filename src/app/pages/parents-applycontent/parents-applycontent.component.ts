@@ -82,6 +82,7 @@ export class ParentsApplycontentComponent implements OnInit {
   }
 
   start = false;
+  ori_data_save: any;
 
   async ngOnInit(): Promise<void> {
     this.appInitializationService.onAppInitialized().subscribe(async () => {
@@ -94,6 +95,7 @@ export class ParentsApplycontentComponent implements OnInit {
       ]);
 
       this.ori_data = await this.get_data();
+      this.ori_data_save = { ...this.ori_data };
 
       await this.form_item_init();
       this.form_change()
@@ -168,7 +170,7 @@ export class ParentsApplycontentComponent implements OnInit {
       }
       if (this.parentApplyForm.get('hosp_city_area_a').value && this.parentApplyForm.get('hosp_city_area_b').value) {
         if (!this.hosp_code_list.length) {
-          await this.search_match_hosp_code();
+          this.hosp_code_list = await this.search_match_hosp_code(this.parentApplyForm.get('hosp_city_area_a').value, this.parentApplyForm.get('hosp_city_area_b').value);
         }
       }
       if (this.parentApplyForm.get('hosp_city_area_a').value && this.parentApplyForm.get('hosp_city_area_b').value && this.parentApplyForm.get('hosp_code').value) {
@@ -206,7 +208,7 @@ export class ParentsApplycontentComponent implements OnInit {
       const hosp_city_area_b = this.parentApplyForm.controls['hosp_city_area_b'].value;
 
       if (hosp_city_area_a && hosp_city_area_b) {
-        this.search_match_hosp_code();
+        this.search_match_hosp_code(hosp_city_area_a, hosp_city_area_b);
       }
     });
     this.parentApplyForm.get('hosp_city_area_b').valueChanges.subscribe((option: any) => {
@@ -214,7 +216,7 @@ export class ParentsApplycontentComponent implements OnInit {
       const hosp_city_area_b = this.parentApplyForm.controls['hosp_city_area_b'].value;
 
       if (hosp_city_area_a && hosp_city_area_b) {
-        this.search_match_hosp_code();
+        this.search_match_hosp_code(hosp_city_area_a, hosp_city_area_b);
       }
     });
 
@@ -268,7 +270,7 @@ export class ParentsApplycontentComponent implements OnInit {
   regAreaCode_list: any = [];
 
   hosp_city_area_b_list: any = [];
-  hosp_code_list = [];
+  hosp_code_list: any = [];
   childDoc_list: any = [];
 
 
@@ -316,25 +318,44 @@ export class ParentsApplycontentComponent implements OnInit {
     });
   }
 
-  search_match_hosp_code() {
+  search_match_hosp_code(city: string, area: string, role: string = '2') {
     const data_import = {
-      cityCode: this.parentApplyForm.controls['hosp_city_area_a'].value,
-      areaCode: this.parentApplyForm.controls['hosp_city_area_b'].value,
+      cityCode: city,
+      areaCode: area,
+      roleCode: role,
     };
 
-    return new Promise((resolve) => {
+    return new Promise((resolve, reject) => {
       this.commonApiService.get_hosp_list(data_import).subscribe(
         (response: any) => {
-          this.hosp_code_list = response; // 將查詢結果賦值到 data 中，顯示在表格內
-          resolve('')
+          resolve(response);
         },
         (error) => {
-          resolve('')
-          console.error('查詢失敗:', error);
+          resolve([])
         }
       );
     })
   }
+
+  // search_match_hosp_code() {
+  //   const data_import = {
+  //     cityCode: this.parentApplyForm.controls['hosp_city_area_a'].value,
+  //     areaCode: this.parentApplyForm.controls['hosp_city_area_b'].value,
+  //   };
+
+  //   return new Promise((resolve) => {
+  //     this.commonApiService.get_hosp_list(data_import).subscribe(
+  //       (response: any) => {
+  //         this.hosp_code_list = response; // 將查詢結果賦值到 data 中，顯示在表格內
+  //         resolve('')
+  //       },
+  //       (error) => {
+  //         resolve('')
+  //         console.error('查詢失敗:', error);
+  //       }
+  //     );
+  //   })
+  // }
 
   search_match_hosp_doc(hosp: string) {
     const data_import = {
@@ -391,7 +412,7 @@ export class ParentsApplycontentComponent implements OnInit {
 
         // 呼叫後端 API 寄送完成信 (To 家長)
         this.parentApplyService.hosp_update(requestData).subscribe({
-          next: (response: any) => {
+          next: async (response: any) => {
             if (form_values.contactEmail && form_values.ContacCaseNO) {
               this.http.post('/admin/api/verification/sendemail', {
                 email: form_values.contactEmail,
@@ -415,6 +436,64 @@ export class ParentsApplycontentComponent implements OnInit {
                   this.router.navigateByUrl('/parentsapply');
                 }
               });
+            }
+
+            // 呼叫後端 API 寄送完成信 (To 衛生局)
+            try {
+              if (this.ori_data_save.OldCaseId) {
+                interface OldCaseResponse {
+                  success: boolean;
+                  message: string;
+                  object: Array<{
+                    KidsHopsName: string;
+                  }>;
+                }
+                const oldCaseResponse = await this.http.post<OldCaseResponse>(
+                  '/admin/api/applyjoincontact/findOldCase',
+                  {
+                    OldCaseID: this.ori_data_save.OldCaseId
+                  }
+                ).toPromise();
+
+                const oldCaseHosp = oldCaseResponse?.object?.[0]?.KidsHopsName || '';
+
+                if (oldCaseHosp && this.ori_data_save.CaseType === '2') {
+                  const bureauCityCode = requestData.hosp_city_area_a
+                  const hospbureauObj: any = await this.search_match_bureau_code(bureauCityCode, '', '1');
+                  
+                  // 先將資料整理成所需的格式
+                  const listContent = [{
+                    ChildId: requestData.childId,
+                    ContactName: requestData.contactName,
+                    ContactTel: requestData.contactTel,
+                    hospname: oldCaseHosp
+                  }];
+    
+                  const bureau_email = hospbureauObj[0].OrganContactEmail;
+                  if (bureau_email) {            
+                    this.http.post('/admin/api/verification/sendemail', {
+                      email: bureau_email,
+                      ContacCaseNO: requestData.ContacCaseNO,
+                      UserType: 'ChangeToBureau',
+                      HospName: null,
+                      ListContent: listContent,
+                      StartDate: null,
+                      EndDate: null,
+                      AppointmentListContent: null,
+                      SuccessListContent: null,
+                      PenddingListContent: null,
+                      NotPairListContent: null
+                    }).subscribe({
+                      error: (error) => {
+                        console.error('Email寄送失敗 (To 衛生局)', error);
+                      }
+                    });
+                  }
+                  this.router.navigateByUrl('/parentsapply');
+                };
+              }
+            } catch (error) {
+              console.error('查詢舊案件資料失敗:', error);
             }
           },
           error: (error) => {
