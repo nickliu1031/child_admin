@@ -169,11 +169,8 @@
                             <textarea formControlName="rejectionReasonDesc" class="form-control"
                                 placeholder="文字上限：4000字" rows="4"></textarea>
                         </div>
-
-                        <!-- <div class="form-group text-center">
-                      <button status="success" size="medium" type="submit" (ngSubmit)="onSubmit()" class="save-button">收案</button>
-                  </div> -->
                     </div>
+                    
                     <div class="form-group button-group">
                         <button status="success" size="medium" type="button" (click)="onAcceptCase()"
                             [disabled]="!parentApplyForm.valid || showRejectionReason || parentApplyForm.get('application_status').value !== '1'" class="save-button">同意收案

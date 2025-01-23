@@ -126,7 +126,7 @@ export class ParentsApplycontentHBComponent implements OnInit {
           }
         }
 
-        // 檢查表單狀態並設定欄位啟用狀態
+        // 檢查表單狀態並設定欄位啟用狀態(僅於"衛生局媒合"才啟用)
         if (this.parentApplyForm.get('application_status').value !== '5') {
           this.parentApplyForm.get('appli_hosp_city_area_a').disable();
           this.parentApplyForm.get('appli_hosp_city_area_b').disable();

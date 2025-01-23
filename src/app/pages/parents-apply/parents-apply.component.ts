@@ -60,7 +60,7 @@ export class ParentsApplyComponent implements OnInit {
 
     this.data.forEach((item: any) => {
       if (checked) {
-        // 只有 ContactStatus 為 '2' 的項目才可以被選取
+        // 只有 CaseAcceptStatus 為 '2' 或 '3' 的項目才可以被選取
         if (item.STATUS_DESC === '待簽署通知函' || item.STATUS_DESC === '同意收案') {
           item.selected = checked;
         }
@@ -71,7 +71,6 @@ export class ParentsApplyComponent implements OnInit {
   }
 
   toggleSelect(i: number, ev: any) {
-    // ev.preventdefault();
     if (ev.currentTarget.checked) {
       if (this.data[i].STATUS === '01') {
         this.data[i].selected = ev.currentTarget.checked;
@@ -244,10 +243,9 @@ export class ParentsApplyComponent implements OnInit {
     );
   }
 
-  
+  exportData() {
+    this.loadingService.OpenLoading();
 
-
-  exportData() {    
     // 定義前三列固定值
     const fixedRows = [
       {
@@ -312,13 +310,10 @@ export class ParentsApplyComponent implements OnInit {
           '無法取得母親資料之原因': '',
           '轉介院所醫事機構代碼': '',
           '轉介院所醫師姓名': '',
-          // '國籍': '1',
-          // '非本國籍之說明': '',
           '幼兒醫療史或健康相關說明': ''
       }
     ];
 
-    
     const selectedData = this.data
       .filter((item: any) => item.selected)
       .map((item: any) => {
@@ -360,8 +355,6 @@ export class ParentsApplyComponent implements OnInit {
           '無法取得母親資料之原因': '',
           '轉介院所醫事機構代碼': '',
           '轉介院所醫師姓名': '',
-          // '國籍': item.Nationality === '1' ? '1' : '2',
-          // '非本國籍之說明': '',
           '幼兒醫療史或健康相關說明': ''
         };
       });
@@ -373,17 +366,8 @@ export class ParentsApplyComponent implements OnInit {
 
     this.esxportToExcelService.exportToExcel(exportData, this.commonService.getTodayDate('yyyy/mm/dd'));
 
+    this.loadingService.CloseLoading();
   }
-
-  // nav(item: any) {
-  //   const ContacCaseNO = item.ContacCaseNO;
-  //   const CaseVerifyCode = item.CaseVerifyCode;
-  //   const obj = {
-  //     ContacCaseNO: ContacCaseNO,
-  //     CaseVerifyCode: CaseVerifyCode
-  //   }
-  //   this.router.navigate(['/parentsapplycontent/' + ContacCaseNO], { state: obj });
-  // }
 
   nav(item: any) {
     const ContacCaseNO = item.ContacCaseNO;

@@ -1,5 +1,4 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-
 import { ParentsApplyComponent } from './parents-apply.component';
 
 describe('ParentApplyComponent', () => {

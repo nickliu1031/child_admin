@@ -52,10 +52,13 @@ export class ParentsApplycontentComponent implements OnInit {
   hospitals: hospitals[] = []; // 醫院資料
   processingUnits: ProcessingUnit[] = []; // 處理單位選項
   showRejectionReason: boolean = false; // 控制拒絕原因表單顯示
+
+  // 定義下拉選單選項**
   rejectionReasonOptions = [
     { value: '收案員額已滿', label: '收案員額已滿' },
     { value: '其他', label: '其他' },
-  ]; // **[新增] 定義下拉選單選項**
+  ]; 
+
   caseAcceptListRepository: any;
   caseAcceptList: any;
   priorityList: any;
@@ -72,10 +75,6 @@ export class ParentsApplycontentComponent implements OnInit {
     private commonApiService: CommonApiService,
     private authService: AuthService,
   ) {
-    // {
-    //   "ContacCaseNO": "240929P1411001",
-    //     "CaseVerifyCode": "251623"
-    // }
     let param: any = {};
     param = router.getCurrentNavigation()?.extras.state ?? {};
     this.Page_Param = param;
@@ -337,26 +336,6 @@ export class ParentsApplycontentComponent implements OnInit {
     })
   }
 
-  // search_match_hosp_code() {
-  //   const data_import = {
-  //     cityCode: this.parentApplyForm.controls['hosp_city_area_a'].value,
-  //     areaCode: this.parentApplyForm.controls['hosp_city_area_b'].value,
-  //   };
-
-  //   return new Promise((resolve) => {
-  //     this.commonApiService.get_hosp_list(data_import).subscribe(
-  //       (response: any) => {
-  //         this.hosp_code_list = response; // 將查詢結果賦值到 data 中，顯示在表格內
-  //         resolve('')
-  //       },
-  //       (error) => {
-  //         resolve('')
-  //         console.error('查詢失敗:', error);
-  //       }
-  //     );
-  //   })
-  // }
-
   search_match_hosp_doc(hosp: string) {
     const data_import = {
       hosp_code: hosp
@@ -396,7 +375,7 @@ export class ParentsApplycontentComponent implements OnInit {
 
   //儲存按鈕事件
   async onAcceptCase() {
-    this.loadingService.CloseLoading(); // 確保無論成功或失敗都關閉 Loading 畫面
+    this.loadingService.OpenLoading();
 
     const form_values = this.parentApplyForm.getRawValue();
     const requestData = { ...form_values, application_status: '3' };
@@ -409,10 +388,10 @@ export class ParentsApplycontentComponent implements OnInit {
           caseAcceptListId: this.ori_data.CaseAcceptListId // 從ori_data傳入
         }).toPromise();
         const hospName = caseData.object[0]?.hosp_name;
-
-        // 呼叫後端 API 寄送完成信 (To 家長)
+        
         this.parentApplyService.hosp_update(requestData).subscribe({
           next: async (response: any) => {
+            // 呼叫後端 API 寄送完成信 (To 家長)
             if (form_values.contactEmail && form_values.ContacCaseNO) {
               this.http.post('/admin/api/verification/sendemail', {
                 email: form_values.contactEmail,
@@ -526,6 +505,8 @@ export class ParentsApplycontentComponent implements OnInit {
   
   // 提交不收案原因
   async onSubmitRejectionReason() {
+    this.loadingService.OpenLoading();
+
     const form_values = this.parentApplyForm.getRawValue();
   
     // 修改欄位值
@@ -627,6 +608,7 @@ export class ParentsApplycontentComponent implements OnInit {
         }
       );
     }
+    this.loadingService.CloseLoading();
   }
 
 
