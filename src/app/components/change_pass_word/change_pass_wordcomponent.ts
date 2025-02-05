@@ -37,7 +37,7 @@ export class changePassWordComponent implements OnInit {
     reset_password: ['', [
       Validators.required,
       Validators.minLength(8),
-      Validators.pattern('^(?=.*[a-z])(?=.*[A-Z])(?=.*\\d)(?=.*[!@#$%^&*]).{8,}$') // 至少一個小寫、一個大寫、一個數字和一個特殊字元
+      Validators.pattern('^(?=.*[a-z])(?=.*[A-Z])(?=.*\\d)(?=.*[!@#$%^&*+]).{8,}$') // 至少一個小寫、一個大寫、一個數字和一個特殊字元
     ]],
     check_reset_password: ['', Validators.required],
   });
