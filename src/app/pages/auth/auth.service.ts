@@ -9,17 +9,6 @@ import { StorageService } from '../auth/storage.service';
 })
 export class AuthService {
 
-  // 'useraccount': 'M031800',
-  // 'username': 'M031800',
-  // 'priorityHospcode': '379140000I',
-  // 'priorityHospcode': '379140000I',
-  // 'TransferHospsName': '博仁綜合醫院',
-  // 'TransferHospsName': '博仁綜合醫院',
-  // 'priorityCitycode': '01',
-  // 'priorityAreacode': '0101',
-  // 'TransferHospsDT': '2024-09-29T06:11:38.925Z',
-  // 'ProcessUnit': '1',   // 1:衛生局 /2: 醫療院所
-
   user_obj: any = {}
 
   constructor(
@@ -76,17 +65,6 @@ export class AuthService {
     return this.http.post<any>('/admin/api/auth/logout', {});
   }
 
-  // getPrograms(): Observable<any> {
-  //   // Fetch available programs for logged-in user
-  //   if (!this.currentUser) {
-  //     return of([]); // Return empty if no user logged in
-  //   }
-  //   return this.http.get<any>(`/admin/api/auth/programs/${this.currentUser.accountId}`);
-  // }
-
-  // isAuthenticated(): boolean {
-  //   return !!this.currentUser; // Check if user is logged in
-  // }
 
   async get_storage_usr() {
     const usr = await this.storageService.get('user');

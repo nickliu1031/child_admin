@@ -1,9 +1,10 @@
 
 import { Injectable } from '@angular/core';
 import { HttpClient, HttpParams } from '@angular/common/http';
-import { Observable } from 'rxjs';
+import { catchError, Observable, tap } from 'rxjs';
 import { CityArea } from '../../../models/city-area.model';
 import { HospitalOrgan } from '../../../models/hospital-organ.model';
+import { Account } from '../../pages/useraccount/useraccount.component';
 
 
 @Injectable({
@@ -17,12 +18,10 @@ export class CommonApiService {
     return this.http.get(`/admin/api/cityarea`);
   }
 
-  get_bureau_list(data_import: any): Observable<any[]> {
+  get_account_list(data_import: any): Observable<any[]> {
     let params = new HttpParams()
-      .set('cityCode', data_import.cityCode)
-      .set('areaCode', data_import.areaCode)
-      .set('roleCode', data_import.roleCode);
-    return this.http.get<HospitalOrgan[]>(`/admin/api/hospitalorgan/host_list`, { params });
+      .set('unit_id', data_import.OrganSno);
+    return this.http.get<Account[]>(`/admin/api/account/search`, { params });
   }
 
   get_hosp_list(data_import: any): Observable<any[]> {

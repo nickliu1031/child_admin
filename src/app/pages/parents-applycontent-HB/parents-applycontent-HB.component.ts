@@ -593,6 +593,24 @@ export class ParentsApplycontentHBComponent implements OnInit {
     })
   }
 
+  search_account_list(organSno: number): Promise<any> {
+    const data_import = {
+      OrganSno: organSno,
+    };
+  
+    return new Promise((resolve, reject) => {
+      this.commonApiService.get_account_list(data_import).subscribe(
+        (response: any) => {
+          resolve(response); // 將查詢結果返回給調用者
+        },
+        (error) => {
+          console.error('查詢失敗:', error);
+          reject(error); // 返回錯誤給調用者
+        }
+      );
+    });
+  }
+
   async onAcceptCase() {
     const form_values = this.parentApplyForm.getRawValue();
     const requestData = { ...form_values, application_status: '3' };
@@ -652,8 +670,14 @@ export class ParentsApplycontentHBComponent implements OnInit {
               const oldCaseHosp = oldCaseResponse?.object?.[0]?.KidsHopsName || '';
 
               if (oldCaseHosp && this.ori_data_save.CaseType === '2') {
+                // 取得所有衛生局 Code
                 const bureauCityCode = requestData.p1_hosp_city_area_a
                 const hospbureauObj: any = await this.search_match_hosp_code(bureauCityCode, '', '1');
+                const bureau_name = hospbureauObj[0].OrganName;
+
+                // 取得所有衛生局 email
+                const account_list: any = await this.search_account_list(hospbureauObj[0].OrganSno);
+                const bureauEmails = account_list.map((account: { email: any; }) => account.email);
                 
                 // 先將資料整理成所需的格式
                 const listContent = [{
@@ -662,14 +686,13 @@ export class ParentsApplycontentHBComponent implements OnInit {
                   ContactTel: requestData.contactTel,
                   hospname: oldCaseHosp
                 }];
-  
-                const bureau_email = hospbureauObj[0].OrganContactEmail;
-                if (bureau_email) {            
+                  
+                if (bureauEmails) {            
                   this.http.post('/admin/api/verification/sendemail', {
-                    email: bureau_email,
+                    email: bureauEmails,
                     ContacCaseNO: requestData.ContacCaseNO,
                     UserType: 'ChangeToBureau',
-                    HospName: null,
+                    HospName: bureau_name,
                     ListContent: listContent,
                     StartDate: null,
                     EndDate: null,

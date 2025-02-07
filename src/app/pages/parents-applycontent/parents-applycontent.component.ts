@@ -361,7 +361,7 @@ export class ParentsApplycontentComponent implements OnInit {
     };
   
     return new Promise((resolve, reject) => {
-      this.commonApiService.get_bureau_list(data_import).subscribe(
+      this.commonApiService.get_hosp_list(data_import).subscribe(
         (response: any) => {
           resolve(response); // 將查詢結果返回給調用者
         },
@@ -372,6 +372,26 @@ export class ParentsApplycontentComponent implements OnInit {
       );
     });
   }
+
+  search_account_list(organSno: number): Promise<any> {
+    const data_import = {
+      OrganSno: organSno,
+    };
+  
+    return new Promise((resolve, reject) => {
+      this.commonApiService.get_account_list(data_import).subscribe(
+        (response: any) => {
+          resolve(response); // 將查詢結果返回給調用者
+        },
+        (error) => {
+          console.error('查詢失敗:', error);
+          reject(error); // 返回錯誤給調用者
+        }
+      );
+    });
+  }
+
+
 
   //儲存按鈕事件
   async onAcceptCase() {
@@ -437,8 +457,14 @@ export class ParentsApplycontentComponent implements OnInit {
                 const oldCaseHosp = oldCaseResponse?.object?.[0]?.KidsHopsName || '';
 
                 if (oldCaseHosp && this.ori_data_save.CaseType === '2') {
+                  // 取得所有衛生局 Code
                   const bureauCityCode = requestData.hosp_city_area_a
                   const hospbureauObj: any = await this.search_match_bureau_code(bureauCityCode, '', '1');
+                  const bureau_name = hospbureauObj[0].OrganName;
+
+                  // 取得所有衛生局 email
+                  const account_list: any = await this.search_account_list(hospbureauObj[0].OrganSno);
+                  const bureauEmails = account_list.map((account: { email: any; }) => account.email);
                   
                   // 先將資料整理成所需的格式
                   const listContent = [{
@@ -447,14 +473,13 @@ export class ParentsApplycontentComponent implements OnInit {
                     ContactTel: requestData.contactTel,
                     hospname: oldCaseHosp
                   }];
-    
-                  const bureau_email = hospbureauObj[0].OrganContactEmail;
-                  if (bureau_email) {            
+                  
+                  if (bureauEmails) {            
                     this.http.post('/admin/api/verification/sendemail', {
-                      email: bureau_email,
+                      email: bureauEmails,
                       ContacCaseNO: requestData.ContacCaseNO,
                       UserType: 'ChangeToBureau',
-                      HospName: null,
+                      HospName: bureau_name,
                       ListContent: listContent,
                       StartDate: null,
                       EndDate: null,
@@ -499,6 +524,7 @@ export class ParentsApplycontentComponent implements OnInit {
     this.parentApplyForm.controls['newRejectionReasonDesc'].setValidators([Validators.required]);
     this.parentApplyForm.controls['newRejectionReasonDesc'].updateValueAndValidity();
   }
+
   back() {
     this.router.navigateByUrl('/parentsapply');
   }
@@ -513,8 +539,14 @@ export class ParentsApplycontentComponent implements OnInit {
     form_values.application_status = '4';  // 媒合狀態 CASE_ACCEPT_LIST_STATUS
     form_values.useraccount = this.authService.get_usr_obj().useraccount;
 
+    // 取得所有衛生局 Code
     const hospbureauObj: any = await this.search_match_bureau_code(form_values.livingCityCode, '', '1'); //OrganRole: 1.衛生局 2.醫療院所
-    const bureau_email = hospbureauObj[0].OrganContactEmail;
+    const bureau_name = hospbureauObj[0].OrganName;
+    
+    // 取得所有衛生局 Email
+    const account_list: any = await this.search_account_list(hospbureauObj[0].OrganSno);
+    const bureauEmails = account_list.map((account: { email: any; }) => account.email);
+    
   
     if (this.parentApplyForm.valid) {
       // 呼叫 API，傳遞單一物件
@@ -533,17 +565,17 @@ export class ParentsApplycontentComponent implements OnInit {
             this.parentApplyService.hosp_update(form_values).subscribe(
               (response: any) => {
                 // 先將資料整理成所需的格式
-                const listContent = [{
+                let listContent = [{
                   ContacCaseNO: form_values.ContacCaseNO,
                   ContactName: form_values.contactName
                 }];
 
                 // 呼叫後端 API 寄送媒合通知信 (To 衛生局)
                 this.http.post('/admin/api/verification/sendemail', {
-                  email: bureau_email,
+                  email: bureauEmails,
                   ContacCaseNO: null,
                   UserType: 'NonAgreeToBureau',
-                  HospName: null,
+                  HospName: bureau_name,
                   ListContent: listContent,
                   StartDate: null,
                   EndDate: null,
@@ -556,8 +588,6 @@ export class ParentsApplycontentComponent implements OnInit {
                     console.error('Email寄送失敗 (To 衛生局)', error);
                   }
                 });
-
-
                 this.router.navigateByUrl('/parentsapply');
               },
               (error: any) => {
@@ -568,13 +598,18 @@ export class ParentsApplycontentComponent implements OnInit {
           }
 
           // 如果有下一順位醫院，才執行寄信
+          let listContent = [{
+            ContacCaseNO: form_values.ContacCaseNO,
+            DoctorName: nextHospResponse.data.account.C_NAME
+          }];
+
           if (nextHospResponse.data && nextHospResponse.data.account) {
             this.http.post('/admin/api/verification/sendemail', {
               email: nextHospResponse.data.account.EMAIL,
               ContacCaseNO: form_values.ContacCaseNO,
               UserType: 'FinishToHosp',
               HospName: null,
-              ListContent: null,
+              ListContent: listContent,
               StartDate: null,
               EndDate: null,
               AppointmentListContent: null,
