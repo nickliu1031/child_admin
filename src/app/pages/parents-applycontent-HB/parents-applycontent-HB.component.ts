@@ -638,10 +638,6 @@ export class ParentsApplycontentHBComponent implements OnInit {
             ListContent: null,
             StartDate: null,
             EndDate: null,
-            AppointmentListContent: null,
-            SuccessListContent: null,
-            PenddingListContent: null,
-            NotPairListContent: null
           }).subscribe({
             error: (error) => {
               console.error('Email寄送失敗 (To 家長)', error);
@@ -696,10 +692,6 @@ export class ParentsApplycontentHBComponent implements OnInit {
                     ListContent: listContent,
                     StartDate: null,
                     EndDate: null,
-                    AppointmentListContent: null,
-                    SuccessListContent: null,
-                    PenddingListContent: null,
-                    NotPairListContent: null
                   }).subscribe({
                     error: (error) => {
                       console.error('Email寄送失敗 (To 衛生局)', error);

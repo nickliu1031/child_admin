@@ -421,10 +421,6 @@ export class ParentsApplycontentComponent implements OnInit {
                 ListContent: null,
                 StartDate: null,
                 EndDate: null,
-                AppointmentListContent: null,
-                SuccessListContent: null,
-                PenddingListContent: null,
-                NotPairListContent: null
               }).subscribe({
                 next: () => {
                   this.router.navigateByUrl('/parentsapply');
@@ -483,10 +479,6 @@ export class ParentsApplycontentComponent implements OnInit {
                       ListContent: listContent,
                       StartDate: null,
                       EndDate: null,
-                      AppointmentListContent: null,
-                      SuccessListContent: null,
-                      PenddingListContent: null,
-                      NotPairListContent: null
                     }).subscribe({
                       error: (error) => {
                         console.error('Email寄送失敗 (To 衛生局)', error);
@@ -579,10 +571,6 @@ export class ParentsApplycontentComponent implements OnInit {
                   ListContent: listContent,
                   StartDate: null,
                   EndDate: null,
-                  AppointmentListContent: null,
-                  SuccessListContent: null,
-                  PenddingListContent: null,
-                  NotPairListContent: null
                 }).subscribe({
                   error: (error) => {
                     console.error('Email寄送失敗 (To 衛生局)', error);
@@ -612,10 +600,6 @@ export class ParentsApplycontentComponent implements OnInit {
               ListContent: listContent,
               StartDate: null,
               EndDate: null,
-              AppointmentListContent: null,
-              SuccessListContent: null,
-              PenddingListContent: null,
-              NotPairListContent: null
             }).subscribe({
               next: () => {
                 this.router.navigateByUrl('/parentsapply');
