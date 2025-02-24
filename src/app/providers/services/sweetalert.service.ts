@@ -1,0 +1,91 @@
+import { Injectable } from '@angular/core';
+import Swal from 'sweetalert2';
+
+@Injectable({
+  providedIn: 'root'
+})
+export class SweetAlertService {
+      
+  // 成功提示
+  async showSuccess(message: string) {
+    return await Swal.fire({
+      icon: 'success',
+      title: '成功',
+      text: message,
+      confirmButtonText: '確定'
+    });
+  }
+
+  // 錯誤提示
+  async showError(message: string) {
+    return await Swal.fire({
+      icon: 'error',
+      title: '錯誤',
+      html: message,
+      confirmButtonText: '確定'
+    });
+  }
+
+  // 警告提示
+  async showWarning(message: string) {
+    return await Swal.fire({
+      icon: 'warning',
+      title: '警告',
+      text: message,
+      confirmButtonText: '確定'
+    });
+  }
+
+  // 一般資訊提示
+  async showInfo(message: string) {
+    return await Swal.fire({
+      icon: 'info',
+      title: '提示',
+      text: message,
+      confirmButtonText: '確定'
+    });
+  }
+
+  // 自訂提示訊息
+  async showAlert(
+    type: 'success' | 'error' | 'warning' | 'info' | 'question',
+    title: string, 
+    message: string
+  ) {
+    return await Swal.fire({
+      icon: type,
+      title: title,
+      text: message,
+      confirmButtonText: '確定'
+    });
+  }
+
+  // 確認對話框
+  async showConfirm(
+    title: string, 
+    message: string, 
+    confirmText: string = '是', 
+    cancelText: string = '否'
+  ) {
+    return await Swal.fire({
+      icon: 'question',
+      title: title,
+      text: message,
+      showCancelButton: true,
+      confirmButtonText: confirmText,
+      cancelButtonText: cancelText,
+      reverseButtons: true
+    });
+  }
+
+  // 自訂確認對話框（可以傳入更多選項）
+  async showCustomConfirm(options: any) {
+    return await Swal.fire({
+      showCancelButton: true,
+      confirmButtonText: '確認',
+      cancelButtonText: '取消',
+      reverseButtons: true,
+      ...options
+    });
+  }
+}

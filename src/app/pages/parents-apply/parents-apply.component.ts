@@ -381,6 +381,26 @@ export class ParentsApplyComponent implements OnInit {
     this.router.navigate(['/parentsapplycontent/' + ContacCaseNO], { state: obj });
   }
 
+  FromClear() {  
+    // 重新設定 city_area_a 的值
+    this.Form.patchValue({
+      city_area_a: '',
+      city_area_b: '',
+      child_born_sdate: '',
+      child_born_edate: '',
+      application_sdate: '',
+      application_edate: '',
+      parents_idno: '',
+      caseno: '',
+      parity: '',
+      parity_num: '',
+      ccase_status: [],
+      reserve_status: [],
+    });
+    
+    // 清空搜尋結果
+    this.data = [];
+  }
 
   formatToTWDate(dateStr: string): string {
     const date = new Date(dateStr);

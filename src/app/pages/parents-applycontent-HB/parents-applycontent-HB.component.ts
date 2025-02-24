@@ -424,6 +424,7 @@ export class ParentsApplycontentHBComponent implements OnInit {
 
     contactRelation: [{ value: '', disabled: true }, [Validators.required]], //聯絡人關係
     contactName: [{ value: '', disabled: true }, [Validators.required]], //聯絡人姓名
+    contactIdno: [{ value: '', disabled: true }, [Validators.required]], //聯絡人身分證
     momNationality: [{ value: '0', disabled: true }, [Validators.required]], //媽媽身分證國籍
     momIdno: [{ value: '', disabled: true }, [Validators.required]], //媽媽身分證字號
     contactTel: [{ value: '', disabled: true }, [Validators.required]], //聯絡人手機

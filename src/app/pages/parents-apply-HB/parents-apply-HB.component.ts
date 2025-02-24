@@ -221,7 +221,8 @@ export class ParentsApplyHBComponent implements OnInit {
   search_match_hosp_code() {
     const data_import = {
       cityCode: this.Form.controls['match_hosp_city_area_a'].value,
-      areaCode: this.Form.controls['match_hosp_city_area_b'].value
+      areaCode: this.Form.controls['match_hosp_city_area_b'].value,
+      roleCode: this.Form.controls['match_hosp_role_code']?.value ?? '2'
     };
 
     this.commonApiService.get_hosp_list(data_import).subscribe(
@@ -232,6 +233,28 @@ export class ParentsApplyHBComponent implements OnInit {
         console.error('查詢失敗:', error);
       }
     );
+  }
+
+  FromClear() {  
+    // 重新設定 city_area_a 的值
+    this.Form.patchValue({
+      // city_area_a: '',
+      city_area_b: '',
+      match_hosp_city_area_a: '',
+      match_hosp_city_area_b: '',
+      child_born_sdate: '',
+      child_born_edate: '',
+      application_sdate: '',
+      application_edate: '',
+      parents_idno: '',
+      caseno: '',
+      case_kind: '',
+      ccase_status: [],
+      reserve_status: [],
+    });
+    
+    // 清空搜尋結果
+    this.data = [];
   }
 
   nav(item: any) {

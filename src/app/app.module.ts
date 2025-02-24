@@ -1,5 +1,6 @@
 import { NgModule } from '@angular/core';
 import { BrowserModule, provideClientHydration } from '@angular/platform-browser';
+import { CommonModule } from '@angular/common';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatCardModule } from '@angular/material/card';
 import { MatIconModule } from '@angular/material/icon';
@@ -51,13 +52,17 @@ import { ProgramContentComponent } from './pages/programContent/programContent.c
 import { PgroupContentComponent } from './pages/pgroupContent/pgroupContent.component';
 import { RoleContentComponent } from './pages/roleContent/roleContent.component';
 import { ParentsApplyHBComponent } from './pages/parents-apply-HB/parents-apply-HB.component';
+import { ParentsApplyAdminComponent } from './pages/parents-apply-Admin/parents-apply-Admin.component';
 import { ParentsApplycontentHBComponent } from './pages/parents-applycontent-HB/parents-applycontent-HB.component';
+import { ParentsApplycontentAdminComponent } from './pages/parents-applycontent-Admin/parents-applycontent-Admin.component';
 import { ThLoaderComponent } from './components/th-loader/th-loader.component';
 import { changePassWordComponent } from './components/change_pass_word/change_pass_wordcomponent';
+import { ParentsDownloadComponent } from './pages/parents-download/parents-download.component';
 
 
 import { GuardService } from './guard/guard.service';
 import { AppInitializationService } from './providers/services/app-initialization';
+
 
 @NgModule({
   declarations: [
@@ -85,13 +90,17 @@ import { AppInitializationService } from './providers/services/app-initializatio
     PgroupContentComponent,
     RoleContentComponent,
     ParentsApplyHBComponent,
+    ParentsApplyAdminComponent,
     ParentsApplycontentHBComponent,
+    ParentsApplycontentAdminComponent,
     ThLoaderComponent,
-    changePassWordComponent
+    changePassWordComponent,
+    ParentsDownloadComponent
   ],
   imports: [
     IonicStorageModule.forRoot(),
     BrowserModule,
+    CommonModule,
     AppRoutingModule,
     ReactiveFormsModule,
     HttpClientModule,

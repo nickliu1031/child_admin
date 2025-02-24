@@ -94,17 +94,21 @@ export class LoginComponent implements OnInit {
       next: (validationResponse: any) => {
         if (validationResponse.valid) {
 
-          this.authService.login(form_values.username, form_values.password).subscribe(async (res: any) => {
-
+          this.authService.login(form_values.username, form_values.password).subscribe(async (res: any) => {  
             await this.authService.set_usr_obj(res);
 
             window.dispatchEvent(new CustomEvent('sidebar-page:updatemenu'));
-
-            // 1:衛生局 /2: 醫療院所
-            if (this.authService.user_obj['ProcessUnit'] === '1') {
-              this.router.navigate(['/parentsapplyHB']);
-            } else if (this.authService.user_obj['ProcessUnit'] === '2') {
-              this.router.navigate(['/parentsapply']);
+            
+            // 登入頁面導向
+            if (res.unit_id === 0) {
+              res.ProcessUnit = '0';
+              this.router.navigate(['/parentsapplyAdmin']) // 0:系統管理員
+            } else {
+              if (res.ProcessUnit === '1') {
+                this.router.navigate(['/parentsapplyHB']); // 1:衛生局
+              } else if (res.ProcessUnit === '2') {
+                this.router.navigate(['/parentsapply']);   // 2:醫療院所
+              }
             }
           });
 

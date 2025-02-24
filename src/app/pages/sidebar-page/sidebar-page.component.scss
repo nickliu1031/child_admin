@@ -139,6 +139,7 @@
   width: 100%;
   
 }
+
 .dot {
   display: inline-block;
   width: 8px; /* 點的大小 */
@@ -148,35 +149,70 @@
   margin-right: 10px; /* 點與文字之間的間距 */
   vertical-align: middle; /* 垂直對齊 */
 }
+
 .sub-menu {
   font-size: 16px;
-  background-color: #f0f8ff; // 更改背景顏色為淺藍色
-  border-left: 3px solid #337ab7; // 增加左邊框以突出顯示
+  background-color: #f0f8ff; /* 更改背景顏色為淺藍色 */
+  border-left: 3px solid #337ab7; /* 左邊框強調 */
   padding-left: 15px;
   width: 100%;
-  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1); // 增加陰影效果
-
-  ul {
-    list-style: none;
-    padding: 0;
-    margin: 0;
-
-    li {
-      padding: 5px 0;
-      line-height: 1.2;
-
-      a {
-        color: #337ab7;
-        text-decoration: none; // 去掉底線
-
-        &:hover {
-          text-decoration: none; // 確保 hover 時也不顯示底線
-          background-color: #d1e7ff; // 可以選擇一個 hover 背景顏色
-        }
-      }
-    }
-  }
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1); /* 陰影效果 */
 }
+
+.sub-menu ul {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.sub-menu li {
+  display: flex;
+  align-items: center; /* 讓所有內部元素（點和文字）垂直居中 */
+  padding: 5px 0;
+}
+
+.sub-menu li a {
+  color: #337ab7;
+  text-decoration: none; /* 去掉底線 */
+  display: block; /* 讓整個區塊都可以點擊 */
+  width: 100%;
+  padding: 5px 10px;
+}
+
+.sub-menu li a:hover {
+  text-decoration: none; /* 確保 hover 時也不顯示底線 */
+  background-color: #d1e7ff; /* hover 時的背景顏色 */
+}
+
+// .sub-menu {
+//   font-size: 16px;
+//   background-color: #f0f8ff; // 更改背景顏色為淺藍色
+//   border-left: 3px solid #337ab7; // 增加左邊框以突出顯示
+//   padding-left: 15px;
+//   width: 100%;
+//   box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1); // 增加陰影效果
+
+//   ul {
+//     list-style: none;
+//     padding: 0;
+//     margin: 0;
+
+//     li {
+//       padding: 5px 0;
+//       line-height: 1.2;
+
+//       a {
+//         color: #337ab7;
+//         text-decoration: none; // 去掉底線
+
+//         &:hover {
+//           text-decoration: none; // 確保 hover 時也不顯示底線
+//           background-color: #d1e7ff; // 可以選擇一個 hover 背景顏色
+//         }
+//       }
+//     }
+//   }
+// }
 
 /* 響應式設計，根據螢幕大小自動調整 */
 @media (max-width: 768px) {

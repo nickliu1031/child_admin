@@ -5,8 +5,10 @@ import { DashboardComponent } from './pages/dashboard/dashboard.component';
 import { UseracCountComponent } from './pages/useraccount/useraccount.component';
 import { ParentsApplyComponent } from './pages/parents-apply/parents-apply.component';
 import { ParentsApplyHBComponent } from './pages/parents-apply-HB/parents-apply-HB.component';
+import { ParentsApplyAdminComponent } from './pages/parents-apply-Admin/parents-apply-Admin.component';
 import { ParentsApplycontentComponent } from './pages/parents-applycontent/parents-applycontent.component';
 import { ParentsApplycontentHBComponent } from './pages/parents-applycontent-HB/parents-applycontent-HB.component';
+import { ParentsApplycontentAdminComponent } from './pages/parents-applycontent-Admin/parents-applycontent-Admin.component';
 import { UseraccountcontentComponent } from './pages/useraccountcontent/useraccountcontent.component';
 import { KidCaseBaseComponent } from './pages/kidCaseBase/kidCaseBase.component';
 import { KidCaseBaseContentComponent } from './pages/kidCaseBaseContent/kidCaseBaseContent.component';
@@ -22,6 +24,7 @@ import { ProgramContentComponent } from './pages/programContent/programContent.c
 import { PgroupContentComponent } from './pages/pgroupContent/pgroupContent.component';
 import { RoleContentComponent } from './pages/roleContent/roleContent.component';
 import { GuardService } from './guard/guard.service';
+import { ParentsDownloadComponent } from './pages/parents-download/parents-download.component';
 
 
 
@@ -34,8 +37,10 @@ const routes: Routes = [
   { path: 'dashboard', component: DashboardComponent },
   { path: 'parentsapply', component: ParentsApplyComponent},
   { path: 'parentsapplyHB', component: ParentsApplyHBComponent },
+  { path: 'parentsapplyAdmin', component: ParentsApplyAdminComponent },
   { path: 'parentsapplycontent/:ContacCaseNO', component: ParentsApplycontentComponent },
   { path: 'parentsApplyContentHB/:ContacCaseNO', component: ParentsApplycontentHBComponent },
+  { path: 'parentsApplyContentAdmin/:ContacCaseNO', component: ParentsApplycontentAdminComponent },
   { path: 'kidCaseBase', component: KidCaseBaseComponent },
   { path: 'kidCaseBaseContent/:id', component: KidCaseBaseContentComponent },
   { path: 'addkidCaseBaseContent', component: KidCaseBaseContentComponent },
@@ -56,6 +61,7 @@ const routes: Routes = [
   { path: 'roleContent/:id', component: RoleContentComponent },
   { path: 'addroleContent', component: RoleContentComponent },
   { path: 'cityContact', component: CityContactComponent },
+  { path: 'parentsdownload', component: ParentsDownloadComponent },
   { path: '', redirectTo: '/login', pathMatch: 'full' },
   { path: '**', redirectTo: '/login' }
 ];

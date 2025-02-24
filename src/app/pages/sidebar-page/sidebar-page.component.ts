@@ -62,7 +62,11 @@ export class SidebarPageComponent implements OnInit {
       // });
 
       this.user_obj = this.authService.get_usr_obj();
-      this.ProcessUnit = this.user_obj.ProcessUnit;
+      if (this.user_obj.unit_id === 0 && this.user_obj.ProcessUnit === null) {
+        this.ProcessUnit = '0'
+      } else {
+        this.ProcessUnit = this.user_obj.ProcessUnit;
+      }
     });
   }
 

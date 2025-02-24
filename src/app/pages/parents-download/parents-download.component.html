@@ -1,0 +1,57 @@
+<ng-container *ngIf="start">
+  <mat-card>
+    <mat-card-header>
+      下載專區
+    </mat-card-header>
+
+    <div class="download-container">
+      <!-- 搜尋區塊 -->
+      <div class="search-area">
+        <form [formGroup]="searchForm" class="search-form">
+          <label>區域檢索：</label>
+          <input type="text" formControlName="keyword" placeholder="輸入關鍵字">
+          <button class="search-btn" (click)="onSearch()">搜尋</button>
+        </form>
+      </div>
+
+      <!-- 列表區塊 -->
+      <div class="list-area">
+        <table class="download-table">
+          <thead>
+            <tr>
+              <th width="5%">序號</th>
+              <th width="65%">標題</th>
+              <th width="15%">檔案</th>
+              <th width="15%">發布日期</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let item of downloadList; let i = index">
+              <td>{{ i + 1 }}</td>
+              <td class="title-cell">{{ item.title }}</td>
+              <td class="file-cell">
+                <ng-container *ngFor="let type of item.fileType">
+                  <a *ngIf="type === 'pdf'" [href]="item.downloadUrl" download>
+                    <img src="assets/images/download/pdf.png" alt="PDF檔">
+                  </a>
+                </ng-container>
+              </td>
+              <td>{{ item.publishDate }}</td>
+            </tr>
+          </tbody>          
+        </table>
+
+        <!-- 分頁區域 -->
+        <div class="pagination">
+          <span>共 {{totalItems}} 筆資料，第 {{currentPage}} / {{totalPages}} 頁</span>
+          <button [disabled]="currentPage === 1" (click)="goToPage(currentPage - 1)">上一頁</button>
+          <button [disabled]="currentPage === totalPages" (click)="goToPage(currentPage + 1)">下一頁</button>
+          <span>到第</span>
+          <input type="number" [(ngModel)]="goToPageNumber" min="1" [max]="totalPages">
+          <span>頁</span>
+          <button (click)="goToSpecificPage()">送出</button>
+        </div>
+      </div>
+    </div>
+  </mat-card>
+</ng-container>
