@@ -2,14 +2,15 @@
 
   <mat-card>
     <mat-card-header>
-      衛生局-家長媒合工具申請案件查詢
+      <mat-card-title>衛生局-家長媒合工具申請案件查詢</mat-card-title>
     </mat-card-header>
 
-    <div class="user-search-container">
-      <div class="search-title">
-        查詢條件
-      </div>
+    <div class="table-header">
+      <mat-icon class="icon_style">search</mat-icon>
+      <span>查詢條件</span>
+    </div>
 
+    <div class="user-search-container">
       <div class="search-form">
         <form [formGroup]="Form">
           <!-- 帳號 -->

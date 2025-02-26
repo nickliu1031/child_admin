@@ -30,7 +30,7 @@ export class SidebarPageComponent implements OnInit {
 
   isMenuOpen: { [key: string]: boolean } = {};
   //isSidebarVisible = false;
-  isSidebarVisible = false;
+  
 
   user_obj: any = {};
   ProcessUnit = '';
@@ -42,20 +42,22 @@ export class SidebarPageComponent implements OnInit {
   ) { }
 
   ngOnInit(): void {
+    
     this.appInitializationService.onAppInitialized().subscribe(async () => {
       this.listenForLoginEvents();
       // this.sidebarService.sidebarVisible$.subscribe(visible => {
       //   this.isSidebarVisible = true;
       // });
 
-      this.sidebarService.sidebarVisible$.subscribe(visible => {
-        // Set sidebar visibility only if the current URL is not '/login'
-        if (this.router.url == '/') {
-          this.isSidebarVisible = visible;
-        } else {
-          this.isSidebarVisible = visible;
-        }
-      });
+      // this.sidebarService.sidebarVisible$.subscribe(visible => {
+      //   // Set sidebar visibility only if the current URL is not '/login'
+        
+      //   if (this.router.url == '/') {
+      //     this.isSidebarVisible = visible;
+      //   } else {
+      //     this.isSidebarVisible = visible;
+      //   }
+      // });
 
       // this.authService.getPrograms().subscribe(data => {
       //   this.programs = this.groupBy(data, 'GroupName'); // Group by group name
@@ -77,10 +79,30 @@ export class SidebarPageComponent implements OnInit {
     });
   }
 
-
+  // getSidebarClass() {
+  //   return this.isSidebarVisible ? 'sidebar active' : 'sidebar';
+  // }
 
   getSidebarClass() {
-    return this.isSidebarVisible ? 'sidebar active' : 'sidebar';
+    // 判斷是否為登入頁
+    const isLoginPage = this.router.url === '/login';
+    
+    if (isLoginPage) {
+      // 登入頁 - 完全隱藏 sidebar (0px)
+      return 'sidebar';
+    } else if (this.isSidebarVisible) {
+      // 已登入且展開狀態 - 寬度 250px
+      return 'sidebar logged-in active';
+    } else {
+      // 已登入但折疊狀態 - 寬度 40px
+      return 'sidebar logged-in';
+    }
+  }
+
+  isSidebarVisible = false;
+
+  toggleSidebar() {
+    this.isSidebarVisible = !this.isSidebarVisible;
   }
 
   isAccountMenuOpen1 = false; // 用來控制次選單顯示狀態
@@ -135,6 +157,12 @@ export class SidebarPageComponent implements OnInit {
 
   toggleAccountMenu9() {
     this.isAccountMenuOpen9 = !this.isAccountMenuOpen9; // 點擊切換次選單顯示/隱藏
+  }
+
+  isAccountMenuOpen10 = false; // 用來控制次選單顯示狀態
+
+  toggleAccountMenu10() {
+    this.isAccountMenuOpen10 = !this.isAccountMenuOpen10; // 點擊切換次選單顯示/隱藏
   }
 
 

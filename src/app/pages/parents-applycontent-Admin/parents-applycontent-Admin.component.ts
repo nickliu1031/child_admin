@@ -654,77 +654,10 @@ export class ParentsApplycontentAdminComponent implements OnInit {
     }
   }
 
-  // async onAcceptCase() {
-  //   // 送出前顯示確認對話框
-  //   const result = await this.sweetAlertService.showConfirm(
-  //     '發信確認',
-  //     '請問是否需要補發"申請成功"信件給家長?'
-  //   );
-
-  //   const form_values = this.parentApplyForm.getRawValue();
-  //   const requestData = { ...form_values};
-  //   requestData['unit_id'] = 0; //用來判斷系統管理員身分
-
-  //   if (this.parentApplyForm.valid) {
-  //     this.loadingService.OpenLoading();
-      
-  //     try {
-  //       // 更新資料
-  //       await this.parentApplyService.hosp_update(requestData).toPromise();
-        
-  //       // 寄送郵件
-  //       if (result.isConfirmed) {
-  //         try {
-  //           await this.sendEmail();
-  //           // 寄信成功提示
-  //           await this.sweetAlertService.showSuccess('郵件發送成功');
-  //         } catch (err) {
-  //           // 安全地處理 unknown 型別的錯誤
-  //           const errorMessage = err instanceof Error 
-  //             ? err.message 
-  //             : '發送過程中發生未知錯誤';
-  //           await this.sweetAlertService.showError(`郵件發送失敗: ${errorMessage}`);
-  //         }
-  //       }
-          
-  //       // 最後才進行頁面跳轉
-  //       this.router.navigateByUrl('/parentsapplyAdmin');
-        
-  //     } catch (err) {
-  //       console.error('更新失敗:', err);
-  //       const errorMessage = err instanceof Error 
-  //         ? err.message 
-  //         : '更新過程中發生未知錯誤';
-  //       await this.sweetAlertService.showError(`資料更新失敗: ${errorMessage}`);
-  //     } finally {
-  //       this.loadingService.CloseLoading();
-  //     }
-  //   }
-  // }
-
   back() {
     this.router.navigateByUrl('/parentsapplyAdmin');
   }
 
-  // async sendEmail(requestData: any): Promise<void> {
-  //   return new Promise((resolve, reject) => {
-  //     this.http.post('/admin/api/verification/sendemail', {
-  //       email: requestData.contactEmail,      // 使用最新修改的值
-  //       ContacCaseNO: requestData.ContacCaseNO,
-  //       UserType: 'FinishToParent',
-  //       HospName: null,
-  //       ListContent: null,
-  //       StartDate: null,
-  //       EndDate: null,
-  //     }).subscribe({
-  //       next: () => resolve(),
-  //       error: (error) => {
-  //         console.error('Email寄送失敗 (To Parent)', error);
-  //         reject('Email寄送失敗，請確認聯絡人信箱是否正確');
-  //       }
-  //     });
-  //   });
-  // }
   async sendEmail(requestData: any): Promise<void> {
     return new Promise((resolve, reject) => {
       this.http.post('/admin/api/verification/sendemail', {

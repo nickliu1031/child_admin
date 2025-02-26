@@ -32,7 +32,10 @@ export class UseracCountComponent implements OnInit {
 
   @ViewChild(MatPaginator) paginator!: MatPaginator;
 
+  start = true;
+
   ngOnInit() {
+    this.start = true;
     this.dataSource.paginator = this.paginator;
   }
 

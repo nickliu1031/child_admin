@@ -15,14 +15,18 @@ export interface Program {
 export class SidebarService {
   constructor(private http: HttpClient) {}
   
+  // 預設側邊欄為關閉狀態 (false)
   private sidebarVisible = new BehaviorSubject<boolean>(false);
 
+  // Observable 給其他組件訂閱
   sidebarVisible$ = this.sidebarVisible.asObservable();
 
+  // 切換側邊欄顯示狀態
   toggleSidebar() {
     this.sidebarVisible.next(!this.sidebarVisible.value);
   }
 
+  // 手動關閉側邊欄
   closeSidebar() {
     this.sidebarVisible.next(false);
   }

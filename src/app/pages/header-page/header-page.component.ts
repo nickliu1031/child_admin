@@ -23,9 +23,9 @@ export class HeaderPageComponent implements OnInit {
 
   ) { }
 
-  toggleSidebar() {
-    this.sidebarService.toggleSidebar();
-  }
+  // toggleSidebar() {
+  //   this.sidebarService.toggleSidebar();
+  // }
 
   ngOnInit(): void {
     this.router.events.subscribe(() => {
