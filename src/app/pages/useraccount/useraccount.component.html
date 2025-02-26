@@ -1,6 +1,6 @@
 <ng-container *ngIf="start">
   <mat-card-header>
-    <mat-card-title>帳號管理 / 使用者帳號管理</mat-card-title>
+    <mat-card-title>帳號申請 / 權限管理</mat-card-title>
   </mat-card-header>
 
   <div class="table-header">
@@ -59,7 +59,7 @@
           <input placeholder="輸入單位電子信箱">
         </div>
 
-        
+
 
       </form>
     </div>
@@ -71,7 +71,7 @@
   <div class="table-header">
     <span>使用者帳號</span>
     <div class="split"></div>
-      <button class="export-function" (click)="addAccount()">新增</button>
+    <button class="export-function" (click)="addAccount()">新增</button>
   </div>
   <!-- <div class="table-header">
     <span>家長留言申請加入</span>
@@ -83,37 +83,37 @@
   <mat-card class="table-section">
     <table mat-table [dataSource]="dataSource" class="table table-bordered">
 
-      
+
       <ng-container matColumnDef="no">
         <th mat-header-cell *matHeaderCellDef>No</th>
         <td mat-cell *matCellDef="let element">{{element.no}}</td>
       </ng-container>
-    
-      
+
+
       <ng-container matColumnDef="unitCode">
         <th mat-header-cell *matHeaderCellDef>機構單位代碼</th>
         <td mat-cell *matCellDef="let element">{{element.unitCode}}</td>
       </ng-container>
-    
-      
+
+
       <ng-container matColumnDef="unitName">
         <th mat-header-cell *matHeaderCellDef>機構單位名稱</th>
         <td mat-cell *matCellDef="let element">{{element.unitName}}</td>
       </ng-container>
-    
-      
+
+
       <ng-container matColumnDef="account">
         <th mat-header-cell *matHeaderCellDef>使用者帳號</th>
         <td mat-cell *matCellDef="let element">{{element.account}}</td>
       </ng-container>
-    
-      
+
+
       <ng-container matColumnDef="userName">
         <th mat-header-cell *matHeaderCellDef>使用者姓名</th>
         <td mat-cell *matCellDef="let element">{{element.userName}}</td>
       </ng-container>
-    
-      
+
+
       <ng-container matColumnDef="actions">
         <th mat-header-cell *matHeaderCellDef>功能操作</th>
         <td mat-cell *matCellDef="let element">
@@ -122,7 +122,7 @@
           <button class="red-button">停用</button>
         </td>
       </ng-container>
-    
+
       <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
       <tr mat-row *matRowDef="let row; columns: displayedColumns;"></tr>
     </table>

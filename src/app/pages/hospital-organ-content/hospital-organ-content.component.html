@@ -1,0 +1,112 @@
+<mat-card>
+    <mat-card-header>
+        <mat-card-title>單位申請 / 權限管理</mat-card-title>
+    </mat-card-header>
+
+    <div class="formcontent-container">
+        <div class="formcotent-title">
+            新增醫療院所
+        </div>
+        <div class="formcontent-form">
+            <form [formGroup]="organForm">
+
+                <!-- 第一行 醫院代碼和醫院名稱 -->
+                <div class="form_item">
+                    <div class="item-name">醫院代碼:</div>
+                    <input type="text" id="HOSPITAL_CODE" formControlName="HOSPITAL_CODE" class="form-control"
+                        placeholder="輸入醫院代碼">
+                </div>
+
+                <div class="form_item">
+                    <div class="item-name">醫院名稱:</div>
+                    <input type="text" id="HOSPITAL_NAME" formControlName="HOSPITAL_NAME" class="form-control"
+                        placeholder="輸入醫院名稱">
+                </div>
+
+                <!-- 負責醫師和Email -->
+                <div class="form_item">
+                    <div class="item-name">負責醫師:</div>
+                    <input type="text" id="DOCTOR_NAME" formControlName="DOCTOR_NAME" class="form-control"
+                        placeholder="輸入負責醫師姓名">
+                </div>
+
+                <div class="form_item">
+                    <div class="item-name">Email:</div>
+                    <input type="email" id="EMAIL" formControlName="EMAIL" class="form-control" placeholder="輸入Email">
+                </div>
+
+                <!-- 醫師聯絡電話和地址 -->
+                <div class="form_item">
+                    <div class="item-name">聯絡電話:</div>
+                    <input type="text" id="DOCTOR_PHONE" formControlName="DOCTOR_PHONE" class="form-control"
+                        placeholder="輸入聯絡電話">
+                </div>
+
+                <!-- 縣市區域 -->
+                <div class="form_item">
+                    <div class="item-name">縣市區域</div>
+                    <select formControlName="city_area_a" name="city_area_a">
+                        <option value="" selected>選擇縣市</option> <!-- Placeholder -->
+                        <!-- <option *ngFor="let area of cityAreaA" [value]="area.areaCode">{{ area.areaName }}</option> -->
+                    </select>
+                    <select formControlName="city_area_b" name="city_area_b">
+                        <option value="" selected>選擇區域</option> <!-- Placeholder -->
+                        <!-- <option *ngFor="let area of city_area_b_list" [value]="area.areaCode">{{ area.areaName }}</option> -->
+                    </select>
+                </div>
+
+                <!-- 是否啟用 -->
+                <div class="form_item">
+                    <div class="item-name">是否啟用:</div>
+                    <div class="radio-group">
+                        <label>
+                            <input type="radio" formControlName="STATUS" value="1"> 是
+                        </label>
+                        <label>
+                            <input type="radio" formControlName="STATUS" value="0"> 否
+                        </label>
+                    </div>
+                </div>
+
+                <!-- 器官類型選擇 -->
+                <div class="form_item">
+                    <div class="item-name">器官類型:</div>
+                    <section class="checkbox-section">
+                        <mat-checkbox class="checkbox-margin">
+                            心臟
+                        </mat-checkbox>
+                        <mat-checkbox class="checkbox-margin">
+                            肝臟
+                        </mat-checkbox>
+                        <mat-checkbox class="checkbox-margin">
+                            腎臟
+                        </mat-checkbox>
+                        <mat-checkbox class="checkbox-margin">
+                            肺臟
+                        </mat-checkbox>
+                        <mat-checkbox class="checkbox-margin">
+                            角膜
+                        </mat-checkbox>
+                    </section>
+                </div>
+
+                <!-- 醫院聯絡窗口 -->
+                <div class="form_item">
+                    <div class="item-name">聯絡窗口:</div>
+                    <input type="text" id="CONTACT_PERSON" class="form-control" placeholder="輸入聯絡窗口姓名">
+                </div>
+
+                <div class="form_item">
+                    <div class="item-name">窗口電話:</div>
+                    <input type="text" id="CONTACT_PHONE" class="form-control" placeholder="輸入窗口電話">
+                </div>
+
+                <!-- 儲存按鈕 -->
+                <div class="form-group text-center">
+                    <button status="success" size="medium" type="submit" (click)="onSubmit()"
+                        class="save-button">儲存</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</mat-card>

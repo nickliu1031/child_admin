@@ -1,0 +1,108 @@
+:host {
+    width: 100%;
+    display: flex;
+    flex-flow: column;
+    height: auto;
+    position: relative;
+  }
+  
+  .table-section {
+    background-color: #ecf3f7;
+    height: 100%;
+  }
+  
+  .table-header {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  
+    font-size: 16px;
+    font-weight: bolder;
+    display: flex;
+    margin-bottom: 6px;
+  }
+  
+  .blue-button {
+    background-color: #019ef7;
+    color: white;
+    border: none;
+    padding: 8px 12px;
+    border-radius: 5px;
+    cursor: pointer;
+    margin-left: 10px;
+  }
+  
+  .orange-button {
+    background-color: #f06445;
+    color: white;
+    border: none;
+    padding: 8px 12px;
+    border-radius: 5px;
+    cursor: pointer;
+    margin-left: 10px;
+  }
+  
+  .red-button {
+    background-color: #f1416c;
+    color: white;
+    border: none;
+    padding: 8px 12px;
+    border-radius: 5px;
+    cursor: pointer;
+    margin-left: 10px;
+  }
+  
+  th, td {
+    padding: 16px;
+    text-align: left;
+  }
+  
+  th {
+    background-color: #f3f4f6;
+    color: #333;
+    font-weight: bold;
+  }
+  
+  td {
+    border-bottom: 1px solid #e0e0e0;
+  }
+  
+  .user-search-container {
+    margin-bottom: 20px;
+  }
+  
+  .search-form {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 15px;
+    margin-bottom: 15px;
+  }
+  
+  .form_item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  
+  .item-name {
+    min-width: 100px;
+    font-weight: 500;
+  }
+  
+  .button-container {
+    display: flex;
+    margin-top: 10px;
+  }
+  
+  .split {
+    flex-grow: 1;
+  }
+  
+  .export-function {
+    background-color: #009688;
+    color: white;
+    border: none;
+    padding: 8px 16px;
+    border-radius: 4px;
+    cursor: pointer;
+  }

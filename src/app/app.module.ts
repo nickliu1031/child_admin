@@ -36,6 +36,8 @@ import { LoginComponent } from './pages/login/login.component';
 import { DashboardComponent } from './pages/dashboard/dashboard.component';
 import { UseracCountComponent } from './pages/useraccount/useraccount.component';
 import { UseraccountcontentComponent } from './pages/useraccountcontent/useraccountcontent.component';
+import { HospitalOrganComponent } from './pages/hospital-organ/hospital-organ.component';
+import { HospitalOrganContentComponent } from './pages/hospital-organ-content/hospital-organ-content.component';
 import { KidCaseBaseComponent } from './pages/kidCaseBase/kidCaseBase.component';
 import { KidCaseBaseContentComponent } from './pages/kidCaseBaseContent/kidCaseBaseContent.component';
 import { ParentsApplyComponent } from './pages/parents-apply/parents-apply.component';
@@ -76,6 +78,8 @@ import { AppInitializationService } from './providers/services/app-initializatio
     ParentsApplycontentComponent,
     UseracCountComponent,
     UseraccountcontentComponent,
+    HospitalOrganComponent,
+    HospitalOrganContentComponent,
     KidCaseBaseComponent,
     KidCaseBaseContentComponent,
     RoleComponent,

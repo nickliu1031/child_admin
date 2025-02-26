@@ -3,13 +3,15 @@ import { RouterModule, Routes } from '@angular/router';
 import { LoginComponent } from './pages/login/login.component';
 import { DashboardComponent } from './pages/dashboard/dashboard.component';
 import { UseracCountComponent } from './pages/useraccount/useraccount.component';
+import { UseraccountcontentComponent } from './pages/useraccountcontent/useraccountcontent.component';
+import { HospitalOrganComponent } from './pages/hospital-organ/hospital-organ.component';
+import { HospitalOrganContentComponent } from './pages/hospital-organ-content/hospital-organ-content.component';
 import { ParentsApplyComponent } from './pages/parents-apply/parents-apply.component';
 import { ParentsApplyHBComponent } from './pages/parents-apply-HB/parents-apply-HB.component';
 import { ParentsApplyAdminComponent } from './pages/parents-apply-Admin/parents-apply-Admin.component';
 import { ParentsApplycontentComponent } from './pages/parents-applycontent/parents-applycontent.component';
 import { ParentsApplycontentHBComponent } from './pages/parents-applycontent-HB/parents-applycontent-HB.component';
 import { ParentsApplycontentAdminComponent } from './pages/parents-applycontent-Admin/parents-applycontent-Admin.component';
-import { UseraccountcontentComponent } from './pages/useraccountcontent/useraccountcontent.component';
 import { KidCaseBaseComponent } from './pages/kidCaseBase/kidCaseBase.component';
 import { KidCaseBaseContentComponent } from './pages/kidCaseBaseContent/kidCaseBaseContent.component';
 import { NavbarComponent } from './pages/navbar/navbar.component';
@@ -27,13 +29,15 @@ import { GuardService } from './guard/guard.service';
 import { ParentsDownloadComponent } from './pages/parents-download/parents-download.component';
 
 
-
 const routes: Routes = [
   { path: '', redirectTo: '/login', pathMatch: 'full' },
   { path: 'login', component: LoginComponent },
   { path: 'useraccount', component: UseracCountComponent },
   { path: 'useraccountcontent/:id', component: UseraccountcontentComponent },
   { path: 'adduseraccountcontent', component: UseraccountcontentComponent },
+  { path: 'hospitalorgan', component: HospitalOrganComponent },
+  { path: 'hospitalorgancontent/:id', component: HospitalOrganContentComponent },
+  { path: 'addhospitalorgan', component: HospitalOrganContentComponent },
   { path: 'dashboard', component: DashboardComponent },
   { path: 'parentsapply', component: ParentsApplyComponent},
   { path: 'parentsapplyHB', component: ParentsApplyHBComponent },
