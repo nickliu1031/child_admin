@@ -11,7 +11,7 @@
     <div class="user-search-container">
       <div class="search-form">
         <form>
-          <!-- 醫院種類 -->
+          <!-- 醫院種類 
           <div class="form_item">
             <div class="item-name">醫院種類</div>
             <select>
@@ -20,40 +20,49 @@
               <option value="type_private">私立醫院</option>
               <option value="type_teaching">教學醫院</option>
             </select>
+          </div>-->
+
+          <div class="form_item">
+            <div class="item-name">單位種類</div>
+            <select>
+              <option value="" selected>--/管理中心/衛生局/醫療院所</option>
+              <option value="test">測試</option>
+              <option *ngFor="let organ of hosp_organ" [value]="organ.organValue">{{organ.organName}}</option>
+            </select>
           </div>
   
-          <!-- 醫院名稱 -->
+          <!-- 單位名稱 -->
           <div class="form_item">
-            <div class="item-name">醫院名稱</div>
-            <input placeholder="輸入醫院名稱">
+            <div class="item-name">單位名稱</div>
+            <input placeholder="輸入單位名稱">
           </div>
   
           <!-- 縣市區域 -->
           <div class="form_item">
             <div class="item-name">縣市區域</div>
-            <select formControlName="city_area_a" name="city_area_a">
+            <select>
               <option value="" selected>選擇縣市</option> <!-- Placeholder -->
               <option *ngFor="let area of cityAreaA" [value]="area.areaCode">{{ area.areaName }}</option>
             </select>
-            <select formControlName="city_area_b" name="city_area_b">
+            <select>
               <option value="" selected>選擇區域</option> <!-- Placeholder -->
               <option *ngFor="let area of city_area_b_list" [value]="area.areaCode">{{ area.areaName }}</option>
             </select>
           </div>
   
-          <!-- 醫院代碼 -->
+          <!-- 單位代碼 -->
           <div class="form_item">
-            <div class="item-name">醫院代碼</div>
-            <input placeholder="輸入醫院代碼">
+            <div class="item-name">單位代碼</div>
+            <input placeholder="輸入單位代碼">
           </div>
   
-          <!-- 負責醫師 -->
+          <!-- 連絡人 -->
           <div class="form_item">
-            <div class="item-name">負責醫師姓名</div>
-            <input placeholder="輸入負責醫師姓名">
+            <div class="item-name">連絡人</div>
+            <input placeholder="輸入負責連絡人姓名">
           </div>
   
-          <!-- 器官類型 -->
+          <!-- 器官類型 
           <div class="form_item">
             <div class="item-name">器官類型</div>
             <select>
@@ -64,23 +73,30 @@
               <option value="type_lung">肺臟</option>
               <option value="type_cornea">角膜</option>
             </select>
-          </div>
+          </div>-->
+
+          <!-- 單位電子信箱 -->
+           <div class="form_item">
+            <div class="item-name">單位電子信箱</div>
+            <input placeholder="輸入單位電子信箱">
+           </div>
         </form>
       </div>
       <div class="button-container">
-        <button mat-raised-button color="primary" (click)="onSearch()">查詢</button>
-        <button mat-raised-button color="primary" (click)="FromClear()" style="margin-left:5px;">清除查詢條件</button>
+        <button class="button-controller" (click)="onSearch()">查詢</button>
+        <button class="button-controller" (click)="FromClear()">清除查詢條件</button>
+        <button class="button-controller" (click)="addOrgan()">新增</button>
       </div>
     </div>
     <div class="table-header">
-      <span>醫院器官資料</span>
+      <span>查詢結果</span>
       <div class="split"></div>
-        <button class="export-function" (click)="addOrgan()">新增</button>
+        <!-- <button class="export-function" (click)="addOrgan()">新增</button> -->
     </div>
   
     <!-- Table section -->
     <mat-card class="table-section">
-      <table mat-table [dataSource]="dataSource" class="table table-bordered">
+      <!-- <table mat-table [dataSource]="dataSource" class="table table-bordered">
         
         <ng-container matColumnDef="no">
           <th mat-header-cell *matHeaderCellDef>No</th>
@@ -116,6 +132,31 @@
           </td>
         </ng-container>
       
+        <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+        <tr mat-row *matRowDef="let row; columns: displayedColumns;"></tr>
+      </table> -->
+      <table mat-table [query_data]="query_data" class="table table-bordered">
+
+        <ng-container matColumnDef="organ_name">
+          <th mat-header-cell *matHeaderCellDef>單位名稱</th>
+          <td mat-cell *matCellDef="let element">{{element.organ_name}}</td>
+        </ng-container>
+
+        <ng-container matColumnDef="organ_type">
+          <th mat-header-cell *matHeaderCellDef>單位種類</th>
+          <td mat-cell *matCellDef="let element">{{element.organ_type}}</td>
+        </ng-container>
+
+        <ng-container matColumnDef="organ_code">
+          <th mat-header-cell *matHeaderCellDef>單位</th>
+          <td mat-cell *matCellDef="let element">{{element.organ_code}}</td>
+        </ng-container>
+
+        <ng-container matColumnDef="organ_type">
+          <th mat-header-cell *matHeaderCellDef>單位種類</th>
+          <td mat-cell *matCellDef="let element">{{element.organ_type}}</td>
+        </ng-container>
+
         <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
         <tr mat-row *matRowDef="let row; columns: displayedColumns;"></tr>
       </table>

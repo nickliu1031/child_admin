@@ -11,13 +11,32 @@ export interface Organ {
   doctorName: string;
 }
 
+export interface query_data {
+  organ_name: string;
+  organ_type: string;
+  organ_code: string;
+  city: string;
+  area: string;
+  address: string;
+  contact_person: string;
+  email: string;
+  manage: string;
+  status: string;
+}
+
 const ORGAN_DATA: Organ[] = [
-  {no: 1, hospitalCode: 'H001', hospitalName: '台大醫院', organType: '心臟', doctorName: '陳醫師'},
-  {no: 2, hospitalCode: 'H002', hospitalName: '長庚醫院', organType: '肝臟', doctorName: '林醫師'},
-  {no: 3, hospitalCode: 'H003', hospitalName: '榮總醫院', organType: '腎臟', doctorName: '王醫師'},
-  {no: 4, hospitalCode: 'H001', hospitalName: '台大醫院', organType: '肺臟', doctorName: '張醫師'},
-  {no: 5, hospitalCode: 'H004', hospitalName: '三軍總醫院', organType: '角膜', doctorName: '李醫師'},
+  { no: 1, hospitalCode: 'H001', hospitalName: '台大醫院', organType: '心臟', doctorName: '陳醫師' },
+  { no: 2, hospitalCode: 'H002', hospitalName: '長庚醫院', organType: '肝臟', doctorName: '林醫師' },
+  { no: 3, hospitalCode: 'H003', hospitalName: '榮總醫院', organType: '腎臟', doctorName: '王醫師' },
+  { no: 4, hospitalCode: 'H001', hospitalName: '台大醫院', organType: '肺臟', doctorName: '張醫師' },
+  { no: 5, hospitalCode: 'H004', hospitalName: '三軍總醫院', organType: '角膜', doctorName: '李醫師' },
   // 其他數據...
+];
+
+const query_data: query_data[] = [
+  { organ_name: '管理中心', organ_type: '管理中心', organ_code: '-', city: '台北市', area: '內湖區', address: '測試路一段', contact_person: '劉OO', email: 'abc@abc.com.tw', manage: '-', status: '啟用' },
+  { organ_name: '台北市衛生局', organ_type: '衛生局', organ_code: '-', city: '台北市', area: '內湖區', address: '測試路一段', contact_person: '劉OO', email: 'abc@abc.com.tw', manage: '管理中心', status: '啟用' },
+  { organ_name: 'XX醫療院所', organ_type: '醫療院所', organ_code: '12345678', city: '台北市', area: '內湖區', address: '測試路一段', contact_person: '劉OO', email: 'abc@abc.com.tw', manage: '台北市衛生局', status: '停用' }
 ];
 
 @Component({
@@ -28,21 +47,33 @@ const ORGAN_DATA: Organ[] = [
 export class HospitalOrganComponent implements OnInit {
   constructor(
     private router: Router,
-  ){}
-  
+  ) { }
+
   displayedColumns: string[] = ['no', 'hospitalCode', 'hospitalName', 'organType', 'doctorName', 'actions'];
   dataSource = new MatTableDataSource<Organ>(ORGAN_DATA);
+  query_data = new MatTableDataSource<query_data>(query_data);
 
   @ViewChild(MatPaginator) paginator!: MatPaginator;
 
   start = true;
   cityAreaA: any[] = []; // 縣市資料
   city_area_b_list: any[] = []; // 區域資料
+  hosp_organ: any[] = []; // 醫事司資料
+  selectedOrgan: string = "";
 
   ngOnInit() {
     this.start = true;
     this.dataSource.paginator = this.paginator;
-    
+
+    //模擬醫事司
+    this.hosp_organ = [
+      { organValue: 'H001', organName: '台大醫院' },
+      { organValue: 'H002', organName: '長庚醫院' },
+      { organValue: 'H003', organName: '榮總醫院' },
+      { organValue: 'H004', organName: '三軍總醫院' },
+      // 其他醫事司...
+    ];
+
     // 模擬獲取縣市數據
     this.cityAreaA = [
       { areaCode: 'TPE', areaName: '台北市' },
@@ -50,6 +81,15 @@ export class HospitalOrganComponent implements OnInit {
       { areaCode: 'TYC', areaName: '桃園市' },
       // 其他縣市...
     ];
+
+    // 模擬獲取區域數據
+    this.city_area_b_list = [
+      { areaCode: 'TPE01', areaName: '中正區' },
+    ];
+  }
+
+  onCityChange(selectCity: any) {
+    this.city_area_b_list = this.cityAreaA[selectCity] || [];
   }
 
   onSearch(): void {
