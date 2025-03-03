@@ -32,26 +32,27 @@ export class ParentsDownloadComponent implements OnInit {
 
   ngOnInit() {
     this.start = true;
-
+  
     // 初始化下載列表數據
     this.downloadList = [
       {
         id: 1,
-        title: '幼兒專責醫師媒合平台操作手冊_v1.0(114縣市衛生局婦幼局版本)1140220_中心確認版',
+        title: '幼兒專責醫師媒合平台操作手冊_v1.0(114縣市衛生局婦幼局版本)',
         fileType: ['pdf'],
         publishDate: '2025-02-20',
-        downloadUrl: 'assets/file/幼兒專責醫師媒合平台操作手冊_v1.0(114縣市衛生局婦幼局版本)1140220_中心確認版.pdf'
+        downloadUrl: `./assets/file/幼兒專責醫師媒合平台操作手冊_v1.0(114縣市衛生局婦幼局版本)1140220_中心確認版.pdf`
       },
       {
         id: 2,
-        title: '幼兒專責醫師媒合平台操作手冊_v1.0(114醫療院所版本)1140220_中心確認版',
+        title: '幼兒專責醫師媒合平台操作手冊_v1.0(114醫療院所版本)',
         fileType: ['pdf'],
         publishDate: '2025-02-20',
-        downloadUrl: 'assets/file/幼兒專責醫師媒合平台操作手冊_v1.0(114醫療院所版本)1140220_中心確認版.pdf'
+        downloadUrl: `./assets/file/幼兒專責醫師媒合平台操作手冊_v1.0(114醫療院所版本)1140220_中心確認版.pdf`
       },
       // ... 更多數據項目
     ];
   }
+  
 
   onSearch() {
     // 實現搜尋邏輯

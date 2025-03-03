@@ -41,27 +41,18 @@ export class SidebarPageComponent implements OnInit {
     private appInitializationService: AppInitializationService
   ) { }
 
-  ngOnInit(): void {
-    
+  ngOnInit(): void {    
     this.appInitializationService.onAppInitialized().subscribe(async () => {
       this.listenForLoginEvents();
-      // this.sidebarService.sidebarVisible$.subscribe(visible => {
-      //   this.isSidebarVisible = true;
-      // });
 
-      // this.sidebarService.sidebarVisible$.subscribe(visible => {
-      //   // Set sidebar visibility only if the current URL is not '/login'
-        
-      //   if (this.router.url == '/') {
-      //     this.isSidebarVisible = visible;
-      //   } else {
-      //     this.isSidebarVisible = visible;
-      //   }
-      // });
+      
+    });
+  }
 
-      // this.authService.getPrograms().subscribe(data => {
-      //   this.programs = this.groupBy(data, 'GroupName'); // Group by group name
-      // });
+  listenForLoginEvents() {
+    window.addEventListener('sidebar-page:updatemenu', (evt: any) => {
+      // this.user_obj = this.authService.get_usr_obj();
+      // this.ProcessUnit = this.user_obj.ProcessUnit;
 
       this.user_obj = this.authService.get_usr_obj();
       if (this.user_obj.unit_id === 0 && this.user_obj.ProcessUnit === null) {
@@ -69,13 +60,8 @@ export class SidebarPageComponent implements OnInit {
       } else {
         this.ProcessUnit = this.user_obj.ProcessUnit;
       }
-    });
-  }
 
-  listenForLoginEvents() {
-    window.addEventListener('sidebar-page:updatemenu', (evt: any) => {
-      this.user_obj = this.authService.get_usr_obj();
-      this.ProcessUnit = this.user_obj.ProcessUnit;
+      
     });
   }
 

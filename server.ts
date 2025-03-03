@@ -30,6 +30,16 @@ export function app(): express.Express {
     })
   );
 
+  // 供靜態資源，確保 PDF 下載正確
+  server.use('/admin/assets', express.static(join(browserDistFolder, 'assets'), {
+   
+    setHeaders: (res, path) => {
+      if (path.endsWith('.pdf')) {
+        res.setHeader('Content-Type', 'application/pdf');
+      }
+    }
+  }));
+
   // Example Express Rest API endpoints
   // server.get('/api/**', (req, res) => { });
   // Serve static files from /browser
@@ -38,24 +48,37 @@ export function app(): express.Express {
     index: false,
   }));
 
-  // 动态调整路径，处理静态文件请求
+  // 優先處理靜態檔案，避免 SSR 攔截 PDF
   server.get('/admin/*', (req, res, next) => {
-    const staticFilePath = req.path.replace('/admin', ''); // 去掉 /child 前缀
-    const filePath = join(browserDistFolder, staticFilePath);
-
-    // 检查文件是否存在
-    if (req.path.includes('.') && filePath.startsWith(browserDistFolder)) {
-      res.sendFile(filePath, (err) => {
+    if (req.path.includes('.')) {
+      res.sendFile(join(browserDistFolder, req.path.replace('/admin', '')), (err) => {
         if (err) {
-          next(); // 如果文件不存在，继续交由 Angular SSR 处理
+          next(); // 若檔案不存在，則繼續交給 Angular SSR 處理
         }
       });
     } else {
-      next(); // 将请求交给 Angular SSR 处理
+      next();
     }
   });
 
-  // All regular routes use the Angular engine
+  // 动态调整路径，处理静态文件请求
+  // server.get('/admin/*', (req, res, next) => {
+  //   const staticFilePath = req.path.replace('/admin', ''); // 去掉 /child 前缀
+  //   const filePath = join(browserDistFolder, staticFilePath);
+
+  //   // 检查文件是否存在
+  //   if (req.path.includes('.') && filePath.startsWith(browserDistFolder)) {
+  //     res.sendFile(filePath, (err) => {
+  //       if (err) {
+  //         next(); // 如果文件不存在，继续交由 Angular SSR 处理
+  //       }
+  //     });
+  //   } else {
+  //     next(); // 将请求交给 Angular SSR 处理
+  //   }
+  // });
+
+  // 所有非靜態檔案的請求交給 Angular SSR
   server.get('/admin/*', (req, res, next) => {
     const { protocol, originalUrl, baseUrl, headers } = req;
 
@@ -72,7 +95,26 @@ export function app(): express.Express {
   });
 
   return server;
+
+  // All regular routes use the Angular engine
+  // server.get('/admin/*', (req, res, next) => {
+  //   const { protocol, originalUrl, baseUrl, headers } = req;
+
+  //   commonEngine
+  //     .render({
+  //       bootstrap: AppServerModule,
+  //       documentFilePath: indexHtml,
+  //       url: `${protocol}://${headers.host}${originalUrl}`,
+  //       publicPath: browserDistFolder,
+  //       providers: [{ provide: APP_BASE_HREF, useValue: baseUrl }],
+  //     })
+  //     .then((html) => res.send(html))
+  //     .catch((err) => next(err));
+  // });
+
+  // return server;
 }
+
 
 function run(): void {
   const port = process.env['PORT'] || 4201;
