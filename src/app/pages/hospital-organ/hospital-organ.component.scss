@@ -112,3 +112,32 @@
     color : white;
     margin-left:5px;;
   }
+
+  .pagination {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 10px;
+  
+    input {
+      width: 50px;
+      text-align: center;
+    }
+  
+    button {
+      padding: 5px 10px;
+      background-color: #fff;
+      border: 1px solid #ddd;
+      border-radius: 5px;
+      cursor: pointer;
+  
+      &:disabled {
+        background-color: #f5f5f5;
+        cursor: not-allowed;
+      }
+  
+      &:hover:not(:disabled) {
+        background-color: #f0f0f0;
+      }
+    }
+  }

@@ -1,3 +1,4 @@
+import { ParentsDownloadComponent } from './../parents-download/parents-download.component';
 import { Component, OnInit, ViewChild } from '@angular/core';
 import { MatTableDataSource } from '@angular/material/table';
 import { MatPaginator } from '@angular/material/paginator';
@@ -11,7 +12,7 @@ export interface Organ {
   doctorName: string;
 }
 
-export interface query_data {
+export interface QueryData {
   organ_name: string;
   organ_type: string;
   organ_code: string;
@@ -24,6 +25,7 @@ export interface query_data {
   status: string;
 }
 
+
 const ORGAN_DATA: Organ[] = [
   { no: 1, hospitalCode: 'H001', hospitalName: '台大醫院', organType: '心臟', doctorName: '陳醫師' },
   { no: 2, hospitalCode: 'H002', hospitalName: '長庚醫院', organType: '肝臟', doctorName: '林醫師' },
@@ -33,7 +35,7 @@ const ORGAN_DATA: Organ[] = [
   // 其他數據...
 ];
 
-const query_data: query_data[] = [
+const QUERY_DATA: QueryData[] = [
   { organ_name: '管理中心', organ_type: '管理中心', organ_code: '-', city: '台北市', area: '內湖區', address: '測試路一段', contact_person: '劉OO', email: 'abc@abc.com.tw', manage: '-', status: '啟用' },
   { organ_name: '台北市衛生局', organ_type: '衛生局', organ_code: '-', city: '台北市', area: '內湖區', address: '測試路一段', contact_person: '劉OO', email: 'abc@abc.com.tw', manage: '管理中心', status: '啟用' },
   { organ_name: 'XX醫療院所', organ_type: '醫療院所', organ_code: '12345678', city: '台北市', area: '內湖區', address: '測試路一段', contact_person: '劉OO', email: 'abc@abc.com.tw', manage: '台北市衛生局', status: '停用' }
@@ -51,10 +53,16 @@ export class HospitalOrganComponent implements OnInit {
 
   displayedColumns: string[] = ['no', 'hospitalCode', 'hospitalName', 'organType', 'doctorName', 'actions'];
   dataSource = new MatTableDataSource<Organ>(ORGAN_DATA);
-  query_data = new MatTableDataSource<query_data>(query_data);
+  query_data_columns: string[] = ['organ_name', 'organ_type', 'organ_code', 'city', 'area', 'address', 'contact_person', 'email', 'manage', 'status', 'actions'];
+  queryDataSource = new MatTableDataSource<QueryData>(QUERY_DATA);
 
   @ViewChild(MatPaginator) paginator!: MatPaginator;
 
+
+  totalPages = 40;
+  totalItems = 397;
+  goToPageNumber = 1;
+  currentPage = 1;
   start = true;
   cityAreaA: any[] = []; // 縣市資料
   city_area_b_list: any[] = []; // 區域資料
@@ -67,10 +75,13 @@ export class HospitalOrganComponent implements OnInit {
 
     //模擬醫事司
     this.hosp_organ = [
-      { organValue: 'H001', organName: '台大醫院' },
-      { organValue: 'H002', organName: '長庚醫院' },
-      { organValue: 'H003', organName: '榮總醫院' },
-      { organValue: 'H004', organName: '三軍總醫院' },
+      { organValue: 'H001', organName: '管理中心', parent: null },
+      { organValue: 'H002', organName: '新北市衛生局', parent: 'H001' },
+      { organValue: 'H003', organName: 'XX診所', parent: 'H002' },
+      { organValue: 'H004', organName: 'XX診所', parent: 'H002' },
+      { organValue: 'H005', organName: '台北市衛生局', parent: 'H001' },
+      { organValue: 'H006', organName: 'XX診所', parent: 'H005' },
+      { organValue: 'H007', organName: 'XX診所', parent: 'H005' },
       // 其他醫事司...
     ];
 
@@ -86,6 +97,16 @@ export class HospitalOrganComponent implements OnInit {
     this.city_area_b_list = [
       { areaCode: 'TPE01', areaName: '中正區' },
     ];
+  }
+
+  getOrganHierarchy(organ: any): string {
+    let hierarchy = organ.organName;
+    let parent = this.hosp_organ.find(x => x.organValue === organ.parent);
+    while (parent) {
+      hierarchy = parent.organName + ' / ' + hierarchy;
+      parent = this.hosp_organ.find(x => x.organValue === parent.parent);
+    }
+    return hierarchy;
   }
 
   onCityChange(selectCity: any) {
@@ -109,4 +130,20 @@ export class HospitalOrganComponent implements OnInit {
   addOrgan() {
     this.router.navigate(['/addhospitalorgan']);
   }
+
+  //分頁
+  goToPage(page: number) {
+    if (page >= 1 && page <= this.totalPages) {
+      this.currentPage = page;
+    }
+  }
+
+  //跳轉到指定頁面
+  goToSpecificPage(){
+    if(this.goToPageNumber >= 1 && this.goToPageNumber <= this.totalPages){
+      this.currentPage = this.goToPageNumber;
+    }
+  }
+
+
 }
