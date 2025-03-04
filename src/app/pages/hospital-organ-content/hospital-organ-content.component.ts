@@ -7,27 +7,27 @@ import { CityArea } from '../../models/city-area.model';
 
 interface OrganType {
   ORGAN_ID: number;
-  ORGAN_NAME: string;  
+  ORGAN_NAME: string;
 }
 
 @Component({
   selector: 'app-hospital-organ-content',
   templateUrl: './hospital-organ-content.component.html',
   styleUrls: ['./hospital-organ-content.component.scss'],
-  
+
 })
 export class HospitalOrganContentComponent implements OnInit, AfterViewInit {
   organForm: FormGroup;
   organId: string | null = null;
-  
+
   cityAreaA: CityArea[] = []; // 儲存 AreaType='A' 的資料
   cityAreaB: CityArea[] = []; // 儲存 AreaType='B' 的資料
   filteredCityAreaB: CityArea[] = []; //AreaCode 篩選後的 AreaType='B' 的資料
   selectedAreaCodeA: string | null = null; // AreaType='A' 的 AreaCode
   selectedAreaCodeB: string | null = null;
   villages: any[] = []; // 里資料
-  hosp_organ : any[] = []; //組織
-  
+  hosp_organ: any[] = []; //組織
+
   organTypes = [
     { ORGAN_ID: 'organ1', CODE_DESC: '心臟' },
     { ORGAN_ID: 'organ2', CODE_DESC: '肝臟' },
@@ -40,7 +40,7 @@ export class HospitalOrganContentComponent implements OnInit, AfterViewInit {
     private fb: FormBuilder,
     private http: HttpClient,
     private route: ActivatedRoute,
-    private CommonApiService: CommonApiService, 
+    private CommonApiService: CommonApiService,
   ) {
     this.organForm = this.fb.group({
       HOSPITAL_CODE: [''],
@@ -100,8 +100,8 @@ export class HospitalOrganContentComponent implements OnInit, AfterViewInit {
     this.CommonApiService.getCityArea().subscribe(
       (data) => {
         // 將資料根據 AreaType 分為 A 和 B
-        this.cityAreaA = data.filter((area : any) => area.areaType === 'A');
-        this.cityAreaB = data.filter((area : any) => area.areaType === 'B');
+        this.cityAreaA = data.filter((area: any) => area.areaType === 'A');
+        this.cityAreaB = data.filter((area: any) => area.areaType === 'B');
       },
       (error) => {
         console.error('Error fetching city area:', error);
@@ -130,6 +130,14 @@ export class HospitalOrganContentComponent implements OnInit, AfterViewInit {
       // 此處可實現表單提交的邏輯
       console.log('提交表單資料:', formData);
       alert('器官資料已更新');
+    }
+  }
+
+  onSend() {
+    if (this.organForm.valid) {
+      const formData = this.organForm.value;
+      console.log('已提交資料:', formData);
+      alert('新增成功');
     }
   }
 }

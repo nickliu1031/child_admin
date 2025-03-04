@@ -102,3 +102,27 @@ button {
   margin-top: 5px;
   font-size: 12px;
 }
+
+.button-save{
+  display: flex;
+  justify-content: center; // 置中
+  margin-top: 20px; // 移到最下方
+  width: 100%; // 讓按鈕容器寬度佔滿
+
+  .button-controller{
+    background-color: #67bad6; // 淺藍色
+    color: white;
+    border: none; // 黑邊消失
+    border-radius: 10px; // 圓角
+    padding: 10px 20px;
+    cursor: pointer;
+    font-size: 18px; // 字體大小
+    margin: 0 10px; // 按鈕左右兩邊
+    transition: background-color 0.3s;
+  
+    &:hover {
+      background-color: #4093f1; // 淺藍色變深
+    }
+  }
+
+}

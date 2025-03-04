@@ -8,7 +8,7 @@
             新增醫療院所
         </div>
         <div class="formcontent-form">
-            <form [formGroup]="organForm">
+            <form [formGroup]="organForm" (ngSubmit)="onSend()">
 
                 <!-- 第一行 醫院代碼和醫院名稱 -->
                 <div class="form_item">
@@ -226,13 +226,13 @@
                     <button status="success" size="medium" type="submit" (click)="onSubmit()"
                         class="save-button">儲存</button>
                 </div> -->
-
+                <div class="button-save">
+                    <button class="button-controller" type="submit" >儲存</button>
+                    <button class="button-controller"  >關閉</button>
+                </div>
             </form>
-
-            <div class="button-container">
-                <button class="button-controller" >儲存</button>
-                <button class="button-controller" >關閉</button>
-            </div>
+           
+           
 
         </div>
     </div>
