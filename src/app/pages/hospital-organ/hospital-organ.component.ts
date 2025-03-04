@@ -3,6 +3,7 @@ import { Component, OnInit, ViewChild } from '@angular/core';
 import { MatTableDataSource } from '@angular/material/table';
 import { MatPaginator } from '@angular/material/paginator';
 import { Router } from '@angular/router';
+import { FormBuilder, FormGroup } from '@angular/forms';
 
 export interface Organ {
   no: number;
@@ -47,9 +48,22 @@ const QUERY_DATA: QueryData[] = [
   styleUrls: ['./hospital-organ.component.scss']
 })
 export class HospitalOrganComponent implements OnInit {
+  organForm : FormGroup;
   constructor(
+    private fb: FormBuilder,
     private router: Router,
-  ) { }
+  ) { this.organForm = this.fb.group({
+    HOSPITAL_CODE: [''],
+    HOSPITAL_NAME: [''],
+    DOCTOR_NAME: [''],
+    EMAIL: [''],
+    DOCTOR_PHONE: [''],
+    HOSPITAL_ADDR: [''],
+    CNTCODE: [''],
+    TWNSPCODE: [''],
+    VILGCODE: [''],
+    STATUS: ['1'], // default為 "是"
+  });}
 
   displayedColumns: string[] = ['no', 'hospitalCode', 'hospitalName', 'organType', 'doctorName', 'actions'];
   dataSource = new MatTableDataSource<Organ>(ORGAN_DATA);
@@ -58,6 +72,13 @@ export class HospitalOrganComponent implements OnInit {
 
   @ViewChild(MatPaginator) paginator!: MatPaginator;
 
+  organTypes = [
+    { ORGAN_ID: 'organ1', CODE_DESC: '心臟' },
+    { ORGAN_ID: 'organ2', CODE_DESC: '肝臟' },
+    { ORGAN_ID: 'organ3', CODE_DESC: '腎臟' },
+    { ORGAN_ID: 'organ4', CODE_DESC: '肺臟' },
+    { ORGAN_ID: 'organ5', CODE_DESC: '角膜' },
+  ];
 
   totalPages = 40;
   totalItems = 397;
@@ -111,6 +132,10 @@ export class HospitalOrganComponent implements OnInit {
 
   onCityChange(selectCity: any) {
     this.city_area_b_list = this.cityAreaA[selectCity] || [];
+  }
+
+  getOrganTypes(): void {
+    this.organForm.setControl('organTypes', this.organTypes);
   }
 
   onSearch(): void {

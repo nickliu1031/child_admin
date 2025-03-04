@@ -26,6 +26,7 @@ export class HospitalOrganContentComponent implements OnInit, AfterViewInit {
   selectedAreaCodeA: string | null = null; // AreaType='A' 的 AreaCode
   selectedAreaCodeB: string | null = null;
   villages: any[] = []; // 里資料
+  hosp_organ : any[] = []; //組織
   
   organTypes = [
     { ORGAN_ID: 'organ1', CODE_DESC: '心臟' },
@@ -61,15 +62,39 @@ export class HospitalOrganContentComponent implements OnInit, AfterViewInit {
       // 此處可實現載入器官資料的邏輯
     }
     this.loadCities(); // 加載縣市選項
+
+
+    //模擬醫事司
+    this.hosp_organ = [
+      { organValue: 'H001', organName: '管理中心', parent: null },
+      { organValue: 'H002', organName: '新北市衛生局', parent: 'H001' },
+      { organValue: 'H003', organName: 'XX診所', parent: 'H002' },
+      { organValue: 'H004', organName: 'XX診所', parent: 'H002' },
+      { organValue: 'H005', organName: '台北市衛生局', parent: 'H001' },
+      { organValue: 'H006', organName: 'XX診所', parent: 'H005' },
+      { organValue: 'H007', organName: 'XX診所', parent: 'H005' },
+      // 其他醫事司...
+    ];
+
+  }
+
+  getOrganHierarchy(organ: any): string {
+    let hierarchy = organ.organName;
+    let parent = this.hosp_organ.find(x => x.organValue === organ.parent);
+    while (parent) {
+      hierarchy = parent.organName + ' / ' + hierarchy;
+      parent = this.hosp_organ.find(x => x.organValue === parent.parent);
+    }
+    return hierarchy;
   }
 
   ngAfterViewInit(): void {
-    this.getOrganTypes();
+    //this.getOrganTypes();
   }
 
-  getOrganTypes(): void {
-    this.organForm.setControl('organTypes', this.organTypes);
-  }
+  // getOrganTypes(): void {
+  //   this.organForm.setControl('organTypes', this.organTypes);
+  // }
 
   loadCities(): void {
     this.CommonApiService.getCityArea().subscribe(
