@@ -49,9 +49,11 @@ export class LoginComponent implements OnInit {
   }
 
   listenForLoginEvents() {
-    window.addEventListener('login:send_mail_gcode', (evt: any) => {
-      this.send_mail_gcode();
-    });
+    if (typeof window !== 'undefined') {
+      window.addEventListener('login:send_mail_gcode', (evt: any) => {
+        this.send_mail_gcode();
+      });
+    }
   }
 
   loginForm: any = this.formBuilder.group({

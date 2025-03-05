@@ -27,16 +27,51 @@ export class UseracCountComponent implements OnInit {
   constructor(
     private router: Router,
   ){}
-  displayedColumns: string[] = ['no', 'unitCode', 'unitName', 'account', 'userName', 'actions'];
+  // displayedColumns: string[] = ['no', 'unitCode', 'unitName', 'account', 'userName', 'actions'];
   dataSource = new MatTableDataSource<Account>(ACCOUNT_DATA);
 
   @ViewChild(MatPaginator) paginator!: MatPaginator;
 
   start = true;
 
+  displayedColumns: string[] = ['UserName', 'UserRoleType', 'C_Name', 'HospName', 'DoctorName', 'LastLoginDT', 'Actions'];
+  data: any[] = [];
+  pageSize = 10;  // 每頁顯示筆數
+  currentPage = 1;  // 目前頁碼
+
+  get totalPages() {
+    return this.data.length > 0 ? Math.ceil(this.data.length / this.pageSize) : 1;
+  }
+
+  prevPage() {
+    if (this.currentPage > 1) {
+      this.currentPage--;
+    }
+  }
+  
+  nextPage() {
+    if (this.currentPage < this.totalPages) {
+      this.currentPage++;
+    }
+  }
+
+  get pagedData() {
+    if (!this.data || this.data.length === 0) return [];  // 如果 `data` 為空，返回空陣列
+    const startIndex = (this.currentPage - 1) * this.pageSize;
+    const endIndex = startIndex + this.pageSize;
+    return this.data.slice(startIndex, endIndex);
+  }
+
   ngOnInit() {
     this.start = true;
     this.dataSource.paginator = this.paginator;
+
+    this.data = [
+      { UserName: '陳建宏', C_Name: '陳醫師', Specialty: '內科', Eamil: 'xxx@123.com' },
+      { UserName: '林柏宇', C_Name: '林主管', Specialty: '外科', Eamil: 'xgs@456.tw' },
+      { UserName: '王志偉', C_Name: '王護理師', Specialty: '家醫科', Eamil: 'xyz@123.com' },
+      { UserName: '張家豪', C_Name: '張醫師', Specialty: '神經內科', Eamil: 'ios@634.com' },
+    ];
   }
 
   onSearch(): void {
@@ -48,7 +83,7 @@ export class UseracCountComponent implements OnInit {
   }
 
   addAccount() {
-    this.router.navigate(['/adduseraccountcontent', ]);
+    this.router.navigate(['/adduseraccountcontent']);
   }
 }
 

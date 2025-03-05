@@ -68,8 +68,10 @@ import { ParentsDownloadComponent } from './pages/parents-download/parents-downl
 import { GuardService } from './guard/guard.service';
 import { AppInitializationService } from './providers/services/app-initialization';
 import { DateAdapter, MAT_DATE_FORMATS, MAT_DATE_LOCALE, NativeDateAdapter } from '@angular/material/core';
+import { Injectable } from '@angular/core'; // 新增這行導入 Injectable
 
 // 自定義日期轉接器
+@Injectable() // 在這裡加上裝飾器
 export class CustomDateAdapter extends NativeDateAdapter {
   override format(date: Date, displayFormat: Object): string {
     if (date) {

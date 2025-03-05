@@ -149,6 +149,11 @@ label {
 // 	height: 100%;
 //   }
 
+// 必填欄位文字
+.required-field {
+    color: #f14747 !important;
+}
+
 .mat-table {
 	width: 100%;
 }
@@ -322,8 +327,8 @@ label {
 	display: flex;
 	flex-flow: column;
 
-	padding: 8px;
-	background-color: #ecf3f7;
+	padding: 15px 25px;
+	// background-color: #ecf3f7;
 	border-radius: 8px;
 	margin: 8px 0;
 
@@ -403,7 +408,7 @@ label {
 				select {
 					flex-grow: 1;
 					height: 30px;
-
+					border-radius: 3px;
 					font-family: '微軟正黑體';
 					font-weight: 400;
 					font-style: normal;

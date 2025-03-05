@@ -33,7 +33,7 @@ export class SidebarPageComponent implements OnInit {
   
 
   user_obj: any = {};
-  ProcessUnit = '';
+  ProcessUnit = '0';
 
   constructor(private sidebarService: SidebarService,
     private authService: AuthService,
@@ -45,24 +45,30 @@ export class SidebarPageComponent implements OnInit {
     this.appInitializationService.onAppInitialized().subscribe(async () => {
       this.listenForLoginEvents();
 
+      // 頁面載入時就先嘗試取得 user_obj，避免 `ProcessUnit` 為空
+      this.user_obj = this.authService.get_usr_obj();
+      this.ProcessUnit = this.user_obj?.ProcessUnit || '0';
       
     });
   }
-
+  
   listenForLoginEvents() {
-    window.addEventListener('sidebar-page:updatemenu', (evt: any) => {
-      // this.user_obj = this.authService.get_usr_obj();
-      // this.ProcessUnit = this.user_obj.ProcessUnit;
-
-      this.user_obj = this.authService.get_usr_obj();
-      if (this.user_obj.unit_id === 0 && this.user_obj.ProcessUnit === null) {
-        this.ProcessUnit = '0'
-      } else {
-        this.ProcessUnit = this.user_obj.ProcessUnit;
-      }
-
-      
-    });
+    if (typeof window !== 'undefined') {
+      window.addEventListener('sidebar-page:updatemenu', (evt: any) => {
+        this.user_obj = this.authService.get_usr_obj();
+    
+        if (!this.user_obj) {
+          this.ProcessUnit = '0'; // user_obj 為 null 或 undefined，使用預設值
+          return;
+        }
+    
+        if (this.user_obj.unit_id === 0 && this.user_obj.ProcessUnit === null) {
+          this.ProcessUnit = '0';
+        } else {
+          this.ProcessUnit = this.user_obj.ProcessUnit || '0'; // 確保不會是 null
+        }
+      });
+    }
   }
 
   // getSidebarClass() {
@@ -88,24 +94,45 @@ export class SidebarPageComponent implements OnInit {
   isSidebarVisible = false;
 
   toggleSidebar() {
-    this.isSidebarVisible = !this.isSidebarVisible;
+    if (this.isSidebarVisible) {
+      // 若側邊欄目前是展開的，則縮起並關閉所有子選單
+      this.isSidebarVisible = false;
+      
+      // 遍歷所有次選單變數，將它們設為 `false`
+      this.isAccountMenuOpen1 = false;
+      this.isAccountMenuOpen2 = false;
+      this.isAccountMenuOpen3 = false;
+      this.isAccountMenuOpen4 = false;
+      this.isAccountMenuOpen5 = false;
+      this.isAccountMenuOpen6 = false;
+      this.isAccountMenuOpen7 = false;
+      this.isAccountMenuOpen8 = false;
+      this.isAccountMenuOpen9 = false;
+      this.isAccountMenuOpen10 = false;
+    } else {
+      // 若側邊欄目前是縮起的，則展開
+      this.isSidebarVisible = true;
+    }
   }
 
   isAccountMenuOpen1 = false; // 用來控制次選單顯示狀態
 
   toggleAccountMenu1() {
+    this.isSidebarVisible = true;
     this.isAccountMenuOpen1 = !this.isAccountMenuOpen1; // 點擊切換次選單顯示/隱藏
   }
 
   isAccountMenuOpen2 = false; // 用來控制次選單顯示狀態
 
   toggleAccountMenu2() {
+    this.isSidebarVisible = true;
     this.isAccountMenuOpen2 = !this.isAccountMenuOpen2; // 點擊切換次選單顯示/隱藏
   }
 
   isAccountMenuOpen3 = false; // 用來控制次選單顯示狀態
 
   toggleAccountMenu3() {
+    this.isSidebarVisible = true;
     this.isAccountMenuOpen3 = !this.isAccountMenuOpen3; // 點擊切換次選單顯示/隱藏
   }
 
@@ -148,6 +175,7 @@ export class SidebarPageComponent implements OnInit {
   isAccountMenuOpen10 = false; // 用來控制次選單顯示狀態
 
   toggleAccountMenu10() {
+    this.isSidebarVisible = true;
     this.isAccountMenuOpen10 = !this.isAccountMenuOpen10; // 點擊切換次選單顯示/隱藏
   }
 

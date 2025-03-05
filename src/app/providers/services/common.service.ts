@@ -16,13 +16,29 @@ export class CommonService {
   ) { }
 
 
+  // async timeout_alert() {
+  //   await this.storageService.remove('user')
+  //   alert('登入逾時，請重新登入');
+  //   this.router.navigate(['/login']);
+  //   setTimeout(() => {
+  //     window.location.reload();
+  //   }, 200);
+  // }
+
   async timeout_alert() {
     await this.storageService.remove('user')
-    alert('登入逾時，請重新登入');
-    this.router.navigate(['/login']);
-    setTimeout(() => {
-      window.location.reload();
-    }, 200);
+    
+    if (typeof window !== 'undefined') {
+      // 瀏覽器環境
+      alert('登入逾時，請重新登入');
+      this.router.navigate(['/login']);
+      setTimeout(() => {
+        window.location.reload();
+      }, 200);
+    } else {
+      // 伺服器環境
+      this.router.navigate(['/login']);
+    }
   }
 
   CheckTaiwanID(userid: string) {
