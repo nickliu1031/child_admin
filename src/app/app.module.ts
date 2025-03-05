@@ -34,10 +34,14 @@ import { SidebarPageComponent } from './pages/sidebar-page/sidebar-page.componen
 import { FooterPageComponent } from './pages/footer-page/footer-page.component';
 import { LoginComponent } from './pages/login/login.component';
 import { DashboardComponent } from './pages/dashboard/dashboard.component';
+
 import { UseracCountComponent } from './pages/useraccount/useraccount.component';
 import { UseraccountcontentComponent } from './pages/useraccountcontent/useraccountcontent.component';
+
+import { HospOrganContentComponent } from './pages/hospOrganContent/hospOrganContent.component';
 import { HospitalOrganComponent } from './pages/hospital-organ/hospital-organ.component';
 import { HospitalOrganContentComponent } from './pages/hospital-organ-content/hospital-organ-content.component';
+
 import { KidCaseBaseComponent } from './pages/kidCaseBase/kidCaseBase.component';
 import { KidCaseBaseContentComponent } from './pages/kidCaseBaseContent/kidCaseBaseContent.component';
 import { ParentsApplyComponent } from './pages/parents-apply/parents-apply.component';
@@ -61,10 +65,37 @@ import { ThLoaderComponent } from './components/th-loader/th-loader.component';
 import { changePassWordComponent } from './components/change_pass_word/change_pass_wordcomponent';
 import { ParentsDownloadComponent } from './pages/parents-download/parents-download.component';
 
-
 import { GuardService } from './guard/guard.service';
 import { AppInitializationService } from './providers/services/app-initialization';
+import { DateAdapter, MAT_DATE_FORMATS, MAT_DATE_LOCALE, NativeDateAdapter } from '@angular/material/core';
+import { Injectable } from '@angular/core'; // 新增這行導入 Injectable
 
+// 自定義日期轉接器
+@Injectable() // 在這裡加上裝飾器
+export class CustomDateAdapter extends NativeDateAdapter {
+  override format(date: Date, displayFormat: Object): string {
+    if (date) {
+      const year = date.getFullYear();
+      const month = date.getMonth() + 1;
+      const day = date.getDate();
+      return `${year}/${month}/${day}`;
+    }
+    return '';
+  }
+}
+
+// 自定義日期格式
+export const CUSTOM_DATE_FORMATS = {
+  parse: {
+    dateInput: { month: 'numeric', year: 'numeric', day: 'numeric' },
+  },
+  display: {
+    dateInput: 'input',
+    monthYearLabel: { year: 'numeric', month: 'short' },
+    dateA11yLabel: { year: 'numeric', month: 'long', day: 'numeric' },
+    monthYearA11yLabel: { year: 'numeric', month: 'long' },
+  }
+};
 
 @NgModule({
   declarations: [
@@ -78,6 +109,7 @@ import { AppInitializationService } from './providers/services/app-initializatio
     ParentsApplycontentComponent,
     UseracCountComponent,
     UseraccountcontentComponent,
+    HospOrganContentComponent,
     HospitalOrganComponent,
     HospitalOrganContentComponent,
     KidCaseBaseComponent,
@@ -99,7 +131,7 @@ import { AppInitializationService } from './providers/services/app-initializatio
     ParentsApplycontentAdminComponent,
     ThLoaderComponent,
     changePassWordComponent,
-    ParentsDownloadComponent
+    ParentsDownloadComponent,
   ],
   imports: [
     IonicStorageModule.forRoot(),
@@ -134,8 +166,13 @@ import { AppInitializationService } from './providers/services/app-initializatio
     provideClientHydration(),
     DatePipe,
     GuardService,
-    AppInitializationService
+    AppInitializationService,
+    { provide: DateAdapter, useClass: CustomDateAdapter },
+    { provide: MAT_DATE_FORMATS, useValue: CUSTOM_DATE_FORMATS },
+    { provide: MAT_DATE_LOCALE, useValue: 'zh-TW' }
   ],
   bootstrap: [AppComponent]
 })
 export class AppModule { }
+
+

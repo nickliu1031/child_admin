@@ -1,6 +1,6 @@
-import { Injectable } from '@angular/core';
+import { Injectable, isDevMode } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-import { Observable, throwError } from 'rxjs';
+import { Observable, of, throwError } from 'rxjs';
 import { catchError } from 'rxjs/operators';
 import { CommonService } from '../../providers/services/common.service';
 import { AuthService } from '../../pages/auth/auth.service';
@@ -89,6 +89,5 @@ export class ParentApplyService {
         return throwError(() => new Error('Failed to fetch search results. Please try again later.'));
       })
     );
-  }
-  
+  }  
 }

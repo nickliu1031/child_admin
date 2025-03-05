@@ -1,5 +1,4 @@
 <div [ngClass]="getSidebarClass()">
-
   <mat-sidenav-container>
     <mat-sidenav #sidenav mode="sidenavMode">
       <mat-nav-list>
@@ -12,8 +11,7 @@
       </mat-nav-list>
     </mat-sidenav>
   </mat-sidenav-container>
-
-
+  
   <div class="menu-container">
     <div class="menu-button" (click)="toggleSidebar()">
       <mat-icon class="icon_style">menu</mat-icon>
@@ -23,7 +21,6 @@
     </div>
   </div>
   
-  <!-- 待DB TABLE更新 -->
   <div class="menu-container">
     <div class="menu-item" (click)="toggleAccountMenu1()">
       <mat-icon class="icon_style">account_circle</mat-icon>
@@ -32,11 +29,11 @@
       <mat-icon class="icon_style"*ngIf="isAccountMenuOpen1">expand_less</mat-icon>
     </div>
   
-  
     <div class="sub-menu" *ngIf="isAccountMenuOpen1">
       <ul>
         <li><span class="dot"></span><a [routerLink]="['/hospitalorgan']">單位申請/權限管理</a></li>
         <li><span class="dot"></span><a [routerLink]="['/useraccount']">帳號申請/權限管理</a></li>
+        <li><span class="dot"></span><a [routerLink]="['/hosporgancontent']">單位資料編輯</a></li>
       </ul>
     </div>
   </div>
