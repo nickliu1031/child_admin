@@ -120,20 +120,20 @@ export class HospOrganContentComponent implements OnInit {
     this.appInitializationService.onAppInitialized().subscribe(async () => {
       try {
         this.data = [
-          { UserName: '陳建宏', UserRoleType: '醫師', C_Name: '陳醫師', HospName: '台北醫院', DoctorName: '陳建宏', LastLoginDT: new Date() },
-          { UserName: '林柏宇', UserRoleType: '管理員', C_Name: '林主管', HospName: '新竹醫院', DoctorName: '林柏宇', LastLoginDT: new Date() },
-          { UserName: '王志偉', UserRoleType: '護士', C_Name: '王護理師', HospName: '高雄醫院', DoctorName: '王志偉', LastLoginDT: new Date() },
-          { UserName: '張家豪', UserRoleType: '醫師', C_Name: '張醫師', HospName: '台北醫院', DoctorName: '張家豪', LastLoginDT: new Date() },
-          { UserName: '李承恩', UserRoleType: '管理員', C_Name: '李主管', HospName: '新竹醫院', DoctorName: '李承恩', LastLoginDT: new Date() },
-          { UserName: '周宥翔', UserRoleType: '護士', C_Name: '周護理師', HospName: '高雄醫院', DoctorName: '周宥翔', LastLoginDT: new Date() },
-          { UserName: '黃俊豪', UserRoleType: '醫師', C_Name: '黃醫師', HospName: '台中醫院', DoctorName: '黃俊豪', LastLoginDT: new Date() },
-          { UserName: '許承翰', UserRoleType: '管理員', C_Name: '許主管', HospName: '台南醫院', DoctorName: '許承翰', LastLoginDT: new Date() },
-          { UserName: '鄭皓翔', UserRoleType: '護士', C_Name: '鄭護理師', HospName: '彰化醫院', DoctorName: '鄭皓翔', LastLoginDT: new Date() },
-          { UserName: '曾冠宇', UserRoleType: '醫師', C_Name: '曾醫師', HospName: '台北醫院', DoctorName: '曾冠宇', LastLoginDT: new Date() },
-          { UserName: '劉宥誠', UserRoleType: '管理員', C_Name: '劉主管', HospName: '新竹醫院', DoctorName: '劉宥誠', LastLoginDT: new Date() },
-          { UserName: '高志銘', UserRoleType: '護士', C_Name: '高護理師', HospName: '高雄醫院', DoctorName: '高志銘', LastLoginDT: new Date() },
-          { UserName: '王志偉', UserRoleType: '護士', C_Name: '王護理師', HospName: '高雄醫院', DoctorName: '王志偉', LastLoginDT: new Date() },
-          { UserName: '陳建宏', UserRoleType: '醫師', C_Name: '陳醫師', HospName: '台北醫院', DoctorName: '陳建宏', LastLoginDT: new Date() }
+          { UserName: '陳建宏', UserRoleType: '醫師', C_Name: '陳醫師', HospName: '台北醫院', Status: '啟用', LastLoginDT: new Date() },
+          { UserName: '林柏宇', UserRoleType: '管理員', C_Name: '林主管', HospName: '新竹醫院', Status: '啟用', LastLoginDT: new Date() },
+          { UserName: '王志偉', UserRoleType: '護士', C_Name: '王護理師', HospName: '高雄醫院', Status: '啟用', LastLoginDT: new Date() },
+          { UserName: '張家豪', UserRoleType: '醫師', C_Name: '張醫師', HospName: '台北醫院', Status: '啟用', LastLoginDT: new Date() },
+          { UserName: '李承恩', UserRoleType: '管理員', C_Name: '李主管', HospName: '新竹醫院', Status: '啟用', LastLoginDT: new Date() },
+          { UserName: '周宥翔', UserRoleType: '護士', C_Name: '周護理師', HospName: '高雄醫院', Status: '停用', LastLoginDT: new Date() },
+          { UserName: '黃俊豪', UserRoleType: '醫師', C_Name: '黃醫師', HospName: '台中醫院', Status: '啟用', LastLoginDT: new Date() },
+          { UserName: '許承翰', UserRoleType: '管理員', C_Name: '許主管', HospName: '台南醫院', Status: '啟用', LastLoginDT: new Date() },
+          { UserName: '鄭皓翔', UserRoleType: '護士', C_Name: '鄭護理師', HospName: '彰化醫院', Status: '停用', LastLoginDT: new Date() },
+          { UserName: '曾冠宇', UserRoleType: '醫師', C_Name: '曾醫師', HospName: '台北醫院', Status: '啟用', LastLoginDT: new Date() },
+          { UserName: '劉宥誠', UserRoleType: '管理員', C_Name: '劉主管', HospName: '新竹醫院', Status: '啟用', LastLoginDT: new Date() },
+          { UserName: '高志銘', UserRoleType: '護士', C_Name: '高護理師', HospName: '高雄醫院', Status: '啟用', LastLoginDT: new Date() },
+          { UserName: '王志偉', UserRoleType: '護士', C_Name: '王護理師', HospName: '高雄醫院', Status: '啟用', LastLoginDT: new Date() },
+          { UserName: '陳建宏', UserRoleType: '醫師', C_Name: '陳醫師', HospName: '台北醫院', Status: '停用', LastLoginDT: new Date() }
         ];
 
 

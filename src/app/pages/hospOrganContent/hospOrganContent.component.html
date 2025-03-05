@@ -15,7 +15,7 @@
                             <form [formGroup]="parentApplyForm">
                                 <ng-container [ngSwitch]="selectedTab">
                                     <!-- 管理中心登入畫面 -->
-                                    <div *ngSwitchCase="'ManagementCenter'">
+                                    <ng-container *ngSwitchCase="'ManagementCenter'">
                                         <div class="area_title">
                                             <mat-icon class="icon_style">edit_note</mat-icon>
                                             衛生局基本資料
@@ -106,10 +106,10 @@
                                                 關閉分頁
                                             </button>
                                         </div>
-                                    </div>
+                                    </ng-container>
 
                                     <!-- 衛生局登入畫面 -->
-                                    <div *ngSwitchCase="'HealthBureau'">
+                                    <ng-container *ngSwitchCase="'HealthBureau'">
                                         <div class="area_title">
                                             <mat-icon class="icon_style">edit_note</mat-icon>
                                             醫療院所基本資料
@@ -285,10 +285,10 @@
                                                 關閉分頁
                                             </button>
                                         </div>
-                                    </div>
+                                    </ng-container>
 
                                     <!-- 醫療院所登入畫面 -->
-                                    <div *ngSwitchCase="'Hospital'">
+                                    <ng-container *ngSwitchCase="'Hospital'">
                                         <div class="area_title">
                                             <mat-icon class="icon_style">edit_note</mat-icon>
                                             醫療院所基本資料
@@ -464,7 +464,7 @@
                                                 關閉分頁
                                             </button>
                                         </div>
-                                    </div>
+                                    </ng-container>
                                 </ng-container>
                             </form>
                         </div>
@@ -502,22 +502,23 @@
                                                     <td>{{ item.UserRoleType }}</td>
                                                     <td>{{ item.C_Name }}</td>
                                                     <td>{{ item.HospName }}</td>
-                                                    <td>{{ item.DoctorName }}</td>
+                                                    <td [ngClass]="{'status-active': item.Status === '啟用', 'status-inactive': item.Status === '停用'}">
+                                                        {{ item.Status }}
+                                                    </td>
                                                     <td>{{ item.LastLoginDT | date: 'yyyy-MM-dd HH:mm:ss' }}</td>
                                                     <td>
                                                         <div class="action-buttons">
                                                             <button class="btn btn-edit" (click)="editAccount(item)">
-                                                                編輯
+                                                                <i class="fas fa-edit"></i> 編輯
                                                             </button>
                                                             <button class="btn btn-disable">
-                                                                停用
+                                                                <i class="fas fa-ban"></i> 停用
                                                             </button>
                                                             <button class="btn btn-view">
-                                                                啟用
+                                                                <i class="fas fa-check"></i> 啟用
                                                             </button>
                                                         </div>
                                                     </td>
-                                                    
                                                 </tr>
                                             </tbody>
                                             <ng-template #noData>
