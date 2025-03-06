@@ -68,7 +68,8 @@ export class AuthService {
 
   async isAuthenticated(): Promise<any> {
     const usr = await this.storageService.get('user');
-    return (usr) ? true : false;
+    const res = (usr) ? true : false;
+    return res;
   }
 
   async get_storage_usr() {

@@ -56,16 +56,4 @@ export class HeaderPageComponent implements OnInit {
       }, 200);
     });
   }
-  // 加載驗證碼圖片
-  // loadCaptcha() {
-  //   this.http.get('/admin/api/captcha', { withCredentials: true }).subscribe({
-  //     next: (response: any) => {
-  //       this.captchaImageUrl = response.imageUrl;
-  //       this.captchaToken = response.token;
-  //     },
-  //     error: (error) => {
-  //       console.error('無法加載驗證碼:', error);
-  //     },
-  //   });
-  // }
 }

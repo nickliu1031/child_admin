@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, signal } from '@angular/core';
 import { AuthService } from './pages/auth/auth.service';
 import { AppInitializationService } from './providers/services/app-initialization';
 
@@ -8,7 +8,7 @@ import { AppInitializationService } from './providers/services/app-initializatio
   styleUrl: './app.component.scss'
 })
 export class AppComponent implements OnInit {
-
+  start = signal(false);
   constructor(
     private authService: AuthService,
     private appInitializationService: AppInitializationService,
@@ -21,6 +21,7 @@ export class AppComponent implements OnInit {
   async ngOnInit() {
     await this.authService.get_storage_usr();
     this.appInitializationService.appInitialized();
+    this.start.set(true);
   }
 
   // 切換側邊欄狀態的方法

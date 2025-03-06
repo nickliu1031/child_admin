@@ -12,8 +12,10 @@ export class GuardService implements CanActivate {
   ) { }
 
   async canActivate() {
-
-    this.router.navigate(['/login']);
-    return false;
+    if (!await this.authService.isAuthenticated()) {
+      this.router.navigate(['/login']);
+      return false;
+    }
+    return true;
   }
 }

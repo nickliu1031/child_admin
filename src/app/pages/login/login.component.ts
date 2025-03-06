@@ -47,7 +47,7 @@ export class LoginComponent implements OnInit {
   }
 
   ngOnInit(): void {
-    // this.listenForLoginEvents()
+    this.listenForLoginEvents()
 
     this.appInitializationService.onAppInitialized().subscribe(async () => {
       setTimeout(() => {
