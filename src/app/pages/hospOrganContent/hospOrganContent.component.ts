@@ -68,6 +68,7 @@ export class HospOrganContentComponent implements OnInit {
     private fb: FormBuilder,
     private http: HttpClient,
     private activatedRoute: ActivatedRoute,
+    private route: ActivatedRoute,
     private router: Router,
     private parentApplyService: ParentApplyService,
     private commonApiService: CommonApiService,
@@ -117,6 +118,10 @@ export class HospOrganContentComponent implements OnInit {
   
 
   async ngOnInit(): Promise<void> {
+    if (this.tabs === '2') {
+      this.navigateToHospAccount();
+    }
+
     this.appInitializationService.onAppInitialized().subscribe(async () => {
       try {
         this.data = [
@@ -165,6 +170,20 @@ export class HospOrganContentComponent implements OnInit {
         this.loadingService.CloseLoading();
       }
     });    
+  }
+
+  switchToTab2() {
+    this.tabs = '2';
+    this.navigateToHospAccount();
+  }
+
+  private navigateToHospAccount() {
+    // 使用絕對路徑或確保有正確的導航路徑
+    this.router.navigate(['/hosporgancontent'], { 
+      relativeTo: this.route,
+      // 可以嘗試添加額外的導航選項
+      skipLocationChange: false 
+    });
   }
 
   async get_data() {
@@ -643,7 +662,7 @@ export class HospOrganContentComponent implements OnInit {
   }
 
   addAccount() {
-    this.router.navigate(['/useraccount']);
+    this.router.navigate(['/docsystemapicheck']);
   }
 
   back() {

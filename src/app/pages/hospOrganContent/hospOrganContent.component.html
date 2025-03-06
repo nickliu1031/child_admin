@@ -1,7 +1,9 @@
 <div class="buttons">
     <button class="tab-btn tab1" [class.active]="tabs === '1'" (click)="tabs = '1'">基本資料</button>
-    <!-- <button class="tab-btn tab2" [class.active]="tabs === '2'" (click)="tabs = '2'">人員資料</button> -->
-    <button *ngIf="selectedTab !== 'Hospital'" class="tab-btn tab2" [class.active]="tabs === '2'" (click)="tabs = '2'">
+    <!-- <button *ngIf="selectedTab !== 'Hospital'" class="tab-btn tab2" [class.active]="tabs === '2'" (click)="tabs = '2'">
+        人員資料
+    </button> -->
+    <button *ngIf="selectedTab !== 'Hospital'" class="tab-btn tab2" [class.active]="tabs === '2'" (click)="switchToTab2()">
         人員資料
     </button>
 </div>
@@ -476,7 +478,8 @@
             <ng-container *ngIf="start">
                 <mat-card>
                     <div class="formcontent-container">
-                        <div class="formcontent-form">
+                        <router-outlet></router-outlet>
+                        <!-- <div class="formcontent-form">
                             <form [formGroup]="parentApplyForm">
                                 <div class="area_title">
                                     <mat-icon class="icon_style">edit_note</mat-icon>
@@ -502,7 +505,8 @@
                                                     <td>{{ item.UserRoleType }}</td>
                                                     <td>{{ item.C_Name }}</td>
                                                     <td>{{ item.HospName }}</td>
-                                                    <td [ngClass]="{'status-active': item.Status === '啟用', 'status-inactive': item.Status === '停用'}">
+                                                    <td
+                                                        [ngClass]="{'status-active': item.Status === '啟用', 'status-inactive': item.Status === '停用'}">
                                                         {{ item.Status }}
                                                     </td>
                                                     <td>{{ item.LastLoginDT | date: 'yyyy-MM-dd HH:mm:ss' }}</td>
@@ -529,8 +533,7 @@
                                         </table>
                                     </div>
                                 </div>
-
-                                <!-- 🔴 分頁按鈕 -->
+                                
                                 <div class="pagination">
                                     <button (click)="prevPage()" [disabled]="currentPage === 1">上一頁</button>
                                     <span *ngIf="totalPages"> 第 {{ currentPage }} 頁 / {{ totalPages }} 頁 </span>
@@ -547,7 +550,7 @@
                                     </button>
                                 </div>
                             </form>
-                        </div>
+                        </div> -->
                     </div>
                 </mat-card>
             </ng-container>

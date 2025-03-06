@@ -1,34 +1,67 @@
-.form-row {
-  display: flex;
-  justify-content: space-between;
-  margin-bottom: 10px;
+// .form-row {
+//   display: flex;
+//   justify-content: space-between;
+//   margin-bottom: 10px;
+// }
+
+// .form-group {
+//   flex: 1;
+//   margin-right: 20px;
+// }
+
+// .form-group:last-child {
+//   margin-right: 0;
+// }
+
+// .text-center {
+//   text-align: center;
+// }
+
+// button {
+//   width: 150px;
+// }
+
+// .formcontent-container {
+//   padding: 20px;
+// }
+
+// .formcotent-title {
+//   font-size: 16px;
+//   font-weight: bold;
+//   margin-bottom: 10px;
+//   border-bottom: 2px solid #eee;
+//   padding-bottom: 10px;
+// }
+
+/* =========================================
+ * 表單基本樣式
+ * ========================================= */
+ .form_item .item-name {
+  width: 140px !important;
 }
 
-.form-group {
-  flex: 1;
-  margin-right: 20px;
-}
-
-.form-group:last-child {
-  margin-right: 0;
-}
-
-.text-center {
-  text-align: center;
-}
-
-button {
-  width: 150px;
+.form-container {
+  padding: 10px;
+  background-color: #ecf3f7;
+  /* 調整背景顏色，使其與圖片中的顏色類似 */
+  border-radius: 8px;
 }
 
 .formcontent-container {
-  padding: 20px;
+  margin: 0;
 }
 
-.formcotent-title {
-  font-size: 16px;
+label {
+  display: block;
+  margin-bottom: 5px;
+  color: #209da8;
   font-weight: bold;
-  margin-bottom: 10px;
-  border-bottom: 2px solid #eee;
-  padding-bottom: 10px;
+}
+
+nbInput {
+  --input-basic-background-color: white;
+}
+
+form {
+  flex-flow: column;
 }

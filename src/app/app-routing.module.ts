@@ -29,6 +29,10 @@ import { RoleContentComponent } from './pages/roleContent/roleContent.component'
 import { GuardService } from './guard/guard.service';
 import { ParentsDownloadComponent } from './pages/parents-download/parents-download.component';
 
+import { HospAccountCheckComponent } from './pages/hospaccountCheck/hospaccountCheck.component';
+import { HospAccountsComponent } from './pages/hospaccounts/hospaccounts.component';
+import { HospAccountsContentComponent } from './pages/hospaccountsContent/hospaccountsContent.component';
+
 
 const routes: Routes = [
   { path: '', redirectTo: '/login', pathMatch: 'full' },
@@ -36,7 +40,7 @@ const routes: Routes = [
   { path: 'useraccount', component: UseracCountComponent },
   { path: 'useraccountcontent/:id', component: UseraccountcontentComponent },
   { path: 'adduseraccountcontent', component: UseraccountcontentComponent },
-  { path: 'hosporgancontent', component: HospOrganContentComponent },
+  // { path: 'hosporgancontent', component: HospOrganContentComponent },
   { path: 'hospitalorgan', component: HospitalOrganComponent },
   { path: 'addhospitalorgan', component: HospitalOrganContentComponent },
   { path: 'dashboard', component: DashboardComponent },
@@ -67,6 +71,15 @@ const routes: Routes = [
   { path: 'addroleContent', component: RoleContentComponent },
   { path: 'cityContact', component: CityContactComponent },
   { path: 'parentsdownload', component: ParentsDownloadComponent },
+  { 
+    path: 'hosporgancontent', 
+    component: HospOrganContentComponent,
+    children: [
+      { path: '', component: HospAccountsComponent },  // 預設顯示人員列表
+      { path: 'check', component: HospAccountCheckComponent },  // 檢查醫師帳號
+      { path: 'add', component: HospAccountsContentComponent } // 顯示新增帳戶表單
+    ]
+  },
   { path: '', redirectTo: '/login', pathMatch: 'full' },
   { path: '**', redirectTo: '/login' }
 ];

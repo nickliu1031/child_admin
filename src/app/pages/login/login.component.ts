@@ -7,6 +7,8 @@ import { Router } from '@angular/router';
 import { AuthService } from '../auth/auth.service';
 import { HttpClient } from '@angular/common/http';
 import { changePassWordComponent } from '../../components/change_pass_word/change_pass_wordcomponent';
+import { AnnouncementComponent } from '../announcement/announcement.component';
+import { AppInitializationService } from '../../providers/services/app-initialization';
 
 @Component({
   selector: 'app-login',
@@ -39,13 +41,22 @@ export class LoginComponent implements OnInit {
     private formBuilder: FormBuilder,
     private authService: AuthService,
     private router: Router,
-    private http: HttpClient
+    private http: HttpClient,
+    private appInitializationService: AppInitializationService,
   ) {
   }
 
   ngOnInit(): void {
-    this.listenForLoginEvents()
-    this.loadCaptcha();
+    // this.listenForLoginEvents()
+
+    this.appInitializationService.onAppInitialized().subscribe(async () => {
+      setTimeout(() => {
+        this.loadCaptcha();
+      }, 1000);
+    });
+
+    // this.announcement()
+
   }
 
   listenForLoginEvents() {
@@ -68,7 +79,7 @@ export class LoginComponent implements OnInit {
     let first = true;
     // 檢查是否第一次登入，第一次登入就開啟修改密碼
     first = await this.check_first();
-    
+
     //開啟修改密碼
     if (first) {
       const change_pass = await this.open_change_pass_dialog();
@@ -89,18 +100,18 @@ export class LoginComponent implements OnInit {
 
     // 將驗證碼 token 與輸入的值發送至後端驗證
     //this.http.post('/admin/api/captcha/validate', { token: this.captchaToken, input: form_values.captcha }).subscribe({
-    this.http.post('/admin/api/captcha/validate', 
+    this.http.post('/admin/api/captcha/validate',
       { token: this.captchaToken, input: form_values.captcha },
       { withCredentials: true }  // 加入這個選項
     ).subscribe({
       next: (validationResponse: any) => {
         if (validationResponse.valid) {
 
-          this.authService.login(form_values.username, form_values.password).subscribe(async (res: any) => {  
+          this.authService.login(form_values.username, form_values.password).subscribe(async (res: any) => {
             await this.authService.set_usr_obj(res);
 
             window.dispatchEvent(new CustomEvent('sidebar-page:updatemenu'));
-            
+
             // 登入頁面導向
             if (res.unit_id === 0) {
               res.ProcessUnit = '0';
@@ -155,12 +166,12 @@ export class LoginComponent implements OnInit {
     const username = this.loginForm.controls['username'].value;
     const verificationCode = change_pass_obj.gcode;
     const password = change_pass_obj.reset_password;
-  
+
     // 再次進行密碼格式驗證
     if (!this.validatePassword(password)) {
       return { success: false, message: '密碼格式不符合規範' };
     }
-  
+
     return new Promise((resolve, reject) => {
       this.authService.set_password(username, verificationCode, password).subscribe(
         (response: any) => {
@@ -172,7 +183,63 @@ export class LoginComponent implements OnInit {
       );
     });
   }
-  
+
+  async open_change_pass_dialog() {
+    const dialogRef = this.matDialog.open(changePassWordComponent, {
+      hasBackdrop: true,
+      backdropClass: 'open_change_pass_backdrop',
+      panelClass: 'open_change_pass_dialog'
+    });
+
+    const dialogData: any = await lastValueFrom(dialogRef.afterClosed());
+
+    if (!dialogData) return false;
+
+    // 新增密碼複雜性驗證
+    if (!this.validatePassword(dialogData.reset_password)) {
+      alert('密碼必須至少包含 8 碼，且混合大小寫英文字母、數字及特殊符號');
+      return false;
+    }
+
+    return dialogData;
+  }
+
+  // 密碼驗證方法
+  validatePassword(password: string): boolean {
+    const passwordRegex = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[!@#$%^&*+])[A-Za-z\d!@#$%^&*+]{8,}$/;
+    return passwordRegex.test(password);
+  }
+
+  // 加載驗證碼圖片
+  loadCaptcha() {
+    this.http.get('/admin/api/captcha', { withCredentials: true }).subscribe({
+      next: (response: any) => {
+        this.captchaImageUrl = response.imageUrl;
+        this.captchaToken = response.token;
+      },
+      error: (error) => {
+        console.error('無法加載驗證碼:', error);
+      },
+    });
+  }
+
+  // announcement() {
+  //   this.http.get<{ content: string }>('/admin/api/news/find', { params: { newsId: 'latest' } })
+  //     .subscribe(
+  //       (response) => {
+  //         if (response && response.content) {
+  //           this.matDialog.open(AnnouncementComponent, {
+  //             data: { content: response.content },
+  //             disableClose: true
+  //           });
+  //         }
+  //       },
+  //       (error) => {
+  //         console.error('取得公告失敗:', error);
+  //       }
+  //     );
+  // }
+
 
   // async set_password(change_pass_obj: any): Promise<any> {
   //   const username = this.loginForm.controls['username'].value;
@@ -191,32 +258,6 @@ export class LoginComponent implements OnInit {
   //   })
   // }
 
-  async open_change_pass_dialog() {
-    const dialogRef = this.matDialog.open(changePassWordComponent, {
-      hasBackdrop: true,
-      backdropClass: 'open_change_pass_backdrop',
-      panelClass: 'open_change_pass_dialog'
-    });
-  
-    const dialogData: any = await lastValueFrom(dialogRef.afterClosed());
-  
-    if (!dialogData) return false;
-  
-    // 新增密碼複雜性驗證
-    if (!this.validatePassword(dialogData.reset_password)) {
-      alert('密碼必須至少包含 8 碼，且混合大小寫英文字母、數字及特殊符號');
-      return false;
-    }
-  
-    return dialogData;
-  }
-
-  // 密碼驗證方法
-  validatePassword(password: string): boolean {
-    const passwordRegex = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[!@#$%^&*+])[A-Za-z\d!@#$%^&*+]{8,}$/;
-    return passwordRegex.test(password);
-  }
-
   // async open_change_pass_dialog() {
   //   const dialogRef = this.matDialog.open(changePassWordComponent, {
   //     hasBackdrop: true,
@@ -230,17 +271,4 @@ export class LoginComponent implements OnInit {
 
   //   return dialogData;
   // }
-
-  // 加載驗證碼圖片
-  loadCaptcha() {
-    this.http.get('/admin/api/captcha', { withCredentials: true }).subscribe({
-      next: (response: any) => {
-        this.captchaImageUrl = response.imageUrl;
-        this.captchaToken = response.token;
-      },
-      error: (error) => {
-        console.error('無法加載驗證碼:', error);
-      },
-    });
-  }
 }
