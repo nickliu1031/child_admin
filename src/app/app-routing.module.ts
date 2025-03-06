@@ -35,7 +35,6 @@ import { HospAccountsContentComponent } from './pages/hospaccountsContent/hospac
 
 
 const routes: Routes = [
-  { path: '', redirectTo: '/login', pathMatch: 'full' },
   { path: 'login', component: LoginComponent },
   { path: 'useraccount', component: UseracCountComponent },
   { path: 'useraccountcontent/:id', component: UseraccountcontentComponent },
