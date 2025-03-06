@@ -12,7 +12,7 @@ import { HttpClient } from '@angular/common/http';
   styleUrl: './header-page.component.scss'
 })
 export class HeaderPageComponent implements OnInit {
-  showToggleIcon: boolean = true;
+  showToggleIcon: boolean = false;
   user_obj: any = {
     username: ''
   };

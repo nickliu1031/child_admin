@@ -1,7 +1,7 @@
 import { Component, OnInit } from '@angular/core';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { MatDialog } from '@angular/material/dialog';
-import { Subscription, lastValueFrom } from 'rxjs';
+import { Observable, Subscription, lastValueFrom } from 'rxjs';
 
 import { Router } from '@angular/router';
 import { AuthService } from '../auth/auth.service';
@@ -9,6 +9,7 @@ import { HttpClient } from '@angular/common/http';
 import { changePassWordComponent } from '../../components/change_pass_word/change_pass_wordcomponent';
 import { AnnouncementComponent } from '../announcement/announcement.component';
 import { AppInitializationService } from '../../providers/services/app-initialization';
+import { News, NewsComponent } from '../news/news.component';
 
 @Component({
   selector: 'app-login',
@@ -47,6 +48,7 @@ export class LoginComponent implements OnInit {
   }
 
   ngOnInit(): void {
+    this.announcement()
     this.listenForLoginEvents()
 
     this.appInitializationService.onAppInitialized().subscribe(async () => {
@@ -54,9 +56,6 @@ export class LoginComponent implements OnInit {
         this.loadCaptcha();
       }, 1000);
     });
-
-    // this.announcement()
-
   }
 
   listenForLoginEvents() {
@@ -224,21 +223,35 @@ export class LoginComponent implements OnInit {
   }
 
   // announcement() {
-  //   this.http.get<{ content: string }>('/admin/api/news/find', { params: { newsId: 'latest' } })
-  //     .subscribe(
-  //       (response) => {
-  //         if (response && response.content) {
-  //           this.matDialog.open(AnnouncementComponent, {
-  //             data: { content: response.content },
-  //             disableClose: true
-  //           });
-  //         }
+  //   this.http.get<News[]>('/admin/api/news/find')
+  //     .subscribe({
+  //       next: (response) => {
+  //         console.log('取得公告資料:', response);  // 打印回應資料
   //       },
-  //       (error) => {
-  //         console.error('取得公告失敗:', error);
+  //       error: (error) => {
+  //         console.error('取得公告失敗:', error);  // 如果有錯誤，打印錯誤訊息
   //       }
-  //     );
+  //     });
   // }
+  
+
+  announcement() {
+    this.http.get<{ CONTENT: string }>('/admin/api/news/find', { params: { newsId: '1' } })
+      .subscribe({
+        next: (response) => {
+          if (response && response.CONTENT) {
+            this.matDialog.open(AnnouncementComponent, {
+              data: { content: response.CONTENT },
+              disableClose: true
+            });
+          }
+        },
+        error: (error) => {
+          console.error('取得公告失敗:', error);
+        }
+      });
+  }
+  
 
 
   // async set_password(change_pass_obj: any): Promise<any> {
