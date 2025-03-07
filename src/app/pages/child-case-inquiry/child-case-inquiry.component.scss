@@ -1,0 +1,289 @@
+:host {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    height: auto;
+    position: relative;
+}
+
+.table-section {
+    background-color: #ecf3f7;
+    height: 100%;
+}
+
+.table-header {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 16px;
+    font-weight: bolder;
+    margin-bottom: 6px;
+}
+
+.button {
+    color: white;
+    border: none;
+    padding: 8px 12px;
+    border-radius: 5px;
+    cursor: pointer;
+    margin-left: 10px;
+}
+
+.blue-button {
+    @extend .button;
+    background-color: #019ef7;
+}
+
+.orange-button {
+    @extend .button;
+    background-color: #f06445;
+}
+
+.red-button {
+    @extend .button;
+    background-color: #f1416c;
+}
+
+th,
+td {
+    padding: 16px;
+    text-align: left;
+}
+
+th {
+    background-color: #f3f4f6;
+    color: #333;
+    font-weight: bold;
+}
+
+td {
+    border-bottom: 1px solid #e0e0e0;
+}
+
+.user-search-container {
+    margin-bottom: 20px;
+}
+
+.search-form {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 15px;
+    margin-bottom: 15px;
+}
+
+.form-row {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 15px;
+}
+
+.form-column {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+    flex: 1;
+}
+
+.form-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.item-name {
+    min-width: 100px;
+    font-weight: 500;
+}
+
+.input_noborder {
+    flex: 1;
+    padding: 8px;
+    border: 1px solid #ddd;
+    border-radius: 4px;
+}
+
+.button-container {
+    display: flex;
+    margin-top: 10px;
+}
+
+.split {
+    flex-grow: 1;
+}
+
+.export-function {
+    background-color: #009688;
+    color: white;
+    border: none;
+    padding: 8px 16px;
+    border-radius: 4px;
+    cursor: pointer;
+}
+
+//#region 新增取消按鈕
+.button-controller {
+    
+    color: white;
+    margin-left: 5px;
+    border: none;
+    border-radius: 5px;
+    padding: 10px 20px;
+    font-size: 18px;
+    cursor: pointer;
+    transition: background-color 0.3s;
+
+    &:hover {
+        background-color: #69bcff;
+    }
+
+    .cancel{
+        background-color: #f1416c;
+    }
+
+    .submit{
+        background-color: rgb(160, 236, 255);
+    }
+}
+
+.button-controller.cancel{
+    background-color: #fc5c84;
+    
+    &:hover {
+        background-color: #ff0303;
+    }
+}
+
+.button-controller.submit{
+    background-color: rgb(75, 219, 255);
+
+    &:hover {
+        background-color: #45aafd;
+    }
+}
+
+//#endregion
+
+.pagination {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 10px;
+
+    input {
+        width: 50px;
+        text-align: center;
+    }
+
+    button {
+        padding: 5px 10px;
+        background-color: #fff;
+        border: 1px solid #ddd;
+        border-radius: 5px;
+        cursor: pointer;
+
+        &:disabled {
+            background-color: #f5f5f5;
+            cursor: not-allowed;
+        }
+
+        &:hover:not(:disabled) {
+            background-color: #f0f0f0;
+        }
+    }
+}
+
+//#region 問卷
+.table_pagination {
+    display: flex;
+    justify-content: space-between; // 讓按鈕左右水平放置
+    align-items: center;
+    margin-bottom: 20px;
+    font-size: 20px;
+}
+
+.question_item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 10px;
+}
+
+.question_number {
+    width: 30px;
+    font-weight: bold;
+}
+
+.question_category {
+    width: 100px;
+    font-weight: bold;
+}
+
+.question_text {
+    flex: 1;
+}
+
+.question_options {
+    display: flex;
+    gap: 10px;
+}
+
+// #endregion 問卷
+
+//#region 上方表單設定
+.input_noborder {
+    flex: 1;
+    padding: 8px;
+    border: none;
+    border-radius: 4px;
+    margin-left: 10px;
+    display: flex;
+    align-items: center;
+}
+
+.table_pagination {
+    font-size: 20px;
+}
+
+.Remarks_Column {
+    width: 20%;
+    height: auto;
+}
+
+//# endregion 上方表單設定
+
+//#region 影印按鈕
+.print_button {
+    display: flex;
+    text-align: center;
+    margin-left: auto;
+    font-size: 20px;
+    background-color: #487ff7;
+    border: none;
+    border-radius: 5px;
+    color: white;
+
+    &:hover{
+    background-color: #243afc;
+    }
+}
+
+//#endregion
+
+//#region 分頁按鈕
+.page_button {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 10px 20px;
+    margin: 0 10px;
+    cursor: pointer;
+    font-size: 20px;
+    border: none;
+    background-color: white;
+    border-radius: 5px;
+    transition: background-color 0.3s;
+
+    &.active {
+        background-color: #008cff79;
+    }
+}

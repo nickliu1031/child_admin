@@ -28,6 +28,7 @@ import { PgroupContentComponent } from './pages/pgroupContent/pgroupContent.comp
 import { RoleContentComponent } from './pages/roleContent/roleContent.component';
 import { GuardService } from './guard/guard.service';
 import { ParentsDownloadComponent } from './pages/parents-download/parents-download.component';
+import { ChildCaseInquiryComponent } from './pages/child-case-inquiry/child-case-inquiry.component';
 
 
 const routes: Routes = [
@@ -40,7 +41,7 @@ const routes: Routes = [
   { path: 'hospitalorgan', component: HospitalOrganComponent },
   { path: 'addhospitalorgan', component: HospitalOrganContentComponent },
   { path: 'dashboard', component: DashboardComponent },
-  { path: 'parentsapply', component: ParentsApplyComponent},
+  { path: 'parentsapply', component: ParentsApplyComponent },
   { path: 'parentsapplyHB', component: ParentsApplyHBComponent },
   { path: 'parentsapplyAdmin', component: ParentsApplyAdminComponent },
   { path: 'parentsapplycontent/:ContacCaseNO', component: ParentsApplycontentComponent },
@@ -67,8 +68,9 @@ const routes: Routes = [
   { path: 'addroleContent', component: RoleContentComponent },
   { path: 'cityContact', component: CityContactComponent },
   { path: 'parentsdownload', component: ParentsDownloadComponent },
+  { path: 'child-case-inquiry', component: ChildCaseInquiryComponent },
   { path: '', redirectTo: '/login', pathMatch: 'full' },
-  { path: '**', redirectTo: '/login' }
+  { path: '**', redirectTo: '/login' },
 ];
 
 @NgModule({

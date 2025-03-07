@@ -64,6 +64,7 @@ import { ParentsApplycontentAdminComponent } from './pages/parents-applycontent-
 import { ThLoaderComponent } from './components/th-loader/th-loader.component';
 import { changePassWordComponent } from './components/change_pass_word/change_pass_wordcomponent';
 import { ParentsDownloadComponent } from './pages/parents-download/parents-download.component';
+import { ChildCaseInquiryComponent } from './pages/child-case-inquiry/child-case-inquiry.component';
 
 import { GuardService } from './guard/guard.service';
 import { AppInitializationService } from './providers/services/app-initialization';
@@ -132,6 +133,7 @@ export const CUSTOM_DATE_FORMATS = {
     ThLoaderComponent,
     changePassWordComponent,
     ParentsDownloadComponent,
+    ChildCaseInquiryComponent,
   ],
   imports: [
     IonicStorageModule.forRoot(),

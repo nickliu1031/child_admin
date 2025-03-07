@@ -1,0 +1,94 @@
+<ng-container *ngIf="start">
+    <mat-card-header>
+        <mat-card-title>居家訪視紀錄單</mat-card-title>
+    </mat-card-header>
+
+    <div class="table_pagination">
+        <button class="page_button" [class.active]="tabs === '1'" (click)="tabs = '1'">幼兒安全健康諮詢/訪視表</button>
+        <button *ngIf="selectedTab !== 'Hospital'" class="page_button" [class.active]="tabs === '2'"
+            (click)="tabs = '2'">
+            居家訪視紀錄表
+        </button>
+        <button class="print_button" (click)="onPrint()" style="margin-left: auto;">
+            列印空白表單
+        </button>
+    </div>
+    <div class="content">
+        <div class="Title">
+            <h2>新增幼兒安全健康諮詢/訪視表(第2次:4~18個月)</h2>
+        </div>
+
+        <div class="child-form">
+            <form #form="ngForm" (ngSubmit)="onsubmit(form)">
+                <div class="form-row">
+                    <div class="form-column">
+                        <div class="form-item">
+                            <div class="item-name">兒童姓名</div>
+                            <input class="input_noborder" type="text" [readOnly]="true" value="test">
+                        </div>
+                        <div class="form-item">
+                            <div class="item-name">訪視日期</div>
+                            <input class="input_noborder" type="text" [readOnly]="true" value="114/10/25">
+                        </div>
+                        <div class="form-item">
+                            <div class="item-name">訪視距離</div>
+                            <select class="input_noborder">
+                                <option class="item_option" value="" selected>距離</option>
+                                <option class="item_option" value="">1</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="form-column">
+                        <div class="form-item">
+                            <div class="item-name">身分證字號</div>
+                            <input class="input_noborder" type="text" [readOnly]="true" value="A123456789">
+                        </div>
+                        <div class="form-item">
+                            <div class="item-name">出生日期</div>
+                            <input class="input_noborder" type="text" [readOnly]="true" value="113/01/01">
+                        </div>
+                        <div class="form-item">
+                            <div class="item-name">備註欄</div>
+                            <input class="Remarks_Column" type="text" value="">
+                        </div>
+                    </div>
+                </div>
+                <table class="form-question">
+                    <thead>
+                        <tr>
+                            <th>編號</th>
+                            <th>類別</th>
+                            <th>問題</th>
+                            <th>選項</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr *ngFor="let q of questions; let i = index">
+                            <td>{{ q.number }}</td>
+                            <td>{{ q.category }}</td>
+                            <td>{{ q.question }}</td>
+                            <td>
+                                <label><input type="radio" name="question{{ i }}" value="yes"> 是</label>
+                                <label><input type="radio" name="question{{ i }}" value="no"> 否</label>
+                                <label><input type="radio" name="question{{ i }}" value="uncertain"> 不確定</label>
+                                <label><input type="radio" name="question{{ i }}" value="not_applicable"> 不適用</label>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td colspan="4">
+                                <div class="form-item">
+                                    <div class="item-name">不適用原因說明</div>
+                                    <input class="Remarks_Column" type="text" value="">
+                                </div>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+                <div class="button-container">
+                    <button class="button-controller submit" type="submit">新增</button>
+                    <button class="button-controller cancel" type="button" (click)="onClose()">取消</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</ng-container>
