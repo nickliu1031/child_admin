@@ -95,6 +95,13 @@ td {
     font-weight: 500;
 }
 
+.item-pname {
+    min-width: 100px;
+    font-weight: 500;
+    text-align: center;
+    font-size: 18px;
+}
+
 .input_noborder {
     flex: 1;
     padding: 8px;
@@ -122,7 +129,7 @@ td {
 
 //#region 新增取消按鈕
 .button-controller {
-    
+
     color: white;
     margin-left: 5px;
     border: none;
@@ -136,24 +143,24 @@ td {
         background-color: #69bcff;
     }
 
-    .cancel{
+    .cancel {
         background-color: #f1416c;
     }
 
-    .submit{
+    .submit {
         background-color: rgb(160, 236, 255);
     }
 }
 
-.button-controller.cancel{
+.button-controller.cancel {
     background-color: #fc5c84;
-    
+
     &:hover {
         background-color: #ff0303;
     }
 }
 
-.button-controller.submit{
+.button-controller.submit {
     background-color: rgb(75, 219, 255);
 
     &:hover {
@@ -245,11 +252,20 @@ td {
 }
 
 .Remarks_Column {
-    width: 20%;
-    height: auto;
+    width: 80%;
+    height: 150px; // 拉大高度
+    display: block;
+    margin-left: 0;
 }
 
-//# endregion 上方表單設定
+.note_column{
+    width: 60%;
+    height: 100px; // 拉大高度
+    margin-left: 0;
+
+}
+
+//#endregion 上方表單設定
 
 //#region 影印按鈕
 .print_button {
@@ -262,8 +278,8 @@ td {
     border-radius: 5px;
     color: white;
 
-    &:hover{
-    background-color: #243afc;
+    &:hover {
+        background-color: #243afc;
     }
 }
 
@@ -287,3 +303,27 @@ td {
         background-color: #008cff79;
     }
 }
+
+//#region 表格CSS
+.form_question {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.form_question th,
+.form_question td {
+    border: 1px solid #ddd;
+    padding: 8px;
+    text-align: left;
+}
+
+.form_question th {
+    background-color: #f2f2f2;
+    font-weight: bold;
+}
+
+.form_question td {
+    background-color: #fff;
+}
+
+//#endregion

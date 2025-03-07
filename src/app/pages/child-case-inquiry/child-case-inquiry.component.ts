@@ -40,5 +40,17 @@ export class ChildCaseInquiryComponent {
 
   onPrint(){
     //影印按鈕
+    // 取得 .content 的 HTML 內容
+    const printContent = document.querySelector('.content')?.innerHTML;
+    // 創建一個新的窗口
+    const printWindow = window.open('', '', 'width=600,height=600');
+    printWindow?.document.write('<html><head><title>Print</title>');
+    // 引入現有的 CSS 文件
+    printWindow?.document.write('<link rel="stylesheet" type="text/css" href="path/to/your/css/file.css">');
+    printWindow?.document.write('</head><body >');
+    printWindow?.document.write(printContent || '');
+    printWindow?.document.write('</body></html>');
+    printWindow?.document.close();
+    printWindow?.print();
   }
 }

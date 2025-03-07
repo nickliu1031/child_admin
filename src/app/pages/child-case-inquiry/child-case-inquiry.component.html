@@ -24,11 +24,13 @@
                     <div class="form-column">
                         <div class="form-item">
                             <div class="item-name">兒童姓名</div>
-                            <input class="input_noborder" type="text" [readOnly]="true" value="test">
+                            <p class="item-pname">test</p>
+                            <!-- <input class="input_noborder" type="text" [readOnly]="true" value="test"> -->
                         </div>
                         <div class="form-item">
                             <div class="item-name">訪視日期</div>
-                            <input class="input_noborder" type="text" [readOnly]="true" value="114/10/25">
+                            <p class="item-pname">114/10/25</p>
+                            <!-- <input class="input_noborder" type="text" [readOnly]="true" value="114/10/25"> -->
                         </div>
                         <div class="form-item">
                             <div class="item-name">訪視距離</div>
@@ -41,19 +43,22 @@
                     <div class="form-column">
                         <div class="form-item">
                             <div class="item-name">身分證字號</div>
-                            <input class="input_noborder" type="text" [readOnly]="true" value="A123456789">
+                            <p class="item-pname">A123456789</p>
+                            <!-- <input class="input_noborder" type="text" [readOnly]="true" value="A123456789"> -->
                         </div>
                         <div class="form-item">
                             <div class="item-name">出生日期</div>
-                            <input class="input_noborder" type="text" [readOnly]="true" value="113/01/01">
+                            <p class="item-pname">113/01/01</p>
+                            <!-- <input class="input_noborder" type="text" [readOnly]="true" value="113/01/01"> -->
                         </div>
                         <div class="form-item">
                             <div class="item-name">備註欄</div>
-                            <input class="Remarks_Column" type="text" value="">
+                            <textarea class="note_column"></textarea>
+                            <!-- <input class="note_column" type="text" value=""> -->
                         </div>
                     </div>
                 </div>
-                <table class="form-question">
+                <table class="form_question">
                     <thead>
                         <tr>
                             <th>編號</th>
@@ -78,7 +83,7 @@
                             <td colspan="4">
                                 <div class="form-item">
                                     <div class="item-name">不適用原因說明</div>
-                                    <input class="Remarks_Column" type="text" value="">
+                                    <textarea class="Remarks_Column"></textarea>
                                 </div>
                             </td>
                         </tr>
