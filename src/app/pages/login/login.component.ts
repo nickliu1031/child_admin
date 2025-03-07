@@ -222,19 +222,6 @@ export class LoginComponent implements OnInit {
     });
   }
 
-  // announcement() {
-  //   this.http.get<News[]>('/admin/api/news/find')
-  //     .subscribe({
-  //       next: (response) => {
-  //         console.log('取得公告資料:', response);  // 打印回應資料
-  //       },
-  //       error: (error) => {
-  //         console.error('取得公告失敗:', error);  // 如果有錯誤，打印錯誤訊息
-  //       }
-  //     });
-  // }
-  
-
   announcement() {
     this.http.get<{ CONTENT: string }>('/admin/api/news/find', { params: { newsId: '1' } })
       .subscribe({
