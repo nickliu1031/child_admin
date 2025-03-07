@@ -2,38 +2,12 @@ import { Component, OnInit } from '@angular/core';
 import { FormBuilder, Validators } from '@angular/forms';
 import { CommonApiService } from '../../providers/services/common-api.service';
 import { CommonService } from '../../providers/services/common.service';
-import { ParentApplyService } from '../../providers/services/parent-apply.service';
-import { CityArea } from '../../../models/city-area.model';
+import { AccountService } from '../../providers/services/account.service';
 import { LoadingService } from '../../providers/services/loading.service';
 import { finalize } from 'rxjs/operators';
 import { Router } from '@angular/router';
 import { AppInitializationService } from '../../providers/services/app-initialization';
 import { AuthService } from '../../pages/auth/auth.service';
-
-interface TreeNode<T> {
-  data: T;
-  children?: TreeNode<T>[];
-  expanded?: boolean;
-}
-
-interface FSEntry {
-  name: string;
-  size: string;
-  kind: string;
-  items?: number;
-}
-
-interface CaseItem {
-  ContacCaseNO: string;
-  ContactName: string;
-  KidsBD: Date;
-  KidsHopsName: string;
-  CreateDT: Date;
-  TransferHospsName: string;
-  TransferHospsDT: Date;
-  ContactStatusDesc: string;
-  selected: boolean; // 新增的選擇屬性
-}
 
 @Component({
   selector: 'app-account-Admin',
@@ -42,250 +16,127 @@ interface CaseItem {
 
 })
 export class AccountAdminComponent implements OnInit {
-  cityAreaA: CityArea[] = [];
-  cityAreaB: CityArea[] = [];
  
-  data = [];
-
-  match_hosp_code_list = [];
-  reserve_status_list = [];
-  ccase_status_list = [];
-  case_kind = [];
-
-  user_obj: any = {};
-
-  // 下拉選項綁定的變數
-  selectedCity = '0';
-  selectedStatus = '0';
-  selectedReason = '0';
-  startDate: string = '';
-  endDate: string = '';
-  caseno: string = '';
-  contact_tel: string = '';
-  contact_email: string = '';
-  parents_idno: string = '';
-  mom_id: string = '';
-  child_id: string = '';
-
+  data: any = [];
+  queryResultMessage = ''; // 查詢結果訊息
+  
   constructor(
     private router: Router,
     private commonApiService: CommonApiService,
     private commonService: CommonService,
-    private parentApplyService: ParentApplyService,
+    private accountService: AccountService,
     private loadingService: LoadingService,
     private appInitializationService: AppInitializationService,
     private authService: AuthService,
-    private formBuilder: FormBuilder
+    private formBuilder: FormBuilder,
+    private fb: FormBuilder,
   ) { }
 
   start = false;
 
+  //頁數切換功能
+  displayedColumns: string[] = ['account_id', 'unit_id', 'username', 'c_name', 'idno', 'email', 'cellphone', 'date_created', 'last_updated'];
+  pageSize = 10;  // 每頁顯示筆數
+  currentPage = 1;  // 目前頁碼
+
+  get totalPages() {
+    return this.data.length > 0 ? Math.ceil(this.data.length / this.pageSize) : 1;
+  }
+
+  prevPage() {
+    if (this.currentPage > 1) {
+      this.currentPage--;
+    }
+  }
+  
+  nextPage() {
+    if (this.currentPage < this.totalPages) {
+      this.currentPage++;
+    }
+  }
+
+  goToFirstPage() {
+    this.currentPage = 1;  // 設定回到第1頁
+  }
+
+  get pagedData() {
+    if (!this.data || this.data.length === 0) return [];  // 如果 `data` 為空，返回空陣列
+    const startIndex = (this.currentPage - 1) * this.pageSize;
+    const endIndex = startIndex + this.pageSize;
+    return this.data.slice(startIndex, endIndex);
+  }
+
   ngOnInit(): void {
     this.appInitializationService.onAppInitialized().subscribe(async () => {
       this.start = true;
-
-      // 初始化用戶資料
-      this.user_obj = this.authService.get_usr_obj();
-      
-      // 呼叫 getCityAreaA 獲取家長居住城市清單
-      this.commonApiService.getCityArea().subscribe(
-        (data) => {
-          this.cityAreaA = data.filter((options: any) => options.areaType === 'A');
-          this.cityAreaB = data.filter((options: any) => options.areaType === 'B');
-
-          //this.form_item_init();
-          this.form_change()
-        },
-        (error) => {
-          console.error('Error fetching cityarea:', error);
-        }
-      );
-      this.get_code_id('CONTACT_STATUS');
-      this.get_code_id('CASE_ACCEPT_LIST_STATUS');
-      this.get_code_id('CASE_KIND');
     });
   }
 
-  form_item_init() {
-    const usr = this.authService.get_usr_obj();
-    this.Form.controls['city_area_a'].setValue(usr.priorityCitycode);
-    this.city_area_b_list = this.cityAreaB.filter((option1: any) => option1.areaCode.slice(0, 2) === usr.priorityCitycode);
-  }
-
-  form_change() {
-    this.Form.get('city_area_a').valueChanges.subscribe((option: any) => {
-      this.city_area_b_list = this.cityAreaB.filter((option1: any) => option1.areaCode.slice(0, 2) === option);
-      this.Form.controls['city_area_b'].setValue('')
-    });
-
-    //#region 家長媒合幼兒專責 醫療院所名稱
-    this.Form.get('match_hosp_city_area_a').valueChanges.subscribe((option: any) => {
-      this.match_hosp_city_area_b_list = this.cityAreaB.filter((option1: any) => option1.areaCode.slice(0, 2) === option);
-      this.Form.controls['match_hosp_code'].setValue('')
-    });
-    this.Form.get('match_hosp_city_area_b').valueChanges.subscribe((option: any) => {
-      this.Form.controls['match_hosp_code'].setValue('')
-    });
-
-    this.Form.get('match_hosp_city_area_a').valueChanges.subscribe((option: any) => {
-      const match_hosp_city_area_a = this.Form.controls['match_hosp_city_area_a'].value;
-      const match_hosp_city_area_b = this.Form.controls['match_hosp_city_area_b'].value;
-
-      if (match_hosp_city_area_a && match_hosp_city_area_b) {
-        this.search_match_hosp_code();
-      }
-    });
-
-    this.Form.get('match_hosp_city_area_b').valueChanges.subscribe((option: any) => {
-      const match_hosp_city_area_a = this.Form.controls['match_hosp_city_area_a'].value;
-      const match_hosp_city_area_b = this.Form.controls['match_hosp_city_area_b'].value;
-
-      if (match_hosp_city_area_a && match_hosp_city_area_b) {
-        this.search_match_hosp_code();
-      }
-    });
-    //#endregion
-  }
-
-  regex = {
-    clinc_code: /^[0-9]{1,5}$/,
-    nurse_code: /^[a-zA-Z0-9]{1,20}$/,
-    nurse_name: /^[\u4e00-\u9fa5]{1,50}$/,
-    nurse_name_eng: /^[a-zA-Z0-9 ]{1,100}$/,
-    older_first_age: /^[0-9]{1,3}$/
-  };
-
-  Form: any = this.formBuilder.group({
-    city_area_a: [''],
-    city_area_b: [''],
-    match_hosp_city_area_a: [''],
-    match_hosp_city_area_b: [''],
-    match_hosp_code: [''],
-    child_born_sdate: [''],
-    child_born_edate: [''],
-    application_status: [''],
-    application_sdate: [''],
-    application_edate: [''],
-    reserve_status: [[]],
-    ccase_status: [[]],
-    caseno: [''],
-    case_kind: [[]],
-    contact_tel: [''],
-    contact_email: [''],
-    parents_idno: [''],
-    mom_id: [''],
-    child_id: [''],
-    reason_query: [''],
+  Form: any = this.fb.group({
+    username: [{ value: '', disabled: false }], // 使用者帳號
+    c_name: [{ value: '', disabled: false }], // 使用者名稱
+    idno: [{ value: '', disabled: false }], // 使用者身分證
+    email: [{ value: '', disabled: false }], // 使用者信箱
+    cellphone: [{ value: '', disabled: false }], // 使用者電話
+    date_created_sdate: [{ value: '', disabled: false }], // 創建日期(起始日)
+    date_created_edate: [{ value: '', disabled: false }], // 創建日期(結束日)
+    last_updated_sdate: [{ value: '', disabled: false }], // 更新日期(起始日)
+    last_updated_ddate: [{ value: '', disabled: false }], // 更新日期(結束日)
   });
 
-  city_area_b_list: any = [];
-  match_hosp_city_area_b_list: any = [];
-
-  get_code_id(code_id: string) {
-    const data_import = {
-      CODE_ID: code_id,
-    };
-
-    this.commonApiService.get_code_id(data_import).subscribe(
-      (response: any) => {
-        const list = response.map((option: any) => {
-          return {
-            'name': option.codeDtlDesc,
-            'value': option.codeNo,
-          }
-        });
-        if (code_id === 'CONTACT_STATUS') {
-          this.reserve_status_list = list;
-        } else if (code_id === 'CASE_ACCEPT_LIST_STATUS') {
-          this.ccase_status_list = list;
-        } else if (code_id === 'CASE_KIND') {
-          this.case_kind = list;
-        }
-      },
-      (error) => {
-        console.error('查詢失敗:', error);
-      }
-    );
-  }
-
   onSearch(): void {
-    const form_values = this.Form.getRawValue();
-    form_values['ProcessUnit'] = this.user_obj['ProcessUnit'];
-
+    this.data = [];
     this.loadingService.OpenLoading();
-    this.parentApplyService.search(form_values).pipe(
-      finalize(() => {
-        this.loadingService.CloseLoading();
-      })
-    ).subscribe(
+  
+    const data_import = this.Form.getRawValue();  
+  
+    this.commonApiService.get_account_list_by(data_import).subscribe(
       (response: any) => {
-        this.data = response; // 將查詢結果賦值到 data 中，顯示在表格內
+        this.data = response;
       },
       (error) => {
         console.error('查詢失敗:', error);
-      }
-    );
-  }
-
-  search_match_hosp_code() {
-    const data_import = {
-      cityCode: this.Form.controls['match_hosp_city_area_a'].value,
-      areaCode: this.Form.controls['match_hosp_city_area_b'].value,
-      roleCode: this.Form.controls['match_hosp_role_code']?.value ?? '2'
-    };
-
-    this.commonApiService.get_hosp_list(data_import).subscribe(
-      (response: any) => {
-        this.match_hosp_code_list = response; // 將查詢結果賦值到 data 中，顯示在表格內
       },
-      (error) => {
-        console.error('查詢失敗:', error);
+      () => {
+        this.loadingService.CloseLoading(); // 關閉 Loading
       }
     );
+    this.loadingService.CloseLoading();
   }
+
 
   FromClear() {  
     // 重置整個表單
     this.Form.reset();
-  
-    // 重新設定 city_area_a 的值
+
     this.Form.patchValue({
-      city_area_a: '',
-      city_area_b: '',
-      match_hosp_city_area_a: '',
-      match_hosp_city_area_b: '',
-      match_hosp_code: '',
-      child_born_sdate: '',
-      child_born_edate: '',
-      application_status: '',
-      application_sdate: '',
-      application_edate: '',
-      reserve_status: [],
-      ccase_status: [],
-      caseno: '',
-      case_kind: [],
-      contact_tel: '',
-      contact_email: '',
-      parents_idno: '',
-      mom_id: '',
-      child_id: '',
-      reason_query: ''
+      username: '',
+      c_name: '',
+      idno: '',
+      email: '',
+      cellphone: '',
+      date_created_sdate: '',
+      date_created_edate: '',
+      last_updated_sdate: '',
+      last_updated_ddate: '',
     });
-  
-    // 清空相關的列表
-    this.match_hosp_code_list = [];
     
     // 清空搜尋結果
     this.data = [];
   }
 
-  nav(item: any) {
-    const ContacCaseNO = item.ContacCaseNO;
-    const CaseVerifyCode = item.CaseVerifyCode;
-    const obj = {
-      ContacCaseNO: ContacCaseNO,
-      CaseVerifyCode: CaseVerifyCode
-    }
-    this.router.navigate(['/parentsApplyContentAdmin/' + ContacCaseNO], { state: obj });
+  formatDate(date: Date): string {
+    if (!date) return '';
+  
+    // 創建新的 Date 物件，並將其設置為台灣時區
+    const d = new Date(date);
+  
+    // 設定台灣時區 (UTC+8) 偏移
+    const timezoneOffset = 8 * 60; // 台灣是 UTC+8
+    const localDate = new Date(d.getTime() + timezoneOffset * 60 * 1000);
+  
+    // 返回 YYYY-MM-DD 格式
+    return localDate.toISOString().split('T')[0];
   }
+
 }

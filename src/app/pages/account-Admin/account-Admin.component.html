@@ -2,7 +2,7 @@
 
   <mat-card>
     <mat-card-header>
-      <mat-card-title>系統管理員-家長媒合工具申請案件查詢</mat-card-title>
+      <mat-card-title>使用者帳戶查詢</mat-card-title>
     </mat-card-header>
 
     <div class="table-header">
@@ -16,61 +16,67 @@
           <!-- 帳號 -->
           <div class="form_item">
             <div class="item-name">使用者帳號</div>
-            <input placeholder="輸入使用者帳號" formControlName="USERNAME" name="USERNAME">
+            <input placeholder="輸入使用者帳號" formControlName="username" name="username">
           </div>
 
           <div class="form_item">
             <div class="item-name">使用者名稱</div>
-            <input placeholder="輸入使用者名稱" formControlName="C_NAME" name="C_NAME">
+            <input placeholder="輸入使用者名稱" formControlName="c_name" name="c_name">
           </div>
 
           <div class="form_item">
             <div class="item-name">使用者身分證</div>
-            <input placeholder="輸入使用者身分證" formControlName="IDNO" name="IDNO">
+            <input placeholder="輸入使用者身分證" formControlName="idno" name="idno">
           </div>
 
           <div class="form_item">
             <div class="item-name">使用者信箱</div>
-            <input placeholder="輸入使用者信箱" formControlName="EMAIL" name="EMAIL">
+            <input placeholder="輸入使用者信箱" formControlName="email" name="email">
           </div>
 
           <div class="form_item">
             <div class="item-name">使用者電話</div>
-            <input placeholder="輸入使用者電話" formControlName="CELLPHONE" name="CELLPHONE">
+            <input placeholder="輸入使用者電話" formControlName="cellphone" name="cellphone">
           </div>
 
           <div class="form_item">
             <div class="item-name">創建日期</div>
-            <input matInput [matDatepicker]="child_born_sdate_datepicker" placeholder="年/月/日"
-              formControlName="DATE_CREATED_SDATE" name="DATE_CREATED_SDATE">
-            <mat-datepicker-toggle matSuffix [for]="child_born_sdate_datepicker"></mat-datepicker-toggle>
-            <mat-datepicker #child_born_sdate_datepicker></mat-datepicker>
+            <input matInput [matDatepicker]="DateCreatedSdate_datepicker" placeholder="年/月/日"
+              formControlName="date_created_sdate" name="date_created_sdate"
+              (dateChange)="Form.get('date_created_sdate').setValue(formatDate($event.value))">
+            <mat-datepicker-toggle matSuffix [for]="DateCreatedSdate_datepicker"></mat-datepicker-toggle>
+            <mat-datepicker #DateCreatedSdate_datepicker></mat-datepicker>
+
             <span style="padding: 0 10px;">~</span>
-            <input matInput [matDatepicker]="child_born_edate_datepicker" placeholder="年/月/日"
-              formControlName="DATE_CREATED_EDATE" name="DATE_CREATED_EDATE">
-            <mat-datepicker-toggle matSuffix [for]="child_born_edate_datepicker"></mat-datepicker-toggle>
-            <mat-datepicker #child_born_edate_datepicker></mat-datepicker>
+
+            <input matInput [matDatepicker]="DateCreatedEdate_datepicker" placeholder="年/月/日"
+              formControlName="date_created_edate" name="date_created_edate"
+              (dateChange)="Form.get('date_created_edate').setValue(formatDate($event.value))">
+            <mat-datepicker-toggle matSuffix [for]="DateCreatedEdate_datepicker"></mat-datepicker-toggle>
+            <mat-datepicker #DateCreatedEdate_datepicker></mat-datepicker>
           </div>
 
           <div class="form_item">
             <div class="item-name">更新日期</div>
-            <input matInput [matDatepicker]="child_born_sdate_datepicker" placeholder="年/月/日"
-              formControlName="child_born_sdate" name="child_born_sdate">
-            <mat-datepicker-toggle matSuffix [for]="child_born_sdate_datepicker"></mat-datepicker-toggle>
-            <mat-datepicker #child_born_sdate_datepicker></mat-datepicker>
-            <span style="padding: 0 10px;">~</span>
-            <input matInput [matDatepicker]="child_born_edate_datepicker" placeholder="年/月/日"
-              formControlName="child_born_edate" name="child_born_edate">
-            <mat-datepicker-toggle matSuffix [for]="child_born_edate_datepicker"></mat-datepicker-toggle>
-            <mat-datepicker #child_born_edate_datepicker></mat-datepicker>
-          </div>
+            <input matInput [matDatepicker]="LastUpdatedSdate_datepicker" placeholder="年/月/日"
+              formControlName="last_updated_sdate" name="last_updated_sdate"
+              (dateChange)="Form.get('last_updated_sdate').setValue(formatDate($event.value))">
+            <mat-datepicker-toggle matSuffix [for]="LastUpdatedSdate_datepicker"></mat-datepicker-toggle>
+            <mat-datepicker #LastUpdatedSdate_datepicker></mat-datepicker>
 
-          
+            <span style="padding: 0 10px;">~</span>
+
+            <input matInput [matDatepicker]="LastUpdatedEdate_datepicker" placeholder="年/月/日"
+              formControlName="last_updated_ddate" name="last_updated_ddate"
+              (dateChange)="Form.get('last_updated_ddate').setValue(formatDate($event.value))">
+            <mat-datepicker-toggle matSuffix [for]="LastUpdatedEdate_datepicker"></mat-datepicker-toggle>
+            <mat-datepicker #LastUpdatedEdate_datepicker></mat-datepicker>
+          </div>
         </form>
       </div>
       <div class="button-container">
         <button mat-raised-button color="primary" (click)="onSearch()">查詢</button>
-        <button mat-raised-button color="primary" (click)="onSearch()" style="margin-left:5px;">關閉分頁</button>
+        <button mat-raised-button color="primary" (click)="FromClear()" style="margin-left:5px;">關閉分頁</button>
         <button mat-raised-button color="primary" (click)="FromClear()" style="margin-left:5px;">清除查詢條件</button>
       </div>
     </div>
@@ -86,7 +92,8 @@
         <table class="table table-bordered">
           <thead>
             <tr>
-              <th>UNIT_ID</th>
+              <th>帳號ID</th>
+              <th>單位ID</th>
               <th>使用者帳號</th>
               <th>使用者名稱</th>
               <th>使用者身分證</th>
@@ -94,27 +101,19 @@
               <th>使用者電話</th>
               <th>創建日期</th>
               <th>更新日期</th>
-              <th>幼兒出生日期</th>
-              <th>媒合醫療院所</th>
-              <th>媒合狀態</th>
-              <th>未能同意收案原因</th>
-              <th>收案狀態</th>
             </tr>
           </thead>
-          <tbody *ngIf="data.length > 0; else noData">
-            <tr *ngFor="let item of data; let i = index">
-              <td>{{ item.SEQ }}</td>
-              <td>{{ item.ContactName }}</td>
-              <td>{{ item.ContactTel }}</td>
-              <td>{{ item.ContacteMail }}</td>
-              <td>{{ item.ContactIdno }}</td>
-              <td>{{ item.MomIdno }}</td>
-              <td>{{ item.ChildIdno }}</td>
-              <td>{{ item.KidsBD | date: 'yyyy-MM-dd' }}</td>
-              <td>{{ item.KidsHopsName }}</td>
-              <td>{{ item.STATUS_DESC }}</td>
-              <td>{{ item.STATUS_OTHER }}</td>  
-              <td>{{ item.ContactStatusDesc }}</td>
+          <tbody *ngIf="pagedData?.length > 0; else noData">
+            <tr *ngFor="let item of pagedData; let i = index">
+              <td>{{ item.account_id || '-' }}</td>
+              <td>{{ item.unit_id || '-' }}</td>
+              <td>{{ item.username || '-' }}</td>
+              <td>{{ item.c_name || '-' }}</td>
+              <td>{{ item.idno || '-' }}</td>
+              <td>{{ item.email || '-' }}</td>
+              <td>{{ item.cellphone || '-' }}</td>
+              <td>{{ item.date_created | date: 'yyyy-MM-dd' || '-' }}</td>
+              <td>{{ item.last_updated | date: 'yyyy-MM-dd' || '-' }}</td>
             </tr>
           </tbody>
           <ng-template #noData>
@@ -124,6 +123,13 @@
           </ng-template>
         </table>
       </mat-card>
+    </div>
+
+    <div class="pagination" *ngIf="pagedData?.length > 0">
+      <button (click)="prevPage()" [disabled]="currentPage === 1">上一頁</button>
+      <span *ngIf="totalPages"> 第 {{ currentPage }} 頁 / {{ totalPages }} 頁 </span>
+      <button (click)="nextPage()" [disabled]="currentPage >= totalPages">下一頁</button>
+      <button (click)="goToFirstPage()" [disabled]="currentPage === 1">回第1頁</button>
     </div>
   </mat-card>
 </ng-container>
