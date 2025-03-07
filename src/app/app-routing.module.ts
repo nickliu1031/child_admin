@@ -30,6 +30,10 @@ import { GuardService } from './guard/guard.service';
 import { ParentsDownloadComponent } from './pages/parents-download/parents-download.component';
 import { ChildCaseInquiryComponent } from './pages/child-case-inquiry/child-case-inquiry.component';
 
+import { HospAccountCheckComponent } from './pages/hospaccountCheck/hospaccountCheck.component';
+import { HospAccountsComponent } from './pages/hospaccounts/hospaccounts.component';
+import { HospAccountsContentComponent } from './pages/hospaccountsContent/hospaccountsContent.component';
+
 
 const routes: Routes = [
   { path: '', redirectTo: '/login', pathMatch: 'full' },
@@ -37,7 +41,7 @@ const routes: Routes = [
   { path: 'useraccount', component: UseracCountComponent },
   { path: 'useraccountcontent/:id', component: UseraccountcontentComponent },
   { path: 'adduseraccountcontent', component: UseraccountcontentComponent },
-  { path: 'hosporgancontent', component: HospOrganContentComponent },
+  // { path: 'hosporgancontent', component: HospOrganContentComponent },
   { path: 'hospitalorgan', component: HospitalOrganComponent },
   { path: 'addhospitalorgan', component: HospitalOrganContentComponent },
   { path: 'dashboard', component: DashboardComponent },

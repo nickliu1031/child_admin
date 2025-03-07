@@ -1,5 +1,5 @@
 import { Component, OnInit, AfterViewInit } from '@angular/core';
-import { FormBuilder, FormGroup } from '@angular/forms';
+import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { HttpClient } from '@angular/common/http';
 import { ActivatedRoute } from '@angular/router';
 import { CommonApiService } from '../../providers/services/common-api.service';
@@ -8,19 +8,24 @@ import { CityArea } from '../../models/city-area.model';
 
 interface Role {
   ROLE_ID: number;
-  ROLE_NAME: string;  
+  ROLE_NAME: string;
 }
 
 @Component({
   selector: 'app-useraccountcontent',
   templateUrl: './useraccountcontent.component.html',
   styleUrls: ['./useraccountcontent.component.scss'],
-  
+
 })
 export class UseraccountcontentComponent implements OnInit, AfterViewInit {
+  //測試用
+  // selectedTab: string = 'ManagementCenter';
+  selectedTab: string = 'HealthBureau';
+  // selectedTab: string = 'Hospital';
+
   accountForm: FormGroup;
   accountId: string | null = null;
-  
+
   cityAreaA: CityArea[] = []; // 儲存 AreaType='A' 的資料
   cityAreaB: CityArea[] = []; // 儲存 AreaType='B' 的資料
   filteredCityAreaB: CityArea[] = []; //AreaCode 篩選後的 AreaType='B' 的資料
@@ -39,7 +44,7 @@ export class UseraccountcontentComponent implements OnInit, AfterViewInit {
     private fb: FormBuilder,
     private http: HttpClient,
     private route: ActivatedRoute,
-    private CommonApiService: CommonApiService, 
+    private CommonApiService: CommonApiService,
   ) {
     this.accountForm = this.fb.group({
       USERNAME: [''],
@@ -69,6 +74,35 @@ export class UseraccountcontentComponent implements OnInit, AfterViewInit {
     //this.getRoles();
     this.loadCities(); // 加載縣市選項
   }
+
+  parentApplyForm: any = this.fb.group({
+    UserName: [{ value: '', disabled: false }, Validators.required], // 帳號
+    Website: [{ value: '', disabled: false }, Validators.required], // 縣市網站連結
+
+    OrganCode: [{ value: '', disabled: false }, Validators.required], // 醫事機構代碼
+    OrganName: [{ value: '', disabled: false }, Validators.required], // 醫事機構名稱
+    OrganShortName: [{ value: '', disabled: false }, Validators.required], // 醫事機構簡稱
+    OrganTel: [{ value: '', disabled: false }, Validators.required], // 醫事機構電話
+    OrganContactEmail: [{ value: '', disabled: false }, [Validators.required, Validators.email]], //醫事機構信箱
+    livingCityCode: [{ value: '', disabled: false }, Validators.required], // 醫事機構城市
+    livingAreaCode: [{ value: '', disabled: false }, Validators.required], // 醫事機構區域
+    livingAdress: [{ value: '', disabled: false }, Validators.required], // 醫事機構詳細地址
+    OrganStatus: [{ value: '', disabled: false }, [Validators.required]], // 醫事機構狀態
+    ContactName: [{ value: '', disabled: false }, [Validators.required]], // 聯絡人姓名
+    ContactJobTitle: [{ value: '', disabled: false }, Validators.required], // 聯絡人職稱
+    OrganContactTel: [{ value: '', disabled: false }, [Validators.required]], // 聯絡人電話
+    IsMedicalInstitutionMail: [{ value: '', disabled: false }, [Validators.required, Validators.email]], // 聯絡人信箱    
+    OrganLevel: [{ value: '', disabled: false }, [Validators.required]], // 醫療院所層級
+    OwnerPName: [{ value: '', disabled: false }], // 負責人姓名
+    PreProcess: [{ value: true, disabled: false }], // 是否為預防接種合約醫療院所
+    isPreventiveCareHosp: [{ value: true, disabled: false }], // 是否為兒童預防保健特約院所
+    QualStartDate: [{ value: '', disabled: false }], // 醫院評鑑合格校期(起)
+    QualEndDate: [{ value: '', disabled: false }], // 醫院評鑑合格校期(訖)
+    CreateUser: [{ value: '劉先生', disabled: false }, Validators.required], // 建立人員
+    CreateDT: [{ value: '2025/2/27 18:00:00', disabled: false }, Validators.required], // 建立時間
+    ModifyUser: [{ value: '劉先生', disabled: false }, Validators.required], // 最後異動人員
+    ModifyDT: [{ value: '2025/2/27 18:00:00', disabled: false }, Validators.required], // 最後異動時間
+  });
 
   ngAfterViewInit(): void {
     // this.accountId = this.route.snapshot.paramMap.get('id');
@@ -102,13 +136,13 @@ export class UseraccountcontentComponent implements OnInit, AfterViewInit {
     // this.http.get<Role[]>('/admin/api/roles').subscribe((roles: Role[]) => {
     //   this.roles = roles;
     //   const roleGroup = this.fb.group({});
-    
+
     //   roles.forEach((role) => {
     //     roleGroup.addControl(role.ROLE_ID.toString(), this.fb.control(false));
     //   });
-    
+
     //   this.accountForm.setControl('roles', roleGroup);
-    
+
     //   // 加載指定的帳號角色
     //   this.http.get<Role[]>(`/admin/api/account/${this.accountId}/roles`).subscribe((assignedRoles: Role[]) => {
     //     assignedRoles.forEach((role) => {
@@ -121,7 +155,7 @@ export class UseraccountcontentComponent implements OnInit, AfterViewInit {
     // this.http.get('/admin/api/roles').subscribe((roles: any) => {
     //   this.roles = roles;
     //   const roleGroup = this.fb.group({});
-      
+
     //   roles.forEach((role: any) => {
     //     roleGroup.addControl(role.ROLE_ID, this.fb.control(false));
     //   });
@@ -137,8 +171,8 @@ export class UseraccountcontentComponent implements OnInit, AfterViewInit {
     this.CommonApiService.getCityArea().subscribe(
       (data) => {
         // 將資料根據 AreaType 分為 A 和 B
-        this.cityAreaA = data.filter((area : any) => area.areaType === 'A');
-        this.cityAreaB = data.filter((area : any) => area.areaType === 'B');
+        this.cityAreaA = data.filter((area: any) => area.areaType === 'A');
+        this.cityAreaB = data.filter((area: any) => area.areaType === 'B');
       },
       (error) => {
         console.error('Error fetching city area:', error);
@@ -161,14 +195,14 @@ export class UseraccountcontentComponent implements OnInit, AfterViewInit {
     //   //this.accountForm.controls['VILGCODE'].setValue('');
     // });
 
-  
+
   }
 
   onAreaChange(event: any): void {
     const areaCode = event.target ? event.target.value : event;
     //無"里"清單先mark
     // this.http.get(`/admin/api/areas/${areaCode}/villages`).subscribe((villages: any) => {
-      // this.villages = villages;
+    // this.villages = villages;
     //   this.accountForm.controls['VILGCODE'].setValue('');
     // });
   }

@@ -71,6 +71,10 @@ import { AppInitializationService } from './providers/services/app-initializatio
 import { DateAdapter, MAT_DATE_FORMATS, MAT_DATE_LOCALE, NativeDateAdapter } from '@angular/material/core';
 import { Injectable } from '@angular/core'; // 新增這行導入 Injectable
 
+import { HospAccountsComponent } from './pages/hospaccounts/hospaccounts.component';
+import { HospAccountsContentComponent } from './pages/hospaccountsContent/hospaccountsContent.component';
+import { HospAccountCheckComponent } from './pages/hospaccountCheck/hospaccountCheck.component';
+
 // 自定義日期轉接器
 @Injectable() // 在這裡加上裝飾器
 export class CustomDateAdapter extends NativeDateAdapter {
@@ -110,6 +114,9 @@ export const CUSTOM_DATE_FORMATS = {
     ParentsApplycontentComponent,
     UseracCountComponent,
     UseraccountcontentComponent,
+    HospAccountsComponent,
+    HospAccountsContentComponent,
+    HospAccountCheckComponent,
     HospOrganContentComponent,
     HospitalOrganComponent,
     HospitalOrganContentComponent,
@@ -160,9 +167,8 @@ export const CUSTOM_DATE_FORMATS = {
     MatCheckboxModule,
     MatRadioModule,
     MatProgressBarModule,
-    MatProgressSpinnerModule
-
-
+    MatProgressSpinnerModule,
+    ReactiveFormsModule 
   ],
   providers: [
     provideClientHydration(),

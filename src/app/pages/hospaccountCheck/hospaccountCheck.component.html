@@ -1,0 +1,74 @@
+<div class="formcontent-form">
+  <div class="area_title">
+    <mat-icon class="icon_style">search</mat-icon>
+    <span>查詢條件</span>
+  </div>
+
+  <div class="area_content">
+    <div class="form_item">
+        <div class="item-name required-field">＊衛生局名稱</div>
+        <input type="text" formControlName="OrganName" class="form-control"
+            placeholder="輸入衛生局名稱">
+    </div>
+  </div>
+
+  <div class="area_title">
+    <mat-icon class="icon_style">list</mat-icon>
+    <span>查詢結果</span>
+  </div>
+
+  <div class="area_content">
+    <table class="table">
+      <thead>
+        <tr>
+          <th>帳號</th>
+          <th>使用者角色</th>
+          <th>姓名</th>
+          <th>所屬單位</th>
+          <th>狀態</th>
+          <th>最後登入時間</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody *ngIf="pagedData.length > 0; else noData">
+        <tr *ngFor="let item of pagedData">
+          <td>{{ item.UserName }}</td>
+          <td>{{ item.UserRoleType }}</td>
+          <td>{{ item.C_Name }}</td>
+          <td>{{ item.HospName }}</td>
+          <td [ngClass]="{'status-active': item.Status === '啟用', 'status-inactive': item.Status === '停用'}">
+            {{ item.Status }}
+          </td>
+          <td>{{ item.LastLoginDT | date: 'yyyy-MM-dd HH:mm:ss' }}</td>
+          <td>
+            <div class="action-buttons">
+              <button class="btn btn-edit" (click)="editAccount(item)">
+                <i class="fas fa-edit"></i> 選擇
+              </button>
+            </div>
+          </td>
+        </tr>
+      </tbody>
+      <ng-template #noData>
+        <tr>
+          <td colspan="7" class="text-center">無資料</td>
+        </tr>
+      </ng-template>
+    </table>
+  </div>
+
+  <div class="pagination">
+    <button (click)="prevPage()" [disabled]="currentPage === 1">上一頁</button>
+    <span *ngIf="totalPages"> 第 {{ currentPage }} 頁 / {{ totalPages }} 頁 </span>
+    <button (click)="nextPage()" [disabled]="currentPage >= totalPages">下一頁</button>
+  </div>
+
+  <div class="form-group button-group">
+    <button routerLink="/hosporgancontent/check" class="add-button">
+      新增
+    </button>
+    <button routerLink="/hosporgancontent" class="back-button">
+      關閉分頁
+    </button>
+  </div>
+</div>
