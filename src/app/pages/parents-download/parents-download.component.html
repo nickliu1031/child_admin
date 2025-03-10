@@ -31,7 +31,10 @@
               <td class="title-cell">{{ item.title }}</td>
               <td class="file-cell">
                 <ng-container *ngFor="let type of item.fileType">
-                  <a *ngIf="type === 'pdf'" [href]="item.downloadUrl" download>
+                  <!-- <a *ngIf="type === 'pdf'" [href]="item.downloadUrl">
+                    <img src="assets/images/download/pdf.png" alt="PDF檔">
+                  </a> -->
+                  <a *ngIf="type === 'pdf'" [href]="item.downloadUrl" target="_blank">
                     <img src="assets/images/download/pdf.png" alt="PDF檔">
                   </a>
                 </ng-container>

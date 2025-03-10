@@ -8,6 +8,7 @@ import { StorageService } from '../auth/storage.service';
   providedIn: 'root'
 })
 export class AuthService {
+  private currentUser: any;
 
   user_obj: any = {}
 
@@ -65,6 +66,11 @@ export class AuthService {
     return this.http.post<any>('/admin/api/auth/logout', {});
   }
 
+  async isAuthenticated(): Promise<any> {
+    const usr = await this.storageService.get('user');
+    const res = (usr) ? true : false;
+    return res;
+  }
 
   async get_storage_usr() {
     const usr = await this.storageService.get('user');
