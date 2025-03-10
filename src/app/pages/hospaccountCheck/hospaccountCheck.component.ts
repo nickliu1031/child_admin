@@ -84,7 +84,7 @@ export class HospAccountCheckComponent implements OnInit {
   }
 
   onSearch(): void {
-    
+    console.log('查詢成功')
   }
 
   editAccount(account: Account) {
