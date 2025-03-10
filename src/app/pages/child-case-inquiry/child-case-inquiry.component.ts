@@ -13,6 +13,10 @@ export class ChildCaseInquiryComponent {
   tabs = '1';
   selectedTab = '';
 
+  child = [
+    {name : '劉小明', view_date : '114/10/25' , child_id : 'A123456789' , child_birthday : '113/01/01'}
+  ]
+
   questions = [
     // { number: '題號', category: '類別', question: '題目', answer: '是否有題目所列的行為、物件、描述' },
     { number: '1', category: '食', question: '提供副食品時，都會以小匙小口餵食，且注意食物溫度', answer: '' },
