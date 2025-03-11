@@ -33,11 +33,11 @@ interface hospitals {
 
 
 @Component({
-  selector: 'app-hospaccounts',
-  templateUrl: './hospaccounts.component.html',
-  styleUrl: './hospaccounts.component.scss',
+  selector: 'app-organContent',
+  templateUrl: './organContent.component.html',
+  styleUrl: './organContent.component.scss',
 })
-export class HospAccountsComponent implements OnInit {
+export class OrganContentComponent implements OnInit {
   Page_Param: any;
   ori_data: any;
 
@@ -68,6 +68,7 @@ export class HospAccountsComponent implements OnInit {
     private fb: FormBuilder,
     private http: HttpClient,
     private activatedRoute: ActivatedRoute,
+    private route: ActivatedRoute,
     private router: Router,
     private parentApplyService: ParentApplyService,
     private commonApiService: CommonApiService,
@@ -167,6 +168,7 @@ export class HospAccountsComponent implements OnInit {
     });    
   }
 
+
   async get_data() {
     const data_import: any = {
       ContacCaseNO: this.Page_Param.ContacCaseNO,
@@ -207,12 +209,77 @@ export class HospAccountsComponent implements OnInit {
       let item = this.ori_data[key];
 
       if (this.parentApplyForm.controls[key]) {
+        //this.parentApplyForm.controls[key].setValue(item);
         this.parentApplyForm.controls[key].patchValue(item, { emitEvent: false });
       }
 
       if (key === 'livingCityCode') {
         this.livingAreaCode_list = this.cityAreaB.filter((option1: any) => option1.areaCode.slice(0, 2) === item);
       }
+
+      // if (key === 'regCityCode') {
+      //   this.regAreaCode_list = this.cityAreaB.filter((option1: any) => option1.areaCode.slice(0, 2) === item);
+      // }
+
+      // //#region 第一家 預約 幼兒專責院所
+      // if (key === 'p1_hosp_city_area_a') {
+      //   this.p1_hosp_city_area_b_list = this.cityAreaB.filter((option1: any) => option1.areaCode.slice(0, 2) === item);
+      // }
+      // if (this.parentApplyForm.get('p1_hosp_city_area_a').value && this.parentApplyForm.get('p1_hosp_city_area_b').value) {
+      //   if (!this.p1_hosp_code_list.length) {
+      //     this.p1_hosp_code_list = await this.search_match_hosp_code(this.parentApplyForm.get('p1_hosp_city_area_a').value, this.parentApplyForm.get('p1_hosp_city_area_b').value);
+      //   }
+      // }
+      // if (this.parentApplyForm.get('p1_hosp_city_area_a').value && this.parentApplyForm.get('p1_hosp_city_area_b').value && this.parentApplyForm.get('p1_hosp_code').value) {
+      //   if (!this.p1_childDoc_list.length)
+      //     this.p1_childDoc_list = await this.search_match_hosp_doc(this.parentApplyForm.get('p1_hosp_code').value);
+      // }
+      // //#endregion
+
+      // //#region 第二家 預約 幼兒專責院所
+      // if (key === 'p2_hosp_city_area_a') {
+      //   this.p2_hosp_city_area_b_list = this.cityAreaB.filter((option1: any) => option1.areaCode.slice(0, 2) === item);
+      // }
+      // if (this.parentApplyForm.get('p2_hosp_city_area_a').value && this.parentApplyForm.get('p2_hosp_city_area_b').value) {
+      //   if (!this.p2_hosp_code_list.length) {
+      //     this.p2_hosp_code_list = await this.search_match_hosp_code(this.parentApplyForm.get('p2_hosp_city_area_a').value, this.parentApplyForm.get('p2_hosp_city_area_b').value);
+      //   }
+      // }
+      // if (this.parentApplyForm.get('p2_hosp_city_area_a').value && this.parentApplyForm.get('p2_hosp_city_area_b').value && this.parentApplyForm.get('p2_hosp_code').value) {
+      //   if (!this.p2_childDoc_list.length)
+      //     this.p2_childDoc_list = await this.search_match_hosp_doc(this.parentApplyForm.get('p2_hosp_code').value);
+      // }
+      // //#endregion
+
+      // //#region 第三家 預約 幼兒專責院所
+      // if (key === 'p3_hosp_city_area_a') {
+      //   this.p3_hosp_city_area_b_list = this.cityAreaB.filter((option1: any) => option1.areaCode.slice(0, 2) === item);
+      // }
+      // if (this.parentApplyForm.get('p3_hosp_city_area_a').value && this.parentApplyForm.get('p3_hosp_city_area_b').value) {
+      //   if (!this.p3_hosp_code_list.length) {
+      //     this.p3_hosp_code_list = await this.search_match_hosp_code(this.parentApplyForm.get('p3_hosp_city_area_a').value, this.parentApplyForm.get('p3_hosp_city_area_b').value);
+      //   }
+      // }
+      // if (this.parentApplyForm.get('p3_hosp_city_area_a').value && this.parentApplyForm.get('p3_hosp_city_area_b').value && this.parentApplyForm.get('p3_hosp_code').value) {
+      //   if (!this.p3_childDoc_list.length)
+      //     this.p3_childDoc_list = await this.search_match_hosp_doc(this.parentApplyForm.get('p3_hosp_code').value);
+      // }
+      // //#endregion
+
+      // //#region 衛生局媒合 幼兒專責院所
+      // if (key === 'appli_hosp_city_area_a') {
+      //   this.appli_hosp_city_area_b_list = this.cityAreaB.filter((option1: any) => option1.areaCode.slice(0, 2) === item);
+      // }
+      // if (this.parentApplyForm.get('appli_hosp_city_area_a').value && this.parentApplyForm.get('appli_hosp_city_area_b').value) {
+      //   if (!this.appli_hosp_code_list.length) {
+      //     this.appli_hosp_code_list = await this.search_match_hosp_code(this.parentApplyForm.get('appli_hosp_city_area_a').value, this.parentApplyForm.get('appli_hosp_city_area_b').value);
+      //   }
+      // }
+      // if (this.parentApplyForm.get('appli_hosp_city_area_a').value && this.parentApplyForm.get('appli_hosp_city_area_b').value && this.parentApplyForm.get('appli_hosp_code').value) {
+      //   if (!this.appli_childDoc_list.length)
+      //     this.appli_childDoc_list = await this.search_match_hosp_doc(this.parentApplyForm.get('appli_hosp_code').value);
+      // }
+      // //#endregion
     }
   }
 
@@ -320,22 +387,6 @@ export class HospAccountsComponent implements OnInit {
     })
   }
 
-  // search_appli_hosp_code(role: string = '2') {
-  //   const data_import = {
-  //     cityCode: this.parentApplyForm.controls['appli_hosp_city_area_a'].value,
-  //     areaCode: this.parentApplyForm.controls['appli_hosp_city_area_b'].value,
-  //     roleCode: role,
-  //   };
-
-  //   this.commonApiService.get_hosp_list(data_import).subscribe(
-  //     (response: any) => {
-  //       this.appli_hosp_code_list = response; // 將查詢結果賦值到 data 中，顯示在表格內
-  //     },
-  //     (error) => {
-  //       console.error('查詢失敗:', error);
-  //     }
-  //   );
-  // }
 
   search_match_hosp_doc(hosp: string) {
     const data_import = {

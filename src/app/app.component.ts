@@ -1,6 +1,8 @@
 import { Component, OnInit, signal } from '@angular/core';
 import { AuthService } from './pages/auth/auth.service';
 import { AppInitializationService } from './providers/services/app-initialization';
+import { Router, NavigationEnd } from '@angular/router';
+import { filter } from 'rxjs/operators';
 
 @Component({
   selector: 'app-root',

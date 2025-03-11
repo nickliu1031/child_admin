@@ -48,8 +48,8 @@ export class HospAccountsContentComponent implements OnInit {
   selectedTab: string = 'HealthBureau';
   // selectedTab: string = 'Hospital';
 
-  
-  
+
+
 
   cityAreaA: CityArea[] = [];
   cityAreaB: CityArea[] = [];
@@ -101,7 +101,7 @@ export class HospAccountsContentComponent implements OnInit {
       this.currentPage--;
     }
   }
-  
+
   nextPage() {
     if (this.currentPage < this.totalPages) {
       this.currentPage++;
@@ -114,7 +114,7 @@ export class HospAccountsContentComponent implements OnInit {
     const endIndex = startIndex + this.pageSize;
     return this.data.slice(startIndex, endIndex);
   }
-  
+
 
   async ngOnInit(): Promise<void> {
     this.appInitializationService.onAppInitialized().subscribe(async () => {
@@ -139,7 +139,7 @@ export class HospAccountsContentComponent implements OnInit {
 
         this.start = true;
         this.loadingService.OpenLoading();
-        
+
         // 先取得所有基礎資料
         await Promise.all([
           this.get_code_id('RELATION_TYPE'),
@@ -164,7 +164,7 @@ export class HospAccountsContentComponent implements OnInit {
         // **確保 loading 停止**
         this.loadingService.CloseLoading();
       }
-    });    
+    });
   }
 
   async get_data() {
@@ -419,7 +419,7 @@ export class HospAccountsContentComponent implements OnInit {
     //     this.appli_hosp_city_area_b_list = this.cityAreaB.filter((option1: any) => 
     //       option1.areaCode.slice(0, 2) === option
     //     );
-        
+
     //     const area = this.parentApplyForm.get('appli_hosp_city_area_b').value;
     //     if (area) {
     //       // 更新醫院選項
@@ -473,7 +473,7 @@ export class HospAccountsContentComponent implements OnInit {
     ModifyDT: [{ value: '2025/2/27 18:00:00', disabled: false }, Validators.required], // 最後異動時間
   });
 
-  livingAreaCode_list: any = [];  
+  livingAreaCode_list: any = [];
 
   async get_city_area_code() {
     return new Promise((resolve, reject) => {
@@ -581,7 +581,7 @@ export class HospAccountsContentComponent implements OnInit {
     const data_import = {
       OrganSno: organSno,
     };
-  
+
     return new Promise((resolve, reject) => {
       this.commonApiService.get_account_list(data_import).subscribe(
         (response: any) => {
@@ -595,45 +595,47 @@ export class HospAccountsContentComponent implements OnInit {
     });
   }
 
+ 
+
   async onAcceptCase() {
     // 送出前顯示確認對話框
     const result = await this.sweetAlertService.showConfirm(
       '發信確認',
       '請問是否需要補發"申請成功"信件給家長?'
     );
-  
+
     const form_values = this.parentApplyForm.getRawValue();
     const requestData = { ...form_values };
     requestData['unit_id'] = 0; //用來判斷系統管理員身分
-  
+
     if (this.parentApplyForm.valid) {
       this.loadingService.OpenLoading();
-      
+
       try {
         // 更新資料
         await this.parentApplyService.hosp_update(requestData).toPromise();
-        
+
         // 只有在用戶選擇"是"時才發送郵件
         if (result.isConfirmed) {
           try {
             await this.sendEmail(requestData);
             await this.sweetAlertService.showSuccess('郵件發送成功');
           } catch (err) {
-            const errorMessage = err instanceof Error 
-              ? err.message 
+            const errorMessage = err instanceof Error
+              ? err.message
               : '發送過程中發生未知錯誤';
             await this.sweetAlertService.showError(`郵件發送失敗: ${errorMessage}`);
           }
         }
-        
+
         // 最後才進行頁面跳轉
         await this.sweetAlertService.showSuccess('資料變更完成');
         this.router.navigateByUrl('/parentsapplyAdmin');
-        
+
       } catch (err) {
         console.error('更新失敗:', err);
-        const errorMessage = err instanceof Error 
-          ? err.message 
+        const errorMessage = err instanceof Error
+          ? err.message
           : '更新過程中發生未知錯誤';
         await this.sweetAlertService.showError(`資料更新失敗: ${errorMessage}`);
       } finally {
@@ -642,17 +644,17 @@ export class HospAccountsContentComponent implements OnInit {
     }
   }
 
-  addAccount() {
-    this.router.navigate(['/docsystemapicheck']);
+  onSubmit() {
+    console.log('已送出')
   }
 
   back() {
-    this.router.navigateByUrl('/parentsapplyAdmin');
+    this.router.navigateByUrl('/organContent/accountList');
   }
 
   toggleHospStatus() {
     this.OrganStatus = this.OrganStatus === 'ON' ? 'OFF' : 'ON';
-  } 
+  }
 
   async sendEmail(requestData: any): Promise<void> {
     return new Promise((resolve, reject) => {

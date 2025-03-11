@@ -20,11 +20,11 @@ const ACCOUNT_DATA: Account[] = [
 ];
 
 @Component({
-  selector: 'app-hospaccountCheck',
-  templateUrl: './hospaccountCheck.component.html',
-  styleUrls: ['./hospaccountCheck.component.scss']
+  selector: 'app-organAccountCheck',
+  templateUrl: './organAccountCheck.component.html',
+  styleUrls: ['./organAccountCheck.component.scss']
 })
-export class HospAccountCheckComponent implements OnInit {
+export class OrganAccountCheckComponent implements OnInit {
   constructor(
     private router: Router,
     private fb: FormBuilder,
@@ -87,16 +87,12 @@ export class HospAccountCheckComponent implements OnInit {
     console.log('查詢成功')
   }
 
-  editAccount(account: Account) {
-    this.router.navigate(['/useraccountcontent', account.no]);
-  }
-
   addAccount() {
-    this.router.navigate(['/adduseraccountcontent']);
+    this.router.navigate(['/organContent/accountAdded']);
   }
 
   back() {
-    this.router.navigateByUrl('/parentsapplyAdmin');
+    this.router.navigateByUrl('/organContent/accountList');
   }
 }
 

@@ -8,7 +8,6 @@ import { StorageService } from '../auth/storage.service';
   providedIn: 'root'
 })
 export class AuthService {
-  private currentUser: any;
 
   user_obj: any = {}
 
@@ -46,8 +45,6 @@ export class AuthService {
     // Replace this with actual API call to your backend
     return this.http.post<any>('/admin/api/auth/login', { username, password }).pipe(
       catchError(error => {
-        // 在這裡處理錯誤，例如顯示錯誤訊息或記錄錯誤
-        // console.error('Login error:', error);
         if (error.status === 401) {
           alert('帳號或密碼錯誤');
         } else {
@@ -66,23 +63,76 @@ export class AuthService {
     return this.http.post<any>('/admin/api/auth/logout', {});
   }
 
-  async isAuthenticated(): Promise<any> {
-    const usr = await this.storageService.get('user');
-    const res = (usr) ? true : false;
-    return res;
+  async isAuthenticated(): Promise<boolean> {
+    const user = await this.storageService.get('user'); // 確保等待資料
+    return !!user;
   }
+
+  async restoreSession(): Promise<void> {
+    console.log('restoreSession: Fetching user from storage...');
+  
+    // 🔹 **確保程式只在瀏覽器執行**
+    if (typeof window === 'undefined') {
+      console.log('restoreSession: Running in SSR mode, skipping localStorage access.');
+      return;
+    }
+  
+    const userData = localStorage.getItem('user');
+    if (userData) {
+      console.log('restoreSession: User found ✅', JSON.parse(userData));
+      await this.set_usr_obj(JSON.parse(userData));
+    } else {
+      console.log('restoreSession: No user found ❌');
+    }
+  }
+  
+
+  // async restoreSession(): Promise<void> {
+  //   const user = await this.storageService.get('user'); // 確保獲取資料
+  //   if (user) {
+  //     await this.set_usr_obj(user); // 確保 `this.user_obj` 正確設定
+  //   }
+  // }
 
   async get_storage_usr() {
     const usr = await this.storageService.get('user');
     this.user_obj = usr ?? {};
+    this.checkAndSetProcessUnit();
   }
+
+  // async set_usr_obj(usr: any) {
+  //   await this.storageService.set('user', usr);
+  //   localStorage.setItem('user', JSON.stringify(usr));
+  //   this.user_obj = usr;
+  //   this.checkAndSetProcessUnit();
+  // }
+
+  // async set_usr_obj(usr: any) {
+  //   await this.storageService.set('user', usr);
+  //   localStorage.setItem('user', JSON.stringify(usr)); // 使用 localStorage 儲存
+  //   this.user_obj = usr;
+  // }
 
   async set_usr_obj(usr: any) {
     await this.storageService.set('user', usr);
+    
+    if (typeof window !== 'undefined' && localStorage) {
+      localStorage.setItem('user', JSON.stringify(usr));
+    }
+  
     this.user_obj = usr;
   }
+  
 
   get_usr_obj() {
+    this.checkAndSetProcessUnit();
     return this.user_obj;
   }
+
+  private checkAndSetProcessUnit() {
+    if (!this.user_obj.ProcessUnit && this.user_obj.unit_id === 0) {
+      this.user_obj.ProcessUnit = '0';
+    }
+  }
+  
 }

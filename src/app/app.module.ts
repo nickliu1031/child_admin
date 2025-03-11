@@ -38,9 +38,8 @@ import { DashboardComponent } from './pages/dashboard/dashboard.component';
 import { UseracCountComponent } from './pages/useraccount/useraccount.component';
 import { UseraccountcontentComponent } from './pages/useraccountcontent/useraccountcontent.component';
 
-import { HospOrganContentComponent } from './pages/hospOrganContent/hospOrganContent.component';
+
 import { HospitalOrganComponent } from './pages/hospital-organ/hospital-organ.component';
-import { HospitalOrganContentComponent } from './pages/hospital-organ-content/hospital-organ-content.component';
 
 import { KidCaseBaseComponent } from './pages/kidCaseBase/kidCaseBase.component';
 import { KidCaseBaseContentComponent } from './pages/kidCaseBaseContent/kidCaseBaseContent.component';
@@ -66,14 +65,19 @@ import { changePassWordComponent } from './components/change_pass_word/change_pa
 import { ParentsDownloadComponent } from './pages/parents-download/parents-download.component';
 import { AccountAdminComponent } from './pages/account-Admin/account-Admin.component';
 
-import { GuardService } from './guard/guard.service';
+// import { GuardService } from './guard/guard.service';
+import { AuthGuard } from './pages/auth/auth.guard';
 import { AppInitializationService } from './providers/services/app-initialization';
 import { DateAdapter, MAT_DATE_FORMATS, MAT_DATE_LOCALE, NativeDateAdapter } from '@angular/material/core';
 import { Injectable } from '@angular/core'; // 新增這行導入 Injectable
 
-import { HospAccountsComponent } from './pages/hospaccounts/hospaccounts.component';
-import { HospAccountsContentComponent } from './pages/hospaccountsContent/hospaccountsContent.component';
-import { HospAccountCheckComponent } from './pages/hospaccountCheck/hospaccountCheck.component';
+import { OrganManagementComponent } from './pages/organManagement/organManagement.component';
+import { OrganContentComponent } from './pages/organContent/organContent.component';
+import { OrganModifyComponent } from './pages/organModify/organModify.component'
+import { OrganAccountListComponent } from './pages/organAccountList/organAccountList.component';
+import { OrganAccountCheckComponent } from './pages/organAccountCheck/organAccountCheck.component';
+import { OrganAccountAddedComponent } from './pages/organAccountAdded/organAccountAdded.component';
+
 
 // 自定義日期轉接器
 @Injectable() // 在這裡加上裝飾器
@@ -114,12 +118,9 @@ export const CUSTOM_DATE_FORMATS = {
     ParentsApplycontentComponent,
     UseracCountComponent,
     UseraccountcontentComponent,
-    HospAccountsComponent,
-    HospAccountsContentComponent,
-    HospAccountCheckComponent,
-    HospOrganContentComponent,
+    
     HospitalOrganComponent,
-    HospitalOrganContentComponent,
+
     KidCaseBaseComponent,
     KidCaseBaseContentComponent,
     RoleComponent,
@@ -141,6 +142,12 @@ export const CUSTOM_DATE_FORMATS = {
     changePassWordComponent,
     ParentsDownloadComponent,
     AccountAdminComponent,
+    OrganManagementComponent,
+    OrganContentComponent,
+    OrganModifyComponent,
+    OrganAccountListComponent,
+    OrganAccountCheckComponent,
+    OrganAccountAddedComponent,
   ],
   imports: [
     IonicStorageModule.forRoot(),
@@ -173,7 +180,7 @@ export const CUSTOM_DATE_FORMATS = {
   providers: [
     provideClientHydration(),
     DatePipe,
-    GuardService,
+    AuthGuard,
     AppInitializationService,
     { provide: DateAdapter, useClass: CustomDateAdapter },
     { provide: MAT_DATE_FORMATS, useValue: CUSTOM_DATE_FORMATS },

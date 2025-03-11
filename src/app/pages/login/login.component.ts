@@ -112,15 +112,12 @@ export class LoginComponent implements OnInit {
             window.dispatchEvent(new CustomEvent('sidebar-page:updatemenu'));
 
             // 登入頁面導向
-            if (res.unit_id === 0) {
-              res.ProcessUnit = '0';
+            if (res.ProcessUnit === '1') {
+              this.router.navigate(['/parentsapplyHB']); // 1:衛生局
+            } else if (res.ProcessUnit === '2') {
+              this.router.navigate(['/parentsapply']);   // 2:醫療院所
+            } else if (res.ProcessUnit === '0') {
               this.router.navigate(['/parentsapplyAdmin']) // 0:系統管理員
-            } else {
-              if (res.ProcessUnit === '1') {
-                this.router.navigate(['/parentsapplyHB']); // 1:衛生局
-              } else if (res.ProcessUnit === '2') {
-                this.router.navigate(['/parentsapply']);   // 2:醫療院所
-              }
             }
           });
 

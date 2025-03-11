@@ -1,0 +1,16 @@
+<div class="buttons">
+    <button class="tab-btn tab1" [class.active]="tabs === '1'" routerLink="organModify" (click)="tabs = '1'"
+        >基本資料
+    </button>
+    <button class="tab-btn tab2" [class.active]="tabs === '2'" routerLink="accountList" (click)="tabs = '2'"
+        *ngIf="selectedTab !== 'Hospital'">
+        人員資料
+    </button>
+</div>
+<div class="content">
+    <mat-card *ngIf="start">
+        <div class="formcontent-container">
+            <router-outlet></router-outlet>
+        </div>
+    </mat-card>
+</div>

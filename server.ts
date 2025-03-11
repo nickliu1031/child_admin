@@ -18,7 +18,7 @@ export function app(): express.Express {
   server.set('view engine', 'html');
   server.set('views', browserDistFolder);
 
-  // Proxy API requests to the backend server running on http://localhost:3000
+  // 首先處理 API 代理
   server.use(
     '/admin/api',
     createProxyMiddleware({
@@ -30,9 +30,8 @@ export function app(): express.Express {
     })
   );
 
-  // 供靜態資源，確保 PDF 下載正確
+  // 然後處理靜態資源
   server.use('/admin/assets', express.static(join(browserDistFolder, 'assets'), {
-   
     setHeaders: (res, path) => {
       if (path.endsWith('.pdf')) {
         res.setHeader('Content-Type', 'application/pdf');
@@ -43,21 +42,25 @@ export function app(): express.Express {
   // Example Express Rest API endpoints
   // server.get('/api/**', (req, res) => { });
   // Serve static files from /browser
+  
   server.get('/admin', express.static(browserDistFolder, {
-    maxAge: '1y',
-    index: false,
+    maxAge: '1y', // 設定靜態資源的快取時間為 1 年
+    index: false, // 禁止自動返回 index.html
   }));
 
-  // 優先處理靜態檔案，避免 SSR 攔截 PDF
+  // 處理帶有副檔名的靜態檔案請求
   server.get('/admin/*', (req, res, next) => {
     if (req.path.includes('.')) {
-      res.sendFile(join(browserDistFolder, req.path.replace('/admin', '')), (err) => {
+      const staticFilePath = req.path.replace('/admin', '');
+      const filePath = join(browserDistFolder, staticFilePath);
+
+      res.sendFile(filePath, (err) => {
         if (err) {
           next(); // 若檔案不存在，則繼續交給 Angular SSR 處理
         }
       });
     } else {
-      next();
+      next(); // 不是靜態檔案請求，交給 Angular SSR 處理
     }
   });
 
@@ -78,10 +81,11 @@ export function app(): express.Express {
   //   }
   // });
 
-  // 所有非靜態檔案的請求交給 Angular SSR
+  // 最後處理 Angular SSR 路由
   server.get('/admin/*', (req, res, next) => {
     const { protocol, originalUrl, baseUrl, headers } = req;
 
+    // 添加必要的驗證邏輯，確保 session/cookie 被正確處理
     commonEngine
       .render({
         bootstrap: AppServerModule,

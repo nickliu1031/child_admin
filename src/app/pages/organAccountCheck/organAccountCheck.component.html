@@ -16,7 +16,7 @@
     <button class="search-button" (click)="onSearch()">
       查詢
     </button>
-    <button routerLink="/hosporgancontent/add" class="save-button">
+    <button class="save-button" (click)="addAccount()">
       新增醫師
     </button>
   </div>
@@ -73,7 +73,7 @@
   </div>
 
   <div class="form-group button-group">
-    <button routerLink="/hosporgancontent" class="back-button">
+    <button class="back-button" (click)="back()">
       關閉分頁
     </button>
   </div>

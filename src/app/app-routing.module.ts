@@ -4,9 +4,8 @@ import { LoginComponent } from './pages/login/login.component';
 import { DashboardComponent } from './pages/dashboard/dashboard.component';
 import { UseracCountComponent } from './pages/useraccount/useraccount.component';
 import { UseraccountcontentComponent } from './pages/useraccountcontent/useraccountcontent.component';
-import { HospOrganContentComponent } from './pages/hospOrganContent/hospOrganContent.component';
+
 import { HospitalOrganComponent } from './pages/hospital-organ/hospital-organ.component';
-import { HospitalOrganContentComponent } from './pages/hospital-organ-content/hospital-organ-content.component';
 import { ParentsApplyComponent } from './pages/parents-apply/parents-apply.component';
 import { ParentsApplyHBComponent } from './pages/parents-apply-HB/parents-apply-HB.component';
 import { ParentsApplyAdminComponent } from './pages/parents-apply-Admin/parents-apply-Admin.component';
@@ -26,58 +25,65 @@ import { CityContactComponent } from './pages/cityContact/cityContact.component'
 import { ProgramContentComponent } from './pages/programContent/programContent.component';
 import { PgroupContentComponent } from './pages/pgroupContent/pgroupContent.component';
 import { RoleContentComponent } from './pages/roleContent/roleContent.component';
-import { GuardService } from './guard/guard.service';
+// import { GuardService } from './guard/guard.service';
+import { AuthGuard } from './pages/auth/auth.guard'
 import { ParentsDownloadComponent } from './pages/parents-download/parents-download.component';
 import { AccountAdminComponent } from './pages/account-Admin/account-Admin.component';
 
-import { HospAccountCheckComponent } from './pages/hospaccountCheck/hospaccountCheck.component';
-import { HospAccountsComponent } from './pages/hospaccounts/hospaccounts.component';
-import { HospAccountsContentComponent } from './pages/hospaccountsContent/hospaccountsContent.component';
+import { OrganManagementComponent } from './pages/organManagement/organManagement.component';
+import { OrganContentComponent } from './pages/organContent/organContent.component';
+import { OrganModifyComponent } from './pages/organModify/organModify.component';
+import { OrganAccountListComponent } from './pages/organAccountList/organAccountList.component';
+import { OrganAccountCheckComponent } from './pages/organAccountCheck/organAccountCheck.component';
+import { OrganAccountAddedComponent } from './pages/organAccountAdded/organAccountAdded.component';
 
 
 const routes: Routes = [
   { path: 'login', component: LoginComponent },
-  { path: 'useraccount', component: UseracCountComponent, canActivate:[GuardService]},
-  { path: 'useraccountcontent/:id', component: UseraccountcontentComponent, canActivate:[GuardService]},
-  { path: 'adduseraccountcontent', component: UseraccountcontentComponent, canActivate:[GuardService]},
-  { path: 'hospitalorgan', component: HospitalOrganComponent, canActivate:[GuardService]},
-  { path: 'addhospitalorgan', component: HospitalOrganContentComponent, canActivate:[GuardService]},
-  { path: 'dashboard', component: DashboardComponent, canActivate:[GuardService]},
-  { path: 'parentsapply', component: ParentsApplyComponent, canActivate:[GuardService]},
-  { path: 'parentsapplyHB', component: ParentsApplyHBComponent, canActivate:[GuardService]},
-  { path: 'parentsapplyAdmin', component: ParentsApplyAdminComponent, canActivate:[GuardService]},
-  { path: 'parentsapplycontent/:ContacCaseNO', component: ParentsApplycontentComponent, canActivate:[GuardService]},
-  { path: 'parentsApplyContentHB/:ContacCaseNO', component: ParentsApplycontentHBComponent, canActivate:[GuardService]},
-  { path: 'parentsApplyContentAdmin/:ContacCaseNO', component: ParentsApplycontentAdminComponent, canActivate:[GuardService]},
-  { path: 'kidCaseBase', component: KidCaseBaseComponent, canActivate:[GuardService]},
-  { path: 'kidCaseBaseContent/:id', component: KidCaseBaseContentComponent, canActivate:[GuardService]},
-  { path: 'addkidCaseBaseContent', component: KidCaseBaseContentComponent, canActivate:[GuardService]},
-  { path: 'accountAdmin', component: AccountAdminComponent, canActivate:[GuardService]},
-  { path: 'role', component: RoleComponent, canActivate:[GuardService]},
-  { path: 'navbar', component: NavbarComponent, canActivate:[GuardService]},
-  { path: 'navbarContent/:id', component: NavbarContentComponent, canActivate:[GuardService]},
-  { path: 'addnavbarContent', component: NavbarContentComponent, canActivate:[GuardService]},
+  { path: 'useraccount', component: UseracCountComponent, canActivate: [AuthGuard] },
+  { path: 'useraccountcontent/:id', component: UseraccountcontentComponent, canActivate: [AuthGuard] },
+  { path: 'adduseraccountcontent', component: UseraccountcontentComponent, canActivate: [AuthGuard] },
+  { path: 'hospitalorgan', component: HospitalOrganComponent, canActivate: [AuthGuard] },
+  { path: 'dashboard', component: DashboardComponent, canActivate: [AuthGuard] },
+  { path: 'parentsapply', component: ParentsApplyComponent, canActivate: [AuthGuard] },
+  { path: 'parentsapplyHB', component: ParentsApplyHBComponent, canActivate: [AuthGuard] },
+  { path: 'parentsapplyAdmin', component: ParentsApplyAdminComponent, canActivate: [AuthGuard] },
+  { path: 'parentsapplycontent/:ContacCaseNO', component: ParentsApplycontentComponent, canActivate: [AuthGuard] },
+  { path: 'parentsApplyContentHB/:ContacCaseNO', component: ParentsApplycontentHBComponent, canActivate: [AuthGuard] },
+  { path: 'parentsApplyContentAdmin/:ContacCaseNO', component: ParentsApplycontentAdminComponent, canActivate: [AuthGuard] },
+  { path: 'kidCaseBase', component: KidCaseBaseComponent, canActivate: [AuthGuard] },
+  { path: 'kidCaseBaseContent/:id', component: KidCaseBaseContentComponent, canActivate: [AuthGuard] },
+  { path: 'addkidCaseBaseContent', component: KidCaseBaseContentComponent, canActivate: [AuthGuard] },
+  { path: 'accountAdmin', component: AccountAdminComponent, canActivate: [AuthGuard] },
+  { path: 'role', component: RoleComponent, canActivate: [AuthGuard] },
+  { path: 'navbar', component: NavbarComponent, canActivate: [AuthGuard] },
+  { path: 'navbarContent/:id', component: NavbarContentComponent, canActivate: [AuthGuard] },
+  { path: 'addnavbarContent', component: NavbarContentComponent, canActivate: [AuthGuard] },
   { path: 'news', component: NewsComponent },
   { path: 'newsContent/:id', component: NewsContentComponent },
   { path: 'addnewsContent', component: NewsContentComponent },
-  { path: 'program', component: ProgramComponent, canActivate:[GuardService]},
-  { path: 'programContent/:id', component: ProgramContentComponent, canActivate:[GuardService]},
-  { path: 'addprogramContent', component: ProgramContentComponent, canActivate:[GuardService]},
-  { path: 'pgroup', component: PgroupComponent, canActivate:[GuardService]},
-  { path: 'pgroupContent/:id', component: PgroupContentComponent, canActivate:[GuardService]},
-  { path: 'addpgroupContent', component: PgroupContentComponent, canActivate:[GuardService]},
-  { path: 'roleContent/:id', component: RoleContentComponent, canActivate:[GuardService]},
-  { path: 'addroleContent', component: RoleContentComponent, canActivate:[GuardService]},
-  { path: 'cityContact', component: CityContactComponent, canActivate:[GuardService]},
-  { path: 'parentsdownload', component: ParentsDownloadComponent, canActivate:[GuardService]},
-  { 
-    path: 'hosporgancontent', 
-    component: HospOrganContentComponent,
+  { path: 'program', component: ProgramComponent, canActivate: [AuthGuard] },
+  { path: 'programContent/:id', component: ProgramContentComponent, canActivate: [AuthGuard] },
+  { path: 'addprogramContent', component: ProgramContentComponent, canActivate: [AuthGuard] },
+  { path: 'pgroup', component: PgroupComponent, canActivate: [AuthGuard] },
+  { path: 'pgroupContent/:id', component: PgroupContentComponent, canActivate: [AuthGuard] },
+  { path: 'addpgroupContent', component: PgroupContentComponent, canActivate: [AuthGuard] },
+  { path: 'roleContent/:id', component: RoleContentComponent, canActivate: [AuthGuard] },
+  { path: 'addroleContent', component: RoleContentComponent, canActivate: [AuthGuard] },
+  { path: 'cityContact', component: CityContactComponent, canActivate: [AuthGuard] },
+  { path: 'parentsdownload', component: ParentsDownloadComponent, canActivate: [AuthGuard] },
+  { path: 'hospManagement', component: OrganManagementComponent, canActivate: [AuthGuard] },
+  {
+    path: 'organContent',
+    component: OrganContentComponent,
     children: [
-      { path: '', component: HospAccountsComponent },  // 預設顯示人員列表
-      { path: 'check', component: HospAccountCheckComponent },  // 檢查醫師帳號
-      { path: 'add', component: HospAccountsContentComponent } // 顯示新增帳戶表單
-    ], canActivate:[GuardService]
+      { path: '', redirectTo: 'organModify', pathMatch: 'full' }, // 添加默認重定向
+      { path: 'organModify', component: OrganModifyComponent },  // 基本資料編輯
+      { path: 'accountList', component: OrganAccountListComponent },  // 人員資料
+      { path: 'doctorCheck', component: OrganAccountCheckComponent },  // 檢查醫師帳號
+      { path: 'accountAdded', component: OrganAccountAddedComponent } // 新增帳戶表單
+    ],
+    canActivate: [AuthGuard]
   },
   { path: '', redirectTo: '/login', pathMatch: 'full' },
   { path: '**', redirectTo: '/login' }

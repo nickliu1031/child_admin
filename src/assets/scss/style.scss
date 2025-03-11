@@ -151,7 +151,7 @@ label {
 
 // 必填欄位文字
 .required-field {
-    color: #f14747 !important;
+	color: #f14747 !important;
 }
 
 .mat-table {
@@ -565,4 +565,22 @@ label {
 		pointer-events: auto;
 		/* 禁用所有背後元素的點擊 */
 	}
+}
+
+/* =========================================
+ * Angular Material 樣式覆蓋
+ * ========================================= */
+
+//多選選單
+.mdc-text-field {
+    padding: 0 4px !important;
+}
+
+.mat-mdc-select-placeholder {
+    font-size: 14px;
+}
+
+.mdc-text-field--outlined .mat-mdc-form-field-infix,
+.mdc-text-field--no-label .mat-mdc-form-field-infix {
+    padding: 8px 0 !important;
 }
