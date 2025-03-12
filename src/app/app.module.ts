@@ -74,6 +74,7 @@ import { Injectable } from '@angular/core'; // 新增這行導入 Injectable
 import { HospAccountsComponent } from './pages/hospaccounts/hospaccounts.component';
 import { HospAccountsContentComponent } from './pages/hospaccountsContent/hospaccountsContent.component';
 import { HospAccountCheckComponent } from './pages/hospaccountCheck/hospaccountCheck.component';
+import { ChildCaseInquiryComponent } from './pages/child-case-inquiry/child-case-inquiry.component';
 
 // 自定義日期轉接器
 @Injectable() // 在這裡加上裝飾器
@@ -141,6 +142,7 @@ export const CUSTOM_DATE_FORMATS = {
     changePassWordComponent,
     ParentsDownloadComponent,
     AccountAdminComponent,
+    ChildCaseInquiryComponent
   ],
   imports: [
     IonicStorageModule.forRoot(),

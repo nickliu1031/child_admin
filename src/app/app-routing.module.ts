@@ -33,6 +33,7 @@ import { AccountAdminComponent } from './pages/account-Admin/account-Admin.compo
 import { HospAccountCheckComponent } from './pages/hospaccountCheck/hospaccountCheck.component';
 import { HospAccountsComponent } from './pages/hospaccounts/hospaccounts.component';
 import { HospAccountsContentComponent } from './pages/hospaccountsContent/hospaccountsContent.component';
+import { ChildCaseInquiryComponent } from './pages/child-case-inquiry/child-case-inquiry.component';
 
 
 const routes: Routes = [
@@ -70,6 +71,7 @@ const routes: Routes = [
   { path: 'addroleContent', component: RoleContentComponent, canActivate:[GuardService]},
   { path: 'cityContact', component: CityContactComponent, canActivate:[GuardService]},
   { path: 'parentsdownload', component: ParentsDownloadComponent, canActivate:[GuardService]},
+  { path: 'child-case-inquiry', component: ChildCaseInquiryComponent },
   { 
     path: 'hosporgancontent', 
     component: HospOrganContentComponent,

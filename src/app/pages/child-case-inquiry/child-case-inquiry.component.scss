@@ -75,6 +75,9 @@ td {
     display: flex;
     justify-content: space-between;
     margin-bottom: 15px;
+    flex-wrap: wrap;
+    gap: 10px;
+    max-width: 80%;
 }
 
 .form-column {
@@ -103,7 +106,6 @@ td {
 }
 
 .input_noborder {
-    flex: 1;
     padding: 8px;
     border: 1px solid #ddd;
     border-radius: 4px;
@@ -282,16 +284,15 @@ td {
         background-color: #243afc;
     }
 }
-
 //#endregion
 
 //#region 分頁按鈕
 .page_button {
     display: flex;
-    justify-content: center;
+    justify-content: flex-start;
     align-items: center;
     padding: 10px 20px;
-    margin: 0 10px;
+    margin: 0 10px 0 0;
     cursor: pointer;
     font-size: 20px;
     border: none;
@@ -326,4 +327,22 @@ td {
     background-color: #fff;
 }
 
+//#endregion
+
+//#region 包裝起來
+.content {
+    border: 1px solid #ccc;
+    border-radius: 0 4px 4px 4px;
+    min-height: 300px;
+    position: relative;
+    top: -21px; /* 內容區域向上移動1px */
+    z-index: 1; /* 確保內容區在按鈕下方但可見 */
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    height: auto;
+    background-color: #ecf3f7;
+    padding: 16px;
+    
+}
 //#endregion
