@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, signal } from '@angular/core';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { MatDialog } from '@angular/material/dialog';
 import { Observable, Subscription, lastValueFrom } from 'rxjs';
@@ -17,7 +17,6 @@ import { News, NewsComponent } from '../news/news.component';
   styleUrls: ['./login.component.scss']
 })
 export class LoginComponent implements OnInit {
-
   announcements = [
     // { content: '【系統維護時段】每天凌晨00:20~03:30進行系統維護業務，不便之處敬請見諒！', date: '2024/10/25' },
     // { content: '【系統停機通知】於113年12月25日（三）晚上18點至21點進行系統停機維護作業', date: '2024/12/20' },

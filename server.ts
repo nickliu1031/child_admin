@@ -50,6 +50,7 @@ export function app(): express.Express {
 
   // 處理帶有副檔名的靜態檔案請求
   server.get('/admin/*', (req, res, next) => {
+    console.log('1-Server is rendering:', req.originalUrl); // 🛠️ 觀察 SSR 渲染的網址
     if (req.path.includes('.')) {
       const staticFilePath = req.path.replace('/admin', '');
       const filePath = join(browserDistFolder, staticFilePath);
@@ -83,6 +84,7 @@ export function app(): express.Express {
 
   // 最後處理 Angular SSR 路由
   server.get('/admin/*', (req, res, next) => {
+    console.log('2-Server is rendering:', req.originalUrl); // 🛠️ 觀察 SSR 渲染的網址
     const { protocol, originalUrl, baseUrl, headers } = req;
 
     // 添加必要的驗證邏輯，確保 session/cookie 被正確處理

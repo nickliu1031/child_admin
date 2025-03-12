@@ -14,16 +14,16 @@ export class AuthGuard implements CanActivate {
     // 🔹 **避免 SSR 嘗試執行 `restoreSession()`**
     if (typeof window === 'undefined') {
       console.log('AuthGuard: Running in SSR mode, skipping authentication check.');
-      return false;
+      return true;
     }
 
     // **先嘗試恢復 session**
-    await this.authService.restoreSession();
-
-
+    // await this.authService.restoreSession();
+    // console.log('AuthGuard: Session restored, checking authentication...');
 
     // **嘗試同步驗證登入**
-    if (await this.authService.isAuthenticated()) {
+    const isAuthenticated = await this.authService.isAuthenticated();
+    if (isAuthenticated) {
       console.log('AuthGuard: User is authenticated ✅');
       return true;
     }
@@ -39,7 +39,10 @@ export class AuthGuard implements CanActivate {
     // }
 
     // **完全未登入，導向 login**
-    this.router.navigate(['/login']);
+    setTimeout(() => {
+      this.router.navigate(['/login']);
+    }, 0);
+    // this.router.navigate(['/login']);
     return false;
   }
 }
