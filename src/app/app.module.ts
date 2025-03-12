@@ -178,7 +178,7 @@ export const CUSTOM_DATE_FORMATS = {
     ReactiveFormsModule 
   ],
   providers: [
-    provideClientHydration(),
+    // provideClientHydration(),
     DatePipe,
     AuthGuard,
     AppInitializationService,

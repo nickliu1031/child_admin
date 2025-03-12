@@ -32,7 +32,7 @@ export class AuthService {
       })
     );
   }
-  
+
   set_password(username: string, verificationCode: string, password: string): Observable<any> {
     return this.http.post<any>('/admin/api/account/set-password', { username, verificationCode, password }).pipe(
       catchError(error => {
@@ -69,23 +69,18 @@ export class AuthService {
   }
 
   async restoreSession(): Promise<void> {
-    console.log('restoreSession: Fetching user from storage...');
-  
+
     // 🔹 **確保程式只在瀏覽器執行**
     if (typeof window === 'undefined') {
-      console.log('restoreSession: Running in SSR mode, skipping localStorage access.');
       return;
     }
-  
+
     const userData = localStorage.getItem('user');
     if (userData) {
-      console.log('restoreSession: User found ✅', JSON.parse(userData));
       await this.set_usr_obj(JSON.parse(userData));
-    } else {
-      console.log('restoreSession: No user found ❌');
     }
   }
-  
+
 
   // async restoreSession(): Promise<void> {
   //   const user = await this.storageService.get('user'); // 確保獲取資料
@@ -115,14 +110,14 @@ export class AuthService {
 
   async set_usr_obj(usr: any) {
     await this.storageService.set('user', usr);
-    
+
     if (typeof window !== 'undefined' && localStorage) {
       localStorage.setItem('user', JSON.stringify(usr));
     }
-  
+
     this.user_obj = usr;
   }
-  
+
 
   get_usr_obj() {
     this.checkAndSetProcessUnit();
@@ -134,5 +129,5 @@ export class AuthService {
       this.user_obj.ProcessUnit = '0';
     }
   }
-  
+
 }
