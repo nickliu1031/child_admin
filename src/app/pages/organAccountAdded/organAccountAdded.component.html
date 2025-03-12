@@ -52,7 +52,7 @@
                     </div>
                 </div>
 
-                <div class="area_title">
+                <!-- <div class="area_title">
                     <mat-icon class="icon_style change_data_title">event_note</mat-icon>
                     異動資料
                 </div>
@@ -76,15 +76,15 @@
                         <div class="item-name">最後異動時間</div>
                         <div> {{ this.parentApplyForm.controls['ModifyDT'].value }} </div>
                     </div>
-                </div>
+                </div> -->
 
 
                 <div class="form-group button-group">
-                    <button status="success" size="medium" type="button" (click)="onAcceptCase()"
-                        class="save-button">送出變更
+                    <button status="success" size="medium" type="button" (click)="addAccount()"
+                        class="save-button">儲存
                     </button>
                     <button size="medium" type="button" (click)="back()" class="back-button">
-                        關閉分頁
+                        關閉
                     </button>
                 </div>
             </ng-container>

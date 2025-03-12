@@ -73,6 +73,8 @@ const routes: Routes = [
   { path: 'cityContact', component: CityContactComponent, canActivate: [AuthGuard] },
   { path: 'parentsdownload', component: ParentsDownloadComponent, canActivate: [AuthGuard] },
   { path: 'hospManagement', component: OrganManagementComponent, canActivate: [AuthGuard] },
+  // { path: 'doctorCheck', component: OrganAccountCheckComponent, canActivate: [AuthGuard] },
+  // { path: 'accountAdded', component: OrganAccountAddedComponent, canActivate: [AuthGuard] },
   {
     path: 'organContent',
     component: OrganContentComponent,

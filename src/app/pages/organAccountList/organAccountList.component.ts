@@ -428,6 +428,18 @@ export class OrganAccountListComponent implements OnInit {
     this.router.navigateByUrl('/parentsapplyAdmin');
   }
 
+  editAccount(){
+    console.log('編輯')
+  }
+
+  disableAccount(){
+    console.log('停用')
+  }
+
+  enableAccount(){
+    console.log('啟用')
+  }
+
   toggleHospStatus() {
     this.OrganStatus = this.OrganStatus === 'ON' ? 'OFF' : 'ON';
   } 

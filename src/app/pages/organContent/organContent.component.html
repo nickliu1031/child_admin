@@ -1,10 +1,27 @@
-<div class="buttons">
+<!-- <div class="buttons">
     <button class="tab-btn tab1" [class.active]="tabs === '1'" routerLink="organModify" (click)="tabs = '1'"
         >基本資料
     </button>
     <button class="tab-btn tab2" [class.active]="tabs === '2'" routerLink="accountList" (click)="tabs = '2'"
         *ngIf="selectedTab !== 'Hospital'">
         人員資料
+    </button>
+</div> -->
+<div class="buttons">
+    <button class="tab-btn tab1" [class.active]="isActive('organModify')" routerLink="organModify">
+        基本資料
+    </button>
+    <button class="tab-btn tab2" [class.active]="isActive('accountList')" routerLink="accountList"
+        *ngIf="selectedTab !== 'Hospital'">
+        人員資料
+    </button>
+    <button class="tab-btn tab3" [class.active]="isActive('doctorCheck')" routerLink="doctorCheck"
+        *ngIf="selectedTab !== 'Hospital' && showTab3()">
+        新增/編輯醫療院所醫師
+    </button>
+    <button class="tab-btn tab4" [class.active]="isActive('accountAdded')" routerLink="accountAdded"
+        *ngIf="selectedTab !== 'Hospital' && showTab4()">
+        新增/編輯醫療院所醫師
     </button>
 </div>
 <div class="content">

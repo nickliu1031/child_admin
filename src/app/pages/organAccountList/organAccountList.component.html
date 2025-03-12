@@ -28,13 +28,13 @@
             <td>{{ item.LastLoginDT | date: 'yyyy-MM-dd HH:mm:ss' }}</td>
             <td>
               <div class="action-buttons">
-                <button class="btn btn-edit" (click)="editAccount(item)">
+                <button class="btn btn-edit" (click)="editAccount()">
                   <i class="fas fa-edit"></i> 編輯
                 </button>
-                <button class="btn btn-disable">
+                <button class="btn btn-disable" (click)="disableAccount()">
                   <i class="fas fa-ban"></i> 停用
                 </button>
-                <button class="btn btn-view">
+                <button class="btn btn-view" (click)="enableAccount()">
                   <i class="fas fa-check"></i> 啟用
                 </button>
               </div>

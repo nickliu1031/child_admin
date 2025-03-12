@@ -168,6 +168,21 @@ export class OrganContentComponent implements OnInit {
     });    
   }
 
+  // 檢查當前路由是否包含特定路徑
+  isActive(route: string): boolean {
+    return this.router.url.includes(route);
+  }
+
+  // 判斷 tab3 是否顯示
+  showTab3(): boolean {
+    return this.router.url.includes('doctorCheck'); // 修改為你的條件
+  }
+
+  // 判斷 tab4 是否顯示
+  showTab4(): boolean {
+    return this.router.url.includes('accountAdded'); // 修改為你的條件
+  }
+
 
   async get_data() {
     const data_import: any = {

@@ -42,10 +42,10 @@ export class OrganAccountAddedComponent implements OnInit {
   ori_data: any;
 
   //測試用
-  tabs: string = '1';
+  // tabs: string = '1';
   OrganStatus: string = 'OFF';
-  // selectedTab: string = 'ManagementCenter';
-  selectedTab: string = 'HealthBureau';
+  selectedTab: string = 'ManagementCenter';
+  // selectedTab: string = 'HealthBureau';
   // selectedTab: string = 'Hospital';
 
   
@@ -118,9 +118,9 @@ export class OrganAccountAddedComponent implements OnInit {
   
 
   async ngOnInit(): Promise<void> {
-    if (this.tabs === '2') {
-      this.navigateToHospAccount();
-    }
+    // if (this.tabs === '2') {
+    //   this.navigateToHospAccount();
+    // }
 
     this.appInitializationService.onAppInitialized().subscribe(async () => {
       try {
@@ -172,19 +172,19 @@ export class OrganAccountAddedComponent implements OnInit {
     });    
   }
 
-  switchToTab2() {
-    this.tabs = '2';
-    this.navigateToHospAccount();
-  }
+  // switchToTab2() {
+  //   this.tabs = '2';
+  //   this.navigateToHospAccount();
+  // }
 
-  private navigateToHospAccount() {
-    // 使用絕對路徑或確保有正確的導航路徑
-    this.router.navigate(['/organContent/accountList'], { 
-      relativeTo: this.route,
-      // 可以嘗試添加額外的導航選項
-      skipLocationChange: false 
-    });
-  }
+  // private navigateToHospAccount() {
+  //   // 使用絕對路徑或確保有正確的導航路徑
+  //   this.router.navigate(['/organContent/accountList'], { 
+  //     relativeTo: this.route,
+  //     // 可以嘗試添加額外的導航選項
+  //     skipLocationChange: false 
+  //   });
+  // }
 
   async get_data() {
     const data_import: any = {
@@ -662,11 +662,11 @@ export class OrganAccountAddedComponent implements OnInit {
   }
 
   addAccount() {
-    this.router.navigate(['/docsystemapicheck']);
+    console.log('送出變更')
   }
 
   back() {
-    this.router.navigateByUrl('/parentsapplyAdmin');
+    this.router.navigateByUrl('/organContent/doctorCheck');
   }
 
   toggleHospStatus() {
