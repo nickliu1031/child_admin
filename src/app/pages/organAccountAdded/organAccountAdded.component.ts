@@ -54,9 +54,7 @@ export class OrganAccountAddedComponent implements OnInit {
   cityAreaA: CityArea[] = [];
   cityAreaB: CityArea[] = [];
 
-  contactRelation_list = [];
-  Nationality_list = [];
-  OrganLevel_list = [];
+  BureauUserRole_List = [];
 
   cities: cities[] = []; // 縣市資料
   districts: districts[] = []; // 區域資料
@@ -124,24 +122,6 @@ export class OrganAccountAddedComponent implements OnInit {
 
     this.appInitializationService.onAppInitialized().subscribe(async () => {
       try {
-        this.data = [
-          { UserName: '陳建宏', UserRoleType: '醫師', C_Name: '陳醫師', HospName: '台北醫院', Status: '啟用', LastLoginDT: new Date() },
-          { UserName: '林柏宇', UserRoleType: '管理員', C_Name: '林主管', HospName: '新竹醫院', Status: '啟用', LastLoginDT: new Date() },
-          { UserName: '王志偉', UserRoleType: '護士', C_Name: '王護理師', HospName: '高雄醫院', Status: '啟用', LastLoginDT: new Date() },
-          { UserName: '張家豪', UserRoleType: '醫師', C_Name: '張醫師', HospName: '台北醫院', Status: '啟用', LastLoginDT: new Date() },
-          { UserName: '李承恩', UserRoleType: '管理員', C_Name: '李主管', HospName: '新竹醫院', Status: '啟用', LastLoginDT: new Date() },
-          { UserName: '周宥翔', UserRoleType: '護士', C_Name: '周護理師', HospName: '高雄醫院', Status: '停用', LastLoginDT: new Date() },
-          { UserName: '黃俊豪', UserRoleType: '醫師', C_Name: '黃醫師', HospName: '台中醫院', Status: '啟用', LastLoginDT: new Date() },
-          { UserName: '許承翰', UserRoleType: '管理員', C_Name: '許主管', HospName: '台南醫院', Status: '啟用', LastLoginDT: new Date() },
-          { UserName: '鄭皓翔', UserRoleType: '護士', C_Name: '鄭護理師', HospName: '彰化醫院', Status: '停用', LastLoginDT: new Date() },
-          { UserName: '曾冠宇', UserRoleType: '醫師', C_Name: '曾醫師', HospName: '台北醫院', Status: '啟用', LastLoginDT: new Date() },
-          { UserName: '劉宥誠', UserRoleType: '管理員', C_Name: '劉主管', HospName: '新竹醫院', Status: '啟用', LastLoginDT: new Date() },
-          { UserName: '高志銘', UserRoleType: '護士', C_Name: '高護理師', HospName: '高雄醫院', Status: '啟用', LastLoginDT: new Date() },
-          { UserName: '王志偉', UserRoleType: '護士', C_Name: '王護理師', HospName: '高雄醫院', Status: '啟用', LastLoginDT: new Date() },
-          { UserName: '陳建宏', UserRoleType: '醫師', C_Name: '陳醫師', HospName: '台北醫院', Status: '停用', LastLoginDT: new Date() }
-        ];
-
-
         this.start = true;
         this.loadingService.OpenLoading();
         
@@ -171,20 +151,6 @@ export class OrganAccountAddedComponent implements OnInit {
       }
     });    
   }
-
-  // switchToTab2() {
-  //   this.tabs = '2';
-  //   this.navigateToHospAccount();
-  // }
-
-  // private navigateToHospAccount() {
-  //   // 使用絕對路徑或確保有正確的導航路徑
-  //   this.router.navigate(['/organContent/accountList'], { 
-  //     relativeTo: this.route,
-  //     // 可以嘗試添加額外的導航選項
-  //     skipLocationChange: false 
-  //   });
-  // }
 
   async get_data() {
     const data_import: any = {
@@ -233,70 +199,6 @@ export class OrganAccountAddedComponent implements OnInit {
       if (key === 'livingCityCode') {
         this.livingAreaCode_list = this.cityAreaB.filter((option1: any) => option1.areaCode.slice(0, 2) === item);
       }
-
-      // if (key === 'regCityCode') {
-      //   this.regAreaCode_list = this.cityAreaB.filter((option1: any) => option1.areaCode.slice(0, 2) === item);
-      // }
-
-      // //#region 第一家 預約 幼兒專責院所
-      // if (key === 'p1_hosp_city_area_a') {
-      //   this.p1_hosp_city_area_b_list = this.cityAreaB.filter((option1: any) => option1.areaCode.slice(0, 2) === item);
-      // }
-      // if (this.parentApplyForm.get('p1_hosp_city_area_a').value && this.parentApplyForm.get('p1_hosp_city_area_b').value) {
-      //   if (!this.p1_hosp_code_list.length) {
-      //     this.p1_hosp_code_list = await this.search_match_hosp_code(this.parentApplyForm.get('p1_hosp_city_area_a').value, this.parentApplyForm.get('p1_hosp_city_area_b').value);
-      //   }
-      // }
-      // if (this.parentApplyForm.get('p1_hosp_city_area_a').value && this.parentApplyForm.get('p1_hosp_city_area_b').value && this.parentApplyForm.get('p1_hosp_code').value) {
-      //   if (!this.p1_childDoc_list.length)
-      //     this.p1_childDoc_list = await this.search_match_hosp_doc(this.parentApplyForm.get('p1_hosp_code').value);
-      // }
-      // //#endregion
-
-      // //#region 第二家 預約 幼兒專責院所
-      // if (key === 'p2_hosp_city_area_a') {
-      //   this.p2_hosp_city_area_b_list = this.cityAreaB.filter((option1: any) => option1.areaCode.slice(0, 2) === item);
-      // }
-      // if (this.parentApplyForm.get('p2_hosp_city_area_a').value && this.parentApplyForm.get('p2_hosp_city_area_b').value) {
-      //   if (!this.p2_hosp_code_list.length) {
-      //     this.p2_hosp_code_list = await this.search_match_hosp_code(this.parentApplyForm.get('p2_hosp_city_area_a').value, this.parentApplyForm.get('p2_hosp_city_area_b').value);
-      //   }
-      // }
-      // if (this.parentApplyForm.get('p2_hosp_city_area_a').value && this.parentApplyForm.get('p2_hosp_city_area_b').value && this.parentApplyForm.get('p2_hosp_code').value) {
-      //   if (!this.p2_childDoc_list.length)
-      //     this.p2_childDoc_list = await this.search_match_hosp_doc(this.parentApplyForm.get('p2_hosp_code').value);
-      // }
-      // //#endregion
-
-      // //#region 第三家 預約 幼兒專責院所
-      // if (key === 'p3_hosp_city_area_a') {
-      //   this.p3_hosp_city_area_b_list = this.cityAreaB.filter((option1: any) => option1.areaCode.slice(0, 2) === item);
-      // }
-      // if (this.parentApplyForm.get('p3_hosp_city_area_a').value && this.parentApplyForm.get('p3_hosp_city_area_b').value) {
-      //   if (!this.p3_hosp_code_list.length) {
-      //     this.p3_hosp_code_list = await this.search_match_hosp_code(this.parentApplyForm.get('p3_hosp_city_area_a').value, this.parentApplyForm.get('p3_hosp_city_area_b').value);
-      //   }
-      // }
-      // if (this.parentApplyForm.get('p3_hosp_city_area_a').value && this.parentApplyForm.get('p3_hosp_city_area_b').value && this.parentApplyForm.get('p3_hosp_code').value) {
-      //   if (!this.p3_childDoc_list.length)
-      //     this.p3_childDoc_list = await this.search_match_hosp_doc(this.parentApplyForm.get('p3_hosp_code').value);
-      // }
-      // //#endregion
-
-      // //#region 衛生局媒合 幼兒專責院所
-      // if (key === 'appli_hosp_city_area_a') {
-      //   this.appli_hosp_city_area_b_list = this.cityAreaB.filter((option1: any) => option1.areaCode.slice(0, 2) === item);
-      // }
-      // if (this.parentApplyForm.get('appli_hosp_city_area_a').value && this.parentApplyForm.get('appli_hosp_city_area_b').value) {
-      //   if (!this.appli_hosp_code_list.length) {
-      //     this.appli_hosp_code_list = await this.search_match_hosp_code(this.parentApplyForm.get('appli_hosp_city_area_a').value, this.parentApplyForm.get('appli_hosp_city_area_b').value);
-      //   }
-      // }
-      // if (this.parentApplyForm.get('appli_hosp_city_area_a').value && this.parentApplyForm.get('appli_hosp_city_area_b').value && this.parentApplyForm.get('appli_hosp_code').value) {
-      //   if (!this.appli_childDoc_list.length)
-      //     this.appli_childDoc_list = await this.search_match_hosp_doc(this.parentApplyForm.get('appli_hosp_code').value);
-      // }
-      // //#endregion
     }
   }
 
@@ -304,169 +206,16 @@ export class OrganAccountAddedComponent implements OnInit {
     this.parentApplyForm.get('livingCityCode').valueChanges.subscribe((option: any) => {
       this.livingAreaCode_list = this.cityAreaB.filter((option1: any) => option1.areaCode.slice(0, 2) === option);
     });
-    // this.parentApplyForm.get('regCityCode').valueChanges.subscribe((option: any) => {
-    //   this.regAreaCode_list = this.cityAreaB.filter((option1: any) => option1.areaCode.slice(0, 2) === option);
-    // });
-
-    // //#region 第一家預約院所資訊
-
-    // //#region 觸發查詢 市、區內的院所
-    // this.parentApplyForm.get('p1_hosp_city_area_a').valueChanges.subscribe(async (option: any) => {
-    //   const city = this.parentApplyForm.controls['p1_hosp_city_area_a'].value;
-    //   const area = this.parentApplyForm.controls['p1_hosp_city_area_b'].value;
-
-    //   if (city && area) {
-    //     this.p1_hosp_code_list = await this.search_match_hosp_code(city, area);
-    //   }
-    // });
-
-    // this.parentApplyForm.get('p1_hosp_city_area_b').valueChanges.subscribe(async (option: any) => {
-    //   const city = this.parentApplyForm.controls['p1_hosp_city_area_a'].value;
-    //   const area = this.parentApplyForm.controls['p1_hosp_city_area_b'].value;
-
-    //   if (city && area) {
-    //     this.p1_hosp_code_list = await this.search_match_hosp_code(city, area);
-    //   }
-    // });
-    // //#endregion
-
-    // this.parentApplyForm.get('p1_hosp_city_area_a').valueChanges.subscribe((option: any) => {
-    //   this.p1_hosp_city_area_b_list = this.cityAreaB.filter((option1: any) => option1.areaCode.slice(0, 2) === option);
-    //   this.parentApplyForm.controls['p1_hosp_city_area_b'].setValue('')
-    //   this.parentApplyForm.controls['p1_hosp_code'].setValue('')
-    //   this.parentApplyForm.controls['p1_childDoc'].setValue('')
-    // });
-    // this.parentApplyForm.get('p1_hosp_city_area_b').valueChanges.subscribe((option: any) => {
-    //   this.parentApplyForm.controls['p1_hosp_code'].setValue('')
-    //   this.parentApplyForm.controls['p1_childDoc'].setValue('')
-    // });
-    // this.parentApplyForm.get('p1_hosp_code').valueChanges.subscribe(async (option: any) => {
-    //   const hosp_code = this.parentApplyForm.controls['p1_hosp_code'].value;
-    //   if (hosp_code) {
-    //     this.p1_childDoc_list = await this.search_match_hosp_doc(hosp_code);
-    //   }
-    //   this.parentApplyForm.controls['p1_childDoc'].setValue('')
-    // });
-    // //#endregion 
-
-    // //#region 第二家預約院所資訊
-
-    // //#region 觸發查詢 市、區內的院所
-    // this.parentApplyForm.get('p2_hosp_city_area_a').valueChanges.subscribe(async (option: any) => {
-    //   const city = this.parentApplyForm.controls['p2_hosp_city_area_a'].value;
-    //   const area = this.parentApplyForm.controls['p2_hosp_city_area_b'].value;
-
-    //   if (city && area) {
-    //     this.p2_hosp_code_list = await this.search_match_hosp_code(city, area);
-    //   }
-    // });
-
-    // this.parentApplyForm.get('p2_hosp_city_area_b').valueChanges.subscribe(async (option: any) => {
-    //   const city = this.parentApplyForm.controls['p2_hosp_city_area_a'].value;
-    //   const area = this.parentApplyForm.controls['p2_hosp_city_area_b'].value;
-
-    //   if (city && area) {
-    //     this.p2_hosp_code_list = await this.search_match_hosp_code(city, area);
-    //   }
-    // });
-    // //#endregion
-
-    // this.parentApplyForm.get('p2_hosp_city_area_a').valueChanges.subscribe((option: any) => {
-    //   this.p2_hosp_city_area_b_list = this.cityAreaB.filter((option1: any) => option1.areaCode.slice(0, 2) === option);
-    //   this.parentApplyForm.controls['p2_hosp_city_area_b'].setValue('')
-    //   this.parentApplyForm.controls['p2_hosp_code'].setValue('')
-    //   this.parentApplyForm.controls['p2_childDoc'].setValue('')
-    // });
-    // this.parentApplyForm.get('p2_hosp_city_area_b').valueChanges.subscribe((option: any) => {
-    //   this.parentApplyForm.controls['p2_hosp_code'].setValue('')
-    //   this.parentApplyForm.controls['p2_childDoc'].setValue('')
-    // });
-    // this.parentApplyForm.get('p2_hosp_code').valueChanges.subscribe(async (option: any) => {
-    //   const hosp_code = this.parentApplyForm.controls['p2_hosp_code'].value;
-    //   if (hosp_code) {
-    //     this.p2_childDoc_list = await this.search_match_hosp_doc(hosp_code);
-    //   }
-    //   this.parentApplyForm.controls['p2_childDoc'].setValue('')
-    // });
-    // //#endregion 
-
-    // //#region 第三家預約院所資訊
-
-    // //#region 觸發查詢 市、區內的院所
-    // this.parentApplyForm.get('p3_hosp_city_area_a').valueChanges.subscribe(async (option: any) => {
-    //   const city = this.parentApplyForm.controls['p3_hosp_city_area_a'].value;
-    //   const area = this.parentApplyForm.controls['p3_hosp_city_area_b'].value;
-
-    //   if (city && area) {
-    //     this.p3_hosp_code_list = await this.search_match_hosp_code(city, area);
-    //   }
-    // });
-
-    // this.parentApplyForm.get('p3_hosp_city_area_b').valueChanges.subscribe(async (option: any) => {
-    //   const city = this.parentApplyForm.controls['p3_hosp_city_area_a'].value;
-    //   const area = this.parentApplyForm.controls['p3_hosp_city_area_b'].value;
-
-    //   if (city && area) {
-    //     this.p3_hosp_code_list = await this.search_match_hosp_code(city, area);
-    //   }
-    // });
-    // //#endregion
-
-    // this.parentApplyForm.get('p3_hosp_city_area_a').valueChanges.subscribe((option: any) => {
-    //   this.p3_hosp_city_area_b_list = this.cityAreaB.filter((option1: any) => option1.areaCode.slice(0, 2) === option);
-    //   this.parentApplyForm.controls['p3_hosp_city_area_b'].setValue('')
-    //   this.parentApplyForm.controls['p3_hosp_code'].setValue('')
-    //   this.parentApplyForm.controls['p3_childDoc'].setValue('')
-    // });
-    // this.parentApplyForm.get('p3_hosp_city_area_b').valueChanges.subscribe((option: any) => {
-    //   this.parentApplyForm.controls['p3_hosp_code'].setValue('')
-    //   this.parentApplyForm.controls['p3_childDoc'].setValue('')
-    // });
-    // this.parentApplyForm.get('p3_hosp_code').valueChanges.subscribe(async (option: any) => {
-    //   const hosp_code = this.parentApplyForm.controls['p3_hosp_code'].value;
-    //   if (hosp_code) {
-    //     this.p3_childDoc_list = await this.search_match_hosp_doc(hosp_code);
-    //   }
-    //   this.parentApplyForm.controls['p3_childDoc'].setValue('')
-    // });
-    // //#endregion 
-
-    // // 市區連動
-    // this.parentApplyForm.get('appli_hosp_city_area_a').valueChanges.subscribe(async (option: any) => {
-    //   if (option) {
-    //     // 更新區域選項
-    //     this.appli_hosp_city_area_b_list = this.cityAreaB.filter((option1: any) => 
-    //       option1.areaCode.slice(0, 2) === option
-    //     );
-        
-    //     const area = this.parentApplyForm.get('appli_hosp_city_area_b').value;
-    //     if (area) {
-    //       // 更新醫院選項
-    //       this.appli_hosp_code_list = await this.search_match_hosp_code(option, area);
-    //     }
-    //   }
-    // });
-
-    // // 區域變更時更新醫院
-    // this.parentApplyForm.get('appli_hosp_city_area_b').valueChanges.subscribe(async (option: any) => {
-    //   if (option) {
-    //     const city = this.parentApplyForm.get('appli_hosp_city_area_a').value;
-    //     this.appli_hosp_code_list = await this.search_match_hosp_code(city, option);
-    //   }
-    // });
-
-    // // 醫院變更時更新醫師
-    // this.parentApplyForm.get('appli_hosp_code').valueChanges.subscribe(async (option: any) => {
-    //   if (option) {
-    //     this.appli_childDoc_list = await this.search_match_hosp_doc(option);
-    //   }
-    // });
   }
 
   parentApplyForm: any = this.fb.group({
+    BureauUserRole: [{ value: '', disabled: false }, Validators.required], // 衛生局使用者角色
+    department: [{ value: '', disabled: false }, Validators.required], // 所屬單位
+
+
+
     UserName: [{ value: '', disabled: false }, Validators.required], // 帳號
     Website: [{ value: '', disabled: false }, Validators.required], // 縣市網站連結
-
     OrganCode: [{ value: '', disabled: false }, Validators.required], // 醫事機構代碼
     OrganName: [{ value: '', disabled: false }, Validators.required], // 醫事機構名稱
     OrganShortName: [{ value: '', disabled: false }, Validators.required], // 醫事機構簡稱
@@ -486,10 +235,6 @@ export class OrganAccountAddedComponent implements OnInit {
     isPreventiveCareHosp: [{ value: true, disabled: false }], // 是否為兒童預防保健特約院所
     QualStartDate: [{ value: '', disabled: false }], // 醫院評鑑合格校期(起)
     QualEndDate: [{ value: '', disabled: false }], // 醫院評鑑合格校期(訖)
-    CreateUser: [{ value: '劉先生', disabled: false }, Validators.required], // 建立人員
-    CreateDT: [{ value: '2025/2/27 18:00:00', disabled: false }, Validators.required], // 建立時間
-    ModifyUser: [{ value: '劉先生', disabled: false }, Validators.required], // 最後異動人員
-    ModifyDT: [{ value: '2025/2/27 18:00:00', disabled: false }, Validators.required], // 最後異動時間
   });
 
   livingAreaCode_list: any = [];  
@@ -524,12 +269,8 @@ export class OrganAccountAddedComponent implements OnInit {
               'value': option.codeNo,
             }
           });
-          if (code_id === 'RELATION_TYPE') {
-            this.contactRelation_list = list;
-          } else if (code_id === 'ApplyJoinContact_Nationality') {
-            this.Nationality_list = list;
-          } else if (code_id === 'ORGAN_LEVEL') {
-            this.OrganLevel_list = list;
+          if (code_id === 'BUREAU_USER_ROLE_TYPE') {
+            this.BureauUserRole_List = list;
           }
           resolve('');
         },
@@ -560,23 +301,6 @@ export class OrganAccountAddedComponent implements OnInit {
       );
     })
   }
-
-  // search_appli_hosp_code(role: string = '2') {
-  //   const data_import = {
-  //     cityCode: this.parentApplyForm.controls['appli_hosp_city_area_a'].value,
-  //     areaCode: this.parentApplyForm.controls['appli_hosp_city_area_b'].value,
-  //     roleCode: role,
-  //   };
-
-  //   this.commonApiService.get_hosp_list(data_import).subscribe(
-  //     (response: any) => {
-  //       this.appli_hosp_code_list = response; // 將查詢結果賦值到 data 中，顯示在表格內
-  //     },
-  //     (error) => {
-  //       console.error('查詢失敗:', error);
-  //     }
-  //   );
-  // }
 
   search_match_hosp_doc(hosp: string) {
     const data_import = {

@@ -35,7 +35,6 @@ export class AccountAdminComponent implements OnInit {
   start = false;
 
   //頁數切換功能
-  displayedColumns: string[] = ['account_id', 'unit_id', 'username', 'c_name', 'idno', 'email', 'cellphone', 'date_created', 'last_updated'];
   pageSize = 10;  // 每頁顯示筆數
   currentPage = 1;  // 目前頁碼
 

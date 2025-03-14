@@ -174,14 +174,30 @@ export class OrganContentComponent implements OnInit {
   }
 
   // 判斷 tab3 是否顯示
+  showTab1(): boolean {
+    return this.router.url.includes('organModify');
+  }
+
+  // 判斷 tab3 是否顯示
+  showTab2(): boolean {
+    return this.router.url.includes('accountList');
+  }
+
+  // 判斷 tab3 是否顯示
   showTab3(): boolean {
-    return this.router.url.includes('doctorCheck'); // 修改為你的條件
+    return this.router.url.includes('doctorCheck');
   }
 
   // 判斷 tab4 是否顯示
   showTab4(): boolean {
-    return this.router.url.includes('accountAdded'); // 修改為你的條件
+    return this.router.url.includes('accountAdded');
   }
+
+  // 判斷 tab5 是否顯示
+  showTab5(): boolean {
+    return this.router.url.includes('organAdded');
+  }
+
 
 
   async get_data() {

@@ -33,6 +33,7 @@ import { AccountAdminComponent } from './pages/account-Admin/account-Admin.compo
 import { OrganManagementComponent } from './pages/organManagement/organManagement.component';
 import { OrganContentComponent } from './pages/organContent/organContent.component';
 import { OrganModifyComponent } from './pages/organModify/organModify.component';
+import { OrganAddedComponent } from './pages/organAdded/organAdded.component';
 import { OrganAccountListComponent } from './pages/organAccountList/organAccountList.component';
 import { OrganAccountCheckComponent } from './pages/organAccountCheck/organAccountCheck.component';
 import { OrganAccountAddedComponent } from './pages/organAccountAdded/organAccountAdded.component';
@@ -80,10 +81,12 @@ const routes: Routes = [
     component: OrganContentComponent,
     children: [
       { path: '', redirectTo: 'organModify', pathMatch: 'full' }, // 添加默認重定向
-      { path: 'organModify', component: OrganModifyComponent },  // 基本資料編輯
+      { path: 'organModify', component: OrganModifyComponent },  // 醫療院所資料編輯
+      { path: 'organAdded', component: OrganAddedComponent },  // 新增醫療院所
       { path: 'accountList', component: OrganAccountListComponent },  // 人員資料
       { path: 'doctorCheck', component: OrganAccountCheckComponent },  // 檢查醫師帳號
-      { path: 'accountAdded', component: OrganAccountAddedComponent } // 新增帳戶表單
+      { path: 'accountAdded', component: OrganAccountAddedComponent }, // 新增帳戶表單
+      
     ],
     canActivate: [AuthGuard]
   },

@@ -1,29 +1,87 @@
-.table {
+/* =========================================
+ * 表格樣式
+ * ========================================= */
+ .table {
   width: 100%;
   text-align: center;
-  color: #070707;
+  // color: #070707;
+
+  color: dimgrey;
+  padding: 12px 20px 20px 20px;
+  border-radius: 10px;
+  overflow: hidden;
+  border-collapse: separate;
+  border-spacing: 1px;
 }
 
 th {
   vertical-align: middle;
+
   background-color: #f6f1e9;
   font-size: bolder;
+  border: 1px;
+  padding: 8px;
+  box-shadow: 0 0 0 1px white;
 }
 
 td {
   vertical-align: middle;
 
-}
-.link {
-  color: blue;
-  text-decoration: underline;
-  cursor: pointer;
-}
-.input-group {
-  display: flex;
-  align-items: center;
+  border: 1px;
+  padding: 8px;
+  background-color: white;
+  box-shadow: 0 0 0 1px #ecf3f7;
 }
 
+th:first-child {
+  box-shadow: 1px 0px 0px 1px white; /* 只保留右邊的間隙顏色 */
+}
+
+td:first-child {
+  box-shadow: 1px 0px 0px 1px #ecf3f7; /* 只保留右邊的間隙顏色 */
+}
+
+th:last-child {
+  box-shadow: -1px 0px 0px 1px white; /* 只保留左邊的間隙顏色 */
+}
+
+td:last-child {
+  box-shadow: -1px 0px 0px 1px #ecf3f7; /* 只保留左邊的間隙顏色 */
+}
+
+/* =========================================
+ * 切換頁按鈕
+ * ========================================= */
+ .pagination {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  margin: 10px;
+
+  button {
+    margin: 0 5px;
+    padding: 5px 10px;
+    background-color: #5088bf;
+    color: white;
+    border: none;
+    border-radius: 3px;
+    cursor: pointer;
+
+    &:disabled {
+      background-color: #ccc;
+      cursor: not-allowed;
+    }
+  }
+
+  span {
+    font-size: 16px;
+    font-family: Microsoft JhengHei;
+  }
+}
+
+/* =========================================
+ * 其他
+ * ========================================= */
 .input-group input {
   width: calc(50% - 10px);
   margin-right: 1px;
@@ -127,4 +185,10 @@ label {
   font-size: 16px;  
   color: #d55b65;
   text-align: left; 
+}
+
+.table tbody tr:hover td {
+  background-color: #cceeff;
+  /* 滑鼠移過去時變色 */
+  transition: background-color 0.3s ease;
 }

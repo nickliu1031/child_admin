@@ -35,11 +35,6 @@
           </div>
 
           <div class="form_item">
-            <div class="item-name">使用者電話</div>
-            <input placeholder="輸入使用者電話" formControlName="cellphone" name="cellphone">
-          </div>
-
-          <div class="form_item">
             <div class="item-name">創建日期</div>
             <input matInput [matDatepicker]="DateCreatedSdate_datepicker" placeholder="年/月/日"
               formControlName="date_created_sdate" name="date_created_sdate"
@@ -54,6 +49,11 @@
               (dateChange)="Form.get('date_created_edate').setValue(formatDate($event.value))">
             <mat-datepicker-toggle matSuffix [for]="DateCreatedEdate_datepicker"></mat-datepicker-toggle>
             <mat-datepicker #DateCreatedEdate_datepicker></mat-datepicker>
+          </div>
+
+          <div class="form_item">
+            <div class="item-name">使用者電話</div>
+            <input placeholder="輸入使用者電話" formControlName="cellphone" name="cellphone">
           </div>
 
           <div class="form_item">

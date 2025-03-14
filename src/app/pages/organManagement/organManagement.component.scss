@@ -1,35 +1,76 @@
+/* =========================================
+ * 表格樣式
+ * ========================================= */
 .table {
   width: 100%;
   text-align: center;
-  color: #070707;
+  // color: #070707;
+
+  color: dimgrey;
+  padding: 12px 20px 20px 20px;
+  border-radius: 10px;
+  overflow: hidden;
+  border-collapse: separate;
+  border-spacing: 1px;
 }
 
 th {
   vertical-align: middle;
+
   background-color: #f6f1e9;
   font-size: bolder;
+  border: 1px;
+  padding: 8px;
+  box-shadow: 0 0 0 1px white;
 }
 
 td {
   vertical-align: middle;
 
+  border: 1px;
+  padding: 8px;
+  background-color: white;
+  box-shadow: 0 0 0 1px #ecf3f7;
 }
+
+th:first-child {
+  box-shadow: 1px 0px 0px 1px white; /* 只保留右邊的間隙顏色 */
+}
+
+td:first-child {
+  box-shadow: 1px 0px 0px 1px #ecf3f7; /* 只保留右邊的間隙顏色 */
+}
+
+th:last-child {
+  box-shadow: -1px 0px 0px 1px white; /* 只保留左邊的間隙顏色 */
+}
+
+td:last-child {
+  box-shadow: -1px 0px 0px 1px #ecf3f7; /* 只保留左邊的間隙顏色 */
+}
+
+/* =========================================
+ * 其他
+ * ========================================= */
 
 .input-group {
   display: flex;
   align-items: center;
 }
+
 .link {
   color: blue;
   text-decoration: underline;
   cursor: pointer;
 }
+
 .input-group input {
   width: calc(50% - 10px);
   margin-right: 1px;
   /* 控制兩個日期選擇器之間的間距 */
   margin: 0.4rem 10;
 }
+
 
 .search-panel {
   background-color: #f6f1e9;
@@ -102,8 +143,9 @@ label {
   height: 100%;
 }
 
-.table tbody tr:hover {
-  background-color: #cceeff; /* 滑鼠移過去時變色 */
+.table tbody tr:hover td {
+  background-color: #cceeff;
+  /* 滑鼠移過去時變色 */
   transition: background-color 0.3s ease;
 }
 
@@ -123,10 +165,91 @@ label {
 .search-info {
   width: 100%;
   margin-left: 35px;
-  font-size: 16px;  
+  font-size: 16px;
   color: #d55b65;
-  text-align: left; 
+  text-align: left;
 }
 
+/* =========================================
+ * 切換頁按鈕
+ * ========================================= */
+.pagination {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  margin: 10px;
 
+  button {
+    margin: 0 5px;
+    padding: 5px 10px;
+    background-color: #5088bf;
+    color: white;
+    border: none;
+    border-radius: 3px;
+    cursor: pointer;
 
+    &:disabled {
+      background-color: #ccc;
+      cursor: not-allowed;
+    }
+  }
+
+  span {
+    font-size: 16px;
+    font-family: Microsoft JhengHei;
+  }
+}
+
+/* =========================================
+ * 功能按鈕
+ * ========================================= */
+ /* 基本按鈕樣式 */
+.btn {
+  padding: 6px 12px;
+  border: none;
+  border-radius: 4px;
+  font-size: 14px;
+  font-weight: bold;
+  cursor: pointer;
+  justify-content: center;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+  margin-right: 3px;
+}
+
+/* 檢視按鈕 */
+.btn-view {
+  background-color: #3498db;
+  color: white;
+}
+
+.btn-view:hover {
+  background-color: #2980b9;
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
+}
+
+/* 修改按鈕 */
+.btn-edit {
+  background-color: #f39c12;
+  color: white;
+}
+
+.btn-edit:hover {
+  background-color: #e67e22;
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
+}
+
+/* 停用按鈕 */
+.btn-disable {
+  background-color: #e74c3c;
+  color: white;
+}
+
+.btn-disable:hover {
+  background-color: #c0392b;
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
+}
+
+.btn i {
+  margin-right: 8px;
+  /* 調整這裡的數值來增加間距 */
+}

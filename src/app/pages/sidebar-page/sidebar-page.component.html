@@ -31,12 +31,8 @@
   
     <div class="sub-menu" *ngIf="isAccountMenuOpen1">
       <ul>
-        <li><span class="dot"></span><a [routerLink]="['/hospitalorgan']">單位申請/權限管理</a></li>
-        <li><span class="dot"></span><a [routerLink]="['/useraccount']">帳號申請/權限管理</a></li>
-        <li><span class="dot"></span><a [routerLink]="['/accountAdmin']">使用者帳號查詢</a></li>
-        <li><span class="dot"></span><a [routerLink]="['/hospManagement']">醫療院所管理</a></li>
-        <li><span class="dot"></span><a [routerLink]="['/organContent/organModify']">單位資料編輯</a></li>
-        
+        <li><a [routerLink]="['/hospManagement']">● 醫療院所管理</a></li>
+        <li><a [routerLink]="['/organContent/organModify']">● 單位資料編輯</a></li>        
       </ul>
     </div>
   </div>
@@ -52,7 +48,7 @@
   
     <div class="sub-menu" *ngIf="isAccountMenuOpen2">
       <ul>
-        <li><span class="dot"></span><a [routerLink]="['/kidCaseBase']">全國幼兒清冊管理</a></li>
+        <li><a [routerLink]="['/kidCaseBase']">● 全國幼兒清冊管理</a></li>
       </ul>
     </div>
   </div> -->
@@ -69,22 +65,22 @@
       <ng-container [ngSwitch]="ProcessUnit">
         <ng-container *ngSwitchCase="'0'">
           <ul>
-            <li><span class="dot"></span><a [routerLink]="['/parentsapplyAdmin']">家長媒合工具申請管理</a></li> <!-- 系統管理員 -->
-            <!-- <li><span class="dot"></span><a [routerLink]="['/kidCaseBase']">幼兒個案管理</a></li> -->
+            <li><a [routerLink]="['/parentsapplyAdmin']">● 家長媒合工具申請管理</a></li> <!-- 系統管理員 -->
+            <!-- <li><a [routerLink]="['/kidCaseBase']">● 幼兒個案管理</a></li> -->
           </ul>
         </ng-container>
 
         <ng-container *ngSwitchCase="'1'">
           <ul>
-            <li><span class="dot"></span><a [routerLink]="['/parentsapplyHB']">家長媒合工具申請管理</a></li> <!-- 衛生局 -->
-            <!-- <li><span class="dot"></span><a [routerLink]="['/kidCaseBase']">幼兒個案管理</a></li> -->
+            <li><a [routerLink]="['/parentsapplyHB']">● 家長媒合工具申請管理</a></li> <!-- 衛生局 -->
+            <!-- <li><a [routerLink]="['/kidCaseBase']">● 幼兒個案管理</a></li> -->
           </ul>
         </ng-container>
 
         <ng-container *ngSwitchCase="'2'">
           <ul>
-            <li><span class="dot"></span><a [routerLink]="['/parentsapply']">家長媒合工具申請管理</a></li> <!-- 醫療院所 -->
-            <!-- <li><span class="dot"></span><a [routerLink]="['/kidCaseBase']">幼兒個案管理</a></li> -->
+            <li><a [routerLink]="['/parentsapply']">● 家長媒合工具申請管理</a></li> <!-- 醫療院所 -->
+            <!-- <li><a [routerLink]="['/kidCaseBase']">● 幼兒個案管理</a></li> -->
           </ul>
         </ng-container>
 
@@ -105,7 +101,7 @@
   
     <div class="sub-menu" *ngIf="isAccountMenuOpen4">
       <ul>
-        <li><span class="dot"></span><a [routerLink]="['/cityContact']">承辦縣市管理</a></li>
+        <li><a [routerLink]="['/cityContact']">● 承辦縣市管理</a></li>
       </ul>
     </div>
   </div> -->
@@ -121,7 +117,7 @@
   
     <div class="sub-menu" *ngIf="isAccountMenuOpen5">
       <ul>
-        <li><span class="dot"></span><a [routerLink]="['/parentsapply']">醫療院所管理</a></li>
+        <li><a [routerLink]="['/parentsapply']">● 醫療院所管理</a></li>
       </ul>
     </div>
   </div> -->
@@ -137,7 +133,7 @@
   
     <div class="sub-menu" *ngIf="isAccountMenuOpen6">
       <ul>
-        <li><span class="dot"></span><a [routerLink]="['/parentsapply']">統計報表匯出</a></li>
+        <li><a [routerLink]="['/parentsapply']">● 統計報表匯出</a></li>
       </ul>
     </div>
   </div> -->
@@ -152,17 +148,17 @@
   
     <div class="sub-menu" *ngIf="isAccountMenuOpen7">
       <ul>
-        <li><span class="dot"></span><a [routerLink]="['/pgroup']">程式群組功能</a></li>
+        <li><a [routerLink]="['/pgroup']">● 程式群組功能</a></li>
       </ul>
     </div>
     <div class="sub-menu" *ngIf="isAccountMenuOpen7">
       <ul>
-        <li><span class="dot"></span><a [routerLink]="['/program']">程式功能</a></li>
+        <li><a [routerLink]="['/program']">● 程式功能</a></li>
       </ul>
     </div>
     <div class="sub-menu" *ngIf="isAccountMenuOpen7">
       <ul>
-        <li><span class="dot"></span><a [routerLink]="['/role']">角色功能</a></li>
+        <li><a [routerLink]="['/role']">● 角色功能</a></li>
       </ul>
     </div>
   </div> -->
@@ -178,32 +174,32 @@
   
     <div class="sub-menu" *ngIf="isAccountMenuOpen8">
       <ul>
-        <li><span class="dot"></span><a [routerLink]="['/navbar']">導覽列管理功能</a></li>
+        <li><a [routerLink]="['/navbar']">● 導覽列管理功能</a></li>
       </ul>
     </div>
     <div class="sub-menu" *ngIf="isAccountMenuOpen8">
       <ul>
-        <li><span class="dot"></span><a [routerLink]="['/news']">最新消息管理</a></li>
+        <li><a [routerLink]="['/news']">● 最新消息管理</a></li>
       </ul>
     </div>
     <div class="sub-menu" *ngIf="isAccountMenuOpen8">
       <ul>
-        <li><span class="dot"></span><a [routerLink]="['/parentsapply']">首頁圖片輪播功能</a></li>
+        <li><a [routerLink]="['/parentsapply']">● 首頁圖片輪播功能</a></li>
       </ul>
     </div>
     <div class="sub-menu" *ngIf="isAccountMenuOpen8">
       <ul>
-        <li><span class="dot"></span><a [routerLink]="['/parentsapply']">影音宣傳專區</a></li>
+        <li><a [routerLink]="['/parentsapply']">● 影音宣傳專區</a></li>
       </ul>
     </div>
     <div class="sub-menu" *ngIf="isAccountMenuOpen8">
       <ul>
-        <li><span class="dot"></span><a [routerLink]="['/parentsapply']">宣傳資源專區</a></li>
+        <li><a [routerLink]="['/parentsapply']">● 宣傳資源專區</a></li>
       </ul>
     </div>
     <div class="sub-menu" *ngIf="isAccountMenuOpen8">
       <ul>
-        <li><span class="dot"></span><a [routerLink]="['/parentsapply']">友善連結</a></li>
+        <li><a [routerLink]="['/parentsapply']">● 友善連結</a></li>
       </ul>
     </div>
   </div> -->
@@ -219,7 +215,7 @@
   
     <div class="sub-menu" *ngIf="isAccountMenuOpen9">
       <ul>
-        <li><span class="dot"></span><a [routerLink]="['/parentsapply']">教育訓練系統</a></li>
+        <li><a [routerLink]="['/parentsapply']">● 教育訓練系統</a></li>
       </ul>
     </div>
   </div> -->
@@ -236,19 +232,19 @@
       <ng-container [ngSwitch]="ProcessUnit">
         <ng-container *ngSwitchCase="'0'">
           <ul>
-            <li><span class="dot"></span><a [routerLink]="['/parentsdownload']">下載專區</a></li>
+            <li><a [routerLink]="['/parentsdownload']">● 下載專區</a></li>
           </ul>
         </ng-container>
 
         <ng-container *ngSwitchCase="'1'">
           <ul>
-            <li><span class="dot"></span><a [routerLink]="['/parentsdownload']">下載專區</a></li>
+            <li><a [routerLink]="['/parentsdownload']">● 下載專區</a></li>
           </ul>
         </ng-container>
 
         <ng-container *ngSwitchCase="'2'">
           <ul>
-            <li><span class="dot"></span><a [routerLink]="['/parentsdownload']">下載專區</a></li>
+            <li><a [routerLink]="['/parentsdownload']">● 下載專區</a></li>
           </ul>
         </ng-container>
         <p *ngSwitchDefault>

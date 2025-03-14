@@ -74,10 +74,10 @@ import { Injectable } from '@angular/core'; // 新增這行導入 Injectable
 import { OrganManagementComponent } from './pages/organManagement/organManagement.component';
 import { OrganContentComponent } from './pages/organContent/organContent.component';
 import { OrganModifyComponent } from './pages/organModify/organModify.component'
+import { OrganAddedComponent } from './pages/organAdded/organAdded.component';
 import { OrganAccountListComponent } from './pages/organAccountList/organAccountList.component';
 import { OrganAccountCheckComponent } from './pages/organAccountCheck/organAccountCheck.component';
 import { OrganAccountAddedComponent } from './pages/organAccountAdded/organAccountAdded.component';
-
 
 // 自定義日期轉接器
 @Injectable() // 在這裡加上裝飾器
@@ -145,6 +145,7 @@ export const CUSTOM_DATE_FORMATS = {
     OrganManagementComponent,
     OrganContentComponent,
     OrganModifyComponent,
+    OrganAddedComponent,
     OrganAccountListComponent,
     OrganAccountCheckComponent,
     OrganAccountAddedComponent,

@@ -16,8 +16,8 @@
           <div class="form_item">
             <div class="item-name">單位種類</div>
             <mat-form-field>
-              <mat-select formControlName="ccase_status" name="ccase_status" multiple placeholder="可複選">
-                @for (item of ccase_status_list; track item) {
+              <mat-select formControlName="OrganType" name="OrganType" multiple placeholder="可複選">
+                @for (item of OrganType_list; track item) {
                 <mat-option [value]="item.value">{{item.name}}</mat-option>
                 }
               </mat-select>
@@ -26,11 +26,11 @@
 
           <div class="form_item">
             <div class="item-name">單位名稱</div>
-            <input placeholder="輸入單位名稱" formControlName="caseno" name="caseno">
+            <input placeholder="輸入單位名稱" formControlName="OrganName" name="OrganName">
           </div>
 
           <div class="form_item">
-            <div class="item-name">縣市別</div>
+            <div class="item-name">縣市區域</div>
             <select formControlName="city_area_a" name="city_area_a">
               <option value="" selected>選擇縣市</option> <!-- Placeholder -->
               <option *ngFor="let area of cityAreaA" [value]="area.areaCode">{{ area.areaName }}</option>
@@ -43,12 +43,17 @@
 
           <div class="form_item">
             <div class="item-name">單位代碼</div>
-            <input placeholder="輸入單位代碼" formControlName="caseno" name="caseno">
+            <input placeholder="輸入單位代碼" formControlName="OrganCode" name="OrganCode">
           </div>
 
           <div class="form_item">
             <div class="item-name">聯絡人</div>
-            <input placeholder="輸入聯絡人" formControlName="caseno" name="caseno">
+            <input placeholder="輸入聯絡人" formControlName="ContactName" name="ContactName">
+          </div>
+
+          <div class="form_item">
+            <div class="item-name">單位電子信箱</div>
+            <input placeholder="輸入單位電子信箱" formControlName="OrganEmail" name="OrganEmail">
           </div>
         </form>
       </div>
@@ -82,17 +87,17 @@
               <th>功能</th>
             </tr>
           </thead>
-          <tbody *ngIf="data.length > 0; else noData">
-            <tr *ngFor="let item of data; let i = index">
+          <tbody *ngIf="pagedData.length > 0; else noData">
+            <tr *ngFor="let item of pagedData; let i = index">
+              <td>{{ item.OrganName }}</td>
+              <td>{{ item.OrganLevel }}</td>
+              <td>{{ item.OrganCode }}</td>
+              <td>{{ item.OrganCityCode }}</td>
+              <td>{{ item.OrganAreaCode }}</td>
+              <td>{{ item.OrganAddress }}</td>
               <td>{{ item.ContactName }}</td>
-              <td>{{ item.ContactName }}</td>
-              <td>{{ item.ContactName }}</td>
-              <td>{{ item.ContactName }}</td>
-              <td>{{ item.ContactName }}</td>
-              <td>{{ item.ContactName }}</td>
-              <td>{{ item.ContactName }}</td>
-              <td>{{ item.ContactName }}</td>
-              <td>{{ item.ContactName }}</td>
+              <td>{{ item.OrganEmail }}</td>
+              <td>{{ item.OrganStatus }}</td>
               <td>
                 <div class="action-buttons">
                   <button class="btn btn-edit" (click)="editAccount(item)">
@@ -109,12 +114,17 @@
             </tr>
           </tbody>
           <ng-template #noData>
-            <tr>
-              <td colspan="10" class="text-center">無資料</td>
-            </tr>
+            <string colspan="10" class="text-center">無資料</string>
           </ng-template>
         </table>
       </mat-card>
+    </div>
+
+    <div class="pagination" *ngIf="pagedData?.length > 0">
+      <button (click)="prevPage()" [disabled]="currentPage === 1">上一頁</button>
+      <span *ngIf="totalPages"> 第 {{ currentPage }} 頁 / {{ totalPages }} 頁 </span>
+      <button (click)="nextPage()" [disabled]="currentPage >= totalPages">下一頁</button>
+      <button (click)="goToFirstPage()" [disabled]="currentPage === 1">回第1頁</button>
     </div>
   </mat-card>
 </ng-container>

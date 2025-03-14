@@ -22,6 +22,7 @@
 
 .formcontent-container {
   margin: 0;
+  background-color: white;
 }
 
 label {
@@ -248,6 +249,10 @@ form {
 }
 
 .tab4 {
+  border-left: none; /* 移除第二個按鈕的左邊框 */
+}
+
+.tab5 {
   border-left: none; /* 移除第二個按鈕的左邊框 */
 }
 

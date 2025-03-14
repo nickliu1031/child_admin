@@ -104,6 +104,37 @@ export class ParentsApplyComponent implements OnInit {
 
   start = false;
 
+  //頁數切換功能
+  pageSize = 10;  // 每頁顯示筆數
+  currentPage = 1;  // 目前頁碼
+
+  get totalPages() {
+    return this.data.length > 0 ? Math.ceil(this.data.length / this.pageSize) : 1;
+  }
+
+  prevPage() {
+    if (this.currentPage > 1) {
+      this.currentPage--;
+    }
+  }
+
+  nextPage() {
+    if (this.currentPage < this.totalPages) {
+      this.currentPage++;
+    }
+  }
+
+  goToFirstPage() {
+    this.currentPage = 1;  // 設定回到第1頁
+  }
+
+  get pagedData() {
+    if (!this.data || this.data.length === 0) return [];  // 如果 `data` 為空，返回空陣列
+    const startIndex = (this.currentPage - 1) * this.pageSize;
+    const endIndex = startIndex + this.pageSize;
+    return this.data.slice(startIndex, endIndex);
+  }
+
   ngOnInit(): void {
     this.appInitializationService.onAppInitialized().subscribe(async () => {
       this.start = true;
@@ -359,7 +390,10 @@ export class ParentsApplyComponent implements OnInit {
         };
       });
 
-    if (selectedData.length <= 0) return;
+    if (selectedData.length <= 0) {
+      this.loadingService.CloseLoading();
+      return;
+    }
 
     // 合併固定值與動態資料
     const exportData = [...fixedRows, ...selectedData];
