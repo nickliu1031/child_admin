@@ -3,7 +3,7 @@ import { ParentApplyService } from './../../providers/services/parent-apply.serv
 import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { CommonApiService } from '../../providers/services/common-api.service';
-import { FormBuilder, FormGroup , FormControl} from '@angular/forms';
+import { FormBuilder, FormGroup , FormControl } from '@angular/forms';
 
 
 @Component({
@@ -19,6 +19,15 @@ export class ChildCaseInquiryComponent {
 
   //表單類別
   myForm: FormGroup;
+  today = new Date().toISOString().split('T')[0];
+
+  items = [
+    { label: '身長發育:', checked: false, content: '' },
+    { label: '攝食營養:', checked: false, content: '' },
+    { label: '行為發展:', checked: false, content: '' },
+    { label: '親子關係:', checked: false, content: '' },
+    { label: '環境安全:', checked: false, content: '' }
+  ];
   
 
   constructor(
@@ -29,12 +38,16 @@ export class ChildCaseInquiryComponent {
     private fb: FormBuilder,
   ){
     this.myForm =  this.fb.group({
+      child_number: [''],
       child_id: [''],
       name: [''],
       child_birthday: [''],
       view_date: [''],
+      next_view_date: [''],
+      institution : [''],
       distance: [''],
-      remarks: [''],
+      remarks1: [''],
+      remarks2: [''],
       questionAnswers: this.fb.group({})
     });
     
@@ -53,7 +66,7 @@ export class ChildCaseInquiryComponent {
 
   //測試資料
   child = [
-    {name : '劉小明', view_date : '114/10/25' , child_id : 'A123456789' , child_birthday : '113/01/01'}
+    {child_number : '11302110051',name : '劉小明', view_date : '114/10/25' , child_id : 'A123456789' , child_birthday : '113/01/01' ,institution: '測試用機構院所'}
   ]
   questions = [
     // { number: '題號', category: '類別', question: '題目', answer: '是否有題目所列的行為、物件、描述' },
@@ -161,4 +174,8 @@ export class ChildCaseInquiryComponent {
     });
   }
   //#endregion
+
+  url_to_page(path: string){
+    this.router.navigate([path]);
+  }
 }
