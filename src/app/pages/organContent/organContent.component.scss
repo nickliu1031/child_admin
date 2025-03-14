@@ -22,6 +22,7 @@
 
 .formcontent-container {
   margin: 0;
+  background-color: white;
 }
 
 label {
@@ -74,7 +75,7 @@ form {
 /* 按鈕置中顯示 */
 .button-group {
   display: flex;
-  justify-content: start;
+  justify-content: flex-start;
   gap: 6px;
   padding-top: 12px;
 }
@@ -83,6 +84,7 @@ form {
   width: 100%;
 }
 
+// 新增/儲存按鈕
 .save-button {
   background-color: #4caf50;
   color: white;
@@ -91,8 +93,8 @@ form {
   cursor: pointer;
   font-size: 16px;
   border-radius: 4px;
+  min-width: 104px;
 }
-
 .save-button:disabled {
   background-color: #ddd;
   /* 禁用狀態下的背景顏色 */
@@ -100,23 +102,7 @@ form {
   /* 禁用狀態下的指標樣式 */
 }
 
-// .cancel-button {
-//   background-color: #f44336;
-//   color: white;
-//   padding: 10px 20px;
-//   border: none;
-//   cursor: pointer;
-//   font-size: 16px;
-//   border-radius: 4px;
-// }
-
-// .cancel-button:disabled {
-//   background-color: #ddd;
-//   /* 禁用狀態下的背景顏色 */
-//   cursor: not-allowed;
-//   /* 禁用狀態下的指標樣式 */
-// }
-
+// 關閉/返回按鈕
 .back-button {
   background-color: darkgray;
   color: white;
@@ -125,10 +111,37 @@ form {
   cursor: pointer;
   font-size: 16px;
   border-radius: 4px;
+  min-width: 104px;
+}
+.back-button:disabled {
+  background-color: #ddd;
+  /* 禁用狀態下的背景顏色 */
+  cursor: not-allowed;
+  /* 禁用狀態下的指標樣式 */
 }
 
+
+// 搜尋按鈕
+.search-button {
+  background-color: #ef6b6b;
+  color: white;
+  padding: 10px 20px;
+  border: none;
+  cursor: pointer;
+  font-size: 16px;
+  border-radius: 4px;
+  min-width: 104px;
+}
+.search-button:disabled {
+  background-color: #ddd;
+  /* 禁用狀態下的背景顏色 */
+  cursor: not-allowed;
+  /* 禁用狀態下的指標樣式 */
+}
+
+// 滑鼠懸停透明度
 .save-button:hover,
-.cancel-button:hover,
+.search-button:hover,
 .back-button:hover {
   opacity: 0.8;
 }
@@ -228,6 +241,18 @@ form {
 }
 
 .tab2 {
+  border-left: none; /* 移除第二個按鈕的左邊框 */
+}
+
+.tab3 {
+  border-left: none; /* 移除第二個按鈕的左邊框 */
+}
+
+.tab4 {
+  border-left: none; /* 移除第二個按鈕的左邊框 */
+}
+
+.tab5 {
   border-left: none; /* 移除第二個按鈕的左邊框 */
 }
 

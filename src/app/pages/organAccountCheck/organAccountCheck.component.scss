@@ -1,7 +1,7 @@
 /* =========================================
  * 頁面頭部樣式
  * ========================================= */
- nb-card-header {
+nb-card-header {
   background-color: #44839e;
   color: #ffffff;
 }
@@ -24,27 +24,46 @@
   margin: 0;
 }
 
-label {
-  display: block;
-  margin-bottom: 5px;
-  color: #209da8;
-  font-weight: bold;
-}
-
-nbInput {
-  --input-basic-background-color: white;
-}
-
-form {
-  flex-flow: column;
-}
-
-// .formcontent-container .formcontent-form form {
-//   display: flex
-// ;
-//   flex-wrap: wrap;
-//   gap: 8px;
+// label {
+//   display: block;
+//   margin-bottom: 5px;
+//   color: #209da8;
+//   font-weight: bold;
 // }
+
+// nbInput {
+//   --input-basic-background-color: white;
+// }
+
+.form_item {
+  display: flex;
+  align-items: center;
+  /* 垂直對齊 */
+}
+
+.item-name {
+  white-space: nowrap;
+  /* 防止換行 */
+  margin-right: 10px;
+  /* 增加與輸入框的間距 */
+}
+
+.form-control {
+  flex-grow: 1;
+  height: 30px;
+  width: 300px;
+  border-radius: 3px;
+  font-family: "\5fae\8edf\6b63\9ed1\9ad4";
+  font-weight: 400;
+  font-style: normal;
+  font-size: 14px;
+  text-decoration: none;
+  color: #000000;
+  text-align: left;
+  border-color: transparent;
+  outline-style: none;
+  margin-right: 6px;
+}
 
 
 
@@ -60,7 +79,8 @@ form {
 }
 
 .change_data_title {
-  margin-top: 20px; /* 只影響異動資料 */
+  margin-top: 20px;
+  /* 只影響異動資料 */
 }
 
 .area_content {
@@ -80,16 +100,19 @@ form {
 /* 按鈕置中顯示 */
 .button-group {
   display: flex;
-  justify-content: start;
+  justify-content: flex-start;
   gap: 6px;
-  padding-top: 12px;
+  padding-top: 20px;
+  margin-bottom: 20px
 }
 
 .full-width {
   width: 100%;
 }
 
-.add-button {
+
+// 新增/儲存按鈕
+.save-button {
   background-color: #4caf50;
   color: white;
   padding: 10px 20px;
@@ -97,32 +120,16 @@ form {
   cursor: pointer;
   font-size: 16px;
   border-radius: 4px;
+  min-width: 104px;
 }
-
-.add-button:disabled {
+.save-button:disabled {
   background-color: #ddd;
   /* 禁用狀態下的背景顏色 */
   cursor: not-allowed;
   /* 禁用狀態下的指標樣式 */
 }
 
-// .cancel-button {
-//   background-color: #f44336;
-//   color: white;
-//   padding: 10px 20px;
-//   border: none;
-//   cursor: pointer;
-//   font-size: 16px;
-//   border-radius: 4px;
-// }
-
-// .cancel-button:disabled {
-//   background-color: #ddd;
-//   /* 禁用狀態下的背景顏色 */
-//   cursor: not-allowed;
-//   /* 禁用狀態下的指標樣式 */
-// }
-
+// 關閉/返回按鈕
 .back-button {
   background-color: darkgray;
   color: white;
@@ -131,10 +138,36 @@ form {
   cursor: pointer;
   font-size: 16px;
   border-radius: 4px;
+  min-width: 104px;
+}
+.back-button:disabled {
+  background-color: #ddd;
+  /* 禁用狀態下的背景顏色 */
+  cursor: not-allowed;
+  /* 禁用狀態下的指標樣式 */
 }
 
-.add-button:hover,
-.cancel-button:hover,
+// 搜尋按鈕
+.search-button {
+  background-color: #ef6b6b;
+  color: white;
+  padding: 10px 20px;
+  border: none;
+  cursor: pointer;
+  font-size: 16px;
+  border-radius: 4px;
+  min-width: 104px;
+}
+.search-button:disabled {
+  background-color: #ddd;
+  /* 禁用狀態下的背景顏色 */
+  cursor: not-allowed;
+  /* 禁用狀態下的指標樣式 */
+}
+
+// 滑鼠懸停透明度
+.save-button:hover,
+.search-button:hover,
 .back-button:hover {
   opacity: 0.8;
 }
@@ -200,7 +233,8 @@ form {
 }
 
 .btn i {
-  margin-right: 8px; /* 調整這裡的數值來增加間距 */
+  margin-right: 8px;
+  /* 調整這裡的數值來增加間距 */
 }
 
 //--
@@ -234,7 +268,8 @@ form {
 }
 
 .tab2 {
-  border-left: none; /* 移除第二個按鈕的左邊框 */
+  border-left: none;
+  /* 移除第二個按鈕的左邊框 */
 }
 
 .content {
@@ -242,8 +277,10 @@ form {
   border-radius: 0 4px 4px 4px;
   min-height: 300px;
   position: relative;
-  top: -21px; /* 內容區域向上移動1px */
-  z-index: 1; /* 確保內容區在按鈕下方但可見 */
+  top: -21px;
+  /* 內容區域向上移動1px */
+  z-index: 1;
+  /* 確保內容區在按鈕下方但可見 */
 }
 
 /* =========================================
@@ -280,8 +317,10 @@ form {
 }
 
 .table th {
-  background-color: #5088bf; /* 標題行背景顏色 */
-  color: white; /* 文字顏色 */
+  background-color: #5088bf;
+  /* 標題行背景顏色 */
+  color: white;
+  /* 文字顏色 */
   padding: 15px;
   text-align: center;
 }
@@ -297,15 +336,18 @@ form {
 }
 
 .table tbody tr:nth-child(odd) {
-  background-color: #ffffff; /* 奇數行顏色 */
+  background-color: #ffffff;
+  /* 奇數行顏色 */
 }
 
 .table tbody tr:nth-child(even) {
-  background-color: #e6f7ffc4; /* 偶數行顏色 */
+  background-color: #e6f7ffc4;
+  /* 偶數行顏色 */
 }
 
 .table tbody tr:hover {
-  background-color: #cceeff; /* 滑鼠移過去時變色 */
+  background-color: #cceeff;
+  /* 滑鼠移過去時變色 */
   transition: background-color 0.3s ease;
 }
 

@@ -6,10 +6,19 @@
 
   <div class="area_content">
     <div class="form_item">
-        <div class="item-name required-field">＊衛生局名稱</div>
-        <input type="text" formControlName="OrganName" class="form-control"
-            placeholder="輸入衛生局名稱">
+        <div class="item-name required-field">＊醫師身分證字號</div>
+        <input type="text" formControlName="DoctorIdno" class="form-control"
+            placeholder="輸入身分證字號">
     </div>
+  </div>
+
+  <div class="form-group button-group">
+    <button class="search-button" (click)="onSearch()">
+      查詢
+    </button>
+    <button class="save-button" (click)="addAccount()">
+      新增醫師
+    </button>
   </div>
 
   <div class="area_title">
@@ -64,10 +73,7 @@
   </div>
 
   <div class="form-group button-group">
-    <button routerLink="/hosporgancontent/check" class="add-button">
-      新增
-    </button>
-    <button routerLink="/hosporgancontent" class="back-button">
+    <button class="back-button" (click)="back()">
       關閉分頁
     </button>
   </div>

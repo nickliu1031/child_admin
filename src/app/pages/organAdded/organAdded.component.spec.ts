@@ -1,18 +1,18 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
-import { HospOrganContentComponent } from './hospOrganContent.component';
+import { OrganAddedComponent } from './organAdded.component';
 
-describe('HospOrganContentComponent', () => {
-  let component: HospOrganContentComponent;
-  let fixture: ComponentFixture<HospOrganContentComponent>;
+describe('OrganAddedComponent', () => {
+  let component: OrganAddedComponent;
+  let fixture: ComponentFixture<OrganAddedComponent>;
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [HospOrganContentComponent]
+      imports: [OrganAddedComponent]
     })
     .compileComponents();
     
-    fixture = TestBed.createComponent(HospOrganContentComponent);
+    fixture = TestBed.createComponent(OrganAddedComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
   });

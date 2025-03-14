@@ -8,11 +8,36 @@ import { AuthService } from './auth.service';
 export class AuthGuard implements CanActivate {
   constructor(private authService: AuthService, private router: Router) {}
 
-  canActivate(): boolean {
-    if (!this.authService.isAuthenticated()) {
-      this.router.navigate(['/login']);
-      return false;
+  async canActivate(): Promise<boolean> {
+
+    // 🔹 **避免 SSR 嘗試執行 `restoreSession()`**
+    if (typeof window === 'undefined') {
+      return true;
     }
-    return true;
+
+    // **先嘗試恢復 session**
+    // await this.authService.restoreSession();
+    // console.log('AuthGuard: Session restored, checking authentication...');
+
+    // **嘗試同步驗證登入**
+    const isAuthenticated = await this.authService.isAuthenticated();
+    if (isAuthenticated) {
+      return true;
+    }
+
+
+    // // **如果未登入，檢查 LocalStorage 是否存有 user 資料**    
+    // const userData = (typeof window !== 'undefined' && localStorage) ? localStorage.getItem('user') : null;
+    // // const userData = localStorage.getItem('user');
+    // if (userData) {
+    //   await this.authService.restoreSession(); // 嘗試恢復 session
+    //   return true;
+    // }
+
+    // **完全未登入，導向 login**
+    setTimeout(() => {
+      this.router.navigate(['/login']);
+    }, 0);
+    return false;
   }
 }

@@ -33,16 +33,15 @@ interface hospitals {
 
 
 @Component({
-  selector: 'app-hospaccounts',
-  templateUrl: './hospaccounts.component.html',
-  styleUrl: './hospaccounts.component.scss',
+  selector: 'app-organAdded',
+  templateUrl: './organAdded.component.html',
+  styleUrl: './organAdded.component.scss',
 })
-export class HospAccountsComponent implements OnInit {
+export class OrganAddedComponent implements OnInit {
   Page_Param: any;
   ori_data: any;
 
   //測試用
-  tabs: string = '1';
   OrganStatus: string = 'OFF';
   // selectedTab: string = 'ManagementCenter';
   selectedTab: string = 'HealthBureau';
@@ -68,6 +67,7 @@ export class HospAccountsComponent implements OnInit {
     private fb: FormBuilder,
     private http: HttpClient,
     private activatedRoute: ActivatedRoute,
+    private route: ActivatedRoute,
     private router: Router,
     private parentApplyService: ParentApplyService,
     private commonApiService: CommonApiService,
@@ -84,59 +84,11 @@ export class HospAccountsComponent implements OnInit {
 
   start = false;
   ori_data_save: any;
-
-
-  //頁數切換功能
-  displayedColumns: string[] = ['UserName', 'UserRoleType', 'C_Name', 'HospName', 'DoctorName', 'LastLoginDT', 'Actions'];
-  data: any[] = [];
-  pageSize = 10;  // 每頁顯示筆數
-  currentPage = 1;  // 目前頁碼
-
-  get totalPages() {
-    return this.data.length > 0 ? Math.ceil(this.data.length / this.pageSize) : 1;
-  }
-
-  prevPage() {
-    if (this.currentPage > 1) {
-      this.currentPage--;
-    }
-  }
-  
-  nextPage() {
-    if (this.currentPage < this.totalPages) {
-      this.currentPage++;
-    }
-  }
-
-  get pagedData() {
-    if (!this.data || this.data.length === 0) return [];  // 如果 `data` 為空，返回空陣列
-    const startIndex = (this.currentPage - 1) * this.pageSize;
-    const endIndex = startIndex + this.pageSize;
-    return this.data.slice(startIndex, endIndex);
-  }
   
 
   async ngOnInit(): Promise<void> {
     this.appInitializationService.onAppInitialized().subscribe(async () => {
       try {
-        this.data = [
-          { UserName: '陳建宏', UserRoleType: '醫師', C_Name: '陳醫師', HospName: '台北醫院', Status: '啟用', LastLoginDT: new Date() },
-          { UserName: '林柏宇', UserRoleType: '管理員', C_Name: '林主管', HospName: '新竹醫院', Status: '啟用', LastLoginDT: new Date() },
-          { UserName: '王志偉', UserRoleType: '護士', C_Name: '王護理師', HospName: '高雄醫院', Status: '啟用', LastLoginDT: new Date() },
-          { UserName: '張家豪', UserRoleType: '醫師', C_Name: '張醫師', HospName: '台北醫院', Status: '啟用', LastLoginDT: new Date() },
-          { UserName: '李承恩', UserRoleType: '管理員', C_Name: '李主管', HospName: '新竹醫院', Status: '啟用', LastLoginDT: new Date() },
-          { UserName: '周宥翔', UserRoleType: '護士', C_Name: '周護理師', HospName: '高雄醫院', Status: '停用', LastLoginDT: new Date() },
-          { UserName: '黃俊豪', UserRoleType: '醫師', C_Name: '黃醫師', HospName: '台中醫院', Status: '啟用', LastLoginDT: new Date() },
-          { UserName: '許承翰', UserRoleType: '管理員', C_Name: '許主管', HospName: '台南醫院', Status: '啟用', LastLoginDT: new Date() },
-          { UserName: '鄭皓翔', UserRoleType: '護士', C_Name: '鄭護理師', HospName: '彰化醫院', Status: '停用', LastLoginDT: new Date() },
-          { UserName: '曾冠宇', UserRoleType: '醫師', C_Name: '曾醫師', HospName: '台北醫院', Status: '啟用', LastLoginDT: new Date() },
-          { UserName: '劉宥誠', UserRoleType: '管理員', C_Name: '劉主管', HospName: '新竹醫院', Status: '啟用', LastLoginDT: new Date() },
-          { UserName: '高志銘', UserRoleType: '護士', C_Name: '高護理師', HospName: '高雄醫院', Status: '啟用', LastLoginDT: new Date() },
-          { UserName: '王志偉', UserRoleType: '護士', C_Name: '王護理師', HospName: '高雄醫院', Status: '啟用', LastLoginDT: new Date() },
-          { UserName: '陳建宏', UserRoleType: '醫師', C_Name: '陳醫師', HospName: '台北醫院', Status: '停用', LastLoginDT: new Date() }
-        ];
-
-
         this.start = true;
         this.loadingService.OpenLoading();
         
@@ -241,6 +193,7 @@ export class HospAccountsComponent implements OnInit {
     IsMedicalInstitutionMail: [{ value: '', disabled: false }, [Validators.required, Validators.email]], // 聯絡人信箱    
     OrganLevel: [{ value: '', disabled: false }, [Validators.required]], // 醫療院所層級
     OwnerPName: [{ value: '', disabled: false }], // 負責人姓名
+    OwnerPJobTitle : [{ value: '', disabled: false }], // 負責人職稱
     PreProcess: [{ value: true, disabled: false }], // 是否為預防接種合約醫療院所
     isPreventiveCareHosp: [{ value: true, disabled: false }], // 是否為兒童預防保健特約院所
     QualStartDate: [{ value: '', disabled: false }], // 醫院評鑑合格校期(起)
@@ -319,23 +272,6 @@ export class HospAccountsComponent implements OnInit {
       );
     })
   }
-
-  // search_appli_hosp_code(role: string = '2') {
-  //   const data_import = {
-  //     cityCode: this.parentApplyForm.controls['appli_hosp_city_area_a'].value,
-  //     areaCode: this.parentApplyForm.controls['appli_hosp_city_area_b'].value,
-  //     roleCode: role,
-  //   };
-
-  //   this.commonApiService.get_hosp_list(data_import).subscribe(
-  //     (response: any) => {
-  //       this.appli_hosp_code_list = response; // 將查詢結果賦值到 data 中，顯示在表格內
-  //     },
-  //     (error) => {
-  //       console.error('查詢失敗:', error);
-  //     }
-  //   );
-  // }
 
   search_match_hosp_doc(hosp: string) {
     const data_import = {
@@ -420,12 +356,8 @@ export class HospAccountsComponent implements OnInit {
     }
   }
 
-  addAccount() {
-    this.router.navigate(['/docsystemapicheck']);
-  }
-
   back() {
-    this.router.navigateByUrl('/parentsapplyAdmin');
+    this.router.navigateByUrl('/hospManagement');
   }
 
   toggleHospStatus() {

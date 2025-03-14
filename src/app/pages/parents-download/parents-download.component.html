@@ -25,15 +25,12 @@
               <th width="15%">發布日期</th>
             </tr>
           </thead>
-          <tbody>
-            <tr *ngFor="let item of downloadList; let i = index">
+          <tbody *ngIf="pagedData.length > 0; else noData">
+            <tr *ngFor="let item of pagedData; let i = index">
               <td>{{ i + 1 }}</td>
               <td class="title-cell">{{ item.title }}</td>
               <td class="file-cell">
                 <ng-container *ngFor="let type of item.fileType">
-                  <!-- <a *ngIf="type === 'pdf'" [href]="item.downloadUrl">
-                    <img src="assets/images/download/pdf.png" alt="PDF檔">
-                  </a> -->
                   <a *ngIf="type === 'pdf'" [href]="item.downloadUrl" target="_blank">
                     <img src="assets/images/download/pdf.png" alt="PDF檔">
                   </a>
@@ -46,13 +43,9 @@
 
         <!-- 分頁區域 -->
         <div class="pagination">
-          <span>共 {{totalItems}} 筆資料，第 {{currentPage}} / {{totalPages}} 頁</span>
-          <button [disabled]="currentPage === 1" (click)="goToPage(currentPage - 1)">上一頁</button>
-          <button [disabled]="currentPage === totalPages" (click)="goToPage(currentPage + 1)">下一頁</button>
-          <span>到第</span>
-          <input type="number" [(ngModel)]="goToPageNumber" min="1" [max]="totalPages">
-          <span>頁</span>
-          <button (click)="goToSpecificPage()">送出</button>
+          <button (click)="prevPage()" [disabled]="currentPage === 1">上一頁</button>
+          <span *ngIf="totalPages"> 第 {{ currentPage }} 頁 / {{ totalPages }} 頁 </span>
+          <button (click)="nextPage()" [disabled]="currentPage >= totalPages">下一頁</button>
         </div>
       </div>
     </div>

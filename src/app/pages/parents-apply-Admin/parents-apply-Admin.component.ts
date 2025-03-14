@@ -44,7 +44,7 @@ interface CaseItem {
 export class ParentsApplyAdminComponent implements OnInit {
   cityAreaA: CityArea[] = [];
   cityAreaB: CityArea[] = [];
- 
+
   data = [];
 
   match_hosp_code_list = [];
@@ -80,13 +80,44 @@ export class ParentsApplyAdminComponent implements OnInit {
 
   start = false;
 
+  //頁數切換功能
+  pageSize = 10;  // 每頁顯示筆數
+  currentPage = 1;  // 目前頁碼
+
+  get totalPages() {
+    return this.data.length > 0 ? Math.ceil(this.data.length / this.pageSize) : 1;
+  }
+
+  prevPage() {
+    if (this.currentPage > 1) {
+      this.currentPage--;
+    }
+  }
+
+  nextPage() {
+    if (this.currentPage < this.totalPages) {
+      this.currentPage++;
+    }
+  }
+
+  goToFirstPage() {
+    this.currentPage = 1;  // 設定回到第1頁
+  }
+
+  get pagedData() {
+    if (!this.data || this.data.length === 0) return [];  // 如果 `data` 為空，返回空陣列
+    const startIndex = (this.currentPage - 1) * this.pageSize;
+    const endIndex = startIndex + this.pageSize;
+    return this.data.slice(startIndex, endIndex);
+  }
+
   ngOnInit(): void {
     this.appInitializationService.onAppInitialized().subscribe(async () => {
       this.start = true;
 
       // 初始化用戶資料
       this.user_obj = this.authService.get_usr_obj();
-      
+
       // 呼叫 getCityAreaA 獲取家長居住城市清單
       this.commonApiService.getCityArea().subscribe(
         (data) => {
@@ -244,10 +275,10 @@ export class ParentsApplyAdminComponent implements OnInit {
     );
   }
 
-  FromClear() {  
+  FromClear() {
     // 重置整個表單
     this.Form.reset();
-  
+
     // 重新設定 city_area_a 的值
     this.Form.patchValue({
       city_area_a: '',
@@ -271,10 +302,10 @@ export class ParentsApplyAdminComponent implements OnInit {
       child_id: '',
       reason_query: ''
     });
-  
+
     // 清空相關的列表
     this.match_hosp_code_list = [];
-    
+
     // 清空搜尋結果
     this.data = [];
   }

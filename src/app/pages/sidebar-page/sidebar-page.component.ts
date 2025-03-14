@@ -30,38 +30,38 @@ export class SidebarPageComponent implements OnInit {
 
   isMenuOpen: { [key: string]: boolean } = {};
   //isSidebarVisible = false;
-  
+
 
   user_obj: any = {};
   ProcessUnit = '0';
 
   constructor(private sidebarService: SidebarService,
     private authService: AuthService,
-    private router: Router, 
+    private router: Router,
     private appInitializationService: AppInitializationService
   ) { }
 
-  ngOnInit(): void {    
+  ngOnInit(): void {
     this.appInitializationService.onAppInitialized().subscribe(async () => {
       this.listenForLoginEvents();
 
       // 頁面載入時就先嘗試取得 user_obj，避免 `ProcessUnit` 為空
       this.user_obj = this.authService.get_usr_obj();
       this.ProcessUnit = this.user_obj?.ProcessUnit || '0';
-      
+
     });
   }
-  
+
   listenForLoginEvents() {
     if (typeof window !== 'undefined') {
       window.addEventListener('sidebar-page:updatemenu', (evt: any) => {
         this.user_obj = this.authService.get_usr_obj();
-    
+
         if (!this.user_obj) {
           this.ProcessUnit = '0'; // user_obj 為 null 或 undefined，使用預設值
           return;
         }
-    
+
         if (this.user_obj.unit_id === 0 && this.user_obj.ProcessUnit === null) {
           this.ProcessUnit = '0';
         } else {
@@ -71,14 +71,10 @@ export class SidebarPageComponent implements OnInit {
     }
   }
 
-  // getSidebarClass() {
-  //   return this.isSidebarVisible ? 'sidebar active' : 'sidebar';
-  // }
-
   getSidebarClass() {
     // 判斷是否為登入頁
     const isLoginPage = this.router.url === '/login';
-    
+
     if (isLoginPage) {
       // 登入頁 - 完全隱藏 sidebar (0px)
       return 'sidebar';
@@ -92,12 +88,22 @@ export class SidebarPageComponent implements OnInit {
   }
 
   isSidebarVisible = false;
+  isAccountMenuOpen1 = false;
+  isAccountMenuOpen2 = false;
+  isAccountMenuOpen3 = false;
+  isAccountMenuOpen4 = false;
+  isAccountMenuOpen5 = false;
+  isAccountMenuOpen6 = false;
+  isAccountMenuOpen7 = false;
+  isAccountMenuOpen8 = false;
+  isAccountMenuOpen9 = false;
+  isAccountMenuOpen10 = false;
 
   toggleSidebar() {
     if (this.isSidebarVisible) {
       // 若側邊欄目前是展開的，則縮起並關閉所有子選單
       this.isSidebarVisible = false;
-      
+
       // 遍歷所有次選單變數，將它們設為 `false`
       this.isAccountMenuOpen1 = false;
       this.isAccountMenuOpen2 = false;
@@ -115,71 +121,37 @@ export class SidebarPageComponent implements OnInit {
     }
   }
 
-  isAccountMenuOpen1 = false; // 用來控制次選單顯示狀態
+  toggleAccountMenu(selectedMenu: string) {
+    if (!(this as any)[`isAccountMenuOpen${selectedMenu}`]) {
+      this.closeAllMenu();
+      this.openMenu(selectedMenu);
+    } else {
+      this.closeMenu(selectedMenu);
+    }
 
-  toggleAccountMenu1() {
     this.isSidebarVisible = true;
-    this.isAccountMenuOpen1 = !this.isAccountMenuOpen1; // 點擊切換次選單顯示/隱藏
   }
 
-  isAccountMenuOpen2 = false; // 用來控制次選單顯示狀態
-
-  toggleAccountMenu2() {
-    this.isSidebarVisible = true;
-    this.isAccountMenuOpen2 = !this.isAccountMenuOpen2; // 點擊切換次選單顯示/隱藏
+  closeAllMenu() {
+    this.isAccountMenuOpen1 = false;
+    this.isAccountMenuOpen2 = false;
+    this.isAccountMenuOpen3 = false;
+    this.isAccountMenuOpen4 = false;
+    this.isAccountMenuOpen5 = false;
+    this.isAccountMenuOpen6 = false;
+    this.isAccountMenuOpen7 = false;
+    this.isAccountMenuOpen8 = false;
+    this.isAccountMenuOpen9 = false;
+    this.isAccountMenuOpen10 = false;
   }
 
-  isAccountMenuOpen3 = false; // 用來控制次選單顯示狀態
-
-  toggleAccountMenu3() {
-    this.isSidebarVisible = true;
-    this.isAccountMenuOpen3 = !this.isAccountMenuOpen3; // 點擊切換次選單顯示/隱藏
+  openMenu(item: string) {
+    (this as any)[`isAccountMenuOpen${item}`] = true;
   }
 
-  isAccountMenuOpen4 = false; // 用來控制次選單顯示狀態
-
-  toggleAccountMenu4() {
-    this.isAccountMenuOpen4 = !this.isAccountMenuOpen4; // 點擊切換次選單顯示/隱藏
+  closeMenu(item: string) {
+    (this as any)[`isAccountMenuOpen${item}`] = false;
   }
-
-  isAccountMenuOpen5 = false; // 用來控制次選單顯示狀態
-
-  toggleAccountMenu5() {
-    this.isAccountMenuOpen5 = !this.isAccountMenuOpen5; // 點擊切換次選單顯示/隱藏
-  }
-
-  isAccountMenuOpen6 = false; // 用來控制次選單顯示狀態
-
-  toggleAccountMenu6() {
-    this.isAccountMenuOpen6 = !this.isAccountMenuOpen6; // 點擊切換次選單顯示/隱藏
-  }
-
-  isAccountMenuOpen7 = false; // 用來控制次選單顯示狀態
-
-  toggleAccountMenu7() {
-    this.isAccountMenuOpen7 = !this.isAccountMenuOpen7; // 點擊切換次選單顯示/隱藏
-  }
-
-  isAccountMenuOpen8 = false; // 用來控制次選單顯示狀態
-
-  toggleAccountMenu8() {
-    this.isAccountMenuOpen8 = !this.isAccountMenuOpen8; // 點擊切換次選單顯示/隱藏
-  }
-
-  isAccountMenuOpen9 = false; // 用來控制次選單顯示狀態
-
-  toggleAccountMenu9() {
-    this.isAccountMenuOpen9 = !this.isAccountMenuOpen9; // 點擊切換次選單顯示/隱藏
-  }
-
-  isAccountMenuOpen10 = false; // 用來控制次選單顯示狀態
-
-  toggleAccountMenu10() {
-    this.isSidebarVisible = true;
-    this.isAccountMenuOpen10 = !this.isAccountMenuOpen10; // 點擊切換次選單顯示/隱藏
-  }
-
-
 
   /// Group programs by GroupName
   groupBy(array: any[], key: string): any[] {
@@ -199,6 +171,14 @@ export class SidebarPageComponent implements OnInit {
   }
 
   toggleMenu(groupName: string): void {
-    this.isMenuOpen[groupName] = !this.isMenuOpen[groupName];
+    // this.isMenuOpen[groupName] = !this.isMenuOpen[groupName];
+
+    // 先將所有選單關閉
+    Object.keys(this.isMenuOpen).forEach(key => {
+      this.isMenuOpen[key] = false;
+    });
+
+    // 只展開當前點擊的選單
+    this.isMenuOpen[groupName] = true;
   }
 }

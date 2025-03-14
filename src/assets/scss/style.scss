@@ -151,7 +151,7 @@ label {
 
 // 必填欄位文字
 .required-field {
-    color: #f14747 !important;
+	color: #f14747 !important;
 }
 
 .mat-table {
@@ -237,6 +237,8 @@ label {
 					text-align: left;
 					border-color: transparent;
 					outline-style: none;
+
+					margin-right: 5px;
 				}
 
 				mat-select,
@@ -250,9 +252,9 @@ label {
 					flex-grow: 1;
 					flex-wrap: wrap;
 
-					* {
-						width: 50%;
-					}
+					// * {
+					// 	width: 50%;
+					// }
 				}
 			}
 
@@ -321,6 +323,13 @@ label {
 	font-weight: 400;
 	font-size: 16px;
 	color: #ffffff;
+	margin-left: 10px;
+	transition: all 0.1s ease-in-out;
+	cursor: pointer;
+}
+
+.export-function:hover {
+    background-color: rgba(0, 139, 139, 0.774); /* 背景變淺 */
 }
 
 .formcontent-container {
@@ -328,7 +337,7 @@ label {
 	flex-flow: column;
 
 	padding: 15px 25px;
-	// background-color: #ecf3f7;
+	background-color: #ecf3f7;
 	border-radius: 8px;
 	margin: 8px 0;
 
@@ -565,4 +574,31 @@ label {
 		pointer-events: auto;
 		/* 禁用所有背後元素的點擊 */
 	}
+}
+
+/* =========================================
+ * Angular Material 樣式覆蓋
+ * ========================================= */
+
+//多選選單
+.mdc-text-field {
+    padding: 0 4px !important;
+}
+
+.mat-mdc-select-placeholder {
+    font-size: 14px;
+}
+
+.mdc-text-field--outlined .mat-mdc-form-field-infix,
+.mdc-text-field--no-label .mat-mdc-form-field-infix {
+    padding: 8px 0 !important;
+}
+
+.mat-mdc-card {
+    box-shadow: none !important;
+}
+
+// 多選選單
+.mat-mdc-form-field {
+	margin-right: 5px !important;
 }

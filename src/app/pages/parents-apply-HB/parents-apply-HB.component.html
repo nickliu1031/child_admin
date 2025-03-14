@@ -151,8 +151,8 @@
               <th>收案狀態</th>
             </tr>
           </thead>
-          <tbody *ngIf="data.length > 0; else noData">
-            <tr *ngFor="let item of data; let i = index">
+          <tbody *ngIf="pagedData.length > 0; else noData">
+            <tr *ngFor="let item of pagedData; let i = index">
               <td>{{ i + 1 }}</td>
               <td>
                 <a (click)="nav(item)" class="link">
@@ -171,12 +171,17 @@
             </tr>
           </tbody>
           <ng-template #noData>
-            <tr>
-              <td colspan="10" class="text-center">無資料</td>
-            </tr>
+            <string colspan="10" class="text-center">無資料</string>
           </ng-template>
         </table>
       </mat-card>
+    </div>
+
+    <div class="pagination" *ngIf="pagedData?.length > 0">
+      <button (click)="prevPage()" [disabled]="currentPage === 1">上一頁</button>
+      <span *ngIf="totalPages"> 第 {{ currentPage }} 頁 / {{ totalPages }} 頁 </span>
+      <button (click)="nextPage()" [disabled]="currentPage >= totalPages">下一頁</button>
+      <button (click)="goToFirstPage()" [disabled]="currentPage === 1">回第1頁</button>
     </div>
   </mat-card>
 </ng-container>

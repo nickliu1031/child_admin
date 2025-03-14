@@ -33,11 +33,11 @@ interface hospitals {
 
 
 @Component({
-  selector: 'app-hospOrganContent',
-  templateUrl: './hospOrganContent.component.html',
-  styleUrl: './hospOrganContent.component.scss',
+  selector: 'app-organModify',
+  templateUrl: './organModify.component.html',
+  styleUrl: './organModify.component.scss',
 })
-export class HospOrganContentComponent implements OnInit {
+export class OrganModifyComponent implements OnInit {
   Page_Param: any;
   ori_data: any;
 
@@ -179,7 +179,7 @@ export class HospOrganContentComponent implements OnInit {
 
   private navigateToHospAccount() {
     // 使用絕對路徑或確保有正確的導航路徑
-    this.router.navigate(['/hosporgancontent'], { 
+    this.router.navigate(['/organContent/accountList'], { 
       relativeTo: this.route,
       // 可以嘗試添加額外的導航選項
       skipLocationChange: false 

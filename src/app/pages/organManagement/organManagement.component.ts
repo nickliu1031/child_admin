@@ -1,0 +1,202 @@
+import { Component, OnInit } from '@angular/core';
+import { FormBuilder, Validators } from '@angular/forms';
+import { CommonApiService } from '../../providers/services/common-api.service';
+import { CommonService } from '../../providers/services/common.service';
+import { ParentApplyService } from '../../providers/services/parent-apply.service';
+import { CityArea } from '../../../models/city-area.model';
+import { LoadingService } from '../../providers/services/loading.service';
+import { Router } from '@angular/router';
+import { AppInitializationService } from '../../providers/services/app-initialization';
+import { AuthService } from '../auth/auth.service';
+
+@Component({
+  selector: 'app-organManagement',
+  templateUrl: './organManagement.component.html',
+  styleUrls: ['./organManagement.component.scss'],
+
+})
+export class OrganManagementComponent implements OnInit {
+  cityAreaA: CityArea[] = [];
+  cityAreaB: CityArea[] = [];
+ 
+  data = [];
+  user_obj: any = {};
+
+  OrganType_list = [];
+
+  constructor(
+    private fb: FormBuilder,
+    private router: Router,
+    private commonApiService: CommonApiService,
+    private parentApplyService: ParentApplyService,
+    private loadingService: LoadingService,
+    private appInitializationService: AppInitializationService,
+    private authService: AuthService,
+  ) { }
+
+  start = false;
+
+  //頁數切換功能
+  pageSize = 10;  // 每頁顯示筆數
+  currentPage = 1;  // 目前頁碼
+
+  get totalPages() {
+    return this.data.length > 0 ? Math.ceil(this.data.length / this.pageSize) : 1;
+  }
+
+  prevPage() {
+    if (this.currentPage > 1) {
+      this.currentPage--;
+    }
+  }
+  
+  nextPage() {
+    if (this.currentPage < this.totalPages) {
+      this.currentPage++;
+    }
+  }
+
+  goToFirstPage() {
+    this.currentPage = 1;  // 設定回到第1頁
+  }
+
+  get pagedData() {
+    if (!this.data || this.data.length === 0) return [];  // 如果 `data` 為空，返回空陣列
+    const startIndex = (this.currentPage - 1) * this.pageSize;
+    const endIndex = startIndex + this.pageSize;
+    return this.data.slice(startIndex, endIndex);
+  }
+
+  ngOnInit(): void {
+    this.appInitializationService.onAppInitialized().subscribe(async () => {
+      this.start = true;
+
+      // 初始化用戶資料
+      this.user_obj = this.authService.get_usr_obj();
+      
+      // 呼叫 getCityAreaA 獲取家長居住城市清單
+      this.commonApiService.getCityArea().subscribe(
+        (data) => {
+          this.cityAreaA = data.filter((options: any) => options.areaType === 'A');
+          this.cityAreaB = data.filter((options: any) => options.areaType === 'B');
+
+          //this.form_item_init();
+          this.form_change()
+        },
+        (error) => {
+          console.error('Error fetching cityarea:', error);
+        }
+      );
+      this.get_code_id('ORGAN_LEVEL');
+    });
+  }
+
+  form_item_init() {
+    const usr = this.authService.get_usr_obj();
+    this.Form.controls['city_area_a'].setValue(usr.priorityCitycode);
+    this.city_area_b_list = this.cityAreaB.filter((option1: any) => option1.areaCode.slice(0, 2) === usr.priorityCitycode);
+  }
+
+  form_change() {
+    this.Form.get('city_area_a').valueChanges.subscribe((option: any) => {
+      this.city_area_b_list = this.cityAreaB.filter((option1: any) => option1.areaCode.slice(0, 2) === option);
+      this.Form.controls['city_area_b'].setValue('')
+    });
+  }
+
+  regex = {
+    clinc_code: /^[0-9]{1,5}$/,
+    nurse_code: /^[a-zA-Z0-9]{1,20}$/,
+    nurse_name: /^[\u4e00-\u9fa5]{1,50}$/,
+    nurse_name_eng: /^[a-zA-Z0-9 ]{1,100}$/,
+    older_first_age: /^[0-9]{1,3}$/
+  };
+
+  Form: any = this.fb.group({
+    OrganType: [{ value: '', disabled: false }], // 單位種類
+    OrganName: [{ value: '', disabled: false }], // 單位名稱
+    city_area_a: [{ value: '', disabled: false }], // 縣市
+    city_area_b: [{ value: '', disabled: false }], // 區域
+    OrganCode: [{ value: '', disabled: false }], // 單位代碼
+    ContactName: [{ value: '', disabled: false }], // 聯絡人姓名
+    OrganEmail: [{ value: '', disabled: false }, [Validators.email]], //單位信箱
+  });
+
+  city_area_b_list: any = [];
+
+  get_code_id(code_id: string) {
+    const data_import = {
+      CODE_ID: code_id,
+    };
+
+    this.commonApiService.get_code_id(data_import).subscribe(
+      (response: any) => {
+        const list = response.map((option: any) => {
+          return {
+            'name': option.codeDtlDesc,
+            'value': option.codeNo,
+          }
+        });
+        if (code_id === 'ORGAN_LEVEL') {
+          this.OrganType_list = list;
+        }
+      },
+      (error) => {
+        console.error('查詢失敗:', error);
+      }
+    );
+  }
+
+  onSearch(): void {
+    this.data = [];
+    this.loadingService.OpenLoading();
+  
+    const data_import = this.Form.getRawValue();  
+  
+    this.commonApiService.get_organ_list_by(data_import).subscribe(
+      (response: any) => {
+        this.data = response;
+      },
+      (error) => {
+        console.error('查詢失敗:', error);
+      },
+      () => {
+        this.loadingService.CloseLoading(); // 關閉 Loading
+      }
+    );
+    this.loadingService.CloseLoading();
+  }
+
+  onAdded() {
+    this.router.navigate(['/organContent/organAdded']);
+  }
+
+  FromClear() {  
+    // 重置整個表單
+    this.Form.reset();
+  
+    // 重新設定 city_area_a 的值
+    this.Form.patchValue({
+      OrganType: '',
+      OrganName: '',
+      city_area_a: '',
+      city_area_b: '',
+      OrganCode: '',
+      ContactName: '',
+      OrganEmail: '',
+    });
+    
+    // 清空搜尋結果
+    this.data = [];
+  }
+
+  nav(item: any) {
+    const ContacCaseNO = item.ContacCaseNO;
+    const CaseVerifyCode = item.CaseVerifyCode;
+    const obj = {
+      ContacCaseNO: ContacCaseNO,
+      CaseVerifyCode: CaseVerifyCode
+    }
+    this.router.navigate(['/parentsApplyContentAdmin/' + ContacCaseNO], { state: obj });
+  }
+}

@@ -22,7 +22,7 @@
   </div>
   
   <div class="menu-container">
-    <div class="menu-item" (click)="toggleAccountMenu1()">
+    <div class="menu-item" (click)="toggleAccountMenu('1')">
       <mat-icon class="icon_style">account_circle</mat-icon>
       <span>帳號管理</span>
       <mat-icon class="icon_style" *ngIf="!isAccountMenuOpen1">expand_more</mat-icon>
@@ -31,17 +31,15 @@
   
     <div class="sub-menu" *ngIf="isAccountMenuOpen1">
       <ul>
-        <li><span class="dot"></span><a [routerLink]="['/hospitalorgan']">單位申請/權限管理</a></li>
-        <li><span class="dot"></span><a [routerLink]="['/useraccount']">帳號申請/權限管理</a></li>
-        <li><span class="dot"></span><a [routerLink]="['/hosporgancontent']">單位資料編輯</a></li>
-        <li><span class="dot"></span><a [routerLink]="['/accountAdmin']">使用者帳號查詢</a></li>
-        <li><span class="dot"></span><a [routerLink]="['/child-case-inquiry']">幼兒安全健康諮詢</a></li>
+        <li><a [routerLink]="['/hospManagement']">● 醫療院所管理</a></li>
+        <li><a [routerLink]="['/organContent/organModify']">● 單位資料編輯</a></li>
+        <li><a [routerLink]="['/child-case-inquiry']">● 幼兒安全健康諮詢</a></li>        
       </ul>
     </div>
   </div>
 
   <!-- <div class="menu-container">
-    <div class="menu-item" (click)="toggleAccountMenu2()">
+    <div class="menu-item" (click)="toggleAccountMenu('2')">
       <mat-icon class="icon_style">face</mat-icon>
       <span>全國幼兒清冊管理</span>
       <mat-icon class="icon_style" *ngIf="!isAccountMenuOpen2">expand_more</mat-icon>
@@ -51,13 +49,13 @@
   
     <div class="sub-menu" *ngIf="isAccountMenuOpen2">
       <ul>
-        <li><span class="dot"></span><a [routerLink]="['/kidCaseBase']">全國幼兒清冊管理</a></li>
+        <li><a [routerLink]="['/kidCaseBase']">● 全國幼兒清冊管理</a></li>
       </ul>
     </div>
   </div> -->
 
   <div class="menu-container">
-    <div class="menu-item" (click)="toggleAccountMenu3()">
+    <div class="menu-item" (click)="toggleAccountMenu('3')">
       <mat-icon class="icon_style">content_paste</mat-icon>
       <span>幼兒個案管理</span>
       <mat-icon class="icon_style" *ngIf="!isAccountMenuOpen3">expand_more</mat-icon>
@@ -68,22 +66,22 @@
       <ng-container [ngSwitch]="ProcessUnit">
         <ng-container *ngSwitchCase="'0'">
           <ul>
-            <li><span class="dot"></span><a [routerLink]="['/parentsapplyAdmin']">家長媒合工具申請管理</a></li> <!-- 系統管理員 -->
-            <!-- <li><span class="dot"></span><a [routerLink]="['/kidCaseBase']">幼兒個案管理</a></li> -->
+            <li><a [routerLink]="['/parentsapplyAdmin']">● 家長媒合工具申請管理</a></li> <!-- 系統管理員 -->
+            <!-- <li><a [routerLink]="['/kidCaseBase']">● 幼兒個案管理</a></li> -->
           </ul>
         </ng-container>
 
         <ng-container *ngSwitchCase="'1'">
           <ul>
-            <li><span class="dot"></span><a [routerLink]="['/parentsapplyHB']">家長媒合工具申請管理</a></li> <!-- 衛生局 -->
-            <!-- <li><span class="dot"></span><a [routerLink]="['/kidCaseBase']">幼兒個案管理</a></li> -->
+            <li><a [routerLink]="['/parentsapplyHB']">● 家長媒合工具申請管理</a></li> <!-- 衛生局 -->
+            <!-- <li><a [routerLink]="['/kidCaseBase']">● 幼兒個案管理</a></li> -->
           </ul>
         </ng-container>
 
         <ng-container *ngSwitchCase="'2'">
           <ul>
-            <li><span class="dot"></span><a [routerLink]="['/parentsapply']">家長媒合工具申請管理</a></li> <!-- 醫療院所 -->
-            <!-- <li><span class="dot"></span><a [routerLink]="['/kidCaseBase']">幼兒個案管理</a></li> -->
+            <li><a [routerLink]="['/parentsapply']">● 家長媒合工具申請管理</a></li> <!-- 醫療院所 -->
+            <!-- <li><a [routerLink]="['/kidCaseBase']">● 幼兒個案管理</a></li> -->
           </ul>
         </ng-container>
 
@@ -95,7 +93,7 @@
   </div>
 
   <!-- <div class="menu-container">
-    <div class="menu-item" (click)="toggleAccountMenu4()">
+    <div class="menu-item" (click)="toggleAccountMenu('4')">
       <mat-icon class="icon_style">folder_open</mat-icon>
       <span>承辦縣市管理</span>
       <mat-icon class="icon_style" *ngIf="!isAccountMenuOpen4">expand_more</mat-icon>
@@ -104,13 +102,13 @@
   
     <div class="sub-menu" *ngIf="isAccountMenuOpen4">
       <ul>
-        <li><span class="dot"></span><a [routerLink]="['/cityContact']">承辦縣市管理</a></li>
+        <li><a [routerLink]="['/cityContact']">● 承辦縣市管理</a></li>
       </ul>
     </div>
   </div> -->
 
   <!-- <div class="menu-container">
-    <div class="menu-item" (click)="toggleAccountMenu5()">
+    <div class="menu-item" (click)="toggleAccountMenu('5')">
       <mat-icon class="icon_style">local_hospital</mat-icon>
       <span>醫療院所管理</span>
       <mat-icon class="icon_style" *ngIf="!isAccountMenuOpen5">expand_more</mat-icon>
@@ -120,13 +118,13 @@
   
     <div class="sub-menu" *ngIf="isAccountMenuOpen5">
       <ul>
-        <li><span class="dot"></span><a [routerLink]="['/parentsapply']">醫療院所管理</a></li>
+        <li><a [routerLink]="['/parentsapply']">● 醫療院所管理</a></li>
       </ul>
     </div>
   </div> -->
 
   <!-- <div class="menu-container">
-    <div class="menu-item" (click)="toggleAccountMenu6()">
+    <div class="menu-item" (click)="toggleAccountMenu('6')">
       <mat-icon class="icon_style">bar_chart</mat-icon>
       <span>統計報表匯出</span>
       <mat-icon class="icon_style" *ngIf="!isAccountMenuOpen6">expand_more</mat-icon>
@@ -136,13 +134,13 @@
   
     <div class="sub-menu" *ngIf="isAccountMenuOpen6">
       <ul>
-        <li><span class="dot"></span><a [routerLink]="['/parentsapply']">統計報表匯出</a></li>
+        <li><a [routerLink]="['/parentsapply']">● 統計報表匯出</a></li>
       </ul>
     </div>
   </div> -->
 
   <!-- <div class="menu-container">
-    <div class="menu-item" (click)="toggleAccountMenu7()">
+    <div class="menu-item" (click)="toggleAccountMenu('7')">
       <mat-icon class="icon_style">settings</mat-icon>
       <span>系統設定</span>
       <mat-icon class="icon_style" *ngIf="!isAccountMenuOpen7">expand_more</mat-icon>
@@ -151,23 +149,23 @@
   
     <div class="sub-menu" *ngIf="isAccountMenuOpen7">
       <ul>
-        <li><span class="dot"></span><a [routerLink]="['/pgroup']">程式群組功能</a></li>
+        <li><a [routerLink]="['/pgroup']">● 程式群組功能</a></li>
       </ul>
     </div>
     <div class="sub-menu" *ngIf="isAccountMenuOpen7">
       <ul>
-        <li><span class="dot"></span><a [routerLink]="['/program']">程式功能</a></li>
+        <li><a [routerLink]="['/program']">● 程式功能</a></li>
       </ul>
     </div>
     <div class="sub-menu" *ngIf="isAccountMenuOpen7">
       <ul>
-        <li><span class="dot"></span><a [routerLink]="['/role']">角色功能</a></li>
+        <li><a [routerLink]="['/role']">● 角色功能</a></li>
       </ul>
     </div>
   </div> -->
 
   <!-- <div class="menu-container">
-    <div class="menu-item" (click)="toggleAccountMenu8()">
+    <div class="menu-item" (click)="toggleAccountMenu('8')">
       <mat-icon class="icon_style">laptop</mat-icon>
       <span>前台網頁設定</span>
       <mat-icon class="icon_style" *ngIf="!isAccountMenuOpen8">expand_more</mat-icon>
@@ -177,38 +175,38 @@
   
     <div class="sub-menu" *ngIf="isAccountMenuOpen8">
       <ul>
-        <li><span class="dot"></span><a [routerLink]="['/navbar']">導覽列管理功能</a></li>
+        <li><a [routerLink]="['/navbar']">● 導覽列管理功能</a></li>
       </ul>
     </div>
     <div class="sub-menu" *ngIf="isAccountMenuOpen8">
       <ul>
-        <li><span class="dot"></span><a [routerLink]="['/news']">最新消息管理</a></li>
+        <li><a [routerLink]="['/news']">● 最新消息管理</a></li>
       </ul>
     </div>
     <div class="sub-menu" *ngIf="isAccountMenuOpen8">
       <ul>
-        <li><span class="dot"></span><a [routerLink]="['/parentsapply']">首頁圖片輪播功能</a></li>
+        <li><a [routerLink]="['/parentsapply']">● 首頁圖片輪播功能</a></li>
       </ul>
     </div>
     <div class="sub-menu" *ngIf="isAccountMenuOpen8">
       <ul>
-        <li><span class="dot"></span><a [routerLink]="['/parentsapply']">影音宣傳專區</a></li>
+        <li><a [routerLink]="['/parentsapply']">● 影音宣傳專區</a></li>
       </ul>
     </div>
     <div class="sub-menu" *ngIf="isAccountMenuOpen8">
       <ul>
-        <li><span class="dot"></span><a [routerLink]="['/parentsapply']">宣傳資源專區</a></li>
+        <li><a [routerLink]="['/parentsapply']">● 宣傳資源專區</a></li>
       </ul>
     </div>
     <div class="sub-menu" *ngIf="isAccountMenuOpen8">
       <ul>
-        <li><span class="dot"></span><a [routerLink]="['/parentsapply']">友善連結</a></li>
+        <li><a [routerLink]="['/parentsapply']">● 友善連結</a></li>
       </ul>
     </div>
   </div> -->
   
   <!-- <div class="menu-container">
-    <div class="menu-item" (click)="toggleAccountMenu9()">
+    <div class="menu-item" (click)="toggleAccountMenu('9')">
       <mat-icon class="icon_style">chat</mat-icon>
       <span>教育訓練系統</span>
       <mat-icon class="icon_style" *ngIf="!isAccountMenuOpen9">expand_more</mat-icon>
@@ -218,13 +216,13 @@
   
     <div class="sub-menu" *ngIf="isAccountMenuOpen9">
       <ul>
-        <li><span class="dot"></span><a [routerLink]="['/parentsapply']">教育訓練系統</a></li>
+        <li><a [routerLink]="['/parentsapply']">● 教育訓練系統</a></li>
       </ul>
     </div>
   </div> -->
 
   <div class="menu-container">
-    <div class="menu-item" (click)="toggleAccountMenu10()">
+    <div class="menu-item" (click)="toggleAccountMenu('10')">
       <mat-icon class="icon_style">download</mat-icon>
       <span>下載專區</span>
       <mat-icon class="icon_style" *ngIf="!isAccountMenuOpen10">expand_more</mat-icon>
@@ -235,19 +233,19 @@
       <ng-container [ngSwitch]="ProcessUnit">
         <ng-container *ngSwitchCase="'0'">
           <ul>
-            <li><span class="dot"></span><a [routerLink]="['/parentsdownload']">下載專區</a></li>
+            <li><a [routerLink]="['/parentsdownload']">● 下載專區</a></li>
           </ul>
         </ng-container>
 
         <ng-container *ngSwitchCase="'1'">
           <ul>
-            <li><span class="dot"></span><a [routerLink]="['/parentsdownload']">下載專區</a></li>
+            <li><a [routerLink]="['/parentsdownload']">● 下載專區</a></li>
           </ul>
         </ng-container>
 
         <ng-container *ngSwitchCase="'2'">
           <ul>
-            <li><span class="dot"></span><a [routerLink]="['/parentsdownload']">下載專區</a></li>
+            <li><a [routerLink]="['/parentsdownload']">● 下載專區</a></li>
           </ul>
         </ng-container>
         <p *ngSwitchDefault>
@@ -256,31 +254,4 @@
       </ng-container>
     </div>
   </div>
-
-
-
-
-
-
-
-
-  <!-- <div *ngFor="let groupName of getGroupNames()">
-
-      <div class="menu-item" (click)="toggleMenu(groupName)">
-        <mat-icon>{{ getGroupIcon(groupName) }}</mat-icon>
-        <span>{{ groupName }}</span>
-        <mat-icon *ngIf="!isMenuOpen[groupName]">expand_more</mat-icon>
-        <mat-icon *ngIf="isMenuOpen[groupName]">expand_less</mat-icon>
-      </div>
-    
-
-      <div class="sub-menu" *ngIf="isMenuOpen[groupName]">
-        <ul>
-          <li *ngFor="let program of groupedPrograms[groupName]">
-            <a [routerLink]="program.href">{{ program.programName }}</a>
-          </li>
-        </ul>
-      </div>
-    </div> -->
-
 </div>
