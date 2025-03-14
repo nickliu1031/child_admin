@@ -84,6 +84,17 @@ export class ChildCaseInquiryComponent {
     { number: '12', category: '樂', question: '購買玩具及嬰幼兒用品時會選擇適齡並有檢驗合格的安全標誌的玩具與用品', answer: '' },
     { number: '13', category: '通則', question: '會將嬰兒單獨放在沒有大人在場的空間(房間、車內等)', answer: '' },
   ]
+
+  check_question = [
+    {isInput : true , lable : '身高發育'},
+    {isInput : true , lable : '攝食營養'},
+    {isInput : true , lable : '行為發展'},
+    {isInput : true , lable : '親子關係'},
+    {isInput : true , lable : '環境安全'},
+    {isInput : false , lable : '其他說明/注意事項:'},
+
+  ]
+
   //測試資料
   distance = [
     {distance : '1公里內', value : '1km'},
