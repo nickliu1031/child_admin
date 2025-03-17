@@ -3,7 +3,7 @@ import { ParentApplyService } from './../../providers/services/parent-apply.serv
 import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { CommonApiService } from '../../providers/services/common-api.service';
-import { FormBuilder, FormGroup , FormControl } from '@angular/forms';
+import { FormBuilder, FormGroup, FormControl } from '@angular/forms';
 
 
 @Component({
@@ -21,52 +21,9 @@ export class ChildCaseInquiryComponent {
   myForm: FormGroup;
   today = new Date().toISOString().split('T')[0];
 
-  items = [
-    { label: '身長發育:', checked: false, content: '' },
-    { label: '攝食營養:', checked: false, content: '' },
-    { label: '行為發展:', checked: false, content: '' },
-    { label: '親子關係:', checked: false, content: '' },
-    { label: '環境安全:', checked: false, content: '' }
-  ];
-  
-
-  constructor(
-    private router: Router,
-    private route: ActivatedRoute,
-    private commonApiService: CommonApiService,
-    private parentApplyService: ParentApplyService,
-    private fb: FormBuilder,
-  ){
-    this.myForm =  this.fb.group({
-      child_number: [''],
-      child_id: [''],
-      name: [''],
-      child_birthday: [''],
-      view_date: [''],
-      next_view_date: [''],
-      institution : [''],
-      distance: [''],
-      remarks1: [''],
-      remarks2: [''],
-      questionAnswers: this.fb.group({})
-    });
-    
-  }
-  
-  get_form_data() {
-    // 動態設定表單內容
-    this.questions.forEach((question, index) => {
-      this.myForm.addControl(`child_${index}`, new FormControl(''));
-    });
-  }
-  
-  //接收資料用
-  // child :any = [];
-  // questions :any = [];
-
   //測試資料
   child = [
-    {child_number : '11302110051',name : '劉小明', view_date : '114/10/25' , child_id : 'A123456789' , child_birthday : '113/01/01' ,institution: '測試用機構院所'}
+    { child_number: '11302110051', name: '劉小明', view_date: '114/10/25', child_id: 'A123456789', child_birthday: '113/01/01', institution: '測試用機構院所' }
   ]
   questions = [
     // { number: '題號', category: '類別', question: '題目', answer: '是否有題目所列的行為、物件、描述' },
@@ -86,22 +43,80 @@ export class ChildCaseInquiryComponent {
   ]
 
   check_question = [
-    {isInput : true , lable : '身高發育'},
-    {isInput : true , lable : '攝食營養'},
-    {isInput : true , lable : '行為發展'},
-    {isInput : true , lable : '親子關係'},
-    {isInput : true , lable : '環境安全'},
-    {isInput : false , lable : '其他說明/注意事項:'},
+    { key: 'height', isInput: true, lable: '身高發育' },
+    { key: 'nutrition', isInput: true, lable: '攝食營養' },
+    { key: 'behavior', isInput: true, lable: '行為發展' },
+    { key: 'parenting', isInput: true, lable: '親子關係' },
+    { key: 'safety', isInput: true, lable: '環境安全' },
+    { key: 'other', isInput: false, lable: '其他說明/注意事項:' },
 
   ]
 
+  items = [
+    { label: '身長發育:', checked: false, content: '' },
+    { label: '攝食營養:', checked: false, content: '' },
+    { label: '行為發展:', checked: false, content: '' },
+    { label: '親子關係:', checked: false, content: '' },
+    { label: '環境安全:', checked: false, content: '' }
+  ];
+
+
+  constructor(
+    private router: Router,
+    private route: ActivatedRoute,
+    private commonApiService: CommonApiService,
+    private parentApplyService: ParentApplyService,
+    private fb: FormBuilder,
+  ) {
+    // 動態設定勾選表單內容
+    const viewObjControl: any = this.check_question.reduce((acc: { [key: string]: FormGroup }, item: { isInput: boolean; key: string }) => {
+      acc[item.key] = this.fb.group({
+        checked: [false], // checkbox 是否勾選
+        remarks: [''] // textarea 記錄內容
+      });
+      return acc;
+    }, {});
+
+    const questionAnswersControls: { [key: string]: any } = { remarks: [''] };
+    this.questions.forEach((q, i) => {
+      questionAnswersControls['question_' + i] = [''];
+    });
+
+    this.myForm = this.fb.group({
+      child_number: [''],
+      child_id: [''],
+      name: [''],
+      child_birthday: [''],
+      view_date: [''],
+      next_view_date: [''],
+      institution: [''],
+      distance: [''],
+      remarks: [''],
+      view_object: this.fb.group(viewObjControl),
+      questionAnswers: this.fb.group(questionAnswersControls)
+    });
+  }
+
+  get_form_data() {
+    // 動態設定表單內容
+    this.questions.forEach((question, index) => {
+      this.myForm.addControl(`child_${index}`, new FormControl(''));
+    });
+  }
+
+  //接收資料用
+  // child :any = [];
+  // questions :any = [];
+
+
+
   //測試資料
   distance = [
-    {distance : '1公里內', value : '1km'},
-    {distance : '5公里內', value : '5km'},
-    {distance : '10公里內', value : '10km'},
-    {distance : '20公里內', value : '20km'},
-    {distance : '25公里內', value : '25km'},
+    { distance: '1公里內', value: '1km' },
+    { distance: '5公里內', value: '5km' },
+    { distance: '10公里內', value: '10km' },
+    { distance: '20公里內', value: '20km' },
+    { distance: '25公里內', value: '25km' },
   ]
 
 
@@ -111,7 +126,7 @@ export class ChildCaseInquiryComponent {
     // 取得表單內容
     this.myForm.patchValue(this.child[0]);
 
-    const questions_control: { [key: string]: FormControl } = {};
+    const questions_control: { [key: string]: FormControl } = { remarks: this.fb.control('') };
     this.questions.forEach((q, index) => {
       questions_control[`question_${index}`] = this.fb.control('');
     });
@@ -141,12 +156,12 @@ export class ChildCaseInquiryComponent {
   // }
 
   //#region 送出關閉按鈕
-  onclose(){
+  onclose() {
     // 導向新的網址
     this.router.navigate(['/child_info']);
   }
 
-  onsubmit(){
+  onsubmit() {
     const formdata = this.myForm.value;
     console.log(formdata);
     alert('送出');
@@ -154,7 +169,7 @@ export class ChildCaseInquiryComponent {
   //#endregion
 
   //#region 影印按鈕
-  onPrint(){
+  onPrint() {
     // 取得 .content 的 HTML 內容
     const printContent = document.querySelector('.content')?.innerHTML;
     // 創建一個新的窗口
@@ -176,17 +191,17 @@ export class ChildCaseInquiryComponent {
     this.navigateToHospAccount();
   }
 
-  navigateToHospAccount(){
+  navigateToHospAccount() {
     // 使用絕對路徑或確保有正確的導航路徑
-    this.router.navigate(['/child-case-inquiry'], { 
+    this.router.navigate(['/child-case-inquiry'], {
       relativeTo: this.route,
       // 可以嘗試添加額外的導航選項
-      skipLocationChange: false 
+      skipLocationChange: false
     });
   }
   //#endregion
 
-  url_to_page(path: string){
+  url_to_page(path: string) {
     this.router.navigate([path]);
   }
 }
