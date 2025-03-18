@@ -1,0 +1,83 @@
+<mat-card>
+    <mat-card-header>
+        <mat-card-title>幼兒個案管理/幼兒個案查詢/管理</mat-card-title>
+    </mat-card-header>
+</mat-card>
+<div class="table_pagination">
+    <button class="page_button" (click)="url_to_page('/hospitalorgan')">
+        基本資料管理
+     </button>
+    <button class="page_button" (click)="url_to_page('/case-view-list')">
+        個案評估單
+    </button>
+    <button class="page_button" (click)="url_to_page('/hospitalorgan')">
+        居家訪視紀錄表
+    </button>
+    <button class="page_button" (click)="url_to_page('/hospitalorgan')">
+       預防保健紀錄
+    </button>
+    <button class="page_button" (click)="url_to_page('/hospitalorgan')">
+        個案通報轉介單
+     </button>
+</div>
+<div class="title">
+    <h3>個案居家訪視單</h3>
+    <button class="add_button" (click)="url_to_page('/child-case-inquiry')" style="margin-left: auto;">
+        新增
+     </button>
+</div>
+
+<div class="content">
+    <ng-container *ngIf="start" >
+        <div class="case_form">
+            <div class="form-row">
+                <div class="form-column">
+                    <div class="form-item">
+                        <div class="item-name">個案編號</div>
+                        <label class="item_lable">11302110051</label>
+                    </div>
+                    <div class="form-item">
+                        <div class="item-name">個案姓名</div>
+                        <label class="item_lable">王範例</label>
+                    </div>
+                    <div class="form-item">
+                        <div class="item-name">身分證字號</div>
+                        <label class="item_lable">W201120399</label>
+                    </div>
+                    <div class="form-item">
+                        <div class="item-name">收案日期</div>
+                        <label class="item_lable">2024/02/11</label>
+                    </div>
+                </div>
+            </div>
+            <div class="form-row">
+                <ng-container >
+                    <table class="form_table">
+                        <thead>
+                            <tr>
+                                <th>No</th>
+                                <th>訪視日期</th>
+                                <th>訪視機構院所</th>
+                                <th>訪視人員</th>
+                                <th>預計下次訪視日期</th>
+                                <th>資料建立日期</th>
+                            </tr>
+                        </thead>
+                        <ng-container>
+                            <tbody>
+                                <tr *ngFor="let i of view_list">
+                                    <td>{{i.no}}</td>
+                                    <td>{{i.view_date}}</td>
+                                    <td>{{i.view_hosp}}</td>
+                                    <td>{{i.view_person}}</td>
+                                    <td>{{i.next_view_date}}</td>
+                                    <td>{{i.create_date}}</td>
+                                </tr>
+                            </tbody>
+                        </ng-container>
+                    </table>
+                </ng-container>
+            </div>
+        </div>
+    </ng-container>
+</div>

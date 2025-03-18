@@ -79,6 +79,7 @@ import { OrganAccountListComponent } from './pages/organAccountList/organAccount
 import { OrganAccountCheckComponent } from './pages/organAccountCheck/organAccountCheck.component';
 import { OrganAccountAddedComponent } from './pages/organAccountAdded/organAccountAdded.component';
 import { ChildCaseInquiryComponent } from './pages/child-case-inquiry/child-case-inquiry.component';
+import { CaseViewListComponent } from './pages/case-view-list/case-view-list.component';
 
 
 // 自定義日期轉接器
@@ -152,6 +153,7 @@ export const CUSTOM_DATE_FORMATS = {
     OrganAccountCheckComponent,
     OrganAccountAddedComponent,
     ChildCaseInquiryComponent,
+    CaseViewListComponent
     
   ],
   imports: [
@@ -180,7 +182,7 @@ export const CUSTOM_DATE_FORMATS = {
     MatRadioModule,
     MatProgressBarModule,
     MatProgressSpinnerModule,
-    ReactiveFormsModule 
+    ReactiveFormsModule
   ],
   providers: [
     // provideClientHydration(),

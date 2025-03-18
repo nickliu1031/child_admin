@@ -264,9 +264,6 @@
     min-width: 100px;
 }
 
-.table_pagination {
-    font-size: 20px;
-}
 
 .Remarks_Column {
     width: 80%;
@@ -287,16 +284,19 @@
 //#region 影印按鈕
 .print_button {
     display: flex;
-    text-align: center;
+    align-items: center;
+    justify-content: center;
     margin-left: auto;
     font-size: 20px;
-    background-color: #487ff7;
+    background-color: #4fcf5a;
     border: none;
     border-radius: 5px;
     color: white;
+    width: 100px;
+    height: 40px;
 
     &:hover {
-        background-color: #243afc;
+        background-color: #46b950;
     }
 }
 //#endregion
@@ -351,19 +351,13 @@
     border: 1px solid #ddd;
     padding: 8px;
     text-align: center;
+    background-color: #faebd4;
+    font-weight: bold;
 }
 .form_question td {
     border: 1px solid #ddd;
     padding: 8px;
     text-align: left;
-}
-
-.form_question th {
-    background-color: #faebd4;
-    font-weight: bold;
-}
-
-.form_question td {
     background-color: #fff;
 }
 

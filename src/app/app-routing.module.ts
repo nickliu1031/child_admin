@@ -39,6 +39,7 @@ import { OrganAccountCheckComponent } from './pages/organAccountCheck/organAccou
 import { OrganAccountAddedComponent } from './pages/organAccountAdded/organAccountAdded.component';
 
 import { ChildCaseInquiryComponent } from './pages/child-case-inquiry/child-case-inquiry.component';
+import { CaseViewListComponent } from './pages/case-view-list/case-view-list.component';
 
 
 const routes: Routes = [
@@ -77,6 +78,7 @@ const routes: Routes = [
   { path: 'parentsdownload', component: ParentsDownloadComponent, canActivate: [AuthGuard] },
   { path: 'hospManagement', component: OrganManagementComponent, canActivate: [AuthGuard] },
   { path: 'child-case-inquiry', component: ChildCaseInquiryComponent },
+  { path : 'case-view-list', component: CaseViewListComponent },
   // { path: 'doctorCheck', component: OrganAccountCheckComponent, canActivate: [AuthGuard] },
   // { path: 'accountAdded', component: OrganAccountAddedComponent, canActivate: [AuthGuard] },
   {
