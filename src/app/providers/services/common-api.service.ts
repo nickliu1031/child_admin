@@ -37,7 +37,7 @@ export class CommonApiService {
   }
 
   get_organ_list_by(data_import: any): Observable<any[]> {
-    return this.http.get<HospitalOrgan[]>(`/admin/api/hospitalorgan/search_by`, { params: data_import });
+    return this.http.post<HospitalOrgan[]>(`/admin/api/hospitalorgan/search_by`, data_import);
   }
 
   get_hosp_doc(data_import: any): Observable<any[]> {

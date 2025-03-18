@@ -90,14 +90,16 @@
           <tbody *ngIf="pagedData.length > 0; else noData">
             <tr *ngFor="let item of pagedData; let i = index">
               <td>{{ item.OrganName }}</td>
-              <td>{{ item.OrganLevel }}</td>
+              <td>{{ item.OrganType }}</td>
               <td>{{ item.OrganCode }}</td>
-              <td>{{ item.OrganCityCode }}</td>
-              <td>{{ item.OrganAreaCode }}</td>
+              <td>{{ item.OrganCityName }}</td>
+              <td>{{ item.OrganAreaName }}</td>
               <td>{{ item.OrganAddress }}</td>
               <td>{{ item.ContactName }}</td>
               <td>{{ item.OrganEmail }}</td>
-              <td>{{ item.OrganStatus }}</td>
+              <td [ngClass]="getStatusClass(item.OrganStatusName)">
+                {{ item.OrganStatusName }}
+              </td>
               <td>
                 <div class="action-buttons">
                   <button class="btn btn-edit" (click)="editAccount(item)">
@@ -124,7 +126,7 @@
       <button (click)="prevPage()" [disabled]="currentPage === 1">上一頁</button>
       <span *ngIf="totalPages"> 第 {{ currentPage }} 頁 / {{ totalPages }} 頁 </span>
       <button (click)="nextPage()" [disabled]="currentPage >= totalPages">下一頁</button>
-      <button (click)="goToFirstPage()" [disabled]="currentPage === 1">回第1頁</button>
+      <button (click)="goToFirstPage()" [disabled]="currentPage === 1">回第一頁</button>
     </div>
   </mat-card>
 </ng-container>
