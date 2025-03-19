@@ -1,7 +1,7 @@
 
 import { Injectable } from '@angular/core';
 import { HttpClient, HttpParams } from '@angular/common/http';
-import { catchError, Observable, tap } from 'rxjs';
+import { catchError, map, Observable, of, tap } from 'rxjs';
 import { CityArea } from '../../../models/city-area.model';
 import { HospitalOrgan } from '../../../models/hospital-organ.model';
 import { Account } from '../../pages/useraccount/useraccount.component';
@@ -39,6 +39,16 @@ export class CommonApiService {
   get_organ_list_by(data_import: any): Observable<any[]> {
     return this.http.post<HospitalOrgan[]>(`/admin/api/hospitalorgan/search_by`, data_import);
   }
+  // get_organ_list_by(data_import: any): Observable<any[]> {
+  //   return this.http.post<{ object: any[] }>(`/admin/api/hospitalorgan/search_by`, data_import).pipe(
+  //     map((response) => response?.object || []), // 直接回傳陣列
+  //     catchError((error) => {
+  //       console.error('API 錯誤:', error);
+  //       return of([]); // 確保回傳空陣列，而不是 { object: [] }
+  //     })
+  //   );
+  // }
+  
 
   get_hosp_doc(data_import: any): Observable<any[]> {
     let params = new HttpParams().set('hosp_code', data_import.hosp_code); // 設定查詢參數

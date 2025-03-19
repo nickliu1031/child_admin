@@ -123,7 +123,6 @@ export class OrganAccountAddedComponent implements OnInit {
     this.appInitializationService.onAppInitialized().subscribe(async () => {
       try {
         this.start = true;
-        this.loadingService.OpenLoading();
         
         // 先取得所有基礎資料
         await Promise.all([
@@ -145,9 +144,6 @@ export class OrganAccountAddedComponent implements OnInit {
 
       } catch (error) {
         console.error('Error during initialization:', error);
-      } finally {
-        // **確保 loading 停止**
-        this.loadingService.CloseLoading();
       }
     });    
   }

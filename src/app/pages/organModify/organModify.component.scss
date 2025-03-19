@@ -256,9 +256,8 @@ form {
  * 醫療院所狀態樣式
  * ========================================= */
 .status-button {
-  width: 65px;
+  width: 80px;
   height: 32px;
-  padding: 10px 20px;
   font-weight: bold;
   color: white;
   border: none;
@@ -275,6 +274,11 @@ form {
 /* OFF 紅色 */
 .off {
   background-color: #F44336;
+}
+
+/* LOCK 橘色 */
+.lock {
+  background-color: #ec8e00;
 }
 
 /* =========================================

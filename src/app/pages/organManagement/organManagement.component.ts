@@ -9,6 +9,7 @@ import { LoadingService } from '../../providers/services/loading.service';
 import { Router } from '@angular/router';
 import { AppInitializationService } from '../../providers/services/app-initialization';
 import { AuthService } from '../auth/auth.service';
+import { OrganService } from '../../providers/services/organ.service';
 
 interface CodeDtl {
   name: string;
@@ -39,11 +40,10 @@ export class OrganManagementComponent implements OnInit {
     private loadingService: LoadingService,
     private appInitializationService: AppInitializationService,
     private authService: AuthService,
+    private organService: OrganService
   ) { }
 
   start = false;
-
-
 
   //頁數切換功能
   pageSize = 10;  // 每頁顯示筆數
@@ -114,13 +114,6 @@ export class OrganManagementComponent implements OnInit {
     });
   }
 
-  regex = {
-    clinc_code: /^[0-9]{1,5}$/,
-    nurse_code: /^[a-zA-Z0-9]{1,20}$/,
-    nurse_name: /^[\u4e00-\u9fa5]{1,50}$/,
-    nurse_name_eng: /^[a-zA-Z0-9 ]{1,100}$/,
-    older_first_age: /^[0-9]{1,3}$/
-  };
 
   Form: any = this.fb.group({
     OrganType: [{ value: '', disabled: false }], // 單位種類
@@ -249,14 +242,16 @@ export class OrganManagementComponent implements OnInit {
   }
 
   nav(item: any) {
-    const ContacCaseNO = item.ContacCaseNO;
-    const CaseVerifyCode = item.CaseVerifyCode;
-    const obj = {
-      ContacCaseNO: ContacCaseNO,
-      CaseVerifyCode: CaseVerifyCode
-    }
-    this.router.navigate(['/parentsApplyContentAdmin/' + ContacCaseNO], { state: obj });
+    const { OrganName, OrganCode } = item;
+  
+    // 直接存入 sessionStorage
+    this.organService.setOrganName(OrganName);
+    this.organService.setOrganCode(OrganCode);
+  
+    // 直接導航，不傳 `state`
+    this.router.navigate(['/organContent/organModify']);
   }
+  
 
   getStatusClass(status: string): string {
     switch (status) {

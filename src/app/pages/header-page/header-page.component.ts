@@ -4,6 +4,7 @@ import { NavigationEnd, Router } from '@angular/router';
 import { AuthService } from '../auth/auth.service';
 import { AppInitializationService } from '../../providers/services/app-initialization';
 import { HttpClient } from '@angular/common/http';
+import { OrganService } from '../../providers/services/organ.service';
 
 
 @Component({
@@ -26,7 +27,8 @@ export class HeaderPageComponent implements OnInit {
     private sidebarService: SidebarService,
     private router: Router,
     private authService: AuthService,
-    private http: HttpClient
+    private http: HttpClient,
+    private organService: OrganService
   ) { }
 
   // toggleSidebar() {
@@ -53,23 +55,13 @@ export class HeaderPageComponent implements OnInit {
     }, 0);
   }
 
-  // ngOnInit(): void {
-  //   this.router.events.subscribe(event => {
-  //     if (event instanceof NavigationEnd) {
-  //       this.showToggleIcon = this.router.url !== '/login';
-  //       this.user_obj = this.authService.get_usr_obj();
-  //     }
-  //   });
-
-  //   // 確保初始化時也檢查一次
-  //   setTimeout(() => {
-  //     this.showToggleIcon = this.router.url !== '/login';
-  //   }, 0);
-  // }
-
-
   logout() {
     this.authService.logout().subscribe(() => {
+      // 清除 sessionStorage
+      this.organService.clearOrganData();
+      console.log('OrganName', this.organService.getOrganName());
+      console.log('OrganCode', this.organService.getOrganCode());
+
       this.sidebarService.closeSidebar();
       this.router.navigate(['/login']);
 
