@@ -40,6 +40,7 @@ import { OrganAccountAddedComponent } from './pages/organAccountAdded/organAccou
 
 import { ChildCaseInquiryComponent } from './pages/child-case-inquiry/child-case-inquiry.component';
 import { CaseViewListComponent } from './pages/case-view-list/case-view-list.component';
+import { CaseReferralComponent } from './pages/case-referral/case-referral.component';
 
 
 const routes: Routes = [
@@ -78,7 +79,8 @@ const routes: Routes = [
   { path: 'parentsdownload', component: ParentsDownloadComponent, canActivate: [AuthGuard] },
   { path: 'hospManagement', component: OrganManagementComponent, canActivate: [AuthGuard] },
   { path: 'child-case-inquiry', component: ChildCaseInquiryComponent },
-  { path : 'case-view-list', component: CaseViewListComponent },
+  { path: 'case-view-list', component: CaseViewListComponent },
+  { path: 'case-referral', component: CaseReferralComponent },
   // { path: 'doctorCheck', component: OrganAccountCheckComponent, canActivate: [AuthGuard] },
   // { path: 'accountAdded', component: OrganAccountAddedComponent, canActivate: [AuthGuard] },
   {
@@ -91,7 +93,7 @@ const routes: Routes = [
       { path: 'accountList', component: OrganAccountListComponent },  // 人員資料
       { path: 'doctorCheck', component: OrganAccountCheckComponent },  // 檢查醫師帳號
       { path: 'accountAdded', component: OrganAccountAddedComponent }, // 新增帳戶表單
-      
+
     ],
     canActivate: [AuthGuard]
   },

@@ -1,0 +1,28 @@
+<mat-card>
+    <mat-card-header>
+        <mat-card-title>幼兒個案管理/幼兒個案查詢/管理</mat-card-title>
+    </mat-card-header>
+</mat-card>
+<div class="table_pagination">
+    <button class="page_button" (click)="url_to_page('/hospitalorgan')">
+        基本資料管理
+     </button>
+    <button class="page_button" (click)="url_to_page('/case-view-list')">
+        個案評估單
+    </button>
+    <button class="page_button" (click)="url_to_page('/hospitalorgan')">
+        居家訪視紀錄表
+    </button>
+    <button class="page_button" (click)="url_to_page('/hospitalorgan')">
+       預防保健紀錄
+    </button>
+    <button class="page_button" (click)="url_to_page('/case-referral')">
+        個案通報轉介單
+     </button>
+</div>
+<div class="title">
+    <h3>個案居家訪視單</h3>
+    <button class="add_button" (click)="url_to_page('/child-case-inquiry')" style="margin-left: auto;">
+        新增
+     </button>
+</div>

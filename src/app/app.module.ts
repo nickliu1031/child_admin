@@ -80,6 +80,7 @@ import { OrganAccountCheckComponent } from './pages/organAccountCheck/organAccou
 import { OrganAccountAddedComponent } from './pages/organAccountAdded/organAccountAdded.component';
 import { ChildCaseInquiryComponent } from './pages/child-case-inquiry/child-case-inquiry.component';
 import { CaseViewListComponent } from './pages/case-view-list/case-view-list.component';
+import { CaseReferralComponent } from './pages/case-referral/case-referral.component';
 
 
 // 自定義日期轉接器
@@ -121,7 +122,7 @@ export const CUSTOM_DATE_FORMATS = {
     ParentsApplycontentComponent,
     UseracCountComponent,
     UseraccountcontentComponent,
-    
+
     HospitalOrganComponent,
 
     KidCaseBaseComponent,
@@ -153,8 +154,9 @@ export const CUSTOM_DATE_FORMATS = {
     OrganAccountCheckComponent,
     OrganAccountAddedComponent,
     ChildCaseInquiryComponent,
-    CaseViewListComponent
-    
+    CaseViewListComponent,
+    CaseReferralComponent,
+
   ],
   imports: [
     IonicStorageModule.forRoot(),
