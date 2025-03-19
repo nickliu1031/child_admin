@@ -171,7 +171,7 @@ export class ChildCaseInquiryComponent {
   //#endregion
 
   //#region 影印按鈕  改成儲存按鈕 
-  onPrint(path: string) {
+  onAdd(path: string) {
     const formdata = this.myForm.value;
     console.log(formdata);
     this.router.navigate([path]);

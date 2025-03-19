@@ -22,7 +22,45 @@
 </div>
 <div class="title">
     <h3>個案居家訪視單</h3>
-    <button class="add_button" (click)="url_to_page('/child-case-inquiry')" style="margin-left: auto;">
-        新增
+    <button class="add_button" (click)="onAdd('/child-case-inquiry')" style="margin-left: auto;">
+        新增轉介單
      </button>
+</div>
+<div class="content">
+    <ng-container *ngIf="start" >
+        <div class="case_form">
+            <div class="form-row">
+                <div class="form-column">
+                    <div class="form-item">
+                        <div class="item-name">個案編號：</div>
+                        <label class="item_lable">11302110051</label>
+                    </div>
+                    <div class="form-item">
+                        <div class="item-name">個案姓名：</div>
+                        <label class="item_lable">王範例</label>
+                    </div>
+                    <div class="form-item">
+                        <div class="item-name">收案日期：</div>
+                        <label class="item_lable">2024/02/11</label>
+                    </div>
+                </div>
+            </div>
+            <div class="form-row">
+                <ng-container >
+                    <table>
+                        <thead>
+                            <tr>
+                                <th></th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </ng-container>
+            </div>
+        </div>
+    </ng-container>
 </div>

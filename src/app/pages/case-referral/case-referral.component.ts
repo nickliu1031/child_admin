@@ -11,6 +11,8 @@ import { FormBuilder, FormGroup, FormControl } from '@angular/forms';
 })
 export class CaseReferralComponent {
 
+  start = true;
+  
   constructor(
     private router: Router,
     private commonApiService: CommonApiService,
@@ -24,6 +26,12 @@ export class CaseReferralComponent {
 
 
   url_to_page(path: string) {
+    this.router.navigate([path]);
+    console.log('Add_new');
+    alert('新增');
+  }
+
+  onAdd(path: string){
     this.router.navigate([path]);
     console.log('Add_new');
     alert('新增');

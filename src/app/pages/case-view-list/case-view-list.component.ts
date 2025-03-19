@@ -43,11 +43,11 @@ export class CaseViewListComponent {
   url_to_page(path: string) {
     this.router.navigate([path]);
     console.log('Add_new');
-    alert('新增');
   }
 
-  // onAdd(){
-  //   console.log('Add_new');
-  //   alert('新增');
-  // }
+  onAdd(path: string){
+    this.router.navigate([path]);
+    console.log('Add_new');
+    alert('新增');
+  }
 }
