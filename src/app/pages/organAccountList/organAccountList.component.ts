@@ -421,7 +421,7 @@ export class OrganAccountListComponent implements OnInit {
   }
 
   back() {
-    this.router.navigateByUrl('/parentsapplyAdmin');
+    this.router.navigateByUrl('/hospManagement');
   }
 
   editAccount(){

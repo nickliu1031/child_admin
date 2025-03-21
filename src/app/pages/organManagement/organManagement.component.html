@@ -53,7 +53,7 @@
 
           <div class="form_item">
             <div class="item-name">單位電子信箱</div>
-            <input placeholder="輸入單位電子信箱" formControlName="OrganEmail" name="OrganEmail">
+            <input placeholder="輸入單位電子信箱" formControlName="OrganContactEmail" name="OrganContactEmail">
           </div>
         </form>
       </div>
@@ -96,13 +96,13 @@
               <td>{{ item.OrganAreaName }}</td>
               <td>{{ item.OrganAddress }}</td>
               <td>{{ item.ContactName }}</td>
-              <td>{{ item.OrganEmail }}</td>
+              <td>{{ item.OrganContactEmail }}</td>
               <td [ngClass]="getStatusClass(item.OrganStatusName)">
                 {{ item.OrganStatusName }}
               </td>
               <td>
                 <div class="action-buttons">
-                  <button class="btn btn-edit" (click)="nav(item)">
+                  <button class="btn btn-edit" (click)="onEdit(item)">
                     <i class="fas fa-edit"></i> 編輯
                   </button>
                   <button class="btn btn-disable">

@@ -54,12 +54,12 @@
                     </div>
                 </div>
 
-                <div class="area_title">
-                    <mat-icon class="icon_style change_data_title">event_note</mat-icon>
+                <div class="area_title change_data_title" *ngIf="mode === 'edit'">
+                    <mat-icon class="icon_style">event_note</mat-icon>
                     異動資料
                 </div>
 
-                <div class="area_content">
+                <div class="area_content" *ngIf="mode === 'edit'">
                     <!-- 建立人員 -->
                     <div class="form_item">
                         <div class="item-name">建立人員</div>
@@ -138,10 +138,10 @@
                     <!-- 聯絡人電子信箱 -->
                     <div class="form_item">
                         <div class="item-name required-field">＊聯絡人電子信箱</div>
-                        <input type="text" formControlName="IsMedicalInstitutionMail" class="form-control"
+                        <input type="text" formControlName="ContactEmail" class="form-control"
                             placeholder="輸入聯絡人電子信箱">
                     </div>
-                    <!-- 電子信箱 -->
+                    <!-- 醫事機構電子信箱 -->
                     <div class="form_item">
                         <div class="item-name required-field">＊電子信箱</div>
                         <input type="text" formControlName="OrganContactEmail" class="form-control"
@@ -184,9 +184,9 @@
                     <div class="form_item">
                         <div class="item-name required-field">＊狀態</div>
                         <button class="status-button"
-                            [ngClass]="{ 'on': OrganStatusControl?.value === 'Y', 'off': OrganStatusControl?.value === 'N', 'lock': OrganStatusControl?.value === 'L' }"
+                            [ngClass]="{ 'on': OrganStatusControl?.value === 'Y', 'off': OrganStatusControl?.value === 'N'}"
                             (click)="toggleOrganStatus()">
-                            {{ OrganStatus }}
+                            {{ getOrganStatusLabel(OrganStatusControl?.value) }}
                         </button>
                     </div>
                     <!-- 是否為預防接種合約醫療院所 -->
@@ -224,12 +224,12 @@
                     </div>
                 </div>
 
-                <div class="area_title change_data_title">
+                <div class="area_title change_data_title"  *ngIf="mode === 'edit'">
                     <mat-icon class="icon_style">event_note</mat-icon>
                     異動資料
                 </div>
 
-                <div class="area_content">
+                <div class="area_content" *ngIf="mode === 'edit'">
                     <!-- 建立人員 -->
                     <div class="form_item">
                         <div class="item-name">建立人員</div>
@@ -308,10 +308,10 @@
                     <!-- 聯絡人電子信箱 -->
                     <div class="form_item">
                         <div class="item-name required-field">＊聯絡人電子信箱</div>
-                        <input type="text" formControlName="IsMedicalInstitutionMail" class="form-control"
+                        <input type="text" formControlName="ContactEmail" class="form-control"
                             placeholder="輸入聯絡人電子信箱">
                     </div>
-                    <!-- 電子信箱 -->
+                    <!-- 醫事機構電子信箱 -->
                     <div class="form_item">
                         <div class="item-name required-field">＊電子信箱</div>
                         <input type="text" formControlName="OrganContactEmail" class="form-control"
@@ -354,7 +354,7 @@
                     <div class="form_item">
                         <div class="item-name required-field">＊狀態</div>
                         <button class="status-button"
-                            [ngClass]="{ 'on': OrganStatusControl?.value === 'Y', 'off': OrganStatusControl?.value === 'N', 'lock': OrganStatusControl?.value === 'L' }"
+                            [ngClass]="{ 'on': OrganStatusControl?.value === 'Y', 'off': OrganStatusControl?.value === 'N'}"
                             (click)="toggleOrganStatus()">
                             {{ getOrganStatusLabel(OrganStatusControl?.value) }}
                         </button>
@@ -394,12 +394,12 @@
                     </div>
                 </div>
 
-                <div class="area_title change_data_title">
+                <div class="area_title change_data_title" *ngIf="mode === 'edit'">
                     <mat-icon class="icon_style">event_note</mat-icon>
                     異動資料
                 </div>
 
-                <div class="area_content">
+                <div class="area_content" *ngIf="mode === 'edit'">
                     <!-- 建立人員 -->
                     <div class="form_item">
                         <div class="item-name">建立人員</div>

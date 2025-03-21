@@ -122,7 +122,7 @@ export class OrganManagementComponent implements OnInit {
     city_area_b: [{ value: '', disabled: false }], // 區域
     OrganCode: [{ value: '', disabled: false }], // 單位代碼
     ContactName: [{ value: '', disabled: false }], // 聯絡人姓名
-    OrganEmail: [{ value: '', disabled: false }, [Validators.email]], //單位信箱
+    OrganContactEmail: [{ value: '', disabled: false }, [Validators.email]], //單位信箱
   });
 
   city_area_b_list: any = [];
@@ -218,10 +218,6 @@ export class OrganManagementComponent implements OnInit {
     });
   }
 
-  onAdded() {
-    this.router.navigate(['/organContent/organAdded']);
-  }
-
   FromClear() {
     // 重置整個表單
     this.Form.reset();
@@ -234,14 +230,19 @@ export class OrganManagementComponent implements OnInit {
       city_area_b: '',
       OrganCode: '',
       ContactName: '',
-      OrganEmail: '',
+      OrganContactEmail: '',
     });
 
     // 清空搜尋結果
     this.data = [];
   }
 
-  nav(item: any) {
+  onAdded() {
+    this.organService.clearOrganData(); // 清除 sessionStorage
+    this.router.navigate(['/organContent/organModify'], { queryParams: { mode: 'add' } });
+  }
+
+  onEdit(item: any) {
     const { OrganName, OrganCode } = item;
   
     // 直接存入 sessionStorage
@@ -249,7 +250,7 @@ export class OrganManagementComponent implements OnInit {
     this.organService.setOrganCode(OrganCode);
   
     // 直接導航，不傳 `state`
-    this.router.navigate(['/organContent/organModify']);
+    this.router.navigate(['/organContent/organModify'], { queryParams: { mode: 'edit' } });
   }
   
 

@@ -10,6 +10,7 @@ import { changePassWordComponent } from '../../components/change_pass_word/chang
 import { AnnouncementComponent } from '../announcement/announcement.component';
 import { AppInitializationService } from '../../providers/services/app-initialization';
 import { News, NewsComponent } from '../news/news.component';
+import { OrganService } from '../../providers/services/organ.service';
 
 @Component({
   selector: 'app-login',
@@ -43,10 +44,13 @@ export class LoginComponent implements OnInit {
     private router: Router,
     private http: HttpClient,
     private appInitializationService: AppInitializationService,
+    private organService: OrganService
   ) {
   }
 
-  ngOnInit(): void {
+  ngOnInit(): void {    
+    this.organService.clearOrganData(); // 清除 sessionStorage
+
     this.announcement()
     this.listenForLoginEvents()
 

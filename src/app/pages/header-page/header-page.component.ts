@@ -59,8 +59,6 @@ export class HeaderPageComponent implements OnInit {
     this.authService.logout().subscribe(() => {
       // 清除 sessionStorage
       this.organService.clearOrganData();
-      console.log('OrganName', this.organService.getOrganName());
-      console.log('OrganCode', this.organService.getOrganCode());
 
       this.sidebarService.closeSidebar();
       this.router.navigate(['/login']);

@@ -1,5 +1,6 @@
 import { Component, OnInit } from '@angular/core';
-import { ActivatedRoute, Router } from '@angular/router';
+import { ActivatedRoute, NavigationEnd, Router } from '@angular/router';
+import { filter } from 'rxjs';
 
 @Component({
   selector: 'app-organContent',
@@ -8,10 +9,18 @@ import { ActivatedRoute, Router } from '@angular/router';
 })
 export class OrganContentComponent implements OnInit {
   start = false;
+  mode: string = '';
   selectedTab: string = 'HealthBureau';
 
-  constructor(private router: Router) {
-    const param = this.router.getCurrentNavigation()?.extras.state ?? {};
+  constructor(
+    private route: ActivatedRoute,
+    private router: Router
+  ) {
+    this.router.events
+    .pipe(filter(event => event instanceof NavigationEnd))
+    .subscribe(() => {
+      this.mode = this.route.snapshot.queryParams['mode'] || 'edit';
+    });
   }
 
   ngOnInit(): void {
@@ -40,7 +49,12 @@ export class OrganContentComponent implements OnInit {
     return this.router.url.includes('accountAdded');
   }
 
-  showTab5(): boolean {
-    return this.router.url.includes('organAdded');
+  // showTab5(): boolean {
+  //   return this.router.url.includes('organModify');
+  // }
+
+  goModify(mode: string) {
+    this.router.navigate(['/organContent/organModify'], { queryParams: { mode: mode } });
   }
+
 }
