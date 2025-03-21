@@ -47,20 +47,115 @@
             </div>
             <div class="form-row">
                 <ng-container >
-                    <table>
+                    <table class="form_table">
                         <thead>
                             <tr>
-                                <th></th>
+                                <th>No</th>
+                                <th>通報/轉介日期</th>
+                                <th>轉介/通報縣市</th>
+                                <th>轉介/通報機構院所</th>
+                                <th>轉介/通報人員</th>
+                                <th>資料建立日</th>
                             </tr>
                         </thead>
-                        <tbody>
-                            <tr>
-                                <td></td>
-                            </tr>
-                        </tbody>
+                        <ng-container>
+                            <tbody>
+                                <tr *ngFor="let i of referral_list">
+                                    <td>{{i.No}}</td>
+                                    <td>{{i.circular_date}}</td>
+                                    <td>{{i.circular_city}}</td>
+                                    <td>{{i.circular_hosp}}</td>
+                                    <td>{{i.circular_person}}</td>
+                                    <td>{{i.create_date}}</td>
+                                </tr>
+                            </tbody>
+                        </ng-container>
                     </table>
                 </ng-container>
             </div>
         </div>
     </ng-container>
+</div>
+<div class="content">
+    <div class="create_case_form">
+        <div class="form-row">
+            <div class="form-column">
+                <div class="form-item">
+                    <div class="item-name">幼兒姓名：</div>
+                    <input class="input_noborder" type="text" value="">
+                </div>
+                <div class="form-item">
+                    <div class="item-name">身分證字號：</div>
+                    <input class="input_noborder" type="text" value="" [readOnly]="true">
+                </div>
+                <div class="form-item">
+                    <div class="item-name">幼兒生日：</div>
+                    <input class="input_noborder" type="text" value="" [readOnly]="true">
+                </div>
+                <div class="form-item">
+                    <div class="item-name">轉介日期：</div>
+                    <input class="input_noborder" type="text" value="">
+                </div>
+            </div>
+            <div class="form-column">
+                <div class="form-item">
+                    <div class="item-name">幼兒家長姓名-父親：</div>
+                    <input class="input_noborder" type="text" value="">
+                </div>
+                <div class="form-item">
+                    <div class="item-name">父親身分證字號：</div>
+                    <input class="input_noborder" type="text" value="" [readOnly]="true">
+                </div>
+                <div class="form-item">
+                    <div class="item-name">父親連絡電話：</div>
+                    <input class="input_noborder" type="text" value="" [readOnly]="true">
+                </div>
+            </div>
+            <div class="form-column">
+                <div class="form-item">
+                    <div class="item-name">幼兒家長姓名-母親：</div>
+                    <input class="input_noborder" type="text" value="">
+                </div>
+                <div class="form-item">
+                    <div class="item-name">母親身分證字號：</div>
+                    <input class="input_noborder" type="text" value="" [readOnly]="true">
+                </div>
+                <div class="form-item">
+                    <div class="item-name">母親連絡電話：</div>
+                    <input class="input_noborder" type="text" value="" [readOnly]="true">
+                </div>
+            </div>
+            <div class="form-column">
+                <div class="form-item">
+                    <div class="item-name">幼兒戶籍地址：</div>
+                    <select name="city">
+                        <option value="" selected>請選擇</option>
+                    </select>
+                    <select name="">
+                        <option value="" selected>請選擇</option>
+                    </select>
+                    <input class="input_noborder" type="text" value="">
+                </div>
+            </div>
+            <div class="form-column">
+                <div class="form-item">
+                    <div class="item-name">幼兒現居地址：</div>
+                    <select name="city">
+                        <option value="" selected>請選擇</option>
+                    </select>
+                    <select name="">
+                        <option value="" selected>請選擇</option>
+                    </select>
+                    <input class="input_noborder" type="text" value="">
+                </div>
+            </div>
+            <div class="form-column">
+                <input type="checkbox">
+                <label class="item_lable">同戶籍地址</label>
+            </div>
+        </div>
+        <div class="form-row">
+
+        </div>
+    </div>
 </div>
