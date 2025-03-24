@@ -75,12 +75,14 @@ export class LoginComponent implements OnInit {
     captcha: [''],
   });
 
-  async onLogin() {
+  async onLogin(buttonType: string) {
     const form_values = this.loginForm.getRawValue();
 
     let first = true;
     // 檢查是否第一次登入，第一次登入就開啟修改密碼
-    first = await this.check_first();
+    if (buttonType === 'login') {
+      first = await this.check_first();
+    }
 
     //開啟修改密碼
     if (first) {
