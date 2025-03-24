@@ -3,7 +3,7 @@ import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { HttpClient } from '@angular/common/http';
 import { ActivatedRoute } from '@angular/router';
 import { CommonApiService } from '../../providers/services/common-api.service';
-import { CityArea } from '../../models/city-area.model';
+import { CityArea } from '../../../models/city-area.model';
 
 
 interface Role {

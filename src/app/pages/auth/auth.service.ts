@@ -81,32 +81,11 @@ export class AuthService {
     }
   }
 
-
-  // async restoreSession(): Promise<void> {
-  //   const user = await this.storageService.get('user'); // 確保獲取資料
-  //   if (user) {
-  //     await this.set_usr_obj(user); // 確保 `this.user_obj` 正確設定
-  //   }
-  // }
-
   async get_storage_usr() {
     const usr = await this.storageService.get('user');
     this.user_obj = usr ?? {};
     this.checkAndSetProcessUnit();
   }
-
-  // async set_usr_obj(usr: any) {
-  //   await this.storageService.set('user', usr);
-  //   localStorage.setItem('user', JSON.stringify(usr));
-  //   this.user_obj = usr;
-  //   this.checkAndSetProcessUnit();
-  // }
-
-  // async set_usr_obj(usr: any) {
-  //   await this.storageService.set('user', usr);
-  //   localStorage.setItem('user', JSON.stringify(usr)); // 使用 localStorage 儲存
-  //   this.user_obj = usr;
-  // }
 
   async set_usr_obj(usr: any) {
     await this.storageService.set('user', usr);

@@ -1,12 +1,17 @@
 import { Injectable } from '@angular/core';
 import { CanActivate, Router } from '@angular/router';
 import { AuthService } from './auth.service';
+import { OrganService } from '../../providers/services/organ.service';
 
 @Injectable({
   providedIn: 'root'
 })
 export class AuthGuard implements CanActivate {
-  constructor(private authService: AuthService, private router: Router) {}
+  constructor(
+    private authService: AuthService, 
+    private router: Router,
+    private organService: OrganService
+  ) {}
 
   async canActivate(): Promise<boolean> {
 
@@ -15,24 +20,11 @@ export class AuthGuard implements CanActivate {
       return true;
     }
 
-    // **先嘗試恢復 session**
-    // await this.authService.restoreSession();
-    // console.log('AuthGuard: Session restored, checking authentication...');
-
     // **嘗試同步驗證登入**
     const isAuthenticated = await this.authService.isAuthenticated();
     if (isAuthenticated) {
       return true;
     }
-
-
-    // // **如果未登入，檢查 LocalStorage 是否存有 user 資料**    
-    // const userData = (typeof window !== 'undefined' && localStorage) ? localStorage.getItem('user') : null;
-    // // const userData = localStorage.getItem('user');
-    // if (userData) {
-    //   await this.authService.restoreSession(); // 嘗試恢復 session
-    //   return true;
-    // }
 
     // **完全未登入，導向 login**
     setTimeout(() => {

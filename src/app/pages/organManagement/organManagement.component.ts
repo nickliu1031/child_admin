@@ -4,10 +4,17 @@ import { CommonApiService } from '../../providers/services/common-api.service';
 import { CommonService } from '../../providers/services/common.service';
 import { ParentApplyService } from '../../providers/services/parent-apply.service';
 import { CityArea } from '../../../models/city-area.model';
+import { HospitalOrgan } from '../../../models/hospital-organ.model'
 import { LoadingService } from '../../providers/services/loading.service';
 import { Router } from '@angular/router';
 import { AppInitializationService } from '../../providers/services/app-initialization';
 import { AuthService } from '../auth/auth.service';
+import { OrganService } from '../../providers/services/organ.service';
+
+interface CodeDtl {
+  name: string;
+  value: string;
+}
 
 @Component({
   selector: 'app-organManagement',
@@ -18,11 +25,12 @@ import { AuthService } from '../auth/auth.service';
 export class OrganManagementComponent implements OnInit {
   cityAreaA: CityArea[] = [];
   cityAreaB: CityArea[] = [];
- 
-  data = [];
+
+  data: HospitalOrgan[] = [];
   user_obj: any = {};
 
-  OrganType_list = [];
+  OrganType_list: CodeDtl[] = [];
+  OrganStatus_list: CodeDtl[] = [];
 
   constructor(
     private fb: FormBuilder,
@@ -32,6 +40,7 @@ export class OrganManagementComponent implements OnInit {
     private loadingService: LoadingService,
     private appInitializationService: AppInitializationService,
     private authService: AuthService,
+    private organService: OrganService
   ) { }
 
   start = false;
@@ -49,7 +58,7 @@ export class OrganManagementComponent implements OnInit {
       this.currentPage--;
     }
   }
-  
+
   nextPage() {
     if (this.currentPage < this.totalPages) {
       this.currentPage++;
@@ -73,7 +82,7 @@ export class OrganManagementComponent implements OnInit {
 
       // 初始化用戶資料
       this.user_obj = this.authService.get_usr_obj();
-      
+
       // 呼叫 getCityAreaA 獲取家長居住城市清單
       this.commonApiService.getCityArea().subscribe(
         (data) => {
@@ -87,7 +96,8 @@ export class OrganManagementComponent implements OnInit {
           console.error('Error fetching cityarea:', error);
         }
       );
-      this.get_code_id('ORGAN_LEVEL');
+      this.get_code_id('ORGAN_TYPE');
+      this.get_code_id('ORGAN_STATUS');
     });
   }
 
@@ -104,13 +114,6 @@ export class OrganManagementComponent implements OnInit {
     });
   }
 
-  regex = {
-    clinc_code: /^[0-9]{1,5}$/,
-    nurse_code: /^[a-zA-Z0-9]{1,20}$/,
-    nurse_name: /^[\u4e00-\u9fa5]{1,50}$/,
-    nurse_name_eng: /^[a-zA-Z0-9 ]{1,100}$/,
-    older_first_age: /^[0-9]{1,3}$/
-  };
 
   Form: any = this.fb.group({
     OrganType: [{ value: '', disabled: false }], // 單位種類
@@ -119,7 +122,7 @@ export class OrganManagementComponent implements OnInit {
     city_area_b: [{ value: '', disabled: false }], // 區域
     OrganCode: [{ value: '', disabled: false }], // 單位代碼
     ContactName: [{ value: '', disabled: false }], // 聯絡人姓名
-    OrganEmail: [{ value: '', disabled: false }, [Validators.email]], //單位信箱
+    OrganContactEmail: [{ value: '', disabled: false }, [Validators.email]], //單位信箱
   });
 
   city_area_b_list: any = [];
@@ -137,8 +140,10 @@ export class OrganManagementComponent implements OnInit {
             'value': option.codeNo,
           }
         });
-        if (code_id === 'ORGAN_LEVEL') {
+        if (code_id === 'ORGAN_TYPE') {
           this.OrganType_list = list;
+        } else if (code_id === 'ORGAN_STATUS') {
+          this.OrganStatus_list = list;
         }
       },
       (error) => {
@@ -150,12 +155,15 @@ export class OrganManagementComponent implements OnInit {
   onSearch(): void {
     this.data = [];
     this.loadingService.OpenLoading();
-  
-    const data_import = this.Form.getRawValue();  
-  
+
+    const data_import = this.Form.getRawValue();
+
     this.commonApiService.get_organ_list_by(data_import).subscribe(
       (response: any) => {
         this.data = response;
+        this.getCityAndAreaName();
+        this.getOrganStatusName();
+        this.getOrganTypeName();
       },
       (error) => {
         console.error('查詢失敗:', error);
@@ -167,14 +175,53 @@ export class OrganManagementComponent implements OnInit {
     this.loadingService.CloseLoading();
   }
 
-  onAdded() {
-    this.router.navigate(['/organContent/organAdded']);
+  getCityAndAreaName(): void {
+    this.data = this.data.map((item) => {
+      // 找到對應的縣市名稱
+      const city = this.cityAreaA.find(city => city.areaCode === item.OrganCityCode);
+      const OrganCityName = city ? city.areaName : "-";
+
+      // 找到對應的區域名稱
+      const area = this.cityAreaB.find(area => area.areaCode === item.OrganAreaCode);
+      const OrganAreaName = area ? area.areaName : "-";
+
+      // 回傳新的物件，包含原始資料與新增的 cityName、areaName
+      return {
+        ...item,
+        OrganCityName,
+        OrganAreaName
+      };
+    });
   }
 
-  FromClear() {  
+  getOrganStatusName(): void {
+    this.data = this.data.map((item) => {
+      const status = this.OrganStatus_list.find(status => status.value === item.OrganStatus);
+      const OrganStatusName = status ? status.name : '-';
+
+      return {
+        ...item,
+        OrganStatusName
+      }
+    });
+  }
+
+  getOrganTypeName(): void {
+    this.data = this.data.map((item) => {
+      const type = this.OrganType_list.find(type => type.value === item.OrganRole);
+      const OrganType = type ? type.name : '-';
+
+      return {
+        ...item,
+        OrganType
+      }
+    });
+  }
+
+  FromClear() {
     // 重置整個表單
     this.Form.reset();
-  
+
     // 重新設定 city_area_a 的值
     this.Form.patchValue({
       OrganType: '',
@@ -183,20 +230,40 @@ export class OrganManagementComponent implements OnInit {
       city_area_b: '',
       OrganCode: '',
       ContactName: '',
-      OrganEmail: '',
+      OrganContactEmail: '',
     });
-    
+
     // 清空搜尋結果
     this.data = [];
   }
 
-  nav(item: any) {
-    const ContacCaseNO = item.ContacCaseNO;
-    const CaseVerifyCode = item.CaseVerifyCode;
-    const obj = {
-      ContacCaseNO: ContacCaseNO,
-      CaseVerifyCode: CaseVerifyCode
+  onAdded() {
+    this.organService.clearOrganData(); // 清除 sessionStorage
+    this.router.navigate(['/organContent/organModify'], { queryParams: { mode: 'add' } });
+  }
+
+  onEdit(item: any) {
+    const { OrganName, OrganCode } = item;
+  
+    // 直接存入 sessionStorage
+    this.organService.setOrganName(OrganName);
+    this.organService.setOrganCode(OrganCode);
+  
+    // 直接導航，不傳 `state`
+    this.router.navigate(['/organContent/organModify'], { queryParams: { mode: 'edit' } });
+  }
+  
+
+  getStatusClass(status: string): string {
+    switch (status) {
+      case '啟用':
+        return 'text-green'; // 綠色
+      case '停用':
+        return 'text-red'; // 紅色
+      case '鎖定':
+        return 'text-orange'; // 橘色
+      default:
+        return ''; // 預設無顏色
     }
-    this.router.navigate(['/parentsApplyContentAdmin/' + ContacCaseNO], { state: obj });
   }
 }
