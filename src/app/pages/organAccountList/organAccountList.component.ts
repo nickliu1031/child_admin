@@ -138,7 +138,6 @@ export class OrganAccountListComponent implements OnInit {
 
 
         this.start = true;
-        this.loadingService.OpenLoading();
         
         // 先取得所有基礎資料
         await Promise.all([
@@ -160,9 +159,6 @@ export class OrganAccountListComponent implements OnInit {
 
       } catch (error) {
         console.error('Error during initialization:', error);
-      } finally {
-        // **確保 loading 停止**
-        this.loadingService.CloseLoading();
       }
     });    
   }
@@ -425,7 +421,7 @@ export class OrganAccountListComponent implements OnInit {
   }
 
   back() {
-    this.router.navigateByUrl('/parentsapplyAdmin');
+    this.router.navigateByUrl('/hospManagement');
   }
 
   editAccount(){

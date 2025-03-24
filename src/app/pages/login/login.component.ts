@@ -10,6 +10,7 @@ import { changePassWordComponent } from '../../components/change_pass_word/chang
 import { AnnouncementComponent } from '../announcement/announcement.component';
 import { AppInitializationService } from '../../providers/services/app-initialization';
 import { News, NewsComponent } from '../news/news.component';
+import { OrganService } from '../../providers/services/organ.service';
 
 @Component({
   selector: 'app-login',
@@ -43,10 +44,13 @@ export class LoginComponent implements OnInit {
     private router: Router,
     private http: HttpClient,
     private appInitializationService: AppInitializationService,
+    private organService: OrganService
   ) {
   }
 
-  ngOnInit(): void {
+  ngOnInit(): void {    
+    this.organService.clearOrganData(); // 清除 sessionStorage
+
     this.announcement()
     this.listenForLoginEvents()
 
@@ -71,12 +75,14 @@ export class LoginComponent implements OnInit {
     captcha: [''],
   });
 
-  async onLogin() {
+  async onLogin(buttonType: string) {
     const form_values = this.loginForm.getRawValue();
 
     let first = true;
     // 檢查是否第一次登入，第一次登入就開啟修改密碼
-    first = await this.check_first();
+    if (buttonType === 'login') {
+      first = await this.check_first();
+    }
 
     //開啟修改密碼
     if (first) {

@@ -50,7 +50,8 @@
               <button class="btn-secondly" type="button" (click)="loadCaptcha()">更新驗證碼</button>
             </div>
             <div class="button-flex">
-              <button (click)="onLogin()" [disabled]="!loginForm.valid">驗證登入</button>
+              <button (click)="onLogin('login')" [disabled]="!loginForm.valid">驗證登入</button>
+              <button (click)="onLogin('forget')" [disabled]="!loginForm.valid">忘記密碼</button>
               <!-- <button class="btnApply">申請註冊帳號</button> -->
             </div>
           </form>

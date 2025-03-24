@@ -16,7 +16,7 @@ export interface HospitalOrgan {
   OrganContactTel: string | null; //  	院所聯絡電話 
   OrganContactEmail: string | null; //  	院所電子郵件
   OrganContactOther: string | null; //  	聯絡方式其他說明 
-  OrganStatus: boolean | null; //  	院所機構狀態 
+  OrganStatus: string | null; //  	院所機構狀態 
   ContactDoctorMail: string | null; //  	醫師電子郵件 
   ParentID: string | null; //  	父項 ID 
   IsMedicalInstitutionTel: string | null; //  	主要聯絡方式電話 

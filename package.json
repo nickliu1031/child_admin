@@ -8,7 +8,7 @@
     "build-dev": "ng build --configuration development",
     "watch": "ng build --watch --configuration development",
     "test": "ng test",
-    "serve:ssr:child": "node dist/server/server.mjs"
+    "server-ssr": "node dist/server/server.mjs"
   },
   "private": true,
   "dependencies": {
