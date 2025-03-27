@@ -2,7 +2,7 @@
 
   <mat-card>
     <mat-card-header>
-      <mat-card-title>系統管理員-家長媒合工具申請案件查詢</mat-card-title>
+      <mat-card-title>醫療院所管理功能</mat-card-title>
     </mat-card-header>
 
     <div class="table-header">
@@ -60,7 +60,8 @@
       <div class="button-container">
         <button mat-raised-button color="primary" (click)="onSearch()">查詢</button>
         <button mat-raised-button color="primary" (click)="FromClear()" style="margin-left:5px;">清除條件</button>
-        <button mat-raised-button color="primary" (click)="onAdded()" style="margin-left:5px;">新增</button>
+        <button mat-raised-button color="primary" (click)="onAdded()" style="margin-left:5px;" *ngIf="isRoleAllowAdded()">新增</button>
+        <!-- <button mat-raised-button color="primary" (click)="onAdded()" style="margin-left:5px;">新增</button> -->
       </div>
     </div>
 
@@ -105,14 +106,16 @@
                   <button class="btn btn-edit" (click)="onEdit(item)">
                     <i class="fas fa-edit"></i> 編輯
                   </button>
-                  <button class="btn btn-disable">
+                  <button class="btn btn-disable" (click)="changeStatusToDisable(item)">
                     <i class="fas fa-ban"></i> 停用
                   </button>
-                  <button class="btn btn-view">
+                  <button class="btn btn-enable" (click)="changeStatusToEnable(item)">
                     <i class="fas fa-check"></i> 啟用
                   </button>
                 </div>
               </td>
+              <!-- 僅存值不顯示 -->
+              <td hidden>{{ item.OrganSno }}</td>
             </tr>
           </tbody>
           <ng-template #noData>

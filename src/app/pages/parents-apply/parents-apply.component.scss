@@ -1,7 +1,7 @@
 /* =========================================
  * 表格樣式
  * ========================================= */
- .table {
+.table {
   width: 100%;
   text-align: center;
   // color: #070707;
@@ -34,55 +34,39 @@ td {
 }
 
 th:first-child {
-  box-shadow: 1px 0px 0px 1px white; /* 只保留右邊的間隙顏色 */
+  box-shadow: 1px 0px 0px 1px white;
+  /* 只保留右邊的間隙顏色 */
 }
 
 td:first-child {
-  box-shadow: 1px 0px 0px 1px #ecf3f7; /* 只保留右邊的間隙顏色 */
+  box-shadow: 1px 0px 0px 1px #ecf3f7;
+  /* 只保留右邊的間隙顏色 */
 }
 
 th:last-child {
-  box-shadow: -1px 0px 0px 1px white; /* 只保留左邊的間隙顏色 */
+  box-shadow: -1px 0px 0px 1px white;
+  /* 只保留左邊的間隙顏色 */
 }
 
 td:last-child {
-  box-shadow: -1px 0px 0px 1px #ecf3f7; /* 只保留左邊的間隙顏色 */
-}
-
-/* =========================================
- * 切換頁按鈕
- * ========================================= */
- .pagination {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  margin: 10px;
-
-  button {
-    margin: 0 5px;
-    padding: 5px 10px;
-    background-color: #5088bf;
-    color: white;
-    border: none;
-    border-radius: 3px;
-    cursor: pointer;
-    font-size: 14px;
-
-    &:disabled {
-      background-color: #ccc;
-      cursor: not-allowed;
-    }
-  }
-
-  span {
-    font-size: 16px;
-    font-family: Microsoft JhengHei;
-  }
+  box-shadow: -1px 0px 0px 1px #ecf3f7;
+  /* 只保留左邊的間隙顏色 */
 }
 
 /* =========================================
  * 其他
  * ========================================= */
+.input-group {
+  display: flex;
+  align-items: center;
+}
+
+.link {
+  color: blue;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
 .input-group input {
   width: calc(50% - 10px);
   margin-right: 1px;
@@ -162,7 +146,8 @@ label {
 }
 
 .table tbody tr:hover {
-  background-color: #cceeff; /* 滑鼠移過去時變色 */
+  background-color: #cceeff;
+  /* 滑鼠移過去時變色 */
   transition: background-color 0.3s ease;
 }
 
@@ -183,9 +168,9 @@ label {
 .search-info {
   width: 100%;
   margin-left: 35px;
-  font-size: 16px;  
+  font-size: 16px;
   color: #d55b65;
-  text-align: left; 
+  text-align: left;
 }
 
 .table tbody tr:hover td {

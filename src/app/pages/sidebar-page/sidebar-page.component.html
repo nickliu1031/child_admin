@@ -31,8 +31,10 @@
   
     <div class="sub-menu" *ngIf="isAccountMenuOpen1">
       <ul>
-        <li><a [routerLink]="['/hospManagement']">● 醫療院所管理</a></li>
-        <li><a [routerLink]="['/child-case-inquiry']">● 幼兒安全健康諮詢</a></li>        
+        <li *ngIf="isRoleAllowed()">
+          <a href="javascript:void(0)" (click)="navigateToPage()">● 醫療院所管理</a>
+        </li>
+        <li><a [routerLink]="['/child-case-inquiry']">● 幼兒安全健康諮詢</a></li>
       </ul>
     </div>
   </div>
