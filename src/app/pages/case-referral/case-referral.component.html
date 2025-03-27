@@ -6,7 +6,7 @@
 <div class="table_pagination">
     <button class="page_button" (click)="url_to_page('/hospitalorgan')">
         基本資料管理
-     </button>
+    </button>
     <button class="page_button" (click)="url_to_page('/case-view-list')">
         個案評估單
     </button>
@@ -14,20 +14,20 @@
         居家訪視紀錄表
     </button>
     <button class="page_button" (click)="url_to_page('/hospitalorgan')">
-       預防保健紀錄
+        預防保健紀錄
     </button>
     <button class="page_button" (click)="url_to_page('/case-referral')">
         個案通報轉介單
-     </button>
+    </button>
 </div>
 <div class="title">
     <h3>個案居家訪視單</h3>
     <button class="add_button" (click)="onAdd('/child-case-inquiry')" style="margin-left: auto;">
         新增轉介單
-     </button>
+    </button>
 </div>
 <div class="content">
-    <ng-container *ngIf="start" >
+    <ng-container *ngIf="start">
         <div class="case_form">
             <div class="form-row">
                 <div class="form-column">
@@ -35,10 +35,14 @@
                         <div class="item-name">個案編號：</div>
                         <label class="item_lable">11302110051</label>
                     </div>
+                </div>
+                <div class="form-column">
                     <div class="form-item">
                         <div class="item-name">個案姓名：</div>
                         <label class="item_lable">王範例</label>
                     </div>
+                </div>
+                <div class="form-column">
                     <div class="form-item">
                         <div class="item-name">收案日期：</div>
                         <label class="item_lable">2024/02/11</label>
@@ -46,7 +50,7 @@
                 </div>
             </div>
             <div class="form-row">
-                <ng-container >
+                <ng-container>
                     <table class="form_table">
                         <thead>
                             <tr>
@@ -78,84 +82,123 @@
 </div>
 <div class="content">
     <div class="create_case_form">
-        <div class="form-row">
-            <div class="form-column">
-                <div class="form-item">
-                    <div class="item-name">幼兒姓名：</div>
-                    <input class="input_noborder" type="text" value="">
+        <form [formGroup]="Form">
+            <div class="form-row">
+                <div class="form-column">
+                    <div class="form_table_item">
+                        <div class="form_table_name">幼兒姓名：</div>
+                        <input class="form_input" type="text" [formControl]="Form.get('referral_case.child_name')">
+                    </div>
+                    <div class="form_table_item">
+                        <div class="form_table_name">幼兒家長姓名-父親：</div>
+                        <input class="form_input" type="text" value="" [readOnly]="true">
+                    </div>
+                    <div class="form_table_item">
+                        <div class="form_table_name">幼兒家長姓名-母親：</div>
+                        <input class="form_input" type="text" value="" [readOnly]="true">
+                    </div>
+                    <div class="form_table_item">
+                        <div class="form_table_name">幼兒戶籍地址：</div>
+                        <select  name="city_area_a" class="form_select" formControlName="city_area_a">
+                            <option value="" selected>請選擇</option>
+                            <option *ngFor="let area of cityAreaA" [value]="area.areaCode">{{ area.areaName }}</option>
+                        </select>
+                        <select class="form_select" formControlName="city_area_b" name="city_area_b">
+                            <option value="" selected>請選擇</option>
+                            <option *ngFor="let area of city_area_b_list" [value]="area.areaCode">{{ area.areaName }}</option>
+                        </select>
+                        <input class="form_input" type="text" value="">
+                    </div>
+                    <div class="form_table_item">
+                        <div class="form_table_name">幼兒現居地址：</div>
+                        <select name="city_area_a" class="form_select" formControlName="now_city_area_a">
+                            <option value="" selected>請選擇</option>
+                            <option *ngFor="let area of cityAreaA" [value]="area.areaCode">{{ area.areaName }}</option>
+                        </select>
+                        <select name="" class="form_select" formControlName="now_city_area_b">
+                            <option value="" selected>請選擇</option>
+                            <option *ngFor="let area of  now_city_area_b_list" [value]="area.areaCode">{{ area.areaName }}</option>
+                        </select>
+                        <input class="form_input" type="text" value="">
+                    </div>
+                    <div class="form_table_item">
+                        <input type="checkbox" class="form_input">
+                        <label class="item_lable">同戶籍地址</label>
+                    </div>
                 </div>
-                <div class="form-item">
-                    <div class="item-name">身分證字號：</div>
-                    <input class="input_noborder" type="text" value="" [readOnly]="true">
+                <div class="form-column">
+                    <div class="form_table_item">
+                        <div class="form_table_name">身分證字號：</div>
+                        <input class="form_input" type="text" value="">
+                    </div>
+                    <div class="form_table_item">
+                        <div class="form_table_name">父親身分證字號：</div>
+                        <input class="form_input" type="text" value="" [readOnly]="true">
+                    </div>
+                    <div class="form_table_item">
+                        <div class="form_table_name">父親連絡電話：</div>
+                        <input class="form_input" type="text" value="" [readOnly]="true">
+                    </div>
                 </div>
-                <div class="form-item">
-                    <div class="item-name">幼兒生日：</div>
-                    <input class="input_noborder" type="text" value="" [readOnly]="true">
+                <div class="form-column">
+                    <div class="form_table_item">
+                        <div class="form_table_name">幼兒生日：</div>
+                        <input class="form_input" type="text" value="">
+                    </div>
+                    <div class="form_table_item">
+                        <div class="form_table_name">母親身分證字號：</div>
+                        <input class="form_input" type="text" value="" [readOnly]="true">
+                    </div>
+                    <div class="form_table_item">
+                        <div class="form_table_name">母親連絡電話：</div>
+                        <input class="form_input" type="text" value="" [readOnly]="true">
+                    </div>
                 </div>
-                <div class="form-item">
-                    <div class="item-name">轉介日期：</div>
-                    <input class="input_noborder" type="text" value="">
+                <div class="form-column">
+                    <div class="form_table_item">
+                        <div class="form_table_name">轉介日期：</div>
+                        <input class="form_input" type="text" value="">
+                    </div>
                 </div>
             </div>
-            <div class="form-column">
-                <div class="form-item">
-                    <div class="item-name">幼兒家長姓名-父親：</div>
-                    <input class="input_noborder" type="text" value="">
-                </div>
-                <div class="form-item">
-                    <div class="item-name">父親身分證字號：</div>
-                    <input class="input_noborder" type="text" value="" [readOnly]="true">
-                </div>
-                <div class="form-item">
-                    <div class="item-name">父親連絡電話：</div>
-                    <input class="input_noborder" type="text" value="" [readOnly]="true">
-                </div>
-            </div>
-            <div class="form-column">
-                <div class="form-item">
-                    <div class="item-name">幼兒家長姓名-母親：</div>
-                    <input class="input_noborder" type="text" value="">
-                </div>
-                <div class="form-item">
-                    <div class="item-name">母親身分證字號：</div>
-                    <input class="input_noborder" type="text" value="" [readOnly]="true">
-                </div>
-                <div class="form-item">
-                    <div class="item-name">母親連絡電話：</div>
-                    <input class="input_noborder" type="text" value="" [readOnly]="true">
-                </div>
-            </div>
-            <div class="form-column">
-                <div class="form-item">
-                    <div class="item-name">幼兒戶籍地址：</div>
-                    <select name="city">
-                        <option value="" selected>請選擇</option>
-                    </select>
-                    <select name="">
-                        <option value="" selected>請選擇</option>
-                    </select>
-                    <input class="input_noborder" type="text" value="">
-                </div>
-            </div>
-            <div class="form-column">
-                <div class="form-item">
-                    <div class="item-name">幼兒現居地址：</div>
-                    <select name="city">
-                        <option value="" selected>請選擇</option>
-                    </select>
-                    <select name="">
-                        <option value="" selected>請選擇</option>
-                    </select>
-                    <input class="input_noborder" type="text" value="">
-                </div>
-            </div>
-            <div class="form-column">
-                <input type="checkbox">
-                <label class="item_lable">同戶籍地址</label>
-            </div>
-        </div>
-        <div class="form-row">
+            <div class="form-row">
+                <ng-container>
+                    <table class="form_table">
+                        <thead>
+                            <tr>
+                                <th>醫療或社福需求項目</th>
+                                <th>通報/轉介方式</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr *ngFor="let item of table_contain">
+                                <!-- 如果是單個 request -->
+                                <td *ngIf="!item.title" style="text-align:left">
+                                    <input type="checkbox" [(ngModel)]="item.checkbox"
+                                        [ngModelOptions]="{standalone: true}"> {{ item.request }}
+                                </td>
 
-        </div>
+                                <!-- 如果是多個 request（title 陣列）-->
+                                <td *ngIf="item.title" style="text-align:left">
+                                    <div *ngFor="let subItem of item.title">
+                                        <input type="checkbox" [(ngModel)]="subItem.checkbox"
+                                            [ngModelOptions]="{standalone: true}"> {{ subItem.request }}
+                                    </div>
+                                </td>
+
+                                <!-- 第二列：通報/轉介方式 -->
+                                <td style="text-align:left">
+                                    <div *ngFor="let sub of item.contain">
+                                        <input *ngIf="sub.checkbox" type="checkbox">
+                                        <span [innerHTML]="sub.text"></span>
+                                        <input *ngIf="sub.input" type="text">
+                                    </div>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </ng-container>
+            </div>
+        </form>
     </div>
 </div>
