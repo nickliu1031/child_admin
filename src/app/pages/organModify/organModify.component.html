@@ -119,20 +119,17 @@
                     <div class="form_item">
                         <div class="item-name required-field">＊聯絡地址</div>
                         <select formControlName="OrganCityCode" class="form-control">
-                            <option value="">選擇市</option>
-                            <option *ngFor="let area of cityAreaA" [value]="area.areaCode">{{
-                                area.areaName }}
-                            </option>
+                            <option value="" selected>選擇市</option>
+                            <option *ngFor="let area of cityAreaA" [value]="area.areaCode">{{ area.areaName }} </option>
                         </select>
                         <select formControlName="OrganAreaCode" class="form-control">
-                            <option value="">選擇區</option>
-                            <option *ngFor="let area of OrganAreaCode_list" [value]="area.areaCode">{{
-                                area.areaName }}
-                            </option>
+                            <option value="" selected>選擇區</option>
+                            <option *ngFor="let area of OrganAreaCode_list" [value]="area.areaCode">{{ area.areaName }} </option>
                         </select>
                         <input type="text" formControlName="OrganAddress" class="form-control long"
                             placeholder="輸入詳細地址">
                     </div>
+
                     <!-- 縣市網站連結 -->
                     <div class="form_item">
                         <div class="item-name">縣市網站連結</div>

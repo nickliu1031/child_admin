@@ -251,11 +251,13 @@ export class OrganManagementComponent implements OnInit {
     const OrganName = item.OrganName === null ? "" : item.OrganName;
     const OrganCode = item.OrganCode === null ? "" : item.OrganCode;
     const OrganSno = item.OrganSno === null ? "" : item.OrganSno;
+    const OrganRole = item.OrganRole === null ? "" : item.OrganRole;
 
     // 存入 sessionStorage，確保不會存入 "null"（字串）
     this.organService.setOrganName(OrganName);
     this.organService.setOrganCode(OrganCode);
     this.organService.setOrganSno(OrganSno);
+    this.organService.setOrganRole(OrganRole);
 
     // 直接導航，不傳 `state`
     this.router.navigate(['/organContent/organModify'], { queryParams: { mode: 'edit' } });
@@ -326,7 +328,7 @@ export class OrganManagementComponent implements OnInit {
     const result = await this.checkOrganStatus(item.OrganSno)
     if (result) {
       await this.sweetAlertService.showWarning(
-        `發現醫療院所【${item.OrganCode}】尚有啟用中的帳號，<br>若需要停用此單位，請先將單位底下的所有帳號停用。`
+        `發現醫療院所【${item.OrganCode}】尚有啟用中的帳號，<br>無法停用此醫療院所。`
       );
       return;
     }

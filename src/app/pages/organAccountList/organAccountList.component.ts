@@ -1,97 +1,49 @@
 import { Component, OnInit } from '@angular/core';
-import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { CommonApiService } from '../../providers/services/common-api.service';
-import { CityArea } from '../../../models/city-area.model';
 import { AuthService } from '../auth/auth.service';
-import { HttpClient } from '@angular/common/http';
-import { ParentApplyService } from '../../providers/services/parent-apply.service';
-import { ActivatedRoute, Router } from '@angular/router';
-import { LoadingService } from '../../providers/services/loading.service';
-import { finalize } from 'rxjs/operators';
+import { Router } from '@angular/router';
 import { AppInitializationService } from '../../providers/services/app-initialization';
-import { SweetAlertService } from '../../providers/services/sweetalert.service';
 import { OrganService } from '../../providers/services/organ.service';
-
-interface ProcessingUnit {
-  value: string;
-  name: string;
-}
-
-interface cities {
-  value: string;
-  name: string;
-}
-
-interface districts {
-  value: string;
-  name: string;
-}
-
-interface hospitals {
-  value: string;
-  name: string;
-}
+import { AccountService } from '../../providers/services/account.service';
 
 interface CodeDtl {
   name: string;
   value: string;
 }
 
-
 @Component({
   selector: 'app-organAccountList',
   templateUrl: './organAccountList.component.html',
   styleUrl: './organAccountList.component.scss',
 })
-export class OrganAccountListComponent implements OnInit {
-
-
-  //測試用
-  tabs: string = '1';
-  OrganStatus: string = 'OFF';
-
-  OrganSno: string | null = null;
-
+export class OrganAccountListComponent implements OnInit {  
   start = false;
-  data: any[] = [];
-
+  OrganSno: string | null = null;
+  
   user_obj: any = {};
-
-  cityAreaA: CityArea[] = [];
-  cityAreaB: CityArea[] = [];
-
-  AccountRoleType_list: CodeDtl[] = [];
+  data_import: any = {}
+  data: any[] = [];
+  Organ_list: any[] = [];
+  
+  UserRoleType_list: CodeDtl[] = [];
   AccountStatus_list: CodeDtl[] = [];
-
-
-  contactRelation_list = [];
-  Nationality_list = [];
-  OrganLevel_list = [];
-  livingAreaCode_list: any = [];
-
-  cities: cities[] = []; // 縣市資料
-  districts: districts[] = []; // 區域資料
-  hospitals: hospitals[] = []; // 醫院資料
-  processingUnits: ProcessingUnit[] = []; // 處理單位選項
-  showRejectionReason: boolean = false;
+  
 
   constructor(
-    private fb: FormBuilder,
-    private http: HttpClient,
-    private activatedRoute: ActivatedRoute,
     private router: Router,
-    private parentApplyService: ParentApplyService,
     private commonApiService: CommonApiService,
     private authService: AuthService,
-    private loadingService: LoadingService,
     private appInitializationService: AppInitializationService,
-    private sweetAlertService: SweetAlertService,
-    private organService: OrganService
+    private organService: OrganService,
+    private accountService: AccountService
   ) {
   }
 
+  //#region 初始化
   async ngOnInit(): Promise<void> {
     this.appInitializationService.onAppInitialized().subscribe(async () => {
+      // 初始化登入用戶資料
+      this.user_obj = this.authService.get_usr_obj();
 
       this.data = await this.get_data() as any;
 
@@ -100,12 +52,11 @@ export class OrganAccountListComponent implements OnInit {
       await this.get_code_id('ACCOUNT_STATUS');
 
       // 比對資料取中文名稱
-      this.getAccountStatusName();
+      this.getUserTypeName();
       this.getAccountTypeName();
-
-
     });
   }
+  //#endregion
 
   //#region 表單功能
   // Form: any = this.fb.group({
@@ -142,10 +93,10 @@ export class OrganAccountListComponent implements OnInit {
       return Promise.resolve({}); // 直接回傳空物件
     }
 
-    const data_import: any = { OrganSno };
+    this.data_import = { OrganSno };
 
     return new Promise((resolve, reject) => {
-      this.commonApiService.get_account_list(data_import).subscribe(
+      this.commonApiService.get_account_list(this.data_import).subscribe(
         (response: any) => {
           resolve(response); // 將查詢結果返回給調用者
         },
@@ -172,7 +123,7 @@ export class OrganAccountListComponent implements OnInit {
             }
           });
           if (code_id === 'USER_ROLE_TYPE') {
-            this.AccountRoleType_list = list;
+            this.UserRoleType_list = list;
           } else if (code_id === 'ACCOUNT_STATUS') {
             this.AccountStatus_list = list;
           }
@@ -186,7 +137,7 @@ export class OrganAccountListComponent implements OnInit {
     });
   }
 
-  getAccountStatusName(): void {
+  getUserTypeName(): void {
     this.data = this.data.map((item) => {
       const status = this.AccountStatus_list.find(status => status.value === item.status);
       const statusName = status ? status.name : '-';
@@ -200,7 +151,7 @@ export class OrganAccountListComponent implements OnInit {
 
   getAccountTypeName(): void {
     this.data = this.data.map((item) => {
-      const role_type = this.AccountRoleType_list.find(type => type.value === item.role_type);
+      const role_type = this.UserRoleType_list.find(type => type.value === item.role_type);
       const role_typeName = role_type ? role_type.name : '-';
 
       return {
@@ -212,20 +163,23 @@ export class OrganAccountListComponent implements OnInit {
   //#endregion
 
   //#region 按鈕相關功能
-  async onAcceptCase() {
-
-  }
-
   addAccount() {
-    this.router.navigate(['/organContent/doctorCheck']);
+    // this.router.navigate(['/organContent/doctorCheck']);
+    this.router.navigate(['/organContent/accountAdded'], { queryParams: { mode: 'add' } });
   }
 
   back() {
     this.router.navigateByUrl('/hospManagement');
   }
 
-  editAccount() {
-    console.log('編輯')
+  onEdit(item: any) {
+    const AccountID = item.account_id === null ? "" : item.account_id;
+
+    // 存入 sessionStorage，確保不會存入 "null"（字串）
+    this.accountService.setAccountID(AccountID);
+
+    // 直接導航，不傳 `state`
+    this.router.navigate(['/organContent/accountAdded'], { queryParams: { mode: 'edit' } });
   }
 
   disableAccount() {
@@ -250,8 +204,6 @@ export class OrganAccountListComponent implements OnInit {
         return ''; // 預設無顏色
     }
   }
-
-
   //#endregion
 
   //#region 頁數切換功能

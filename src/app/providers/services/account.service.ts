@@ -16,6 +16,17 @@ export class AccountService {
     private authService: AuthService,
     private router: Router,
   ) { }
+  setAccountID(id: string) {
+    sessionStorage.setItem('AccountID', id);
+  }
+
+  getAccountID(): string | null {
+    return sessionStorage.getItem('AccountID');
+  }
+
+  clearOrganData() {
+    sessionStorage.removeItem('AccountID');
+  }
 
   search(searchParams: any): Observable<any> {
     const params = new HttpParams({ fromObject: searchParams });  // 確保參數格式正確
@@ -27,28 +38,5 @@ export class AccountService {
     );
   }
 
-//   hosp_update(searchParams: any): Observable<any> {
-//     const user: any = this.authService.get_usr_obj();
-
-//     searchParams['accountId'] = user.accountId;
-//     return this.http.post(`/admin/api/applyjoincontact/updateApplyJoinContactCaseAcceptList`, searchParams).pipe(
-//       catchError((error) => {
-//         if (error.status === 401) {
-//           this.commonService.timeout_alert()
-//         } else {
-//           alert(error.statusText);
-//         }
-//         return throwError(() => new Error('Failed to fetch search results. Please try again later.'));
-//       })
-//     );
-//   }
-
-//   nextHosp(searchParams: any): Observable<any> {
-//     return this.http.post('/admin/api/applyjoincontact/findNextHosp', searchParams).pipe(
-//       catchError((error) => {
-//         this.commonService.timeout_alert();
-//         return throwError(() => new Error('Failed to fetch search results. Please try again later.'));
-//       })
-//     );
-//   }  
+ 
 }

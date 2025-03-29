@@ -19,8 +19,18 @@ export class CommonApiService {
   }
 
   get_account_list(data_import: any): Observable<any[]> {
+    // let params = new HttpParams()
+      // .set('unit_id', data_import?.OrganSno || '');
+
     let params = new HttpParams()
-      .set('unit_id', data_import.OrganSno);
+    .set('unit_id', data_import?.OrganSno || '');
+
+    // 動態加入 data_import 內的所有 key-value
+    Object.entries(data_import).forEach(([key, value]) => {
+      if (value !== null && value !== undefined) {
+        params = params.set(key, value.toString());
+      }
+    });
     return this.http.get<Account[]>(`/admin/api/account/search`, { params });
   }
 
@@ -38,13 +48,13 @@ export class CommonApiService {
 
   get_organ_list_by(data_import: any): Observable<any[]> {
     return this.http.post<HospitalOrgan[]>(`/admin/api/hospitalorgan/search_by`, data_import);
-  }  
+  }
 
   get_hosp_doc(data_import: any): Observable<any[]> {
     let params = new HttpParams().set('hosp_code', data_import.hosp_code); // 設定查詢參數
     return this.http.get<any[]>(`/admin/api/hospitalorgan/host_doc`, { params });
   }
-  
+
   get_code_id(data_import: any): Observable<any[]> {
     let params = new HttpParams().set('codeId', data_import.CODE_ID);
     return this.http.get<any[]>(`/admin/api/code-dtl/code_id`, { params });

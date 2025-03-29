@@ -38,10 +38,19 @@ export class OrganService {
     return sessionStorage.getItem('OrganSno');
   }
 
+  setOrganRole(code: string) {
+    sessionStorage.setItem('OrganRole', code);
+  }
+
+  getOrganRole(): string | null {
+    return sessionStorage.getItem('OrganRole');
+  }
+
   clearOrganData() {
     sessionStorage.removeItem('OrganName');
     sessionStorage.removeItem('OrganCode');
     sessionStorage.removeItem('OrganSno');
+    sessionStorage.removeItem('OrganRole');
   }
 
   organ_update(searchParams: any): Observable<any> {

@@ -528,6 +528,7 @@ label {
 	/* 字體大小 */
 	cursor: pointer;
 	/* 滑鼠移上去的樣式 */
+	min-width: 104px;
 }
 
 .cancel-button {
@@ -756,3 +757,33 @@ label {
 .mat-mdc-form-field {
 	margin-right: 5px !important;
 }
+
+/* =========================================
+ * 醫療院所狀態樣式
+ * ========================================= */
+ .status-button {
+	width: 80px;
+	height: 32px;
+	font-weight: bold;
+	font-size: 14px;
+	color: white;
+	border: none;
+	cursor: pointer;
+	border-radius: 5px;
+	transition: background-color 0.3s ease;
+  }
+  
+  /* ON 綠色 */
+  .on {
+	background-color: #4CAF50;
+  }
+  
+  /* OFF 紅色 */
+  .off {
+	background-color: #F44336;
+  }
+  
+  /* LOCK 橘色 */
+  .lock {
+	background-color: #ec8e00;
+  }

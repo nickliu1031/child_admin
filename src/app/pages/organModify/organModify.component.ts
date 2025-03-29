@@ -26,8 +26,12 @@ export class OrganModifyComponent implements OnInit {
   mode: string = '';
   start = false;
 
+  OrganCityCode: string = '';
+  OrganAreaCode: string = '';
+
   organName: string | null = null;
   organCode: string | null = null;
+  organRole: string | null = null;
 
   cityAreaA: CityArea[] = [];
   cityAreaB: CityArea[] = [];
@@ -57,9 +61,10 @@ export class OrganModifyComponent implements OnInit {
     // 初始化登入用戶資料
     this.user_obj = this.authService.get_usr_obj();
 
-    // 從 localStorage 取得 OrganName 和 OrganCode
+    // 從 localStorage 取得資料
     this.organName = this.organService.getOrganName();
     this.organCode = this.organService.getOrganCode();
+    this.organRole = this.organService.getOrganRole();
 
     this.appInitializationService.onAppInitialized().subscribe(async () => {
       try {
@@ -100,22 +105,20 @@ export class OrganModifyComponent implements OnInit {
 
   //#region 表單功能
   Form: any = this.fb.group({
-    // 必填欄位
-    OrganCode: [{ value: '', disabled: false }, Validators.required], // 醫事機構代碼
-    OrganName: [{ value: '', disabled: false }, Validators.required], // 醫事機構名稱
-    OrganShortName: [{ value: '', disabled: false }, Validators.required], // 醫事機構簡稱
-    OrganTel: [{ value: '', disabled: false }, Validators.required], // 醫事機構電話
-    OrganContactEmail: [{ value: '', disabled: false }, [Validators.required, Validators.email]], //醫事機構信箱
-    OrganCityCode: [{ value: '', disabled: false }, Validators.required], // 醫事機構城市
-    OrganAreaCode: [{ value: '', disabled: false }, Validators.required], // 醫事機構區域
-    OrganAddress: [{ value: '', disabled: false }, Validators.required], // 醫事機構詳細地址
-    OrganStatus: [{ value: 'Y', disabled: false }, [Validators.required]], // 醫事機構狀態
-    ContactName: [{ value: '', disabled: false }, [Validators.required]], // 聯絡人姓名
-    ContactEmail: [{ value: '', disabled: false }, [Validators.required]], // 聯絡人姓名
-    ContactJobTitle: [{ value: '', disabled: false }, Validators.required], // 聯絡人職稱
-    OrganContactTel: [{ value: '', disabled: false }, [Validators.required]], // 聯絡人電話   
-    OrganLevel: [{ value: '', disabled: false }, [Validators.required]], // 醫療院所層級
-    // 非必填欄位
+    OrganCode: [{ value: '', disabled: false }], // 醫事機構代碼
+    OrganName: [{ value: '', disabled: false }], // 醫事機構名稱
+    OrganShortName: [{ value: '', disabled: false }], // 醫事機構簡稱
+    OrganTel: [{ value: '', disabled: false }], // 醫事機構電話
+    OrganContactEmail: [{ value: '', disabled: false }, Validators.email], //醫事機構信箱
+    OrganCityCode: [{ value: '', disabled: false }], // 醫事機構城市
+    OrganAreaCode: [{ value: '', disabled: false }], // 醫事機構區域
+    OrganAddress: [{ value: '', disabled: false }], // 醫事機構詳細地址
+    OrganStatus: [{ value: 'Y', disabled: false }], // 醫事機構狀態
+    ContactName: [{ value: '', disabled: false }], // 聯絡人姓名
+    ContactEmail: [{ value: '', disabled: false }, Validators.email], // 聯絡人信箱
+    ContactJobTitle: [{ value: '', disabled: false }], // 聯絡人職稱
+    OrganContactTel: [{ value: '', disabled: false }], // 聯絡人電話
+    OrganLevel: [{ value: '', disabled: false }], // 醫療院所層級
     UserName: [{ value: '', disabled: false }], // 帳號
     WebsiteLink: [{ value: '', disabled: false }], // 縣市網站連結
     OwnerPName: [{ value: '', disabled: false }], // 負責人姓名
@@ -141,6 +144,10 @@ export class OrganModifyComponent implements OnInit {
 
     const user = this.user_obj;
 
+    if (!this.ori_data.OrganAreaCode) {
+      this.Form.controls['OrganAreaCode'].setValue('', { emitEvent: false });
+    }
+
     // 處理特定字段的邏輯，如城市和區域的關聯
     if (this.ori_data.OrganCityCode) {
       this.OrganAreaCode_list = this.cityAreaB.filter((option1: any) => option1.areaCode.slice(0, 2) === this.ori_data.OrganCityCode);
@@ -157,17 +164,53 @@ export class OrganModifyComponent implements OnInit {
   }
 
   form_change() {
+    const OrganRole = this.organRole
+
     this.Form.get('OrganCityCode').valueChanges.subscribe((option: any) => {
-      this.OrganAreaCode_list = this.cityAreaB.filter((option1: any) => option1.areaCode.slice(0, 2) === option);
+      this.OrganAreaCode_list = this.cityAreaB.filter((option1: any) => 
+        option1.areaCode.slice(0, 2) === option);
+      // 重置區域選擇為預設值
+      this.Form.get('OrganAreaCode').setValue('');
     });
+
+    // 監聽 role_type 設定欄位是否設定必填
+    // 管理中心 & 衛生局
+    if (OrganRole === '0' || OrganRole === '1') {
+      this.Form.get('OrganName')?.setValidators([Validators.required]);
+      this.Form.get('UserName')?.setValidators([Validators.required]);
+      this.Form.get('ContactName')?.setValidators([Validators.required]);
+      this.Form.get('OrganCityCode')?.setValidators([Validators.required]);
+      this.Form.get('OrganAreaCode')?.setValidators([Validators.required]);
+      this.Form.get('OrganAddress')?.setValidators([Validators.required]);
+      // 醫療院所醫療院所
+    } else if (OrganRole === '2') {
+      this.Form.get('OrganName')?.setValidators([Validators.required]);
+      this.Form.get('UserName')?.setValidators([Validators.required]);
+      this.Form.get('ContactName')?.setValidators([Validators.required]);
+      this.Form.get('OrganCityCode')?.setValidators([Validators.required]);
+      this.Form.get('OrganAreaCode')?.setValidators([Validators.required]);
+      this.Form.get('OrganAddress')?.setValidators([Validators.required]);
+      this.Form.get('OrganCode')?.setValidators([Validators.required]);
+      this.Form.get('ContactJobTitle')?.setValidators([Validators.required]);
+      this.Form.get('OrganShortName')?.setValidators([Validators.required]);
+      this.Form.get('OrganContactTel')?.setValidators([Validators.required]);
+      this.Form.get('OrganTel')?.setValidators([Validators.required]);
+      this.Form.get('ContactEmail')?.setValidators([Validators.required]);
+      this.Form.get('OrganContactEmail')?.setValidators([Validators.required]);
+      this.Form.get('OrganLevel')?.setValidators([Validators.required]);
+      this.Form.get('OrganStatus')?.setValidators([Validators.required]);
+    }
+
+    // 更新欄位的驗證狀態
+    this.Form.updateValueAndValidity();
   }
 
   //#endregion
 
   //#region 獲取資料功能
   async get_data() {
-    const OrganName = this.organService.getOrganName();
-    const OrganCode = this.organService.getOrganCode();
+    const OrganName = this.organName;
+    const OrganCode = this.organCode;
 
     // 檢查 OrganName 是否為空或 undefined
     if (!OrganName) {
@@ -306,7 +349,7 @@ export class OrganModifyComponent implements OnInit {
       this.router.navigateByUrl('/hospManagement');
 
     } catch (err) {
-      console.error('更新失敗:', err);
+      // console.error('更新失敗:', err);
 
       // 錯誤訊息處理
       let errorMessage = '更新過程中發生未知錯誤';
