@@ -3,6 +3,7 @@ import { SidebarService } from './sidebar-page.service';
 import { AuthService } from '../auth/auth.service';
 import { Router } from '@angular/router';
 import { AppInitializationService } from '../../providers/services/app-initialization';
+import { OrganService } from '../../providers/services/organ.service';
 
 // 介面定義
 interface GroupedPrograms {
@@ -38,7 +39,8 @@ export class SidebarPageComponent implements OnInit {
   constructor(private sidebarService: SidebarService,
     private authService: AuthService,
     private router: Router,
-    private appInitializationService: AppInitializationService
+    private appInitializationService: AppInitializationService,
+    private organService: OrganService
   ) { }
 
   ngOnInit(): void {
@@ -180,5 +182,26 @@ export class SidebarPageComponent implements OnInit {
 
     // 只展開當前點擊的選單
     this.isMenuOpen[groupName] = true;
+  }
+
+  navigateToPage(): void {
+    // 帳號角色：1.醫事司 2.管理中心 3.衛生局主管 4.衛生局個管員 5.醫療院所 6.醫療院所醫師 7.醫師個管員
+    if (['1', '2', '3'].includes(this.user_obj.role_type)) {
+      this.router.navigate(['/hospManagement']);
+    } else if (['5'].includes(this.user_obj.role_type)) {
+      const item = this.user_obj;
+      const OrganName = item.username === null ? "" : item.username;
+      const OrganCode = item.priorityHospcode === null ? "" : item.priorityHospcode;
+
+      // 存入 sessionStorage，確保不會存入 "null"（字串）
+      this.organService.setOrganName(OrganName);
+      this.organService.setOrganCode(OrganCode);
+
+      this.router.navigate(['/organContent/organModify'], { queryParams: { mode: 'edit' } });
+    }
+  }
+
+  isRoleAllowed(): boolean {
+    return !['4', '6', '7'].includes(this.user_obj.role_type);
   }
 }

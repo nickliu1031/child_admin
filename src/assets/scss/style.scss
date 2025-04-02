@@ -329,7 +329,8 @@ label {
 }
 
 .export-function:hover {
-    background-color: rgba(0, 139, 139, 0.774); /* 背景變淺 */
+	background-color: rgba(0, 139, 139, 0.774);
+	/* 背景變淺 */
 }
 
 .formcontent-container {
@@ -511,7 +512,7 @@ label {
 }
 
 .save-button {
-	background-color: #54C17A;
+	background-color: #4caf50;
 	/* 按鈕的背景顏色，對應圖片中的綠色 */
 	color: white;
 	/* 按鈕文字顏色 */
@@ -527,11 +528,7 @@ label {
 	/* 字體大小 */
 	cursor: pointer;
 	/* 滑鼠移上去的樣式 */
-}
-
-.save-button:hover {
-	background-color: #43a866;
-	/* 滑鼠懸停時的顏色 */
+	min-width: 104px;
 }
 
 .cancel-button {
@@ -576,29 +573,217 @@ label {
 	}
 }
 
+// 新增/儲存按鈕
+.accept-button {
+	background-color: #5088bf;
+	color: white;
+	padding: 10px 20px;
+	border: none;
+	cursor: pointer;
+	font-size: 16px;
+	border-radius: 4px;
+	min-width: 104px;
+}
+
+.accept-button:disabled {
+	background-color: #ddd;
+	/* 禁用狀態下的背景顏色 */
+	cursor: not-allowed;
+	/* 禁用狀態下的指標樣式 */
+}
+
+// 關閉/返回按鈕
+.back-button {
+	background-color: darkgray;
+	color: white;
+	padding: 10px 20px;
+	border: none;
+	cursor: pointer;
+	font-size: 16px;
+	border-radius: 4px;
+	min-width: 104px;
+}
+
+.back-button:disabled {
+	background-color: #ddd;
+	/* 禁用狀態下的背景顏色 */
+	cursor: not-allowed;
+	/* 禁用狀態下的指標樣式 */
+}
+
+
+// 搜尋按鈕
+.search-button {
+	background-color: #ef6b6b;
+	color: white;
+	padding: 10px 20px;
+	border: none;
+	cursor: pointer;
+	font-size: 16px;
+	border-radius: 4px;
+	min-width: 104px;
+}
+
+.search-button:disabled {
+	background-color: #ddd;
+	/* 禁用狀態下的背景顏色 */
+	cursor: not-allowed;
+	/* 禁用狀態下的指標樣式 */
+}
+
+// 滑鼠懸停透明度
+.save-button:hover,
+.accept-button:hover,
+.search-button:hover,
+.back-button:hover {
+	opacity: 0.8;
+}
+
+//--功能按鈕--
+/* 按鈕容器 */
+.action-buttons {
+	display: flex;
+	gap: 8px;
+	justify-content: flex-start;
+	justify-content: center;
+}
+
+/* 基本按鈕樣式 */
+.btn {
+	padding: 6px 12px;
+	border: none;
+	border-radius: 4px;
+	font-size: 14px;
+	font-weight: bold;
+	cursor: pointer;
+	transition: all 0.2s ease;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+}
+
+/* 啟用按鈕 */
+.btn-enable {
+	background-color: #3090d1;
+	color: white;
+}
+
+/* 修改按鈕 */
+.btn-edit {
+	background-color: #f39c12;
+	color: white;
+}
+
+/* 停用按鈕 */
+.btn-disable {
+	background-color: #e74c3c;
+	color: white;
+}
+
+.btn i {
+	margin-right: 8px;
+	/* 調整這裡的數值來增加間距 */
+}
+
+// 滑鼠懸停透明度
+.btn-enable:hover,
+.btn-edit:hover,
+.btn-disable:hover {
+	opacity: 0.8;
+}
+
+//--
+
+/* =========================================
+ * 切換頁按鈕
+ * ========================================= */
+ .pagination {
+	display: flex;
+	justify-content: center;
+	align-items: center;
+	margin-top: 10px;
+  
+	button {
+	  margin: 0 5px;
+	  padding: 5px 10px;
+	  background-color: #5088bf;
+	  color: white;
+	  border: none;
+	  border-radius: 3px;
+	  cursor: pointer;
+	  font-size: 14px;
+  
+	  &:disabled {
+		background-color: #ccc;
+		cursor: not-allowed;
+	  }
+	}
+  
+	span {
+	  font-size: 16px;
+	  font-family: Microsoft JhengHei;
+	}
+  }
+  
+  // 滑鼠懸停透明度
+  .pagination button:hover {
+	  opacity: 0.8;
+  }
+
 /* =========================================
  * Angular Material 樣式覆蓋
  * ========================================= */
 
 //多選選單
 .mdc-text-field {
-    padding: 0 4px !important;
+	padding: 0 4px !important;
 }
 
 .mat-mdc-select-placeholder {
-    font-size: 14px;
+	font-size: 14px;
 }
 
 .mdc-text-field--outlined .mat-mdc-form-field-infix,
 .mdc-text-field--no-label .mat-mdc-form-field-infix {
-    padding: 8px 0 !important;
+	padding: 8px 0 !important;
 }
 
 .mat-mdc-card {
-    box-shadow: none !important;
+	box-shadow: none !important;
 }
 
 // 多選選單
 .mat-mdc-form-field {
 	margin-right: 5px !important;
 }
+
+/* =========================================
+ * 醫療院所狀態樣式
+ * ========================================= */
+ .status-button {
+	width: 80px;
+	height: 32px;
+	font-weight: bold;
+	font-size: 14px;
+	color: white;
+	border: none;
+	cursor: pointer;
+	border-radius: 5px;
+	transition: background-color 0.3s ease;
+  }
+  
+  /* ON 綠色 */
+  .on {
+	background-color: #4CAF50;
+  }
+  
+  /* OFF 紅色 */
+  .off {
+	background-color: #F44336;
+  }
+  
+  /* LOCK 橘色 */
+  .lock {
+	background-color: #ec8e00;
+  }

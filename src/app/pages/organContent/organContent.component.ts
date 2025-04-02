@@ -49,10 +49,6 @@ export class OrganContentComponent implements OnInit {
     return this.router.url.includes('accountAdded');
   }
 
-  // showTab5(): boolean {
-  //   return this.router.url.includes('organModify');
-  // }
-
   goModify(mode: string) {
     this.router.navigate(['/organContent/organModify'], { queryParams: { mode: mode } });
   }

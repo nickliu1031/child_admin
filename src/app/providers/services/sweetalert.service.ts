@@ -11,8 +11,9 @@ export class SweetAlertService {
     return await Swal.fire({
       icon: 'success',
       title: '成功',
-      text: message,
-      confirmButtonText: '確定'
+      html: message,
+      confirmButtonText: '確定',
+      heightAuto: false
     });
   }
 
@@ -22,7 +23,8 @@ export class SweetAlertService {
       icon: 'error',
       title: '錯誤',
       html: message,
-      confirmButtonText: '確定'
+      confirmButtonText: '確定',
+      heightAuto: false
     });
   }
 
@@ -31,8 +33,9 @@ export class SweetAlertService {
     return await Swal.fire({
       icon: 'warning',
       title: '警告',
-      text: message,
-      confirmButtonText: '確定'
+      html: message,
+      confirmButtonText: '確定',
+      heightAuto: false
     });
   }
 
@@ -41,8 +44,9 @@ export class SweetAlertService {
     return await Swal.fire({
       icon: 'info',
       title: '提示',
-      text: message,
-      confirmButtonText: '確定'
+      html: message,
+      confirmButtonText: '確定',
+      heightAuto: false
     });
   }
 
@@ -55,8 +59,9 @@ export class SweetAlertService {
     return await Swal.fire({
       icon: type,
       title: title,
-      text: message,
-      confirmButtonText: '確定'
+      html: message,
+      confirmButtonText: '確定',
+      heightAuto: false
     });
   }
 
@@ -70,11 +75,12 @@ export class SweetAlertService {
     return await Swal.fire({
       icon: 'question',
       title: title,
-      text: message,
+      html: message,
       showCancelButton: true,
       confirmButtonText: confirmText,
       cancelButtonText: cancelText,
-      reverseButtons: true
+      reverseButtons: true,
+      heightAuto: false
     });
   }
 
@@ -85,6 +91,7 @@ export class SweetAlertService {
       confirmButtonText: '確認',
       cancelButtonText: '取消',
       reverseButtons: true,
+      heightAuto: false,
       ...options
     });
   }

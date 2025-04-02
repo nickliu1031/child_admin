@@ -10,27 +10,13 @@ import { LoadingService } from '../../providers/services/loading.service';
 import { finalize } from 'rxjs/operators';
 import { AppInitializationService } from '../../providers/services/app-initialization';
 import { SweetAlertService } from '../../providers/services/sweetalert.service';
+import { AccountService } from '../../providers/services/account.service';
+import { Account } from '../../../models/account.model';
 
-interface ProcessingUnit {
-  value: string;
+interface CodeDtl {
   name: string;
-}
-
-interface cities {
   value: string;
-  name: string;
 }
-
-interface districts {
-  value: string;
-  name: string;
-}
-
-interface hospitals {
-  value: string;
-  name: string;
-}
-
 
 @Component({
   selector: 'app-organAccountAdded',
@@ -38,29 +24,22 @@ interface hospitals {
   styleUrl: './organAccountAdded.component.scss',
 })
 export class OrganAccountAddedComponent implements OnInit {
-  Page_Param: any;
+  user_obj: any;
   ori_data: any;
+  ori_data_save: any;
 
-  //測試用
-  // tabs: string = '1';
-  OrganStatus: string = 'OFF';
-  selectedTab: string = 'ManagementCenter';
-  // selectedTab: string = 'HealthBureau';
-  // selectedTab: string = 'Hospital';
+  selectedTab: string = '0';
+  mode: string = '';
+  AccountLabel: string = ''; // 動態控制帳號標題文字
 
-  
-  
 
-  cityAreaA: CityArea[] = [];
-  cityAreaB: CityArea[] = [];
+  account_id: string | null = null;
 
-  BureauUserRole_List = [];
 
-  cities: cities[] = []; // 縣市資料
-  districts: districts[] = []; // 區域資料
-  hospitals: hospitals[] = []; // 醫院資料
-  processingUnits: ProcessingUnit[] = []; // 處理單位選項
-  showRejectionReason: boolean = false;
+  data: any = {};
+
+  UserRoleType_list: CodeDtl[] = [];
+  SpecialtyType_list: CodeDtl[] = [];
 
   constructor(
     private fb: FormBuilder,
@@ -74,66 +53,36 @@ export class OrganAccountAddedComponent implements OnInit {
     private loadingService: LoadingService,
     private appInitializationService: AppInitializationService,
     private sweetAlertService: SweetAlertService,
+    private accountService: AccountService,
   ) {
-
-    let param: any = {};
-    param = router.getCurrentNavigation()?.extras.state ?? {};
-    this.Page_Param = param;
   }
 
-  start = false;
-  ori_data_save: any;
-
-
-  //頁數切換功能
-  displayedColumns: string[] = ['UserName', 'UserRoleType', 'C_Name', 'HospName', 'DoctorName', 'LastLoginDT', 'Actions'];
-  data: any[] = [];
-  pageSize = 10;  // 每頁顯示筆數
-  currentPage = 1;  // 目前頁碼
-
-  get totalPages() {
-    return this.data.length > 0 ? Math.ceil(this.data.length / this.pageSize) : 1;
-  }
-
-  prevPage() {
-    if (this.currentPage > 1) {
-      this.currentPage--;
-    }
-  }
-  
-  nextPage() {
-    if (this.currentPage < this.totalPages) {
-      this.currentPage++;
-    }
-  }
-
-  get pagedData() {
-    if (!this.data || this.data.length === 0) return [];  // 如果 `data` 為空，返回空陣列
-    const startIndex = (this.currentPage - 1) * this.pageSize;
-    const endIndex = startIndex + this.pageSize;
-    return this.data.slice(startIndex, endIndex);
-  }
-  
-
+  //#region 初始化
   async ngOnInit(): Promise<void> {
-    // if (this.tabs === '2') {
-    //   this.navigateToHospAccount();
-    // }
+    this.route.queryParams.subscribe(params => {
+      this.mode = params['mode'] || 'edit'; // 預設為編輯模式
+    });
+
+    // 初始化登入用戶資料
+    this.user_obj = this.authService.get_usr_obj();
+
+    // 從 localStorage 取得資料
+    this.account_id = this.accountService.getAccountID();
 
     this.appInitializationService.onAppInitialized().subscribe(async () => {
       try {
-        this.start = true;
-        
+        this.loadingService.OpenLoading();
+
         // 先取得所有基礎資料
         await Promise.all([
-          this.get_code_id('RELATION_TYPE'),
-          this.get_code_id('ApplyJoinContact_Nationality'),
-          this.get_code_id('ORGAN_LEVEL'),
-          this.get_city_area_code()
+          this.get_code_id('USER_ROLE_TYPE'),
+          this.get_code_id('SPECIALTY_TYPE')
         ]);
 
         // 取得表單資料
         this.ori_data = await this.get_data();
+
+        // 保留原始資料
         this.ori_data_save = { ...this.ori_data };
 
         // 初始化表單
@@ -143,112 +92,118 @@ export class OrganAccountAddedComponent implements OnInit {
         this.form_change();
 
       } catch (error) {
-        console.error('Error during initialization:', error);
+        console.error('初始化過程中發生錯誤:', error);
+      } finally {
+        this.loadingService.CloseLoading();
       }
-    });    
+    });
   }
+  //#endregion
 
-  async get_data() {
-    const data_import: any = {
-      ContacCaseNO: this.Page_Param.ContacCaseNO,
-    };
-
-    return new Promise((resolve, reject) => {
-      this.parentApplyService.findbureau(data_import).subscribe(
-        (response: any) => {
-          if (response.object.length > 0) {
-            resolve(response.object[0]);
-          } else {
-            resolve({});
-          }
-        },
-        (error) => {
-          reject(error)
-        }
-      );
-    })
-  }
+  //#region 表單功能
+  Form: any = this.fb.group({
+    role_type: [{ value: '', disabled: false }, Validators.required], // 使用者角色
+    organname: [{ value: '', disabled: true }, Validators.required], // 所屬單位
+    username: [{ value: '', disabled: false }, Validators.required], // 帳號
+    c_name: [{ value: '', disabled: false }, Validators.required], // 姓名
+    email: [{ value: '', disabled: false }, Validators.required], //電子信箱
+    specialty: [{ value: '', disabled: false }], // 專科別
+    otherSpecialty: [{ value: '', disabled: true }], // 專科別
+    cellphone: [{ value: '', disabled: false }], // 聯絡電話
+    SubSpecialty: [{ value: '', disabled: false }], // 次專科別
+    status: [{ value: 'Y', disabled: false }, Validators.required], // 狀態
+  });
 
   async form_item_init() {
     if (!this.ori_data) {
-      console.warn('ori_data is not initialized yet');
       return;
     }
 
-    const formFieldOrder = Object.keys(this.parentApplyForm.controls);
-    const reorderedX: any = {};
-    formFieldOrder.forEach((field) => {
-      if (this.ori_data.hasOwnProperty(field)) {
-        reorderedX[field] = this.ori_data[field];
-      }
-    });
-    this.ori_data = reorderedX;
+    // null改空值
+    const formattedData = {
+      ...this.ori_data,
+      specialty: this.ori_data.specialty ? this.ori_data.specialty.toUpperCase() : ''
+    };
 
-    for (const key of Object.keys(this.ori_data) as (keyof any)[]) {
-      let item = this.ori_data[key];
+    // 先使用 patchValue 來更新整個表單
+    this.Form.patchValue(formattedData, { emitEvent: false });
 
-      if (this.parentApplyForm.controls[key]) {
-        //this.parentApplyForm.controls[key].setValue(item);
-        this.parentApplyForm.controls[key].patchValue(item, { emitEvent: false });
-      }
-
-      if (key === 'livingCityCode') {
-        this.livingAreaCode_list = this.cityAreaB.filter((option1: any) => option1.areaCode.slice(0, 2) === item);
-      }
-    }
   }
 
   form_change() {
-    this.parentApplyForm.get('livingCityCode').valueChanges.subscribe((option: any) => {
-      this.livingAreaCode_list = this.cityAreaB.filter((option1: any) => option1.areaCode.slice(0, 2) === option);
+    // 監聽 specialty 設定是否啟用欄位
+    this.Form.get('specialty')?.valueChanges.subscribe((option: any) => {
+      if (option === '3') {
+        this.Form.get('otherSpecialty')?.enable();  // specialty 是 '3' 時啟用
+      } else {
+        this.Form.get('otherSpecialty')?.disable(); // 其他情況禁用
+        this.Form.get('otherSpecialty')?.reset(''); // 禁用時清空內容
+      }
     });
+
+    // 監聽 role_type 設定欄位是否設定必填
+    this.Form.get('role_type')?.valueChanges.subscribe((option: any) => {
+      if (option === '6') {
+        this.Form.get('specialty')?.setValidators([Validators.required]);
+        this.Form.get('otherSpecialty')?.setValidators([Validators.required]);
+      } else {
+        this.Form.get('specialty')?.clearValidators();
+        this.Form.get('otherSpecialty')?.clearValidators();
+      }
+    });
+
+    // 監聽 role_type 設定帳號欄位標籤名稱
+    this.Form.get('role_type')?.valueChanges.subscribe((option: any) => {
+      if (option === '6') {
+        this.AccountLabel = '＊醫師證號(帳號)';
+      } else if (option === '7') {
+        this.AccountLabel = '＊電子信箱(帳號)';
+      } else {
+        this.AccountLabel = '＊帳號';
+      }
+    });
+
+    // 更新欄位的驗證狀態
+    this.Form.get('specialty')?.updateValueAndValidity();
+    this.Form.get('otherSpecialty')?.updateValueAndValidity();
+
+    // 手動設定初始的 AccountLabel，根據 role_type 的預設值
+    const initialRoleType = this.Form.get('role_type')?.value;
+    if (initialRoleType === '6') {
+      this.AccountLabel = '＊醫師證號(帳號)';
+    } else if (initialRoleType === '7') {
+      this.AccountLabel = '＊電子信箱(帳號)';
+    } else {
+      this.AccountLabel = '＊帳號';
+    }
   }
+  //#endregion
 
-  parentApplyForm: any = this.fb.group({
-    BureauUserRole: [{ value: '', disabled: false }, Validators.required], // 衛生局使用者角色
-    department: [{ value: '', disabled: false }, Validators.required], // 所屬單位
+  //#region 獲取資料功能
+  async get_data() {
+    const account_id = this.account_id;
 
+    // 檢查 OrganName 是否為空或 undefined
+    if (!account_id) {
+      return Promise.resolve({}); // 直接回傳空物件
+    }
 
+    const data_import = { account_id };
 
-    UserName: [{ value: '', disabled: false }, Validators.required], // 帳號
-    Website: [{ value: '', disabled: false }, Validators.required], // 縣市網站連結
-    OrganCode: [{ value: '', disabled: false }, Validators.required], // 醫事機構代碼
-    OrganName: [{ value: '', disabled: false }, Validators.required], // 醫事機構名稱
-    OrganShortName: [{ value: '', disabled: false }, Validators.required], // 醫事機構簡稱
-    OrganTel: [{ value: '', disabled: false }, Validators.required], // 醫事機構電話
-    OrganContactEmail: [{ value: '', disabled: false }, [Validators.required, Validators.email]], //醫事機構信箱
-    livingCityCode: [{ value: '', disabled: false }, Validators.required], // 醫事機構城市
-    livingAreaCode: [{ value: '', disabled: false }, Validators.required], // 醫事機構區域
-    livingAdress: [{ value: '', disabled: false }, Validators.required], // 醫事機構詳細地址
-    OrganStatus: [{ value: '', disabled: false }, [Validators.required]], // 醫事機構狀態
-    ContactName: [{ value: '', disabled: false }, [Validators.required]], // 聯絡人姓名
-    ContactJobTitle: [{ value: '', disabled: false }, Validators.required], // 聯絡人職稱
-    OrganContactTel: [{ value: '', disabled: false }, [Validators.required]], // 聯絡人電話
-    IsMedicalInstitutionMail: [{ value: '', disabled: false }, [Validators.required, Validators.email]], // 聯絡人信箱    
-    OrganLevel: [{ value: '', disabled: false }, [Validators.required]], // 醫療院所層級
-    OwnerPName: [{ value: '', disabled: false }], // 負責人姓名
-    PreProcess: [{ value: true, disabled: false }], // 是否為預防接種合約醫療院所
-    isPreventiveCareHosp: [{ value: true, disabled: false }], // 是否為兒童預防保健特約院所
-    QualStartDate: [{ value: '', disabled: false }], // 醫院評鑑合格校期(起)
-    QualEndDate: [{ value: '', disabled: false }], // 醫院評鑑合格校期(訖)
-  });
-
-  livingAreaCode_list: any = [];  
-
-  async get_city_area_code() {
     return new Promise((resolve, reject) => {
-      this.commonApiService.getCityArea().subscribe(
-        (data) => {
-          this.cityAreaA = data.filter((options: any) => options.areaType === 'A');
-          this.cityAreaB = data.filter((options: any) => options.areaType === 'B');
-          resolve('');
+      this.commonApiService.get_account_list(data_import).subscribe(
+        (response: any[]) => { // 直接將 response 視為陣列
+          if (Array.isArray(response) && response.length > 0) {
+            resolve(response[0]); // 取第一個元素
+          } else {
+            resolve({}); // 回傳空物件
+          }
         },
         (error) => {
-          console.error('CityArea search error:', error);
-          resolve('');
+          reject(error);
         }
       );
-    })
+    });
   }
 
   get_code_id(code_id: string) {
@@ -265,8 +220,10 @@ export class OrganAccountAddedComponent implements OnInit {
               'value': option.codeNo,
             }
           });
-          if (code_id === 'BUREAU_USER_ROLE_TYPE') {
-            this.BureauUserRole_List = list;
+          if (code_id === 'USER_ROLE_TYPE') {
+            this.UserRoleType_list = list;
+          } else if (code_id === 'SPECIALTY_TYPE') {
+            this.SpecialtyType_list = list;
           }
           resolve('');
         },
@@ -278,138 +235,89 @@ export class OrganAccountAddedComponent implements OnInit {
     });
   }
 
-  search_match_hosp_code(city: string, area: string, role: string = '2') {
-    const data_import = {
-      cityCode: city,
-      areaCode: area,
-      roleCode: role,
-    };
+  getUserTypeName(): void {
+    this.data = this.data.map((item: { role_type: string; }) => {
+      const role_type = this.UserRoleType_list.find(type => type.value === item.role_type);
+      const role_typeName = role_type ? role_type.name : '-';
 
-    return new Promise((resolve, reject) => {
-      this.commonApiService.get_hosp_list(data_import).subscribe(
-        (response: any) => {
-          resolve(response);
-        },
-        (error) => {
-          console.error('Hospital search error:', error);
-          resolve([])
-        }
-      );
-    })
-  }
-
-  search_match_hosp_doc(hosp: string) {
-    const data_import = {
-      hosp_code: hosp
-    };
-
-    return new Promise((resolve, reject) => {
-      this.commonApiService.get_hosp_doc(data_import).subscribe(
-        (response: any) => {
-          resolve(response);
-        },
-        (error) => {
-          console.error('Doctor search error:', error);
-          resolve([])
-        }
-      );
-    })
-  }
-
-  search_account_list(organSno: number): Promise<any> {
-    const data_import = {
-      OrganSno: organSno,
-    };
-  
-    return new Promise((resolve, reject) => {
-      this.commonApiService.get_account_list(data_import).subscribe(
-        (response: any) => {
-          resolve(response); // 將查詢結果返回給調用者
-        },
-        (error) => {
-          console.error('查詢失敗:', error);
-          reject(error); // 返回錯誤給調用者
-        }
-      );
-    });
-  }
-
-  async onAcceptCase() {
-    // 送出前顯示確認對話框
-    const result = await this.sweetAlertService.showConfirm(
-      '發信確認',
-      '請問是否需要補發"申請成功"信件給家長?'
-    );
-  
-    const form_values = this.parentApplyForm.getRawValue();
-    const requestData = { ...form_values };
-    requestData['unit_id'] = 0; //用來判斷系統管理員身分
-  
-    if (this.parentApplyForm.valid) {
-      this.loadingService.OpenLoading();
-      
-      try {
-        // 更新資料
-        await this.parentApplyService.hosp_update(requestData).toPromise();
-        
-        // 只有在用戶選擇"是"時才發送郵件
-        if (result.isConfirmed) {
-          try {
-            await this.sendEmail(requestData);
-            await this.sweetAlertService.showSuccess('郵件發送成功');
-          } catch (err) {
-            const errorMessage = err instanceof Error 
-              ? err.message 
-              : '發送過程中發生未知錯誤';
-            await this.sweetAlertService.showError(`郵件發送失敗: ${errorMessage}`);
-          }
-        }
-        
-        // 最後才進行頁面跳轉
-        await this.sweetAlertService.showSuccess('資料變更完成');
-        this.router.navigateByUrl('/parentsapplyAdmin');
-        
-      } catch (err) {
-        console.error('更新失敗:', err);
-        const errorMessage = err instanceof Error 
-          ? err.message 
-          : '更新過程中發生未知錯誤';
-        await this.sweetAlertService.showError(`資料更新失敗: ${errorMessage}`);
-      } finally {
-        this.loadingService.CloseLoading();
+      return {
+        ...item,
+        role_typeName
       }
-    }
+    });
   }
+  //#endregion
 
-  addAccount() {
-    console.log('送出變更')
+  //#region 按鈕相關功能
+  async onSave() {
+
   }
 
   back() {
-    this.router.navigateByUrl('/organContent/doctorCheck');
+    this.router.navigateByUrl('/organContent/accountList');
+  }
+  //#endregion
+
+  //#region 頁數切換功能
+  pageSize = 10;  // 每頁顯示筆數
+  currentPage = 1;  // 目前頁碼
+
+  get totalPages() {
+    return this.data.length > 0 ? Math.ceil(this.data.length / this.pageSize) : 1;
   }
 
-  toggleHospStatus() {
-    this.OrganStatus = this.OrganStatus === 'ON' ? 'OFF' : 'ON';
-  } 
-
-  async sendEmail(requestData: any): Promise<void> {
-    return new Promise((resolve, reject) => {
-      this.http.post('/admin/api/verification/sendemail', {
-        email: requestData.contactEmail,      // 使用最新修改的值
-        ContacCaseNO: requestData.ContacCaseNO,
-        UserType: 'FinishToParent',
-        HospName: null,
-        ListContent: null,
-        StartDate: null,
-        EndDate: null,
-      }).subscribe({
-        next: () => resolve(),
-        error: (error) => {
-          console.error('Email寄送失敗 (To Parent)', error);
-          reject('Email寄送失敗，請確認聯絡人信箱是否正確');
-        }
-      });
-    });
+  prevPage() {
+    if (this.currentPage > 1) {
+      this.currentPage--;
+    }
   }
+
+  nextPage() {
+    if (this.currentPage < this.totalPages) {
+      this.currentPage++;
+    }
+  }
+
+  get pagedData() {
+    if (!this.data || this.data.length === 0) return [];  // 如果 `data` 為空，返回空陣列
+    const startIndex = (this.currentPage - 1) * this.pageSize;
+    const endIndex = startIndex + this.pageSize;
+    return this.data.slice(startIndex, endIndex);
+  }
+  //#endregion
+
+  //#region 狀態相關功能
+  toggleStatus() {
+    const currentStatus = this.Form.get('status')?.value;
+
+
+
+    // 限制[醫療院所]無法變更狀態
+    let newStatus = 'Y'; // 預設切換為 Y
+    if (currentStatus === 'Y') {
+      newStatus = 'N';
+    } else if (currentStatus === 'N') {
+      newStatus = 'L';
+    } else if (currentStatus === 'L') {
+      newStatus = 'Y';
+    }
+    this.Form.patchValue({ status: newStatus });
+
+  }
+
+  getStatusLabel(status: string): string {
+    switch (status) {
+      case 'Y': return '啟用';
+      case 'N': return '停用';
+      case 'L': return '鎖定';
+      default: return '未知';
+    }
+  }
+
+  get StatusControl() {
+    return this.Form.get('status');
+  }
+  //#endregion
+
+
 }

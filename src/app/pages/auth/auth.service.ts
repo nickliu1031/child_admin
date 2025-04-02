@@ -1,8 +1,9 @@
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-import { Observable, of, throwError } from 'rxjs';
+import { EMPTY, Observable, of, throwError } from 'rxjs';
 import { tap, catchError } from 'rxjs/operators';
 import { StorageService } from '../auth/storage.service';
+import { SweetAlertService } from '../../providers/services/sweetalert.service';
 
 @Injectable({
   providedIn: 'root'
@@ -14,6 +15,7 @@ export class AuthService {
   constructor(
     private http: HttpClient,
     private storageService: StorageService,
+    private sweetAlertService: SweetAlertService,
   ) { }
 
 
@@ -21,6 +23,26 @@ export class AuthService {
     return this.http.post<any>('/admin/api/account/check-first-login', { username }).pipe(
       catchError(error => {
         return throwError(() => new Error(error.statusText));
+      })
+    );
+  }
+
+  check_password_expiration(username: string): Observable<any> {
+    return this.http.post<any>('/admin/api/account/check_password_expiration', { username }).pipe(
+      catchError(error => {
+        return throwError(() => new Error(error.statusText));
+      })
+    );
+  }
+
+  check_status(username: string): Observable<{ message: string; allowLogin: boolean }> {
+    return this.http.post<{ message: string; allowLogin: boolean }>(
+      '/admin/api/account/check-account-status',
+      { username }
+    ).pipe(
+      catchError(error => {
+        console.error('檢查帳號狀態失敗:', error);
+        return throwError(() => new Error(error.error?.message || '發生錯誤'));
       })
     );
   }
@@ -46,13 +68,19 @@ export class AuthService {
     return this.http.post<any>('/admin/api/auth/login', { username, password }).pipe(
       catchError(error => {
         if (error.status === 401) {
-          alert('帳號或密碼錯誤');
+          // 取得來自後端的錯誤訊息
+          const errorMessage = error.error.message;
+
+          // 呼叫 sweetAlert 顯示複雜的錯誤訊息，並支持 HTML
+          this.sweetAlertService.showWarning(errorMessage);
+          // 返回空的 Observable，不會在 console 中顯示為錯誤
+          return EMPTY;
         } else {
           alert(error.statusText);
-        }
 
-        // 你可以根據需求拋出錯誤或返回自定義的錯誤訊息
-        return throwError(() => new Error('Login failed. Please try again.'));
+          // 只有非 401 錯誤才拋出到 console
+          return throwError(() => new Error('Login failed. Please try again.'));
+        }
       })
     );
   }
@@ -97,7 +125,6 @@ export class AuthService {
     this.user_obj = usr;
   }
 
-
   get_usr_obj() {
     this.checkAndSetProcessUnit();
     return this.user_obj;
@@ -108,5 +135,4 @@ export class AuthService {
       this.user_obj.ProcessUnit = '0';
     }
   }
-
 }

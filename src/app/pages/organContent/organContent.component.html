@@ -9,15 +9,19 @@
     </button>
     <button class="tab-btn tab3" [class.active]="isActive('doctorCheck')" routerLink="doctorCheck"
         *ngIf="selectedTab !== 'Hospital' && mode === 'edit' && showTab3()">
-        新增/編輯醫療院所醫師
+        編輯醫療院所醫師
     </button>
     <button class="tab-btn tab4" [class.active]="isActive('accountAdded')" routerLink="accountAdded"
         *ngIf="selectedTab !== 'Hospital' && mode === 'edit' && showTab4()">
-        新增/編輯醫療院所醫師
+        編輯醫療院所醫師
     </button>
-    <button class="tab-btn tab5" [class.active]="isActive('organModify')" (click)="goModify('add')"
-        *ngIf="selectedTab !== 'Hospital' && mode === 'add'">
+    <button class="tab-btn tab5" [class.active]="isActive('organModify')" routerLink="organModify" (click)="goModify('add')"
+        *ngIf="selectedTab !== 'Hospital' && mode === 'add' && showTab1()">
         新增醫療院所
+    </button>
+    <button class="tab-btn tab6" [class.active]="isActive('accountAdded')" routerLink="accountAdded"
+        *ngIf="selectedTab !== 'Hospital' && mode === 'add'">
+        新增醫療院所醫師
     </button>
 </div>
 <div class="content">
