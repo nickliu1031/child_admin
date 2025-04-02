@@ -27,6 +27,14 @@ export class AuthService {
     );
   }
 
+  check_password_expiration(username: string): Observable<any> {
+    return this.http.post<any>('/admin/api/account/check_password_expiration', { username }).pipe(
+      catchError(error => {
+        return throwError(() => new Error(error.statusText));
+      })
+    );
+  }
+
   check_status(username: string): Observable<{ message: string; allowLogin: boolean }> {
     return this.http.post<{ message: string; allowLogin: boolean }>(
       '/admin/api/account/check-account-status',

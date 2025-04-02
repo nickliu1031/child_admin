@@ -79,15 +79,34 @@ export class LoginComponent implements OnInit {
 
   async onLogin(buttonType: string) {
     const form_values = this.loginForm.getRawValue();
-  
+
+    if (buttonType === 'forget') {
+      const change_pass = await this.open_change_pass_dialog();
+      if (!change_pass) return;
+
+      // 重設密碼
+      const reset_pass_success = await this.set_password(change_pass);
+
+      if (reset_pass_success.success) {
+        // alert('密碼更新成功，請重新登入');
+        await this.sweetAlertService.showSuccess('密碼更新成功，請重新登入');
+        window.location.reload();
+      } else {
+        // alert(reset_pass_success.message);
+        await this.sweetAlertService.showError(reset_pass_success.message);
+      }
+
+      return; // 完成密碼修改流程後返回，不繼續登入
+    }
+
     if (buttonType === 'login') {
       try {
         // 使用 authService 中的 check_status 方法檢查帳號狀態
         const response = await firstValueFrom(this.authService.check_status(form_values.username));
-  
+
         // 設定 allowlogin 狀態
         const allowlogin = response.allowLogin;
-  
+
         // 如果 allowlogin 為 false，顯示錯誤訊息並直接返回，不繼續登入流程
         if (!allowlogin) {
           // alert(response.message);
@@ -95,28 +114,36 @@ export class LoginComponent implements OnInit {
           this.loadCaptcha();
           return; // 立即結束函數執行
         }
-  
+
         // 檢查是否為第一次登入
         const first = await this.check_first();
-  
+        const expiration = await this.check_password_expiration();
+
+        // 密碼超過90天，須立即變更
+        if (expiration.success) {
+          await this.sweetAlertService.showWarning(expiration.message);
+        }
+
         // 開啟修改密碼對話框（如果是第一次登入）
-        if (first) {
+        if (first || expiration.success) {
           const change_pass = await this.open_change_pass_dialog();
           if (!change_pass) return;
-  
+
           // 重設密碼
           const reset_pass_success = await this.set_password(change_pass);
-  
+
           if (reset_pass_success.success) {
-            alert('密碼更新成功，請重新登入');
+            // alert('密碼更新成功，請重新登入');
+            await this.sweetAlertService.showSuccess('密碼更新成功，請重新登入');
             window.location.reload();
           } else {
-            alert(reset_pass_success.message);
+            // alert(reset_pass_success.message);
+            await this.sweetAlertService.showError(reset_pass_success.message);
           }
-  
+
           return; // 完成密碼修改流程後返回，不繼續登入
         }
-  
+
         // 驗證碼檢查和登入流程
         this.http.post('/admin/api/captcha/validate',
           { token: this.captchaToken, input: form_values.captcha },
@@ -129,7 +156,7 @@ export class LoginComponent implements OnInit {
                 next: async (res: any) => {
                   await this.authService.set_usr_obj(res);
                   window.dispatchEvent(new CustomEvent('sidebar-page:updatemenu'));
-              
+
                   // 登入頁面導向
                   if (res.ProcessUnit === '1') {
                     this.router.navigate(['/parentsapplyHB']); // 1:衛生局
@@ -139,27 +166,11 @@ export class LoginComponent implements OnInit {
                     this.router.navigate(['/parentsapplyAdmin']); // 0:系統管理員
                   }
                 },
-                error: () => {
-                  // 這裡可以加上額外的錯誤處理邏輯（如果需要）
-                },
                 complete: () => {
                   // 若 login() 返回 EMPTY，則會進入這裡
                   this.loadCaptcha();
                 }
               });
-              // this.authService.login(form_values.username, form_values.password).subscribe(async (res: any) => {
-              //   await this.authService.set_usr_obj(res);
-              //   window.dispatchEvent(new CustomEvent('sidebar-page:updatemenu'));
-  
-              //   // 登入頁面導向
-              //   if (res.ProcessUnit === '1') {
-              //     this.router.navigate(['/parentsapplyHB']); // 1:衛生局
-              //   } else if (res.ProcessUnit === '2') {
-              //     this.router.navigate(['/parentsapply']);   // 2:醫療院所
-              //   } else if (res.ProcessUnit === '0') {
-              //     this.router.navigate(['/parentsapplyAdmin']) // 0:系統管理員
-              //   }
-              // });
             } else {
               this.sweetAlertService.showError('驗證碼錯誤，請重新輸入');
               this.loadCaptcha();
@@ -169,7 +180,7 @@ export class LoginComponent implements OnInit {
             console.error('驗證碼驗證失敗:', error);
           },
         });
-  
+
       } catch (error: any) { // 明確指定 error 為 any 型別
         console.error('登入檢查錯誤:', error);
         alert(error.message || '發生錯誤，請稍後再試');
@@ -189,6 +200,19 @@ export class LoginComponent implements OnInit {
         }
       );
     })
+  }
+
+  async check_password_expiration(): Promise<any> {
+    return new Promise((resolve) => {
+      this.authService.check_password_expiration(this.loginForm.controls['username'].value).subscribe(
+        (response: any) => {
+          resolve(response); // 直接回傳完整 response
+        },
+        (error) => {
+          resolve({ success: false, message: '檢查密碼有效期限時發生錯誤。' });
+        }
+      );
+    });
   }
 
   async check_status(): Promise<any> {
