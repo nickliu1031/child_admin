@@ -1,17 +1,15 @@
 import { Component, OnInit } from '@angular/core';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { CommonApiService } from '../../providers/services/common-api.service';
-import { CityArea } from '../../../models/city-area.model';
 import { AuthService } from '../auth/auth.service';
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { ParentApplyService } from '../../providers/services/parent-apply.service';
 import { ActivatedRoute, Router } from '@angular/router';
 import { LoadingService } from '../../providers/services/loading.service';
-import { finalize } from 'rxjs/operators';
 import { AppInitializationService } from '../../providers/services/app-initialization';
 import { SweetAlertService } from '../../providers/services/sweetalert.service';
 import { AccountService } from '../../providers/services/account.service';
-import { Account } from '../../../models/account.model';
+import { OrganService } from '../../providers/services/organ.service';
 
 interface CodeDtl {
   name: string;
@@ -26,15 +24,12 @@ interface CodeDtl {
 export class OrganAccountAddedComponent implements OnInit {
   user_obj: any;
   ori_data: any;
-  ori_data_save: any;
+  organData: any;
+  accountData: any;
 
   selectedTab: string = '0';
   mode: string = '';
   AccountLabel: string = ''; // 動態控制帳號標題文字
-
-
-  account_id: string | null = null;
-
 
   data: any = {};
 
@@ -43,17 +38,15 @@ export class OrganAccountAddedComponent implements OnInit {
 
   constructor(
     private fb: FormBuilder,
-    private http: HttpClient,
-    private activatedRoute: ActivatedRoute,
     private route: ActivatedRoute,
     private router: Router,
-    private parentApplyService: ParentApplyService,
     private commonApiService: CommonApiService,
     private authService: AuthService,
     private loadingService: LoadingService,
     private appInitializationService: AppInitializationService,
     private sweetAlertService: SweetAlertService,
     private accountService: AccountService,
+    private organService: OrganService,
   ) {
   }
 
@@ -67,7 +60,10 @@ export class OrganAccountAddedComponent implements OnInit {
     this.user_obj = this.authService.get_usr_obj();
 
     // 從 localStorage 取得資料
-    this.account_id = this.accountService.getAccountID();
+    
+    this.accountData = this.accountService.getAccountInfo();
+    this.organData = this.organService.getOrganInfo();
+
 
     this.appInitializationService.onAppInitialized().subscribe(async () => {
       try {
@@ -80,14 +76,15 @@ export class OrganAccountAddedComponent implements OnInit {
         ]);
 
         // 取得表單資料
-        this.ori_data = await this.get_data();
-
-        // 保留原始資料
-        this.ori_data_save = { ...this.ori_data };
+        if (this.accountData) {
+          this.ori_data = await this.get_data();
+        }
 
         // 初始化表單
-        await this.form_item_init();
-
+        if (this.organData) {
+          await this.form_item_init();
+        }
+        
         // 設定表單監聽
         this.form_change();
 
@@ -107,71 +104,98 @@ export class OrganAccountAddedComponent implements OnInit {
     username: [{ value: '', disabled: false }, Validators.required], // 帳號
     c_name: [{ value: '', disabled: false }, Validators.required], // 姓名
     email: [{ value: '', disabled: false }, Validators.required], //電子信箱
-    specialty: [{ value: '', disabled: false }], // 專科別
-    otherSpecialty: [{ value: '', disabled: true }], // 專科別
+    Specialty: [{ value: '', disabled: false }], // 專科別
+    OtherSpecialty: [{ value: '', disabled: false }], // 專科別
     cellphone: [{ value: '', disabled: false }], // 聯絡電話
     SubSpecialty: [{ value: '', disabled: false }], // 次專科別
     status: [{ value: 'Y', disabled: false }, Validators.required], // 狀態
   });
 
+  FromClear() {
+    this.Form.patchValue({
+      role_type: '',
+      username: '',
+      c_name: '',
+      email: '',
+      Specialty: '',
+      OtherSpecialty: '',
+      cellphone: '',
+      SubSpecialty: '',
+      status: 'Y',
+    });
+  }
+
   async form_item_init() {
-    if (!this.ori_data) {
-      return;
+    // 如果是新增帳號，就清除比表單資料
+    if (this.mode === 'add') {
+      const OrganName = this.organData.OrganName;
+
+      this.FromClear();
+      const OrganNameControl = this.Form.get('organname');
+      OrganNameControl?.enable({ emitEvent: false });
+      OrganNameControl?.setValue(OrganName);
+      OrganNameControl?.disable({ emitEvent: false });
+
+      
+
+
+    } else if (this.mode === 'edit')  {
+      const patchData = {
+        ...this.ori_data,
+        Specialty: this.ori_data.Specialty?.toUpperCase() || ''
+      };
+  
+      // 先使用 patchValue 來更新整個表單
+      this.Form.patchValue(patchData, { emitEvent: false });
+
+      const organControl = this.Form.get('username');
+      organControl?.disable({ emitEvent: false });
     }
-
-    // null改空值
-    const formattedData = {
-      ...this.ori_data,
-      specialty: this.ori_data.specialty ? this.ori_data.specialty.toUpperCase() : ''
-    };
-
-    // 先使用 patchValue 來更新整個表單
-    this.Form.patchValue(formattedData, { emitEvent: false });
-
   }
 
   form_change() {
-    // 監聽 specialty 設定是否啟用欄位
-    this.Form.get('specialty')?.valueChanges.subscribe((option: any) => {
+    // 監聽 specialty 決定是否啟用 OtherSpecialty
+    this.Form.get('Specialty')?.valueChanges.subscribe((option: any) => {
       if (option === '3') {
-        this.Form.get('otherSpecialty')?.enable();  // specialty 是 '3' 時啟用
+        this.Form.get('OtherSpecialty')?.enable();
       } else {
-        this.Form.get('otherSpecialty')?.disable(); // 其他情況禁用
-        this.Form.get('otherSpecialty')?.reset(''); // 禁用時清空內容
+        this.Form.get('OtherSpecialty')?.disable();
+        this.Form.get('OtherSpecialty')?.reset('');
       }
     });
 
-    // 監聽 role_type 設定欄位是否設定必填
+    // 監聽 role_type 設定 specialty、OtherSpecialty 的 validator 與 AccountLabel
     this.Form.get('role_type')?.valueChanges.subscribe((option: any) => {
-      if (option === '6') {
-        this.Form.get('specialty')?.setValidators([Validators.required]);
-        this.Form.get('otherSpecialty')?.setValidators([Validators.required]);
-      } else {
-        this.Form.get('specialty')?.clearValidators();
-        this.Form.get('otherSpecialty')?.clearValidators();
-      }
+      this.applySpecialtyValidators(option);
+      this.setAccountLabel(option);
     });
 
-    // 監聽 role_type 設定帳號欄位標籤名稱
-    this.Form.get('role_type')?.valueChanges.subscribe((option: any) => {
-      if (option === '6') {
-        this.AccountLabel = '＊醫師證號(帳號)';
-      } else if (option === '7') {
-        this.AccountLabel = '＊電子信箱(帳號)';
-      } else {
-        this.AccountLabel = '＊帳號';
-      }
-    });
-
-    // 更新欄位的驗證狀態
-    this.Form.get('specialty')?.updateValueAndValidity();
-    this.Form.get('otherSpecialty')?.updateValueAndValidity();
-
-    // 手動設定初始的 AccountLabel，根據 role_type 的預設值
+    // 初始值處理（避免一開始沒進 if）
     const initialRoleType = this.Form.get('role_type')?.value;
-    if (initialRoleType === '6') {
+    this.applySpecialtyValidators(initialRoleType);
+    this.setAccountLabel(initialRoleType);
+  }
+
+  private applySpecialtyValidators(option: any): void {
+    const specialty = this.Form.get('Specialty');
+    const otherSpecialty = this.Form.get('OtherSpecialty');
+
+    if (option === '6') {
+      specialty?.setValidators([Validators.required]);
+      otherSpecialty?.setValidators([Validators.required]);
+    } else {
+      specialty?.clearValidators();
+      otherSpecialty?.clearValidators();
+    }
+
+    specialty?.updateValueAndValidity();
+    otherSpecialty?.updateValueAndValidity();
+  }
+
+  private setAccountLabel(roleType: string): void {
+    if (roleType === '6') {
       this.AccountLabel = '＊醫師證號(帳號)';
-    } else if (initialRoleType === '7') {
+    } else if (roleType === '7') {
       this.AccountLabel = '＊電子信箱(帳號)';
     } else {
       this.AccountLabel = '＊帳號';
@@ -181,7 +205,7 @@ export class OrganAccountAddedComponent implements OnInit {
 
   //#region 獲取資料功能
   async get_data() {
-    const account_id = this.account_id;
+    const account_id = this.accountData.AccountID;
 
     // 檢查 OrganName 是否為空或 undefined
     if (!account_id) {
@@ -249,8 +273,146 @@ export class OrganAccountAddedComponent implements OnInit {
   //#endregion
 
   //#region 按鈕相關功能
-  async onSave() {
+  async onAcceptCase() {
+    const formValues = this.Form.getRawValue();
+    const user = this.user_obj;
+    const OrganCode = this.organData.OrganCode;
+    const OrganSno = this.organData.OrganSno;
 
+    let modeName = '更新';
+
+    if (!this.Form.valid) {
+      this.sweetAlertService.showError('請填寫所有必填欄位，再重新提交表單。');
+      return;
+    }
+
+    // 檢查資料是否重複
+    if (this.mode === 'add') {
+      modeName = '新增';
+      try {
+        const data_import = {
+          username: formValues.username,
+        };
+
+        const response = await this.commonApiService.get_account_list_by(data_import).toPromise();
+        if (response && response.length > 0) {
+          await this.sweetAlertService.showError(
+            `系統已存在帳號【${response[0].username}】，請確認後再重新提交表單。`
+          );
+          return;
+        }
+      } catch (error) {
+        console.error('取得資料時發生錯誤:', error);
+      }
+    } else {
+      modeName = '更新';
+    }
+
+    this.loadingService.OpenLoading();
+
+    try {
+      const data_import = {
+        ACCOUNT_ID: '',
+        CREATED_BY: user.account_id,
+        LAST_UPDATED_BY: user.account_id,
+        UNIT_ID: OrganSno,
+        USERNAME: formValues.username,
+        C_NAME: formValues.c_name,
+        EMAIL: formValues.email,
+        CELLPHONE: formValues.cellphone,
+        STATUS: formValues.status,
+        ROLE_TYPE: formValues.role_type,
+        FailedLoginAttempts: 0,
+        SubSpecialty: formValues.SubSpecialty,
+        OtherSpecialty: formValues.OtherSpecialty,
+        Specialty: formValues.Specialty,
+        OrganCode: OrganCode
+      };
+
+      // 呼叫 addAccount 新增帳號
+      if (this.mode === 'add') {
+        this.commonApiService.addAccount(data_import).subscribe({
+          next: (response) => {
+            // 你可以根據需求顯示成功訊息或進行後續操作
+            this.sweetAlertService.showSuccess(`帳號【${response}】${modeName}成功`);
+          },
+          error: (err) => {
+            // 如果 HTTP 請求錯誤，顯示錯誤訊息
+            let errorMessage = '更新過程中發生未知錯誤';
+            if (err instanceof HttpErrorResponse) {
+              errorMessage = err.error?.message || `HTTP Error: ${err.status}`;
+            } else if (err instanceof Error) {
+              errorMessage = err.message;
+            } else if (typeof err === 'string') {
+              errorMessage = err;
+            } else {
+              errorMessage = JSON.stringify(err);
+            }
+            this.sweetAlertService.showError(`帳號${modeName}失敗: ${errorMessage}`);
+          }
+        });
+      // 呼叫 updateAccount 更新帳號
+      } else {
+        this.commonApiService.updateAccount(data_import).subscribe({
+          next: (response) => {
+            // 你可以根據需求顯示成功訊息或進行後續操作
+            this.sweetAlertService.showSuccess(`帳號【${response}】${modeName}成功`);
+          },
+          error: (err) => {
+            // 如果 HTTP 請求錯誤，顯示錯誤訊息
+            let errorMessage = '更新過程中發生未知錯誤';
+            if (err instanceof HttpErrorResponse) {
+              errorMessage = err.error?.message || `HTTP Error: ${err.status}`;
+            } else if (err instanceof Error) {
+              errorMessage = err.message;
+            } else if (typeof err === 'string') {
+              errorMessage = err;
+            } else {
+              errorMessage = JSON.stringify(err);
+            }
+            this.sweetAlertService.showError(`帳號${modeName}失敗: ${errorMessage}`);
+          }
+        });
+      }
+      // this.commonApiService.addAccount(data_import).subscribe({
+      //   next: (response) => {
+      //     // 你可以根據需求顯示成功訊息或進行後續操作
+      //     this.sweetAlertService.showSuccess(`帳號【${response}】${modeName}成功`);
+      //   },
+      //   error: (err) => {
+      //     // 如果 HTTP 請求錯誤，顯示錯誤訊息
+      //     let errorMessage = '更新過程中發生未知錯誤';
+      //     if (err instanceof HttpErrorResponse) {
+      //       errorMessage = err.error?.message || `HTTP Error: ${err.status}`;
+      //     } else if (err instanceof Error) {
+      //       errorMessage = err.message;
+      //     } else if (typeof err === 'string') {
+      //       errorMessage = err;
+      //     } else {
+      //       errorMessage = JSON.stringify(err);
+      //     }
+      //     this.sweetAlertService.showError(`帳號${modeName}失敗: ${errorMessage}`);
+      //   }
+      // });
+    } catch (err) {
+      // 錯誤訊息處理
+      let errorMessage = '更新過程中發生未知錯誤';
+      if (err instanceof HttpErrorResponse) {
+        errorMessage = err.error?.message || `HTTP Error: ${err.status}`;
+      } else if (err instanceof Error) {
+        errorMessage = err.message;
+      } else if (typeof err === 'string') {
+        errorMessage = err;
+      } else {
+        errorMessage = JSON.stringify(err);
+      }
+
+      await this.sweetAlertService.showError(`資料${modeName}失敗: ${errorMessage}`);
+
+    } finally {
+      this.loadingService.CloseLoading();
+      this.router.navigateByUrl('/organContent/accountList');
+    }
   }
 
   back() {
@@ -289,8 +451,6 @@ export class OrganAccountAddedComponent implements OnInit {
   //#region 狀態相關功能
   toggleStatus() {
     const currentStatus = this.Form.get('status')?.value;
-
-
 
     // 限制[醫療院所]無法變更狀態
     let newStatus = 'Y'; // 預設切換為 Y

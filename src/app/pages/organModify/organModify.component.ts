@@ -21,6 +21,7 @@ export class OrganModifyComponent implements OnInit {
   ori_data: any;
   user_obj: any;
   ori_data_save: any;
+  organData: any;
 
   selectedTab: string = '';
   mode: string = '';
@@ -29,13 +30,10 @@ export class OrganModifyComponent implements OnInit {
   OrganCityCode: string = '';
   OrganAreaCode: string = '';
 
-  organName: string | null = null;
-  organCode: string | null = null;
-  organRole: string | null = null;
-
   cityAreaA: CityArea[] = [];
   cityAreaB: CityArea[] = [];
 
+  OrganType_list = [];
   OrganLevel_list = [];
   OrganAreaCode_list: any = [];
 
@@ -55,43 +53,41 @@ export class OrganModifyComponent implements OnInit {
   //#region 初始化
   async ngOnInit(): Promise<void> {
     this.route.queryParams.subscribe(params => {
-      this.mode = params['mode'] || 'edit'; // 預設為編輯模式
+      this.mode = params['mode'] || 'edit'; // 預設為 edit
     });
 
-    // 初始化登入用戶資料
     this.user_obj = this.authService.get_usr_obj();
-
-    // 從 localStorage 取得資料
-    this.organName = this.organService.getOrganName();
-    this.organCode = this.organService.getOrganCode();
-    this.organRole = this.organService.getOrganRole();
+    this.organData = this.organService.getOrganInfo();
 
     this.appInitializationService.onAppInitialized().subscribe(async () => {
       try {
         this.loadingService.OpenLoading();
         this.start = true;
 
-        // 先取得所有基礎資料
+        // 取得共用基礎資料
         await Promise.all([
           this.get_code_id('ORGAN_LEVEL'),
+          this.get_code_id('ORGAN_TYPE'),
           this.get_city_area_code()
         ]);
 
-        // 取得表單資料
-        this.ori_data = await this.get_data();
+        if (this.mode === 'edit') {
+          // 編輯模式才取得原始資料
+          this.ori_data = await this.get_data();
+          this.ori_data_save = { ...this.ori_data };
+        } else {
+          // 新增模式：ori_data 給空物件，init 會清空欄位
+          this.ori_data = {};
+          this.ori_data_save = {};
+        }
 
-        // 保留原始資料
-        this.ori_data_save = { ...this.ori_data };
+        // 頁籤狀態
+        this.selectedTab = (await this.getSelectedTab()) || '2';
 
-        // 選擇要開啟的[編輯頁面]
-        this.getSelectedTab().then(tab => {
-          this.selectedTab = (tab === null || tab === undefined || tab === '') ? '2' : tab;
-        });
-
-        // 初始化表單
+        // 初始化表單 → 空 or 編輯用資料
         await this.form_item_init();
 
-        // 設定表單監聽
+        // 套用欄位邏輯
         this.form_change();
 
       } catch (error) {
@@ -105,6 +101,7 @@ export class OrganModifyComponent implements OnInit {
 
   //#region 表單功能
   Form: any = this.fb.group({
+    OrganRole: [{ value: '2', disabled: false }], // 單位類型
     OrganCode: [{ value: '', disabled: false }], // 醫事機構代碼
     OrganName: [{ value: '', disabled: false }], // 醫事機構名稱
     OrganShortName: [{ value: '', disabled: false }], // 醫事機構簡稱
@@ -164,10 +161,16 @@ export class OrganModifyComponent implements OnInit {
   }
 
   form_change() {
-    const OrganRole = this.organRole
+    let OrganRole: string;
+
+    if (this.mode === 'add') {
+      OrganRole = this.Form.get('OrganRole')?.value;
+    } else {
+      OrganRole = this.ori_data?.OrganRole;
+    }
 
     this.Form.get('OrganCityCode').valueChanges.subscribe((option: any) => {
-      this.OrganAreaCode_list = this.cityAreaB.filter((option1: any) => 
+      this.OrganAreaCode_list = this.cityAreaB.filter((option1: any) =>
         option1.areaCode.slice(0, 2) === option);
       // 重置區域選擇為預設值
       this.Form.get('OrganAreaCode').setValue('');
@@ -176,6 +179,7 @@ export class OrganModifyComponent implements OnInit {
     // 監聽 role_type 設定欄位是否設定必填
     // 管理中心 & 衛生局
     if (OrganRole === '0' || OrganRole === '1') {
+      this.Form.get('OrganRole')?.setValidators([Validators.required]);
       this.Form.get('OrganName')?.setValidators([Validators.required]);
       this.Form.get('UserName')?.setValidators([Validators.required]);
       this.Form.get('ContactName')?.setValidators([Validators.required]);
@@ -184,6 +188,7 @@ export class OrganModifyComponent implements OnInit {
       this.Form.get('OrganAddress')?.setValidators([Validators.required]);
       // 醫療院所醫療院所
     } else if (OrganRole === '2') {
+      this.Form.get('OrganRole')?.setValidators([Validators.required]);
       this.Form.get('OrganName')?.setValidators([Validators.required]);
       this.Form.get('UserName')?.setValidators([Validators.required]);
       this.Form.get('ContactName')?.setValidators([Validators.required]);
@@ -209,8 +214,8 @@ export class OrganModifyComponent implements OnInit {
 
   //#region 獲取資料功能
   async get_data() {
-    const OrganName = this.organName;
-    const OrganCode = this.organCode;
+    const OrganName = this.organData.OrganName;
+    const OrganCode = this.organData.OrganCode;
 
     // 檢查 OrganName 是否為空或 undefined
     if (!OrganName) {
@@ -267,6 +272,8 @@ export class OrganModifyComponent implements OnInit {
           });
           if (code_id === 'ORGAN_LEVEL') {
             this.OrganLevel_list = list;
+          } else if (code_id === 'ORGAN_TYPE') {
+            this.OrganType_list = list;
           }
           resolve('');
         },
@@ -288,13 +295,15 @@ export class OrganModifyComponent implements OnInit {
       }
 
       // 設定 selectedTab
-      if (this.ori_data.OrganRole === '0') {
-        this.selectedTab = '0';
-      } else if (this.ori_data.OrganRole === '1') {
-        this.selectedTab = '1';
-      } else if (this.ori_data.OrganRole === '2') {
-        this.selectedTab = '2';
-      }
+      // if (this.ori_data.OrganRole === '0') {
+      //   this.selectedTab = '0';
+      // } else if (this.ori_data.OrganRole === '1') {
+      //   this.selectedTab = '1';
+      // } else if (this.ori_data.OrganRole === '2') {
+      //   this.selectedTab = '2';
+      // }
+
+      this.selectedTab = '2'
 
       return this.selectedTab;
     }).catch(error => {
@@ -309,29 +318,37 @@ export class OrganModifyComponent implements OnInit {
     const formValues = this.Form.getRawValue();
     const requestData = { ...formValues };
 
+    // 表單驗證失敗則跳出
+    if (!this.Form.valid) {
+      await this.sweetAlertService.showError('請檢查必填欄位是否正確填寫');
+      return;
+    }
+
     // 檢查資料是否重複
     if (this.mode === 'add') {
       try {
-        const data_import = {
-          OrganCode: formValues.OrganCode,  // 確保 OrganCode 被保留
-          OrganName: formValues.OrganName   // 確保 OrganName 被保留
-        };
+        let data_import;
+        if (formValues.OrganRole === '0') {
+          data_import = {
+            OrganCode: formValues.OrganCode,
+            OrganName: formValues.OrganName // 管理中心沒有OrganCode所以加OrganName
+          };
+        } else {
+          data_import = {
+            OrganCode: formValues.OrganCode,
+          };
+        }
+
         const response = await this.commonApiService.get_organ_list_by(data_import).toPromise();
         if (response) {
-          await this.sweetAlertService.showWarning(
-            `系統已存在醫療院所【${response[0].OrganCode}】，<br>請至編輯頁面更新資料。`
+          await this.sweetAlertService.showError(
+            `系統已存在醫事單位【${response[0].OrganCode}】，<br>請至編輯頁面更新資料`
           );
           return;
         }
       } catch (error) {
         console.error('取得資料時發生錯誤:', error);
       }
-    }
-
-    // 表單驗證失敗則跳出
-    if (!this.Form.valid) {
-      await this.sweetAlertService.showError('請檢查必填欄位是否正確填寫');
-      return;
     }
 
     this.loadingService.OpenLoading();
@@ -349,8 +366,6 @@ export class OrganModifyComponent implements OnInit {
       this.router.navigateByUrl('/hospManagement');
 
     } catch (err) {
-      // console.error('更新失敗:', err);
-
       // 錯誤訊息處理
       let errorMessage = '更新過程中發生未知錯誤';
       if (err instanceof HttpErrorResponse) {

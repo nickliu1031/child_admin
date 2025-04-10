@@ -9,48 +9,26 @@ import { CommonService } from '../../providers/services/common.service';
   providedIn: 'root'
 })
 export class OrganService {
+  private organStorageKey = 'OrganInfo';
+
   constructor(
     private http: HttpClient,
     private authService: AuthService,
     private commonService: CommonService,
   ) { }
-  setOrganName(name: string) {
-    sessionStorage.setItem('OrganName', name);
+
+  // === OrganInfo methods ===
+  setOrganInfo(data: any): void {
+    sessionStorage.setItem(this.organStorageKey, JSON.stringify(data));
   }
 
-  getOrganName(): string | null {
-    return sessionStorage.getItem('OrganName');
+  getOrganInfo(): any | null {
+    const raw = sessionStorage.getItem(this.organStorageKey);
+    return raw ? JSON.parse(raw) : null;
   }
 
-  setOrganCode(code: string) {
-    sessionStorage.setItem('OrganCode', code);
-  }
-
-  getOrganCode(): string | null {
-    return sessionStorage.getItem('OrganCode');
-  }
-
-  setOrganSno(code: string) {
-    sessionStorage.setItem('OrganSno', code);
-  }
-
-  getOrganSno(): string | null {
-    return sessionStorage.getItem('OrganSno');
-  }
-
-  setOrganRole(code: string) {
-    sessionStorage.setItem('OrganRole', code);
-  }
-
-  getOrganRole(): string | null {
-    return sessionStorage.getItem('OrganRole');
-  }
-
-  clearOrganData() {
-    sessionStorage.removeItem('OrganName');
-    sessionStorage.removeItem('OrganCode');
-    sessionStorage.removeItem('OrganSno');
-    sessionStorage.removeItem('OrganRole');
+  clearOrganInfo(): void {
+    sessionStorage.removeItem(this.organStorageKey);
   }
 
   organ_update(searchParams: any): Observable<any> {
@@ -91,8 +69,9 @@ export class OrganService {
 
   // 新增方法，根據 OrganCode 和 OrganName 查詢資料
   getOrganByCodeAndName(): Observable<any> {
-    const organCode = this.getOrganCode();
-    const organName = this.getOrganName();
+    const organData = this.getOrganInfo();
+    const organCode = organData.OrganCode;
+    const organName = organData.OrganName;
 
     if (!organCode || !organName) {
       return throwError(() => new Error('OrganCode or OrganName is missing.'));

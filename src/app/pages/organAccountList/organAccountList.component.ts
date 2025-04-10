@@ -5,6 +5,10 @@ import { Router } from '@angular/router';
 import { AppInitializationService } from '../../providers/services/app-initialization';
 import { OrganService } from '../../providers/services/organ.service';
 import { AccountService } from '../../providers/services/account.service';
+import { LoadingService } from '../../providers/services/loading.service';
+import { firstValueFrom } from 'rxjs';
+import { HttpErrorResponse } from '@angular/common/http';
+import { SweetAlertService } from '../../providers/services/sweetalert.service';
 
 interface CodeDtl {
   name: string;
@@ -16,18 +20,20 @@ interface CodeDtl {
   templateUrl: './organAccountList.component.html',
   styleUrl: './organAccountList.component.scss',
 })
-export class OrganAccountListComponent implements OnInit {  
+export class OrganAccountListComponent implements OnInit {
   start = false;
   OrganSno: string | null = null;
-  
+
   user_obj: any = {};
   data_import: any = {}
   data: any[] = [];
   Organ_list: any[] = [];
-  
+
   UserRoleType_list: CodeDtl[] = [];
   AccountStatus_list: CodeDtl[] = [];
-  
+
+  organData: any
+
 
   constructor(
     private router: Router,
@@ -35,13 +41,19 @@ export class OrganAccountListComponent implements OnInit {
     private authService: AuthService,
     private appInitializationService: AppInitializationService,
     private organService: OrganService,
-    private accountService: AccountService
+    private accountService: AccountService,
+    private loadingService: LoadingService,
+    private sweetAlertService: SweetAlertService,
   ) {
   }
 
   //#region 初始化
   async ngOnInit(): Promise<void> {
     this.appInitializationService.onAppInitialized().subscribe(async () => {
+
+      // 從 localStorage 取得資料
+      this.organData = this.organService.getOrganInfo();
+
       // 初始化登入用戶資料
       this.user_obj = this.authService.get_usr_obj();
 
@@ -58,35 +70,9 @@ export class OrganAccountListComponent implements OnInit {
   }
   //#endregion
 
-  //#region 表單功能
-  // Form: any = this.fb.group({
-  //   username: [{ value: '', disabled: false }], // 帳號
-  //   role_type: [{ value: '', disabled: false }], // 使用者角色
-  //   c_name: [{ value: '', disabled: false }], // 姓名
-  //   unit_id: [{ value: '', disabled: false }], // 所屬單位
-  //   OrganName: [{ value: '', disabled: false }], // 所屬單位名稱
-  //   doctors: [{ value: '', disabled: false }], // 所屬醫師
-  //   status: [{ value: '', disabled: false }], // 狀態
-  //   logintime: [{ value: '', disabled: false }], // 最後登入時間
-  // });
-
-  // async form_item_init() {
-  //   if (!this.data) {
-  //     return;
-  //   }
-
-  //   // 先使用 patchValue 來更新整個表單
-  //   this.Form.patchValue(this.data, { emitEvent: false });
-  // }
-
-  form_change() {
-
-  }
-  //#endregion
-
   //#region 獲取資料功能
   async get_data() {
-    const OrganSno = this.organService.getOrganSno();
+    const OrganSno = this.organData.OrganSno;
 
     // 檢查 OrganName 是否為空或 undefined
     if (!OrganSno) {
@@ -175,8 +161,10 @@ export class OrganAccountListComponent implements OnInit {
   onEdit(item: any) {
     const AccountID = item.account_id === null ? "" : item.account_id;
 
-    // 存入 sessionStorage，確保不會存入 "null"（字串）
-    this.accountService.setAccountID(AccountID);
+    // 保存Accoount資料
+    this.accountService.setAccountInfo({
+      AccountID: AccountID
+    });
 
     // 直接導航，不傳 `state`
     this.router.navigate(['/organContent/accountAdded'], { queryParams: { mode: 'edit' } });
@@ -192,6 +180,97 @@ export class OrganAccountListComponent implements OnInit {
   //#endregion
 
   //#region 狀態相關功能
+  async changeStatusToEnable(item: any) {
+    // 如果狀態已經是 'Y'，直接返回，不繼續執行
+    if (item.status === 'Y') {
+      return;
+    }
+    
+    const user = this.user_obj
+    const status = 'Y';
+
+    this.loadingService.OpenLoading();
+
+    try {
+      const updateData = {
+        account_id: item.account_id,
+        status: status,
+        ModifyUser: user.account_id
+      };
+      
+      await firstValueFrom(this.commonApiService.changeStatus(updateData));
+
+      // **更新前端表格內的狀態，讓 UI 立即變更**
+      item.status = 'Y';
+      item.statusName = '啟用';
+
+    } catch (err) {
+      console.error('更新失敗:', err);
+
+      // 錯誤訊息處理
+      let errorMessage = '更新過程中發生未知錯誤';
+      if (err instanceof HttpErrorResponse) {
+        errorMessage = err.error?.message || `HTTP Error: ${err.status}`;
+      } else if (err instanceof Error) {
+        errorMessage = err.message;
+      } else if (typeof err === 'string') {
+        errorMessage = err;
+      } else {
+        errorMessage = JSON.stringify(err);
+      }
+
+      await this.sweetAlertService.showError(`資料更新失敗: ${errorMessage}`);
+    } finally {
+      this.loadingService.CloseLoading();
+    }
+
+  }
+
+  async changeStatusToDisable(item: any) {
+    // 如果狀態已經是 'N'，直接返回，不繼續執行
+    if (item.status === 'N') {
+      return;
+    }
+
+    const user = this.user_obj
+    const status = 'N';
+
+    this.loadingService.OpenLoading();
+
+    try {
+      const updateData = {
+        account_id: item.account_id,
+        status: status,
+        ModifyUser: user.account_id
+      };
+
+      await firstValueFrom(this.commonApiService.changeStatus(updateData));
+
+      // **更新前端表格內的狀態，讓 UI 立即變更**
+      item.status = 'N';
+      item.statusName = '停用';
+
+    } catch (err) {
+      console.error('更新失敗:', err);
+
+      // 錯誤訊息處理
+      let errorMessage = '更新過程中發生未知錯誤';
+      if (err instanceof HttpErrorResponse) {
+        errorMessage = err.error?.message || `HTTP Error: ${err.status}`;
+      } else if (err instanceof Error) {
+        errorMessage = err.message;
+      } else if (typeof err === 'string') {
+        errorMessage = err;
+      } else {
+        errorMessage = JSON.stringify(err);
+      }
+
+      await this.sweetAlertService.showError(`資料更新失敗: ${errorMessage}`);
+    } finally {
+      this.loadingService.CloseLoading();
+    }
+  }
+
   getStatusClass(status: string): string {
     switch (status) {
       case '啟用':

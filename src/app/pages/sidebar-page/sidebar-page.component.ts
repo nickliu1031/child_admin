@@ -192,10 +192,16 @@ export class SidebarPageComponent implements OnInit {
       const item = this.user_obj;
       const OrganName = item.username === null ? "" : item.username;
       const OrganCode = item.priorityHospcode === null ? "" : item.priorityHospcode;
+      const OrganSno = item.unit_id === null ? "" : item.unit_id;
+      const OrganRole = item.role_type === null ? "" : item.role_type;
 
       // 存入 sessionStorage，確保不會存入 "null"（字串）
-      this.organService.setOrganName(OrganName);
-      this.organService.setOrganCode(OrganCode);
+      this.organService.setOrganInfo({
+        OrganName: OrganName,
+        OrganCode: OrganCode,
+        OrganSno: OrganSno,
+        OrganRole: OrganRole
+      });
 
       this.router.navigate(['/organContent/organModify'], { queryParams: { mode: 'edit' } });
     }

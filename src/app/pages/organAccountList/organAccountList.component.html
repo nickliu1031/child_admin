@@ -29,75 +29,23 @@
               <button class="btn btn-edit" (click)="onEdit(item)">
                 <i class="fas fa-edit"></i> 編輯
               </button>
-              <button class="btn btn-disable" (click)="disableAccount()">
+              <button class="btn btn-disable" (click)="changeStatusToDisable(item)">
                 <i class="fas fa-ban"></i> 停用
               </button>
-              <button class="btn btn-enable" (click)="enableAccount()">
+              <button class="btn btn-enable" (click)="changeStatusToEnable(item)">
                 <i class="fas fa-check"></i> 啟用
               </button>
             </div>
           </td>
+          <!-- 僅存值不顯示 -->
+          <td hidden>{{ item.account_id }}</td>
         </tr>
       </tbody>
       <ng-template #noData>
         <string colspan="7" class="text-center">無資料</string>
       </ng-template>
-      <!-- <ng-template #noData>
-        <tr>
-          <td colspan="7" class="text-center">無資料</td>
-        </tr>
-      </ng-template> -->
     </table>
   </mat-card>
-  <!-- <div class="area_title">
-      <mat-icon class="icon_style">edit_note</mat-icon>
-      醫療院所人員資料
-    </div>
-    <div class="area_content">
-      <table class="table">
-        <thead>
-          <tr>
-            <th>帳號</th>
-            <th>使用者角色</th>
-            <th>姓名</th>
-            <th>所屬單位</th>
-            <th>狀態</th>
-            <th>最後登入時間</th>
-            <th></th>
-          </tr>
-        </thead>
-        <tbody *ngIf="pagedData.length > 0; else noData">
-          <tr *ngFor="let item of pagedData">
-            <td>{{ item.UserName }}</td>
-            <td>{{ item.UserRoleType }}</td>
-            <td>{{ item.C_Name }}</td>
-            <td>{{ item.HospName }}</td>
-            <td [ngClass]="{'status-active': item.Status === '啟用', 'status-inactive': item.Status === '停用'}">
-              {{ item.Status }}
-            </td>
-            <td>{{ item.LastLoginDT | date: 'yyyy-MM-dd HH:mm:ss' }}</td>
-            <td>
-              <div class="action-buttons">
-                <button class="btn btn-edit" (click)="editAccount()">
-                  <i class="fas fa-edit"></i> 編輯
-                </button>
-                <button class="btn btn-disable" (click)="disableAccount()">
-                  <i class="fas fa-ban"></i> 停用
-                </button>
-                <button class="btn btn-enable" (click)="enableAccount()">
-                  <i class="fas fa-check"></i> 啟用
-                </button>
-              </div>
-            </td>
-          </tr>
-        </tbody>
-        <ng-template #noData>
-          <tr>
-            <td colspan="7" class="text-center">無資料</td>
-          </tr>
-        </ng-template>
-      </table>
-    </div> -->
 
   <div class="pagination">
     <button (click)="prevPage()" [disabled]="currentPage === 1">上一頁</button>

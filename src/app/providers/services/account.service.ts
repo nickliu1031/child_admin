@@ -15,17 +15,21 @@ export class AccountService {
     private http: HttpClient,
     private authService: AuthService,
     private router: Router,
+    
   ) { }
-  setAccountID(id: string) {
-    sessionStorage.setItem('AccountID', id);
+  private accountStorageKey = 'AccountInfo';
+
+  setAccountInfo(data: any): void {
+    sessionStorage.setItem(this.accountStorageKey, JSON.stringify(data));
   }
 
-  getAccountID(): string | null {
-    return sessionStorage.getItem('AccountID');
+  getAccountInfo(): any | null {
+    const raw = sessionStorage.getItem(this.accountStorageKey);
+    return raw ? JSON.parse(raw) : null;
   }
 
-  clearOrganData() {
-    sessionStorage.removeItem('AccountID');
+  clearAccountInfo(): void {
+    sessionStorage.removeItem(this.accountStorageKey);
   }
 
   search(searchParams: any): Observable<any> {

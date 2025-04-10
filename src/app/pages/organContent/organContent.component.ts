@@ -53,4 +53,8 @@ export class OrganContentComponent implements OnInit {
     this.router.navigate(['/organContent/organModify'], { queryParams: { mode: mode } });
   }
 
+  goAccountAdded(mode: string) {
+    this.router.navigate(['/organContent/accountAdded'], { queryParams: { mode: mode } });
+  }
+
 }

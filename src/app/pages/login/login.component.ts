@@ -11,6 +11,7 @@ import { AnnouncementComponent } from '../announcement/announcement.component';
 import { AppInitializationService } from '../../providers/services/app-initialization';
 import { News, NewsComponent } from '../news/news.component';
 import { OrganService } from '../../providers/services/organ.service';
+import { AccountService } from '../../providers/services/account.service';
 import { SweetAlertService } from '../../providers/services/sweetalert.service';
 
 @Component({
@@ -47,11 +48,14 @@ export class LoginComponent implements OnInit {
     private appInitializationService: AppInitializationService,
     private organService: OrganService,
     private sweetAlertService: SweetAlertService,
+    private accountService: AccountService,
   ) {
   }
 
   ngOnInit(): void {
-    this.organService.clearOrganData(); // 清除 sessionStorage
+    // 清除 sessionStorage
+    this.organService.clearOrganInfo();
+    this.accountService.clearAccountInfo();
 
     this.announcement()
     this.listenForLoginEvents()
@@ -115,17 +119,22 @@ export class LoginComponent implements OnInit {
           return; // 立即結束函數執行
         }
 
-        // 檢查是否為第一次登入
-        const first = await this.check_first();
-        const expiration = await this.check_password_expiration();
-
-        // 密碼超過90天，須立即變更
-        if (expiration.success) {
-          await this.sweetAlertService.showWarning(expiration.message);
+        // 檢查是否第一次登入
+        let first = await this.check_first();
+        let expiration;
+        if (first.success) {
+          await this.sweetAlertService.showInfo(first.message);
+        } else {
+          // 密碼超過90天，須立即變更
+          expiration = await this.check_password_expiration();
+          if (expiration.success) {
+            await this.sweetAlertService.showWarning(expiration.message);
+          }
         }
 
         // 開啟修改密碼對話框（如果是第一次登入）
-        if (first || expiration.success) {
+        if (first.success || expiration.success) {
+
           const change_pass = await this.open_change_pass_dialog();
           if (!change_pass) return;
 
@@ -149,10 +158,13 @@ export class LoginComponent implements OnInit {
           { token: this.captchaToken, input: form_values.captcha },
           { withCredentials: true }
         ).subscribe({
-          next: (validationResponse: any) => {
+          next: async (validationResponse: any) => {
             if (validationResponse.valid) {
+              // 先抓使用者 IP
+              const ip = await this.getUserIP();
+
               // 驗證碼正確，繼續登入
-              this.authService.login(form_values.username, form_values.password).subscribe({
+              this.authService.login(form_values.username, form_values.password, ip).subscribe({
                 next: async (res: any) => {
                   await this.authService.set_usr_obj(res);
                   window.dispatchEvent(new CustomEvent('sidebar-page:updatemenu'));
@@ -193,7 +205,7 @@ export class LoginComponent implements OnInit {
     return new Promise((resolve, reject) => {
       this.authService.first_check(this.loginForm.controls['username'].value).subscribe(
         (response: any) => {
-          resolve(response.isFirstLogin);
+          resolve(response);
         },
         (error) => {
           resolve(false);
@@ -316,5 +328,16 @@ export class LoginComponent implements OnInit {
           console.error('取得公告失敗:', error);
         }
       });
+  }
+
+  async getUserIP(): Promise<string> {
+    try {
+      const res = await firstValueFrom(
+        this.http.get<{ ip: string; }>('https://api.ipify.org?format=json')
+      );
+      return res.ip;
+    } catch {
+      return 'unknown';
+    }
   }
 }

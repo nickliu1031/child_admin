@@ -8,6 +8,7 @@ import { Router } from '@angular/router';
 import { AppInitializationService } from '../../providers/services/app-initialization';
 import { AuthService } from '../auth/auth.service';
 import { OrganService } from '../../providers/services/organ.service';
+import { AccountService } from '../../providers/services/account.service';
 import { SweetAlertService } from '../../providers/services/sweetalert.service';
 import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { firstValueFrom } from 'rxjs';
@@ -48,6 +49,7 @@ export class OrganManagementComponent implements OnInit {
     private authService: AuthService,
     private organService: OrganService,
     private sweetAlertService: SweetAlertService,
+    private accountService: AccountService,
   ) { }
 
   //#region 初始化
@@ -243,21 +245,20 @@ export class OrganManagementComponent implements OnInit {
   }
 
   onAdded() {
-    this.organService.clearOrganData(); // 清除 sessionStorage
+    // 清除 sessionStorage
+    this.organService.clearOrganInfo();
+    this.accountService.clearAccountInfo();
+
     this.router.navigate(['/organContent/organModify'], { queryParams: { mode: 'add' } });
   }
 
   onEdit(item: any) {
-    const OrganName = item.OrganName === null ? "" : item.OrganName;
-    const OrganCode = item.OrganCode === null ? "" : item.OrganCode;
-    const OrganSno = item.OrganSno === null ? "" : item.OrganSno;
-    const OrganRole = item.OrganRole === null ? "" : item.OrganRole;
-
-    // 存入 sessionStorage，確保不會存入 "null"（字串）
-    this.organService.setOrganName(OrganName);
-    this.organService.setOrganCode(OrganCode);
-    this.organService.setOrganSno(OrganSno);
-    this.organService.setOrganRole(OrganRole);
+    this.organService.setOrganInfo({
+      OrganName: item.OrganName,
+      OrganCode: item.OrganCode,
+      OrganSno: item.OrganSno,
+      OrganRole: item.OrganRole
+    });
 
     // 直接導航，不傳 `state`
     this.router.navigate(['/organContent/organModify'], { queryParams: { mode: 'edit' } });

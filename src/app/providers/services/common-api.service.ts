@@ -1,29 +1,38 @@
 
 import { Injectable } from '@angular/core';
 import { HttpClient, HttpParams } from '@angular/common/http';
-import { catchError, map, Observable, of, tap } from 'rxjs';
+import { catchError, map, Observable, of, tap, throwError } from 'rxjs';
 import { CityArea } from '../../../models/city-area.model';
 import { HospitalOrgan } from '../../../models/hospital-organ.model';
 import { Account } from '../../pages/useraccount/useraccount.component';
+import { CommonService } from '../../providers/services/common.service';
 
 
 @Injectable({
   providedIn: 'root',
 })
 export class CommonApiService {
-  constructor(private http: HttpClient) { }
+  constructor(
+    private http: HttpClient,
+    private commonService: CommonService,
+  ) { }
 
   // 獲取家長居住城市清單
   getCityArea(): Observable<any> {
     return this.http.get(`/admin/api/cityarea`);
   }
 
+  get_account_by_accountid(account_id: string): Observable<any> {
+    const params = new HttpParams().set('accountId', account_id);
+    return this.http.get(`/admin/api/account/find`, { params });
+  }
+
   get_account_list(data_import: any): Observable<any[]> {
     // let params = new HttpParams()
-      // .set('unit_id', data_import?.OrganSno || '');
+    // .set('unit_id', data_import?.OrganSno || '');
 
     let params = new HttpParams()
-    .set('unit_id', data_import?.OrganSno || '');
+      .set('unit_id', data_import?.OrganSno || '');
 
     // 動態加入 data_import 內的所有 key-value
     Object.entries(data_import).forEach(([key, value]) => {
@@ -74,5 +83,29 @@ export class CommonApiService {
       caseNumber,
       caseVerificationCode
     });
+  }
+
+  // 新增 saveAccount 方法
+  addAccount(data_import: any): Observable<string> {
+    return this.http.post<string>(`/admin/api/account/addAccount`, data_import);
+  }
+
+  // 新增 updateAccount方法
+  updateAccount(data_import: any): Observable<string> {
+    return this.http.post<string>(`/admin/api/account/updateAccount`, data_import);
+  }
+
+  // 變更 Account 狀態
+  changeStatus(searchParams: any): Observable<any> {
+    return this.http.post(`/admin/api/account/changeStatus`, searchParams).pipe(
+      catchError((error) => {
+        if (error.status === 401) {
+          this.commonService.timeout_alert()
+        } else {
+          alert(error.statusText || error.message);
+        }
+        return throwError(() => new Error('Failed to fetch search results. Please try again later.'));
+      })
+    );
   }
 }

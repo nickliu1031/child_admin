@@ -5,6 +5,7 @@ import { AuthService } from '../auth/auth.service';
 import { AppInitializationService } from '../../providers/services/app-initialization';
 import { HttpClient } from '@angular/common/http';
 import { OrganService } from '../../providers/services/organ.service';
+import { AccountService } from '../../providers/services/account.service';
 
 
 @Component({
@@ -28,7 +29,8 @@ export class HeaderPageComponent implements OnInit {
     private router: Router,
     private authService: AuthService,
     private http: HttpClient,
-    private organService: OrganService
+    private organService: OrganService,
+    private accountService: AccountService,
   ) { }
 
   // toggleSidebar() {
@@ -58,7 +60,8 @@ export class HeaderPageComponent implements OnInit {
   logout() {
     this.authService.logout().subscribe(() => {
       // 清除 sessionStorage
-      this.organService.clearOrganData();
+      this.organService.clearOrganInfo();
+      this.accountService.clearAccountInfo();
 
       this.sidebarService.closeSidebar();
       this.router.navigate(['/login']);

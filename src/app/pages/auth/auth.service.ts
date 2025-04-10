@@ -63,9 +63,9 @@ export class AuthService {
     );
   }
 
-  login(username: string, password: string): Observable<any> {
+  login(username: string, password: string, ip: string): Observable<any> {
     // Replace this with actual API call to your backend
-    return this.http.post<any>('/admin/api/auth/login', { username, password }).pipe(
+    return this.http.post<any>('/admin/api/auth/login', { username, password, ip }).pipe(
       catchError(error => {
         if (error.status === 401) {
           // 取得來自後端的錯誤訊息
