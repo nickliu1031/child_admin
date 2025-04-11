@@ -38,15 +38,15 @@ export class OrganContentComponent implements OnInit {
   }
 
   showTab2(): boolean {
-    return this.router.url.includes('accountList');
+    return this.router.url.includes('organAccountList');
   }
 
   showTab3(): boolean {
-    return this.router.url.includes('doctorCheck');
+    return this.router.url.includes('organDoctorCheck');
   }
 
   showTab4(): boolean {
-    return this.router.url.includes('accountAdded');
+    return this.router.url.includes('organAccountAdded');
   }
 
   goModify(mode: string) {
@@ -54,7 +54,7 @@ export class OrganContentComponent implements OnInit {
   }
 
   goAccountAdded(mode: string) {
-    this.router.navigate(['/organContent/accountAdded'], { queryParams: { mode: mode } });
+    this.router.navigate(['/organContent/organAccountAdded'], { queryParams: { mode: mode } });
   }
 
 }

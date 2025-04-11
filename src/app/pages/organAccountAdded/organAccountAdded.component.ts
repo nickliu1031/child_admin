@@ -332,9 +332,9 @@ export class OrganAccountAddedComponent implements OnInit {
       // 呼叫 addAccount 新增帳號
       if (this.mode === 'add') {
         this.commonApiService.addAccount(data_import).subscribe({
-          next: (response) => {
+          next: (response: any) => {
             // 你可以根據需求顯示成功訊息或進行後續操作
-            this.sweetAlertService.showSuccess(`帳號【${response}】${modeName}成功`);
+            this.sweetAlertService.showSuccess(`帳號【${response.user_name}】${modeName}成功`);
           },
           error: (err) => {
             // 如果 HTTP 請求錯誤，顯示錯誤訊息
@@ -354,9 +354,9 @@ export class OrganAccountAddedComponent implements OnInit {
       // 呼叫 updateAccount 更新帳號
       } else {
         this.commonApiService.updateAccount(data_import).subscribe({
-          next: (response) => {
+          next: (response: any) => {
             // 你可以根據需求顯示成功訊息或進行後續操作
-            this.sweetAlertService.showSuccess(`帳號【${response}】${modeName}成功`);
+            this.sweetAlertService.showSuccess(`帳號【${response.user_name}】${modeName}成功`);
           },
           error: (err) => {
             // 如果 HTTP 請求錯誤，顯示錯誤訊息
@@ -374,26 +374,6 @@ export class OrganAccountAddedComponent implements OnInit {
           }
         });
       }
-      // this.commonApiService.addAccount(data_import).subscribe({
-      //   next: (response) => {
-      //     // 你可以根據需求顯示成功訊息或進行後續操作
-      //     this.sweetAlertService.showSuccess(`帳號【${response}】${modeName}成功`);
-      //   },
-      //   error: (err) => {
-      //     // 如果 HTTP 請求錯誤，顯示錯誤訊息
-      //     let errorMessage = '更新過程中發生未知錯誤';
-      //     if (err instanceof HttpErrorResponse) {
-      //       errorMessage = err.error?.message || `HTTP Error: ${err.status}`;
-      //     } else if (err instanceof Error) {
-      //       errorMessage = err.message;
-      //     } else if (typeof err === 'string') {
-      //       errorMessage = err;
-      //     } else {
-      //       errorMessage = JSON.stringify(err);
-      //     }
-      //     this.sweetAlertService.showError(`帳號${modeName}失敗: ${errorMessage}`);
-      //   }
-      // });
     } catch (err) {
       // 錯誤訊息處理
       let errorMessage = '更新過程中發生未知錯誤';
@@ -411,12 +391,12 @@ export class OrganAccountAddedComponent implements OnInit {
 
     } finally {
       this.loadingService.CloseLoading();
-      this.router.navigateByUrl('/organContent/accountList');
+      this.router.navigateByUrl('/organContent/organAccountList');
     }
   }
 
   back() {
-    this.router.navigateByUrl('/organContent/accountList');
+    this.router.navigateByUrl('/organContent/organAccountList');
   }
   //#endregion
 

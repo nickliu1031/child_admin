@@ -32,7 +32,7 @@ export class SidebarPageComponent implements OnInit {
   isMenuOpen: { [key: string]: boolean } = {};
   //isSidebarVisible = false;
 
-
+  isLoggedIn: boolean = false;
   user_obj: any = {};
   ProcessUnit = '0';
 
@@ -51,12 +51,15 @@ export class SidebarPageComponent implements OnInit {
       this.user_obj = this.authService.get_usr_obj();
       this.ProcessUnit = this.user_obj?.ProcessUnit || '0';
 
+      // 加入登入檢查
+      await this.checkLoginStatus();
+
     });
   }
 
   listenForLoginEvents() {
     if (typeof window !== 'undefined') {
-      window.addEventListener('sidebar-page:updatemenu', (evt: any) => {
+      window.addEventListener('sidebar-page:updatemenu', async (evt: any) => {
         this.user_obj = this.authService.get_usr_obj();
 
         if (!this.user_obj) {
@@ -69,6 +72,9 @@ export class SidebarPageComponent implements OnInit {
         } else {
           this.ProcessUnit = this.user_obj.ProcessUnit || '0'; // 確保不會是 null
         }
+
+        // 加上這行：重新檢查是否登入
+        await this.checkLoginStatus();
       });
     }
   }
@@ -132,6 +138,10 @@ export class SidebarPageComponent implements OnInit {
     }
 
     this.isSidebarVisible = true;
+  }
+
+  async checkLoginStatus() {
+    this.isLoggedIn = await this.authService.isAuthenticated();
   }
 
   closeAllMenu() {

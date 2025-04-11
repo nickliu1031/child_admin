@@ -649,7 +649,7 @@ export class HospAccountsContentComponent implements OnInit {
   }
 
   back() {
-    this.router.navigateByUrl('/organContent/accountList');
+    this.router.navigateByUrl('/organContent/organAccountList');
   }
 
   toggleHospStatus() {

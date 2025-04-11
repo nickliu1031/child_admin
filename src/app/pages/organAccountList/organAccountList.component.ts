@@ -150,8 +150,8 @@ export class OrganAccountListComponent implements OnInit {
 
   //#region 按鈕相關功能
   addAccount() {
-    // this.router.navigate(['/organContent/doctorCheck']);
-    this.router.navigate(['/organContent/accountAdded'], { queryParams: { mode: 'add' } });
+    // this.router.navigate(['/organContent/organDoctorCheck']);
+    this.router.navigate(['/organContent/organAccountAdded'], { queryParams: { mode: 'add' } });
   }
 
   back() {
@@ -167,7 +167,7 @@ export class OrganAccountListComponent implements OnInit {
     });
 
     // 直接導航，不傳 `state`
-    this.router.navigate(['/organContent/accountAdded'], { queryParams: { mode: 'edit' } });
+    this.router.navigate(['/organContent/organAccountAdded'], { queryParams: { mode: 'edit' } });
   }
 
   disableAccount() {

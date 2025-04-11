@@ -81,8 +81,8 @@ const routes: Routes = [
   { path: 'child-case-inquiry', component: ChildCaseInquiryComponent },
   { path: 'case-view-list', component: CaseViewListComponent },
   { path: 'case-referral', component: CaseReferralComponent },
-  // { path: 'doctorCheck', component: OrganAccountCheckComponent, canActivate: [AuthGuard] },
-  // { path: 'accountAdded', component: OrganAccountAddedComponent, canActivate: [AuthGuard] },
+  // { path: 'organDoctorCheck', component: OrganAccountCheckComponent, canActivate: [AuthGuard] },
+  // { path: 'organAccountAdded', component: OrganAccountAddedComponent, canActivate: [AuthGuard] },
   {
     path: 'organContent',
     component: OrganContentComponent,
@@ -90,9 +90,9 @@ const routes: Routes = [
       { path: '', redirectTo: 'organModify', pathMatch: 'full' }, // 添加默認重定向
       { path: 'organModify', component: OrganModifyComponent },  // 醫療院所資料編輯
       { path: 'organAdded', component: OrganAddedComponent },  // 新增醫療院所
-      { path: 'accountList', component: OrganAccountListComponent },  // 人員資料
-      { path: 'doctorCheck', component: OrganAccountCheckComponent },  // 檢查醫師帳號
-      { path: 'accountAdded', component: OrganAccountAddedComponent }, // 新增帳戶表單
+      { path: 'organAccountList', component: OrganAccountListComponent },  // 人員資料
+      { path: 'organDoctorCheck', component: OrganAccountCheckComponent },  // 檢查醫師帳號
+      { path: 'organAccountAdded', component: OrganAccountAddedComponent }, // 新增帳戶表單
 
     ],
     canActivate: [AuthGuard]

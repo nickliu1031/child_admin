@@ -26,6 +26,7 @@ export class OrganModifyComponent implements OnInit {
   selectedTab: string = '';
   mode: string = '';
   start = false;
+  OrganLabel: string = ''; // 動態控制單位標題文字
 
   OrganCityCode: string = '';
   OrganAreaCode: string = '';
@@ -101,7 +102,7 @@ export class OrganModifyComponent implements OnInit {
 
   //#region 表單功能
   Form: any = this.fb.group({
-    OrganRole: [{ value: '2', disabled: false }], // 單位類型
+    OrganRole: [{ value: '2', disabled: true }], // 單位類型
     OrganCode: [{ value: '', disabled: false }], // 醫事機構代碼
     OrganName: [{ value: '', disabled: false }], // 醫事機構名稱
     OrganShortName: [{ value: '', disabled: false }], // 醫事機構簡稱
@@ -169,6 +170,9 @@ export class OrganModifyComponent implements OnInit {
       OrganRole = this.ori_data?.OrganRole;
     }
 
+    // 更新基本資料標題
+    this.setOrganLabel(OrganRole);
+
     this.Form.get('OrganCityCode').valueChanges.subscribe((option: any) => {
       this.OrganAreaCode_list = this.cityAreaB.filter((option1: any) =>
         option1.areaCode.slice(0, 2) === option);
@@ -210,6 +214,15 @@ export class OrganModifyComponent implements OnInit {
     this.Form.updateValueAndValidity();
   }
 
+  private setOrganLabel(OrganRole: string): void {
+    if (OrganRole === '0') {
+      this.OrganLabel = '管理中心基本資料';
+    } else if (OrganRole === '1') {
+      this.OrganLabel = '衛生局基本資料';
+    } else if (OrganRole === '2') {
+      this.OrganLabel = '醫療院所基本資料';
+    }
+  }
   //#endregion
 
   //#region 獲取資料功能
@@ -294,15 +307,6 @@ export class OrganModifyComponent implements OnInit {
         return null;
       }
 
-      // 設定 selectedTab
-      // if (this.ori_data.OrganRole === '0') {
-      //   this.selectedTab = '0';
-      // } else if (this.ori_data.OrganRole === '1') {
-      //   this.selectedTab = '1';
-      // } else if (this.ori_data.OrganRole === '2') {
-      //   this.selectedTab = '2';
-      // }
-
       this.selectedTab = '2'
 
       return this.selectedTab;
@@ -382,6 +386,7 @@ export class OrganModifyComponent implements OnInit {
 
     } finally {
       this.loadingService.CloseLoading();
+      this.router.navigate(['/organContent/organModify'], { queryParams: { mode: 'edit' } });
     }
   }
 

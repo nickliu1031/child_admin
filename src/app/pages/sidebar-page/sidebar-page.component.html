@@ -1,4 +1,5 @@
-<div [ngClass]="getSidebarClass()">
+<!-- <div [ngClass]="getSidebarClass()"> -->
+<div *ngIf="isLoggedIn" [ngClass]="getSidebarClass()">
   <mat-sidenav-container>
     <mat-sidenav #sidenav mode="sidenavMode">
       <mat-nav-list>

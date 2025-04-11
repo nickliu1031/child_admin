@@ -88,11 +88,11 @@ export class OrganAccountCheckComponent implements OnInit {
   }
 
   addAccount() {
-    this.router.navigate(['/organContent/accountAdded']);
+    this.router.navigate(['/organContent/organAccountAdded']);
   }
 
   back() {
-    this.router.navigateByUrl('/organContent/accountList');
+    this.router.navigateByUrl('/organContent/organAccountList');
   }
 }
 

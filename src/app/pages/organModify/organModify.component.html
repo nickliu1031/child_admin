@@ -195,11 +195,11 @@
                 </div>
             </ng-container>
 
-            <!-- 新增編輯醫療院所 -->
+            <!-- 新增編輯醫事單位 -->
             <ng-container *ngSwitchCase="'2'">
                 <div class="area_title">
                     <mat-icon class="icon_style">edit_note</mat-icon>
-                    醫療院所基本資料
+                    {{ OrganLabel }}
                 </div> 
 
                 <div class="area_content">
@@ -316,7 +316,7 @@
                         </mat-radio-group>
                     </div>
                     <!-- 醫院評鑑合格校期 -->
-                    <div class="form_item" *ngIf="Form.get('OrganRole').value === '2'">
+                    <div class="form_item" *ngIf="Form.get('OrganRole').value === '00000'">
                         <div class="item-name">醫院評鑑合格校期</div>
                         <input matInput [matDatepicker]="QualStartDate_datepicker" placeholder="年/月/日"
                             formControlName="QualStartDate" name="QualStartDate"
