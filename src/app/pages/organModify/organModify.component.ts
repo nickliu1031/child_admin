@@ -36,6 +36,10 @@ export class OrganModifyComponent implements OnInit {
 
   OrganType_list = [];
   OrganLevel_list = [];
+  OwnershipType_list = [];
+  OwnershipTypeHosp_list = [];
+  OwnershipTypeClinic_list = [];
+  filteredOwnershipList = [];
   OrganAreaCode_list: any = [];
 
   constructor(
@@ -69,6 +73,9 @@ export class OrganModifyComponent implements OnInit {
         await Promise.all([
           this.get_code_id('ORGAN_LEVEL'),
           this.get_code_id('ORGAN_TYPE'),
+          this.get_code_id('OWNERSHIP_TYPE'),
+          this.get_code_id('OWNERSHIP_TYPE_HOSP'),
+          this.get_code_id('OWNERSHIP_TYPE_CLINIC'),
           this.get_city_area_code()
         ]);
 
@@ -112,6 +119,8 @@ export class OrganModifyComponent implements OnInit {
     OrganAreaCode: [{ value: '', disabled: false }], // 醫事機構區域
     OrganAddress: [{ value: '', disabled: false }], // 醫事機構詳細地址
     OrganStatus: [{ value: 'Y', disabled: false }], // 醫事機構狀態
+    HospType: [{ value: '', disabled: false }], // 醫療院所類型
+    OwnershipCode: [{ value: '', disabled: false }], // 權屬別
     ContactName: [{ value: '', disabled: false }], // 聯絡人姓名
     ContactEmail: [{ value: '', disabled: false }, Validators.email], // 聯絡人信箱
     ContactJobTitle: [{ value: '', disabled: false }], // 聯絡人職稱
@@ -208,6 +217,23 @@ export class OrganModifyComponent implements OnInit {
       this.Form.get('OrganContactEmail')?.setValidators([Validators.required]);
       this.Form.get('OrganLevel')?.setValidators([Validators.required]);
       this.Form.get('OrganStatus')?.setValidators([Validators.required]);
+      this.Form.get('HospType')?.setValidators([Validators.required]);
+      this.Form.get('OwnershipCode')?.setValidators([Validators.required]);
+
+      // 填入 HospType
+      const hospType = this.ori_data?.HospType || this.Form.get('HospType')?.value || '';
+      const ownershipCode = this.ori_data?.OwnershipCode || this.Form.get('OwnershipCode')?.value || '';
+
+      // 總是設值，無論 edit / add
+      this.Form.get('HospType')?.setValue(hospType);
+
+      // 一定要呼叫一次，才會更新 filteredOwnershipList → 才能讓 HTML 出現 option
+      this.onHospTypeChange(hospType);
+
+      // 延後設定 OwnershipCode，等 select 有 option 再設
+      setTimeout(() => {
+        this.Form.get('OwnershipCode')?.setValue(ownershipCode);
+      });
     }
 
     // 更新欄位的驗證狀態
@@ -216,11 +242,24 @@ export class OrganModifyComponent implements OnInit {
 
   private setOrganLabel(OrganRole: string): void {
     if (OrganRole === '0') {
-      this.OrganLabel = '管理中心基本資料';
+      this.OrganLabel = '管理中心';
     } else if (OrganRole === '1') {
-      this.OrganLabel = '衛生局基本資料';
+      this.OrganLabel = '衛生局';
     } else if (OrganRole === '2') {
-      this.OrganLabel = '醫療院所基本資料';
+      this.OrganLabel = '醫療院所';
+    } else {
+      this.OrganLabel = '單位';
+    }
+  }
+
+  onHospTypeChange(hospType: string | null): void {
+    if (hospType === '1') {
+      this.filteredOwnershipList = this.OwnershipTypeHosp_list;
+    } else if (hospType === '2') {
+      this.filteredOwnershipList = this.OwnershipTypeClinic_list;
+    } else {
+      // 預設空選項以便 `<select>` 能正常顯示
+      this.filteredOwnershipList = [];
     }
   }
   //#endregion
@@ -287,6 +326,12 @@ export class OrganModifyComponent implements OnInit {
             this.OrganLevel_list = list;
           } else if (code_id === 'ORGAN_TYPE') {
             this.OrganType_list = list;
+          } else if (code_id === 'OWNERSHIP_TYPE') {
+            this.OwnershipType_list = list;
+          } else if (code_id === 'OWNERSHIP_TYPE_HOSP') {
+            this.OwnershipTypeHosp_list = list;
+          } else if (code_id === 'OWNERSHIP_TYPE_CLINIC') {
+            this.OwnershipTypeClinic_list = list;
           }
           resolve('');
         },
@@ -321,6 +366,7 @@ export class OrganModifyComponent implements OnInit {
   async onAcceptCase() {
     const formValues = this.Form.getRawValue();
     const requestData = { ...formValues };
+    let modeName = '更新';
 
     // 表單驗證失敗則跳出
     if (!this.Form.valid) {
@@ -330,6 +376,7 @@ export class OrganModifyComponent implements OnInit {
 
     // 檢查資料是否重複
     if (this.mode === 'add') {
+      modeName = '新增';
       try {
         let data_import;
         if (formValues.OrganRole === '0') {
@@ -346,7 +393,7 @@ export class OrganModifyComponent implements OnInit {
         const response = await this.commonApiService.get_organ_list_by(data_import).toPromise();
         if (response) {
           await this.sweetAlertService.showError(
-            `系統已存在醫事單位【${response[0].OrganCode}】，<br>請至編輯頁面更新資料`
+            `系統已存在${this.OrganLabel}【${response[0].OrganCode}】，<br>請至編輯頁面更新資料`
           );
           return;
         }
@@ -364,7 +411,7 @@ export class OrganModifyComponent implements OnInit {
       await firstValueFrom(this.organService.organ_update(requestData));
 
       //發送成功訊息
-      let resultMessage = `醫事單位：${requestData.OrganCode} 已成功${this.mode === 'add' ? '新增' : '變更'}`;
+      let resultMessage = `${this.OrganLabel}【${requestData.OrganCode}】資料${modeName}成功`;
       await this.sweetAlertService.showSuccess(resultMessage);
 
       this.router.navigateByUrl('/hospManagement');
@@ -382,7 +429,7 @@ export class OrganModifyComponent implements OnInit {
         errorMessage = JSON.stringify(err);
       }
 
-      await this.sweetAlertService.showError(`資料更新失敗: ${errorMessage}`);
+      await this.sweetAlertService.showError(`資料${modeName}失敗: ${errorMessage}`);
 
     } finally {
       this.loadingService.CloseLoading();

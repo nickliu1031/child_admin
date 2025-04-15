@@ -5,16 +5,16 @@
             <ng-container *ngSwitchCase="'0'">
                 <div class="area_title">
                     <mat-icon class="icon_style">edit_note</mat-icon>
-                    醫師基本資料
+                    {{ selectedRoleName }}基本資料
                 </div>
                 <div class="area_content">
                     <div class="form_item">
                         <div class="item-name required-field">＊使用者角色</div>
                         <select formControlName="role_type" class="form-control">
                             <option value="">選擇使用者角色</option>
-                            <ng-container *ngFor="let item of UserRoleType_list">
-                                <option [value]="item.value">{{item.name}}</option>
-                            </ng-container>
+                            <ng-container *ngFor="let item of filteredUserRoleList">
+                                <option [value]="item.value">{{ item.name }}</option>
+                              </ng-container>
                         </select>
                     </div>
 

@@ -62,6 +62,7 @@ import { ParentsApplycontentHBComponent } from './pages/parents-applycontent-HB/
 import { ParentsApplycontentAdminComponent } from './pages/parents-applycontent-Admin/parents-applycontent-Admin.component';
 import { ThLoaderComponent } from './components/th-loader/th-loader.component';
 import { changePassWordComponent } from './components/change_pass_word/change_pass_wordcomponent';
+import { editUserInfoComponent } from './components/edit_user_info/edit_user_info.component';
 import { ParentsDownloadComponent } from './pages/parents-download/parents-download.component';
 import { AccountAdminComponent } from './pages/account-Admin/account-Admin.component';
 
@@ -144,6 +145,7 @@ export const CUSTOM_DATE_FORMATS = {
     ParentsApplycontentAdminComponent,
     ThLoaderComponent,
     changePassWordComponent,
+    editUserInfoComponent,
     ParentsDownloadComponent,
     AccountAdminComponent,
     OrganManagementComponent,

@@ -265,7 +265,8 @@ export class OrganManagementComponent implements OnInit {
   }
 
   isRoleAllowAdded(): boolean {
-    return ['1', '2', '3'].includes(this.user_obj.role_type);
+    const role = this.user_obj?.role_type;
+    return role !== '1' && role !== '2';
   }
   //#endregion
 

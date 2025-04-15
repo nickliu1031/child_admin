@@ -17,13 +17,14 @@
         <!-- User and institution information -->
 
         <ng-container *ngIf="showToggleIcon">
-
+            
             <div class="user-info">
                 <div class="user-details">
-                    {{ user_obj.username ?? '' }}
+                    <span>{{ user_obj.username ?? '' }}</span>
+                    <mat-icon>manage_accounts</mat-icon>
                 </div>
             </div>
-
+            
             <div class="logout-section">
                 <div class="logout-button" (click)="logout()">
                     <div class="logout-icon">
@@ -35,6 +36,5 @@
                 </div>
             </div>
         </ng-container>
-
     </div>
 </div>

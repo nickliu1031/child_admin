@@ -81,7 +81,7 @@ $text-color-light: #ffffff;
 // 用戶區域
 .user-info {
   margin: 0px 12px;
-  font-size: 14px;
+  font-size: 15px;
   color: $text-color-primary;
   display: flex;
   align-items: center;
@@ -116,7 +116,7 @@ $text-color-light: #ffffff;
       display: flex; // Flexbox 也應用在文本區域
       align-items: center; // 確保文本在垂直方向上居中
       color: $text-color-primary;
-      font-size: 14px;
+      font-size: 15px;
       cursor: pointer;
       margin-left: 10px; // 讓 "登出" 文字和圖標之間保持適當間距
     }
@@ -151,4 +151,23 @@ $text-color-light: #ffffff;
     font-weight: bold;
     z-index: 10;
   }
+}
+
+// 使用者名稱
+.user-details {
+  display: flex;
+  align-items: center;  
+  gap: 6px;  
+}
+
+.mat-icon {  
+  font-size: 30px;
+  height: 30px;
+  width: 30px;
+  cursor: pointer;
+  transition: color 0.2s ease;
+}
+
+mat-icon:hover {
+  color: #3b8ddf; /* 滑鼠移過變藍 */
 }

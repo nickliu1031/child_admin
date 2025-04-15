@@ -2,6 +2,7 @@ import { Component, OnInit, ChangeDetectionStrategy, ChangeDetectorRef, Inject }
 import { MatDialogRef, MAT_DIALOG_DATA } from '@angular/material/dialog';
 import { Observable, map, startWith } from 'rxjs';
 import { FormBuilder, Validators } from '@angular/forms';
+import { SweetAlertService } from '../../providers/services/sweetalert.service';
 
 
 @Component({
@@ -14,6 +15,7 @@ export class changePassWordComponent implements OnInit {
 
   constructor(
     private changeDetectorRef: ChangeDetectorRef,
+    private sweetAlertService: SweetAlertService,
     private formBuilder: FormBuilder,
     private matDialogRef: MatDialogRef<changePassWordComponent>,
     @Inject(MAT_DIALOG_DATA) public data: any
@@ -71,9 +73,9 @@ export class changePassWordComponent implements OnInit {
     return true;
   }
 
-  send_mail_gcode() {
+  async send_mail_gcode() {
     window.dispatchEvent(new CustomEvent('login:send_mail_gcode'));
-    alert('已發送驗證碼到您的信箱,請輸入郵件內的驗證碼。')
+    await this.sweetAlertService.showInfo('已發送驗證碼到您的信箱，請輸入郵件內的驗證碼');
   }
 
   

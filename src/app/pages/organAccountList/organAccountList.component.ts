@@ -50,22 +50,31 @@ export class OrganAccountListComponent implements OnInit {
   //#region 初始化
   async ngOnInit(): Promise<void> {
     this.appInitializationService.onAppInitialized().subscribe(async () => {
+      try {
+        this.loadingService.OpenLoading();
 
-      // 從 localStorage 取得資料
-      this.organData = this.organService.getOrganInfo();
+        // 從 localStorage 取得資料
+        this.organData = this.organService.getOrganInfo();
 
-      // 初始化登入用戶資料
-      this.user_obj = this.authService.get_usr_obj();
+        // 初始化登入用戶資料
+        this.user_obj = this.authService.get_usr_obj();
 
-      this.data = await this.get_data() as any;
+        this.data = await this.get_data() as any;
 
-      // 取得資料
-      await this.get_code_id('USER_ROLE_TYPE');
-      await this.get_code_id('ACCOUNT_STATUS');
+        // 取得資料
+        await this.get_code_id('USER_ROLE_TYPE');
+        await this.get_code_id('ACCOUNT_STATUS');
 
-      // 比對資料取中文名稱
-      this.getUserTypeName();
-      this.getAccountTypeName();
+        // 比對資料取中文名稱
+        this.getUserTypeName();
+        this.getAccountTypeName();
+
+        this.loadingService.CloseLoading();
+      } catch (error) {
+        console.error('初始化過程中發生錯誤:', error);
+      } finally {
+        this.loadingService.CloseLoading();
+      }
     });
   }
   //#endregion
@@ -176,6 +185,11 @@ export class OrganAccountListComponent implements OnInit {
 
   enableAccount() {
     console.log('啟用')
+  }
+
+  isRoleAllowAdded(): boolean {
+    const role = this.user_obj?.role_type;
+    return role !== '1' && role !== '2';
   }
   //#endregion
 

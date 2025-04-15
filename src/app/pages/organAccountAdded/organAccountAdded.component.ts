@@ -35,6 +35,7 @@ export class OrganAccountAddedComponent implements OnInit {
 
   UserRoleType_list: CodeDtl[] = [];
   SpecialtyType_list: CodeDtl[] = [];
+  filteredUserRoleList: CodeDtl[] = [];
 
   constructor(
     private fb: FormBuilder,
@@ -60,7 +61,7 @@ export class OrganAccountAddedComponent implements OnInit {
     this.user_obj = this.authService.get_usr_obj();
 
     // 從 localStorage 取得資料
-    
+
     this.accountData = this.accountService.getAccountInfo();
     this.organData = this.organService.getOrganInfo();
 
@@ -84,9 +85,10 @@ export class OrganAccountAddedComponent implements OnInit {
         if (this.organData) {
           await this.form_item_init();
         }
-        
+
         // 設定表單監聽
         this.form_change();
+        this.filterUserRolesByPermission();
 
       } catch (error) {
         console.error('初始化過程中發生錯誤:', error);
@@ -131,25 +133,22 @@ export class OrganAccountAddedComponent implements OnInit {
       const OrganName = this.organData.OrganName;
 
       this.FromClear();
-      const OrganNameControl = this.Form.get('organname');
-      OrganNameControl?.enable({ emitEvent: false });
-      OrganNameControl?.setValue(OrganName);
-      OrganNameControl?.disable({ emitEvent: false });
+      this.Form.get('organname')?.enable({ emitEvent: false });
+      this.Form.get('organname')?.setValue(OrganName);
+      this.Form.get('organname')?.disable({ emitEvent: false });
 
-      
-
-
-    } else if (this.mode === 'edit')  {
+    } else if (this.mode === 'edit') {
       const patchData = {
         ...this.ori_data,
         Specialty: this.ori_data.Specialty?.toUpperCase() || ''
       };
-  
+
       // 先使用 patchValue 來更新整個表單
       this.Form.patchValue(patchData, { emitEvent: false });
 
-      const organControl = this.Form.get('username');
-      organControl?.disable({ emitEvent: false });
+      // 欄位禁用
+      this.Form.get('username')?.disable({ emitEvent: false });
+      this.Form.get('role_type')?.disable({ emitEvent: false });
     }
   }
 
@@ -176,6 +175,7 @@ export class OrganAccountAddedComponent implements OnInit {
     this.setAccountLabel(initialRoleType);
   }
 
+  // 監聽'專科別'欄位
   private applySpecialtyValidators(option: any): void {
     const specialty = this.Form.get('Specialty');
     const otherSpecialty = this.Form.get('OtherSpecialty');
@@ -192,6 +192,7 @@ export class OrganAccountAddedComponent implements OnInit {
     otherSpecialty?.updateValueAndValidity();
   }
 
+  // 根據 RoleType 決定對應文字
   private setAccountLabel(roleType: string): void {
     if (roleType === '6') {
       this.AccountLabel = '＊醫師證號(帳號)';
@@ -200,6 +201,56 @@ export class OrganAccountAddedComponent implements OnInit {
     } else {
       this.AccountLabel = '＊帳號';
     }
+  }
+
+  // 使用者角色清單過濾
+  private filterUserRolesByPermission(): void {
+    const role = this.user_obj?.role_type;
+    const fullList = this.UserRoleType_list;
+
+    switch (role) {
+      case '1':
+      case '2':
+        this.filteredUserRoleList = fullList;
+        break;
+      case '3':
+        this.filteredUserRoleList = fullList.filter(item =>
+          this.mode === 'edit'
+            ? ['3', '4', '5', '6'].includes(item.value)
+            : ['4', '5', '6'].includes(item.value)
+        );
+        break;
+      case '4':
+        this.filteredUserRoleList = fullList.filter(item =>
+          this.mode === 'edit'
+            ? ['4', '5', '6'].includes(item.value)
+            : ['5', '6'].includes(item.value)
+        );
+        break;
+      case '5':
+        this.filteredUserRoleList = fullList.filter(item =>
+          this.mode === 'edit'
+            ? ['5', '6', '7'].includes(item.value)
+            : ['6', '7'].includes(item.value)
+        );
+        break;
+      case '6':
+        this.filteredUserRoleList = fullList.filter(item =>
+          this.mode === 'edit'
+            ? ['6', '7'].includes(item.value)
+            : ['7'].includes(item.value)
+        );
+        break;
+      default:
+        this.filteredUserRoleList = [];
+    }
+  }
+
+  // 基本資料 Title 套用 RoleType Name
+  get selectedRoleName(): string {
+    const selectedValue = this.Form.get('role_type')?.value;
+    const matched = this.filteredUserRoleList.find(item => item.value === selectedValue);
+    return matched?.name || '使用者';
   }
   //#endregion
 
@@ -334,7 +385,7 @@ export class OrganAccountAddedComponent implements OnInit {
         this.commonApiService.addAccount(data_import).subscribe({
           next: (response: any) => {
             // 你可以根據需求顯示成功訊息或進行後續操作
-            this.sweetAlertService.showSuccess(`帳號【${response.user_name}】${modeName}成功`);
+            this.sweetAlertService.showSuccess(`帳號【${response.user_name}】資料${modeName}成功`);
           },
           error: (err) => {
             // 如果 HTTP 請求錯誤，顯示錯誤訊息
@@ -351,12 +402,12 @@ export class OrganAccountAddedComponent implements OnInit {
             this.sweetAlertService.showError(`帳號${modeName}失敗: ${errorMessage}`);
           }
         });
-      // 呼叫 updateAccount 更新帳號
+        // 呼叫 updateAccount 更新帳號
       } else {
         this.commonApiService.updateAccount(data_import).subscribe({
           next: (response: any) => {
             // 你可以根據需求顯示成功訊息或進行後續操作
-            this.sweetAlertService.showSuccess(`帳號【${response.user_name}】${modeName}成功`);
+            this.sweetAlertService.showSuccess(`帳號【${response.user_name}】資料${modeName}成功`);
           },
           error: (err) => {
             // 如果 HTTP 請求錯誤，顯示錯誤訊息
@@ -442,7 +493,6 @@ export class OrganAccountAddedComponent implements OnInit {
       newStatus = 'Y';
     }
     this.Form.patchValue({ status: newStatus });
-
   }
 
   getStatusLabel(status: string): string {

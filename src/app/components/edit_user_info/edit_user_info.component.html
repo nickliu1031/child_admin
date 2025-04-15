@@ -1,0 +1,49 @@
+<div class="left-section">
+  <div class="tabs">
+    <button class="active">請點擊發送驗證碼</button>
+  </div>
+
+  <div class="login-form">
+
+    <form [formGroup]="Form">
+      <label for="id">*信箱驗證碼</label>
+      <div class="button-gcode">
+        <input type="text" formControlName="gcode" placeholder="驗證碼">
+        <button class="btn-secondly" type="button" (click)="send_mail_gcode()">發送驗證碼</button>
+      </div>
+
+      <label for="pin">*重設密碼</label>
+      <input type="password" formControlName="reset_password" placeholder="密碼">
+
+      <!-- 密碼策略說明區塊開始 -->
+      <div class="password-policy">
+        <h4>密碼策略</h4>
+        <ul>
+          <li>密碼長度應至少 8 碼</li>
+          <li>混合大小寫英文字母、數字及特殊符號(如：! &#64; # $ % ^ & * + )</li>
+        </ul>
+      </div>
+      <!-- 密碼策略說明區塊結束 -->
+
+
+      <!-- 密碼規則提醒 -->
+      <!-- <div class="password-rule">
+        密碼規則：至少 8 碼，需包含大小寫字母、數字及特殊符號
+      </div> -->
+
+      <label for="captcha">*確認重設密碼</label>
+      <input type="password" formControlName="check_reset_password" placeholder="請輸入帳號">
+
+
+      <div style="color: red;" class="need_same" *ngIf="!need_same()">
+        兩次輸入的密碼不相同
+      </div>
+
+      <div class="button-flex">
+        <button class="submit_button" [disabled]="!check_submit()" (click)="submit()">送出</button>
+        <button class="btnApply" (click)="close()">關閉</button>
+      </div>
+    </form>
+  </div>
+
+</div>
