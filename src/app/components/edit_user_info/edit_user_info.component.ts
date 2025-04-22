@@ -1,9 +1,11 @@
-import { Component, OnInit, ChangeDetectionStrategy, ChangeDetectorRef, Inject } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy, Inject } from '@angular/core';
 import { MatDialogRef, MAT_DIALOG_DATA } from '@angular/material/dialog';
-import { Observable, map, startWith } from 'rxjs';
 import { FormBuilder, Validators } from '@angular/forms';
-import { SweetAlertService } from '../../providers/services/sweetalert.service';
-
+import { AuthService } from '../../pages/auth/auth.service';
+import { LoadingService } from '../../providers/services/loading.service';
+import { AppInitializationService } from '../../providers/services/app-initialization';
+import { CommonApiService } from '../../providers/services/common-api.service';
+import { IdNumberValidator } from '../../providers/services/verification.service'
 
 @Component({
   selector: 'edit_user_info',
@@ -12,39 +14,116 @@ import { SweetAlertService } from '../../providers/services/sweetalert.service';
   changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class editUserInfoComponent implements OnInit {
+  user_obj: any;
+  ori_data: any;
+
+  showPasswordFields = false;
 
   constructor(
-    private changeDetectorRef: ChangeDetectorRef,
-    private sweetAlertService: SweetAlertService,
-    private formBuilder: FormBuilder,
+    private fb: FormBuilder,
+    private authService: AuthService,
+    private loadingService: LoadingService,
+    private commonApiService: CommonApiService,
+    private appInitializationService: AppInitializationService,
     private matDialogRef: MatDialogRef<editUserInfoComponent>,
     @Inject(MAT_DIALOG_DATA) public data: any
   ) {
   }
 
+  //#region 初始化
   async ngOnInit() {
+    // 初始化登入用戶資料
+    this.user_obj = this.authService.get_usr_obj();
+
+    this.appInitializationService.onAppInitialized().subscribe(async () => {
+      try {
+        this.loadingService.OpenLoading();
+
+        // 取得表單資料
+        if (this.user_obj) {
+          this.ori_data = await this.get_data();
+        }
+
+        // 初始化表單
+        if (this.ori_data) {
+          await this.form_item_init();
+        }
+
+
+      } catch (error) {
+        console.error('初始化過程中發生錯誤:', error);
+      } finally {
+        this.loadingService.CloseLoading();
+      }
+    });
   }
+  //#endregion
 
-  regex = {
-    clinc_code: /^[0-9]{1,5}$/,
-    nurse_code: /^[a-zA-Z0-9]{1,20}$/,
-    nurse_name: /^[\u4e00-\u9fa5]{1,50}$/,
-    nurse_name_eng: /^[a-zA-Z0-9 ]{1,100}$/,
-    older_first_age: /^[0-9]{1,3}$/
-  };
+  //#region 表單功能
+  // 密碼規則：至少一個小寫、一個大寫、一個數字和一個特殊字元
+  passwordPattern: string = '^(?=.*[a-z])(?=.*[A-Z])(?=.*\\d)(?=.*[!@#$%^&*+]).{8,}$';
 
-  Form: any = this.formBuilder.group({
-    gcode: ['', Validators.required],
-    // reset_password: ['', Validators.required],
-    reset_password: ['', [
-      Validators.required,
-      Validators.minLength(8),
-      Validators.pattern('^(?=.*[a-z])(?=.*[A-Z])(?=.*\\d)(?=.*[!@#$%^&*+]).{8,}$') // 至少一個小寫、一個大寫、一個數字和一個特殊字元
-    ]],
-    check_reset_password: ['', Validators.required],
+  Form: any = this.fb.group({
+    c_name: [{ value: '', disabled: false }, Validators.required], // 姓名
+    idno: [{ value: '', disabled: false }, IdNumberValidator()], // 身分證字號
+    email: [{ value: '', disabled: false }, [Validators.required, Validators.email]], // 電子信箱
+    jobtitle: [{ value: '', disabled: false }], // 職稱
+    cellphone: [{ value: '', disabled: false }], // 連絡電話
+    original_password: [{ value: '', disabled: false }, Validators.required], // 原密碼
+    new_password: [{ value: '', disabled: false }], // 新密碼 
+    check_new_password: [{ value: '', disabled: false }], // 確認新密碼
   });
 
+  async form_item_init() {
+    const patchData = {
+      c_name: this.ori_data.c_name || '',
+      idno: this.ori_data.idno || '',
+      email: this.ori_data.email || '',
+      jobtitle: this.ori_data.jobtitle || '',
+      cellphone: this.ori_data.cellphone || ''
+    };
 
+    // 先使用 patchValue 來更新整個表單
+    this.Form.patchValue(patchData, { emitEvent: false });
+  }
+
+  need_same() {
+    if (this.Form.controls['new_password'].value !== this.Form.controls['check_new_password'].value) {
+      return false;
+    }
+    return true;
+  }
+  //#endregion
+
+  //#region 獲取資料功能
+  async get_data() {
+    const account_id = this.user_obj.account_id;
+
+    // 檢查 OrganName 是否為空或 undefined
+    if (!account_id) {
+      return Promise.resolve({}); // 直接回傳空物件
+    }
+
+    const data_import = { account_id };
+
+    return new Promise((resolve, reject) => {
+      this.commonApiService.get_account_list(data_import).subscribe(
+        (response: any[]) => { // 直接將 response 視為陣列
+          if (Array.isArray(response) && response.length > 0) {
+            resolve(response[0]); // 取第一個元素
+          } else {
+            resolve({}); // 回傳空物件
+          }
+        },
+        (error) => {
+          reject(error);
+        }
+      );
+    });
+  }
+  //#endregion
+
+  //#region 按鈕相關功能
   close() {
     return this.matDialogRef.close();
   }
@@ -66,17 +145,32 @@ export class editUserInfoComponent implements OnInit {
     return this.matDialogRef.close(raw);
   }
 
-  need_same() {
-    if (this.Form.controls['reset_password'].value !== this.Form.controls['check_reset_password'].value) {
-      return false;
+  // 變更密碼
+  togglePasswordFields() {
+    this.showPasswordFields = !this.showPasswordFields;
+
+    const newPasswordControl = this.Form.get('new_password');
+    const checkNewPasswordControl = this.Form.get('check_new_password');
+
+    // 設定變更密碼欄位檢查條件
+    if (this.showPasswordFields) {
+      newPasswordControl?.setValidators([
+        Validators.required,
+        Validators.minLength(8),
+        Validators.pattern(this.passwordPattern)
+      ]);
+      checkNewPasswordControl?.setValidators([Validators.required]);
+    } else {
+      newPasswordControl?.clearValidators();
+      checkNewPasswordControl?.clearValidators();
+      newPasswordControl?.setValue('');
+      checkNewPasswordControl?.setValue('');
     }
-    return true;
-  }
 
-  async send_mail_gcode() {
-    window.dispatchEvent(new CustomEvent('login:send_mail_gcode'));
-    await this.sweetAlertService.showInfo('已發送驗證碼到您的信箱，請輸入郵件內的驗證碼');
+    // 更新欄位
+    newPasswordControl?.updateValueAndValidity();
+    checkNewPasswordControl?.updateValueAndValidity();
   }
+  //#endregion
 
-  
 }

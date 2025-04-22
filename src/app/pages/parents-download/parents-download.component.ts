@@ -104,6 +104,5 @@ export class ParentsDownloadComponent implements OnInit {
   onSearch() {
     // 實現搜尋邏輯
     const keyword = this.searchForm.get('keyword')?.value;
-    console.log('搜尋關鍵字:', keyword);
   }
 }

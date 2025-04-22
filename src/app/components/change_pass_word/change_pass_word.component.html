@@ -6,14 +6,18 @@
   <div class="login-form">
 
     <form [formGroup]="Form">
-      <label for="id">*信箱驗證碼</label>
+      <label for="gcode">*信箱驗證碼</label>
       <div class="button-gcode">
-        <input type="text" formControlName="gcode" placeholder="驗證碼">
+        <input type="text" id="gcode" formControlName="gcode" placeholder="請輸入驗證碼">
         <button class="btn-secondly" type="button" (click)="send_mail_gcode()">發送驗證碼</button>
       </div>
 
-      <label for="pin">*重設密碼</label>
-      <input type="password" formControlName="reset_password" placeholder="密碼">
+      <label for="reset_password">*重設密碼</label>
+      <div class="form-row">
+        <input type="password" id="reset_password" formControlName="reset_password" placeholder="請輸入密碼" />
+        <span *ngIf="Form.get('reset_password')?.hasError('pattern') && Form.get('reset_password')?.touched"
+          class="error-message">密碼強度不足</span>
+      </div>
 
       <!-- 密碼策略說明區塊開始 -->
       <div class="password-policy">
@@ -25,18 +29,12 @@
       </div>
       <!-- 密碼策略說明區塊結束 -->
 
-
-      <!-- 密碼規則提醒 -->
-      <!-- <div class="password-rule">
-        密碼規則：至少 8 碼，需包含大小寫字母、數字及特殊符號
-      </div> -->
-
-      <label for="captcha">*確認重設密碼</label>
-      <input type="password" formControlName="check_reset_password" placeholder="請輸入帳號">
-
-
-      <div style="color: red;" class="need_same" *ngIf="!need_same()">
-        兩次輸入的密碼不相同
+      <label for="check_reset_password">*確認重設密碼</label>
+      <div class="form-row">
+        <input type="password" id="check_reset_password" formControlName="check_reset_password" placeholder="請輸入密碼" />
+        <span class="error-message" *ngIf="!need_same() && Form.get('check_reset_password')?.touched">
+          密碼不一致
+        </span>
       </div>
 
       <div class="button-flex">

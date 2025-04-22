@@ -179,14 +179,6 @@ export class OrganAccountListComponent implements OnInit {
     this.router.navigate(['/organContent/organAccountAdded'], { queryParams: { mode: 'edit' } });
   }
 
-  disableAccount() {
-    console.log('停用')
-  }
-
-  enableAccount() {
-    console.log('啟用')
-  }
-
   isRoleAllowAdded(): boolean {
     const role = this.user_obj?.role_type;
     return role !== '1' && role !== '2';

@@ -294,8 +294,6 @@ label {
 			font-size: 16px;
 		}
 	}
-
-
 }
 
 .table-header {
@@ -555,6 +553,7 @@ label {
 	/* 滑鼠懸停時的顏色 */
 }
 
+.edit_user_info_dialog,
 .open_change_pass_dialog {
 	width: 40%;
 	// height: 80%;
@@ -698,38 +697,38 @@ label {
 /* =========================================
  * 切換頁按鈕
  * ========================================= */
- .pagination {
+.pagination {
 	display: flex;
 	justify-content: center;
 	align-items: center;
 	margin-top: 10px;
-  
+
 	button {
-	  margin: 0 5px;
-	  padding: 5px 10px;
-	  background-color: #5088bf;
-	  color: white;
-	  border: none;
-	  border-radius: 3px;
-	  cursor: pointer;
-	  font-size: 14px;
-  
-	  &:disabled {
-		background-color: #ccc;
-		cursor: not-allowed;
-	  }
+		margin: 0 5px;
+		padding: 5px 10px;
+		background-color: #5088bf;
+		color: white;
+		border: none;
+		border-radius: 3px;
+		cursor: pointer;
+		font-size: 14px;
+
+		&:disabled {
+			background-color: #ccc;
+			cursor: not-allowed;
+		}
 	}
-  
+
 	span {
-	  font-size: 16px;
-	  font-family: Microsoft JhengHei;
+		font-size: 16px;
+		font-family: Microsoft JhengHei;
 	}
-  }
-  
-  // 滑鼠懸停透明度
-  .pagination button:hover {
-	  opacity: 0.8;
-  }
+}
+
+// 滑鼠懸停透明度
+.pagination button:hover {
+	opacity: 0.8;
+}
 
 /* =========================================
  * Angular Material 樣式覆蓋
@@ -761,7 +760,7 @@ label {
 /* =========================================
  * 醫療院所狀態樣式
  * ========================================= */
- .status-button {
+.status-button {
 	width: 80px;
 	height: 32px;
 	font-weight: bold;
@@ -771,19 +770,28 @@ label {
 	cursor: pointer;
 	border-radius: 5px;
 	transition: background-color 0.3s ease;
-  }
-  
-  /* ON 綠色 */
-  .on {
+}
+
+/* ON 綠色 */
+.on {
 	background-color: #4CAF50;
-  }
-  
-  /* OFF 紅色 */
-  .off {
+}
+
+/* OFF 紅色 */
+.off {
 	background-color: #F44336;
-  }
-  
-  /* LOCK 橘色 */
-  .lock {
+}
+
+/* LOCK 橘色 */
+.lock {
 	background-color: #ec8e00;
-  }
+}
+
+/* =========================================
+ * 異動資料樣式
+ * ========================================= */
+.modify-data {
+	font-family: '微軟正黑體';
+	font-style: normal;
+	font-size: 16px;
+}

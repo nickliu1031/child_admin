@@ -1,4 +1,5 @@
 import { Component, OnInit } from '@angular/core';
+import { Observable, Subscription, lastValueFrom, firstValueFrom } from 'rxjs';
 import { SidebarService } from '../sidebar-page/sidebar-page.service';
 import { NavigationEnd, Router } from '@angular/router';
 import { AuthService } from '../auth/auth.service';
@@ -6,6 +7,10 @@ import { AppInitializationService } from '../../providers/services/app-initializ
 import { HttpClient } from '@angular/common/http';
 import { OrganService } from '../../providers/services/organ.service';
 import { AccountService } from '../../providers/services/account.service';
+import { editUserInfoComponent } from '../../components/edit_user_info/edit_user_info.component';
+import { MatDialog } from '@angular/material/dialog';
+import { SweetAlertService } from '../../providers/services/sweetalert.service';
+import { LoadingService } from '../../providers/services/loading.service';
 
 
 @Component({
@@ -31,18 +36,17 @@ export class HeaderPageComponent implements OnInit {
     private http: HttpClient,
     private organService: OrganService,
     private accountService: AccountService,
+    private matDialog: MatDialog,
+    private sweetAlertService: SweetAlertService,
+    private loadingService: LoadingService,
   ) { }
-
-  // toggleSidebar() {
-  //   this.sidebarService.toggleSidebar();
-  // }
 
   ngOnInit(): void {
     // 先從存儲中取得用戶資訊
     this.authService.get_storage_usr().then(() => {
       this.user_obj = this.authService.get_usr_obj();
     });
-  
+
     // 監聽路由變化
     this.router.events.subscribe(event => {
       if (event instanceof NavigationEnd) {
@@ -50,26 +54,59 @@ export class HeaderPageComponent implements OnInit {
         this.user_obj = this.authService.get_usr_obj();
       }
     });
-  
+
     // 確保初始化時也檢查一次
     setTimeout(() => {
       this.showToggleIcon = this.router.url !== '/login';
     }, 0);
+  }  
+
+  logout(kick: boolean) {
+    this.authService.logout(kick);
+    this.organService.clearOrganInfo();
+    this.accountService.clearAccountInfo();
+  
+    this.sidebarService.closeSidebar();
+    this.router.navigate(['/login']);
+  
+    setTimeout(() => {
+      window.location.reload();
+    }, 200);
   }
 
-  logout() {
-    this.authService.logout().subscribe(() => {
-      // 清除 sessionStorage
-      this.organService.clearOrganInfo();
-      this.accountService.clearAccountInfo();
-
-      this.sidebarService.closeSidebar();
-      this.router.navigate(['/login']);
-
-
-      setTimeout(() => {
-        window.location.reload();
-      }, 200);
+  async edit_user_info_dialog() {
+    const dialogRef = this.matDialog.open(editUserInfoComponent, {
+      hasBackdrop: true,
+      backdropClass: 'open_change_pass_backdrop',
+      panelClass: 'open_change_pass_dialog'
     });
+
+    const dialogData: any = await lastValueFrom(dialogRef.afterClosed());
+    const user = this.user_obj;
+
+    if (dialogData) {
+      dialogData.username = user.useraccount;
+    } else {
+      return false;
+    }
+
+    // 更新使用者資料
+    this.authService.updatePersonalData(dialogData).subscribe({
+      next: (res) => {
+        this.sweetAlertService.showSuccess(res.message || '變更成功');
+      },
+      error: (err) => {
+        // 這裡通常不會進來，除非 catchError 中選擇 throwError
+        console.error('更新失敗：', err);
+      }
+    });
+    
+    return dialogData;
+  }
+
+  // 密碼驗證方法
+  validatePassword(password: string): boolean {
+    const passwordRegex = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[!@#$%^&*+])[A-Za-z\d!@#$%^&*+]{8,}$/;
+    return passwordRegex.test(password);
   }
 }

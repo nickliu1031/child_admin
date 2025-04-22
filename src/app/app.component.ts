@@ -1,4 +1,4 @@
-import { Component, OnInit, signal } from '@angular/core';
+import { Component, HostListener, OnInit, signal } from '@angular/core';
 import { AuthService } from './pages/auth/auth.service';
 import { AppInitializationService } from './providers/services/app-initialization';
 import { Router, NavigationEnd } from '@angular/router';
@@ -11,20 +11,95 @@ import { filter } from 'rxjs/operators';
 })
 export class AppComponent implements OnInit {
   start = signal(false);
+  isSidebarOpen = false; // 控制側邊欄展開/縮回的狀態
+  idleTimeout: any;
+  idleTime = 30 * 60 * 1000; // 閒置時間設定為 30 分鐘
+  activityEvents = ['mousemove', 'keydown', 'click', 'touchstart'];
+  http: any;
+
   constructor(
     private authService: AuthService,
     private appInitializationService: AppInitializationService,
+    private router: Router,
   ) {
   }
-
-  // 控制側邊欄展開/縮回的狀態
-  isSidebarOpen = false;
 
   async ngOnInit() {
     await this.authService.get_storage_usr();
     this.appInitializationService.appInitialized();
     this.start.set(true);
+
+    // 監聽路由變化，進入 login 頁面時停止閒置監聽
+    this.router.events
+      .pipe(filter(event => event instanceof NavigationEnd))
+      .subscribe((event) => {
+        const navEnd = event as NavigationEnd;
+        const currentUrl = navEnd.urlAfterRedirects;
+        if (currentUrl === '/login') {
+          this.clearIdleWatcher();
+        } else {
+          this.startIdleWatcher();
+        }
+      });
+
+    // 初始啟動閒置檢查（除非已經是 login 頁面）
+    if (this.router.url !== '/login') {
+      this.startIdleWatcher();
+    }
   }
+
+  // 當元件被銷毀時（例如離開頁面）清除監聽與計時器
+  ngOnDestroy() {
+    this.clearIdleWatcher();
+  }
+
+  // 開始監聽使用者活動事件，並啟動閒置倒數計時
+  startIdleWatcher() {
+    if (typeof document === 'undefined') return; // SSR 環境不執行
+
+    // 初次啟動倒數
+    this.resetIdleTimer();
+
+    // 註冊所有活動事件
+    this.activityEvents.forEach(evt => {
+      document.addEventListener(evt, this.resetIdleTimer.bind(this));
+    });
+  }
+
+  // 清除所有活動事件監聽與計時器
+  clearIdleWatcher() {
+    if (typeof document === 'undefined') return;
+
+    clearTimeout(this.idleTimeout);
+    this.activityEvents.forEach(evt => {
+      document.removeEventListener(evt, this.resetIdleTimer.bind(this));
+    });
+  }
+
+  // 重設倒數計時器，每次使用者有動作時會觸發
+  resetIdleTimer() {
+    clearTimeout(this.idleTimeout);
+    this.idleTimeout = setTimeout(() => {
+      this.handleIdle();
+    }, this.idleTime);
+  }
+
+  // 處理使用者閒置的情況
+  async handleIdle() {
+    if (this.router.url === '/login') return; // 避免在 login 頁面彈出
+
+    alert('您已閒置太久，系統將自動登出');
+
+    try {
+      await this.authService.logout(true); // 傳 kick: true
+    } catch (error) {
+      console.error('更新 KICK 失敗:', error);
+    } finally {
+      localStorage.removeItem('user'); // 清除登入資料
+      this.router.navigate(['/login']); // 返回登入頁
+    }
+  }
+
 
   // 切換側邊欄狀態的方法
   toggleSidebar() {

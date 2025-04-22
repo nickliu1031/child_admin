@@ -21,12 +21,12 @@
             <div class="user-info">
                 <div class="user-details">
                     <span>{{ user_obj.username ?? '' }}</span>
-                    <mat-icon>manage_accounts</mat-icon>
+                    <mat-icon (click)="edit_user_info_dialog()">manage_accounts</mat-icon>
                 </div>
             </div>
             
             <div class="logout-section">
-                <div class="logout-button" (click)="logout()">
+                <div class="logout-button" (click)="logout(false)">
                     <div class="logout-icon">
                         <img src="./assets/images/admin_loginpage/u10860.png" alt="Logout Icon" />
                     </div>

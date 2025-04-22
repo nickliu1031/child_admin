@@ -84,14 +84,12 @@ th {
 .tabs {
   display: flex;
   margin-bottom: 20px;
-
-
 }
 
 .tabs button {
   flex: 1;
   padding: 10px;
-  cursor: pointer;
+  // cursor: pointer;
   background-color: #f0f0f0;
   border: none;
   font-size: 12px;
@@ -100,7 +98,7 @@ th {
 .tabs button.active {
   background-color: #44839e;
   color: white;
-  font-size: 12px;
+  font-size: 15px;
 }
 
 .tab-content {
@@ -239,4 +237,31 @@ input[type="text"] {
 
 .confirm-password-label {
   margin-top: 15px; /* 增加與上方規則提醒的間距 */
+}
+
+/* =========================================
+ * 輸入框樣式
+ * ========================================= */
+ .form-row {
+  display: flex;
+  align-items: center; /* 垂直置中 */
+  width: 100%;
+}
+
+.form-row input {
+  flex: 0 0 85%;
+  max-width: 85%;
+  padding: 10px;
+  border: 1px solid black;
+  box-sizing: border-box;
+}
+
+.form-row .error-message {
+  flex: 0 0 15%;
+  max-width: 15%;
+  padding-left: 8px;
+  color: red;
+  font-size: 14px;
+  white-space: nowrap;
+  box-sizing: border-box;
 }

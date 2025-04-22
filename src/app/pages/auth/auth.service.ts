@@ -1,9 +1,20 @@
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-import { EMPTY, Observable, of, throwError } from 'rxjs';
+import { EMPTY, firstValueFrom, Observable, of, throwError } from 'rxjs';
 import { tap, catchError } from 'rxjs/operators';
+import { Router } from '@angular/router';  // 引入 Router
 import { StorageService } from '../auth/storage.service';
 import { SweetAlertService } from '../../providers/services/sweetalert.service';
+
+interface UpdateUserInfoDto {
+  username: string;
+  c_name: string;
+  idno: string;
+  email: string;
+  cellphone: string;
+  original_password: string;
+  new_password: string;
+}
 
 @Injectable({
   providedIn: 'root'
@@ -16,6 +27,7 @@ export class AuthService {
     private http: HttpClient,
     private storageService: StorageService,
     private sweetAlertService: SweetAlertService,
+    private router: Router
   ) { }
 
 
@@ -85,10 +97,35 @@ export class AuthService {
     );
   }
 
-  logout(): Observable<any> {
-    // Replace this with actual API call to your backend
+  updatePersonalData(data: any): Observable<any> {
+    return this.http.post<any>('/admin/api/auth/updatePersonalData', data).pipe(
+      catchError(error => {
+        const errorMessage = error?.error?.message || '發生未知錯誤，請稍後再試。';
+      
+        if (error.status === 401) {
+          this.sweetAlertService.showWarning(errorMessage).then(() => {
+            if (errorMessage.includes('帳號已暫時鎖定')) {
+              this.logout(true);
+            }
+          });
+      
+          return throwError(() => new Error(errorMessage));
+        }
+      
+        this.sweetAlertService.showError(errorMessage);
+        return throwError(() => new Error(errorMessage));
+      })
+    );
+  }
+
+  logout(kick: boolean): void {
+    // 清除使用者資訊
     this.storageService.remove('user');
-    return this.http.post<any>('/admin/api/auth/logout', {});
+  
+    // 發送登出請求
+    this.http.post<any>('/admin/api/auth/logout', {
+      kick: kick
+    }).subscribe();  // 僅處理 HTTP 請求
   }
 
   async isAuthenticated(): Promise<boolean> {

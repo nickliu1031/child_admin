@@ -22,32 +22,27 @@ export class changePassWordComponent implements OnInit {
   ) {
   }
 
+  //#region 初始化
   async ngOnInit() {
   }
+  //#endregion
 
-  regex = {
-    clinc_code: /^[0-9]{1,5}$/,
-    nurse_code: /^[a-zA-Z0-9]{1,20}$/,
-    nurse_name: /^[\u4e00-\u9fa5]{1,50}$/,
-    nurse_name_eng: /^[a-zA-Z0-9 ]{1,100}$/,
-    older_first_age: /^[0-9]{1,3}$/
-  };
+  //#region 表單功能
+  // 密碼規則：至少一個小寫、一個大寫、一個數字和一個特殊字元
+  passwordPattern: string = '^(?=.*[a-z])(?=.*[A-Z])(?=.*\\d)(?=.*[!@#$%^&*+]).{8,}$';
 
   Form: any = this.formBuilder.group({
-    gcode: ['', Validators.required],
-    // reset_password: ['', Validators.required],
-    reset_password: ['', [
-      Validators.required,
-      Validators.minLength(8),
-      Validators.pattern('^(?=.*[a-z])(?=.*[A-Z])(?=.*\\d)(?=.*[!@#$%^&*+]).{8,}$') // 至少一個小寫、一個大寫、一個數字和一個特殊字元
-    ]],
-    check_reset_password: ['', Validators.required],
+    gcode: [{ value: '', disabled: false }, Validators.required],
+    reset_password: [
+      { value: '', disabled: false },
+      [
+        Validators.required,
+        Validators.minLength(8),
+        Validators.pattern(this.passwordPattern)
+      ]
+    ], // 新密碼 
+    check_reset_password: [{ value: '', disabled: false }, Validators.required], // 確認新密碼
   });
-
-
-  close() {
-    return this.matDialogRef.close();
-  }
 
   check_submit() {
     if (!this.need_same()) {
@@ -57,13 +52,7 @@ export class changePassWordComponent implements OnInit {
     if (!this.Form.valid) {
       return false
     }
-
     return true
-  }
-
-  submit() {
-    const raw = this.Form.getRawValue();
-    return this.matDialogRef.close(raw);
   }
 
   need_same() {
@@ -72,11 +61,22 @@ export class changePassWordComponent implements OnInit {
     }
     return true;
   }
+  //#endregion
+
+  //#region 按鈕相關功能
+  submit() {
+    const raw = this.Form.getRawValue();
+    return this.matDialogRef.close(raw);
+  }
+
+  close() {
+    return this.matDialogRef.close();
+  }
 
   async send_mail_gcode() {
     window.dispatchEvent(new CustomEvent('login:send_mail_gcode'));
     await this.sweetAlertService.showInfo('已發送驗證碼到您的信箱，請輸入郵件內的驗證碼');
   }
-
+  //#endregion
   
 }

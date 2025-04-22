@@ -38,14 +38,14 @@
 
           <form [formGroup]="loginForm">
             <label for="id">醫事人員帳號 ACCOUNT</label>
-            <input type="text" formControlName="username" placeholder="請輸入帳號">
+            <input id="id" type="text" formControlName="username" placeholder="請輸入帳號">
 
             <label for="pin">密碼 PASSWORD</label>
-            <input type="password" formControlName="password" placeholder="密碼">
+            <input id="pin" type="password" formControlName="password" placeholder="請輸入密碼">
 
             <label for="captcha">驗證碼</label>
             <div class="button-gcode">
-              <input type="text" formControlName="captcha" placeholder="驗證碼">
+              <input id="captcha" type="text" formControlName="captcha" placeholder="請輸入驗證碼">
               <img [src]="captchaImageUrl" alt="驗證碼" *ngIf="captchaImageUrl" class="gcode">
               <button class="btn-secondly" type="button" (click)="loadCaptcha()">更新驗證碼</button>
             </div>

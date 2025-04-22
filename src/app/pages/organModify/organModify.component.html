@@ -374,22 +374,22 @@
                     <!-- 建立人員 -->
                     <div class="form_item">
                         <div class="item-name">建立人員</div>
-                        <div> {{ this.Form.controls['CreateUserName'].value }} </div>
+                        <div class="modify-data"> {{ this.Form.controls['CreateUserName'].value }} </div>
                     </div>
                     <!-- 建立時間 -->
                     <div class="form_item">
                         <div class="item-name">建立時間</div>
-                        <div>{{ this.Form.controls['CreateDT'].value | date: 'yyyy-MM-dd HH:mm:ss' }}</div>
+                        <div class="modify-data">{{ this.Form.controls['CreateDT'].value | date: 'yyyy-MM-dd HH:mm:ss' }}</div>
                     </div>
                     <!-- 最後異動人員 -->
                     <div class="form_item">
                         <div class="item-name">最後異動人員</div>
-                        <div> {{ this.Form.controls['ModifyUserName'].value }} </div>
+                        <div class="modify-data"> {{ this.Form.controls['ModifyUserName'].value }} </div>
                     </div>
                     <!-- 最後異動時間 -->
                     <div class="form_item">
                         <div class="item-name">最後異動時間</div>
-                        <div>{{ this.Form.controls['ModifyDT'].value | date: 'yyyy-MM-dd HH:mm:ss' }}</div>
+                        <div class="modify-data">{{ this.Form.controls['ModifyDT'].value | date: 'yyyy-MM-dd HH:mm:ss' }}</div>
                     </div>
                 </div>
 

@@ -98,6 +98,7 @@ $text-color-light: #ffffff;
     background-color: $bg-color-secondary;
     border-radius: 122px;
     padding: 5px 10px; // 為按鈕添加內邊距
+    cursor: pointer;
 
     &:hover {
       background-color: $bg-color-hover;

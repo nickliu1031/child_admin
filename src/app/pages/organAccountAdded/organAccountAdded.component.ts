@@ -61,7 +61,6 @@ export class OrganAccountAddedComponent implements OnInit {
     this.user_obj = this.authService.get_usr_obj();
 
     // 從 localStorage 取得資料
-
     this.accountData = this.accountService.getAccountInfo();
     this.organData = this.organService.getOrganInfo();
 

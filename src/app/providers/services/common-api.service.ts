@@ -28,8 +28,6 @@ export class CommonApiService {
   }
 
   get_account_list(data_import: any): Observable<any[]> {
-    // let params = new HttpParams()
-    // .set('unit_id', data_import?.OrganSno || '');
 
     let params = new HttpParams()
       .set('unit_id', data_import?.OrganSno || '');
