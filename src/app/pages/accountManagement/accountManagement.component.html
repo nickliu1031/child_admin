@@ -1,0 +1,146 @@
+<ng-container *ngIf="start">
+
+  <mat-card>
+    <mat-card-header>
+      <mat-card-title>帳號管理功能</mat-card-title>
+    </mat-card-header>
+
+    <div class="table-header">
+      <mat-icon class="icon_style">search</mat-icon>
+      <span>查詢條件</span>
+    </div>
+
+    <div class="user-search-container">
+      <div class="search-form">
+        <form [formGroup]="Form">
+          <div class="form_item">
+            <div class="item-name">帳號</div>
+            <input placeholder="輸入帳號" formControlName="username" name="username">
+          </div>
+
+          <div class="form_item">
+            <div class="item-name">縣市區域</div>
+            <select formControlName="city_area_a" name="city_area_a">
+              <option value="" selected>選擇縣市</option>
+              <option *ngFor="let area of cityAreaA" [value]="area.areaCode">{{ area.areaName }}</option>
+            </select>
+          </div>
+
+          <div class="form_item">
+            <div class="item-name">姓名</div>
+            <input placeholder="輸入姓名" formControlName="c_name" name="c_name">
+          </div>
+
+          <div class="form_item">
+            <div class="item-name">單位類型</div>
+            <mat-form-field>
+              <mat-select formControlName="organtype" name="organtype" multiple placeholder="可複選">
+                @for (item of organtype_list; track item) {
+                <mat-option [value]="item.value">{{item.name}}</mat-option>
+                }
+              </mat-select>
+            </mat-form-field>
+          </div>
+        
+          <div class="form_item">
+            <div class="item-name">單位名稱</div>
+            <input placeholder="輸入單位名稱" formControlName="organname" name="organname">
+          </div>
+
+          <div class="form_item">
+            <div class="item-name">使用者角色</div>
+            <mat-form-field>
+              <mat-select formControlName="role_type" name="role_type" multiple placeholder="可複選">
+                @for (item of roletype_list; track item) {
+                <mat-option [value]="item.value">{{item.name}}</mat-option>
+                }
+              </mat-select>
+            </mat-form-field>
+          </div>
+
+          <div class="form_item">
+            <div class="item-name">狀態</div>
+            <mat-form-field>
+              <mat-select formControlName="status" name="status" multiple placeholder="可複選">
+                @for (item of status_list; track item) {
+                <mat-option [value]="item.value">{{item.name}}</mat-option>
+                }
+              </mat-select>
+            </mat-form-field>
+          </div>
+
+          
+
+        </form>
+      </div>
+      <div class="button-container">
+        <button mat-raised-button color="primary" (click)="onSearch()">查詢</button>
+        <button mat-raised-button color="primary" (click)="FromClear()" style="margin-left:5px;">清除條件</button>
+        <button mat-raised-button color="primary" (click)="onAdded()" style="margin-left:5px;" *ngIf="isRoleAllowAdded()">新增</button>
+      </div>
+    </div>
+
+    <div class="table-header">
+      <mat-icon class="icon_style">list</mat-icon>
+      <span>查詢結果</span>
+    </div>
+
+    <div>
+      <mat-card class="table-section">
+        <!-- 表格結果 -->
+        <table class="table table-bordered">
+          <thead>
+            <tr>
+              <th>帳號</th>
+              <th>使用者角色</th>
+              <th>姓名</th>
+              <th>所屬單位</th>
+              <th>所屬醫師</th>
+              <th>狀態</th>
+              <th>最後登入時間</th>
+              <th>功能</th>
+            </tr>
+          </thead>
+          <tbody *ngIf="pagedData.length > 0; else noData">
+            <tr *ngFor="let item of pagedData">
+              <td>{{ item.username }}</td>
+              <td>{{ item.RoleTypeName }}</td>
+              <td>{{ item.c_name }}</td>
+              <td>{{ item.organname }}</td>
+              <td>{{ item.doctors }}</td>
+              <td [ngClass]="getStatusClass(item.StatusName)">
+                {{ item.StatusName }}
+              </td>
+              <td>{{ item.logintime | date: 'yyyy-MM-dd HH:mm:ss' }}</td>
+              <td>
+                <div class="action-buttons">
+                  <button class="btn btn-edit" (click)="onEdit(item)">
+                    <i class="fas fa-edit"></i> 編輯
+                  </button>
+                  <button class="btn btn-disable" (click)="changeStatusToDisable(item)">
+                    <i class="fas fa-ban"></i> 停用
+                  </button>
+                  <button class="btn btn-enable" (click)="changeStatusToEnable(item)">
+                    <i class="fas fa-check"></i> 啟用
+                  </button>
+                </div>
+              </td>
+              <!-- 僅存值不顯示 -->
+              <td hidden>{{ item.account_id }}</td>
+            </tr>
+          </tbody>
+          <ng-template #noData>
+            <string colspan="7" class="text-center">無資料</string>
+          </ng-template>
+        </table>
+      </mat-card>
+    </div>
+
+    <div class="pagination" *ngIf="pagedData?.length > 0">
+      <button (click)="prevPage()" [disabled]="currentPage === 1">上一頁</button>
+      <span *ngIf="totalPages"> 第 {{ currentPage }} 頁 / {{ totalPages }} 頁 </span>
+      <button (click)="nextPage()" [disabled]="currentPage >= totalPages">下一頁</button>
+      <button (click)="goToFirstPage()" [disabled]="currentPage === 1">回第一頁</button>
+    </div>
+  </mat-card>
+</ng-container>

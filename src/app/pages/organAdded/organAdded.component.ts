@@ -353,7 +353,7 @@ export class OrganAddedComponent implements OnInit {
   }
 
   back() {
-    this.router.navigateByUrl('/hospManagement');
+    this.router.navigateByUrl('/organManagement');
   }
 
   toggleHospStatus() {

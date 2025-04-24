@@ -45,6 +45,10 @@ export class CommonApiService {
     return this.http.get<Account[]>(`/admin/api/account/searchby`, { params: data_import });
   }
 
+  get_account_mgmt_list_by(data_import: any): Observable<any[]> {
+    return this.http.get<Account[]>(`/admin/api/account/accountMgmtSearch`, { params: data_import });
+  }
+
   get_hosp_list(data_import: any): Observable<any[]> {
     let params = new HttpParams()
       .set('cityCode', data_import.cityCode)

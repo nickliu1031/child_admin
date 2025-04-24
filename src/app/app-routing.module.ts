@@ -28,8 +28,8 @@ import { RoleContentComponent } from './pages/roleContent/roleContent.component'
 // import { GuardService } from './guard/guard.service';
 import { AuthGuard } from './pages/auth/auth.guard'
 import { ParentsDownloadComponent } from './pages/parents-download/parents-download.component';
-import { AccountAdminComponent } from './pages/account-Admin/account-Admin.component';
 
+import { AccountManagementComponent } from './pages/accountManagement/accountManagement.component';
 import { OrganManagementComponent } from './pages/organManagement/organManagement.component';
 import { OrganContentComponent } from './pages/organContent/organContent.component';
 import { OrganModifyComponent } from './pages/organModify/organModify.component';
@@ -59,7 +59,6 @@ const routes: Routes = [
   { path: 'kidCaseBase', component: KidCaseBaseComponent, canActivate: [AuthGuard] },
   { path: 'kidCaseBaseContent/:id', component: KidCaseBaseContentComponent, canActivate: [AuthGuard] },
   { path: 'addkidCaseBaseContent', component: KidCaseBaseContentComponent, canActivate: [AuthGuard] },
-  { path: 'accountAdmin', component: AccountAdminComponent, canActivate: [AuthGuard] },
   { path: 'role', component: RoleComponent, canActivate: [AuthGuard] },
   { path: 'navbar', component: NavbarComponent, canActivate: [AuthGuard] },
   { path: 'navbarContent/:id', component: NavbarContentComponent, canActivate: [AuthGuard] },
@@ -77,7 +76,8 @@ const routes: Routes = [
   { path: 'addroleContent', component: RoleContentComponent, canActivate: [AuthGuard] },
   { path: 'cityContact', component: CityContactComponent, canActivate: [AuthGuard] },
   { path: 'parentsdownload', component: ParentsDownloadComponent, canActivate: [AuthGuard] },
-  { path: 'hospManagement', component: OrganManagementComponent, canActivate: [AuthGuard] },
+  { path: 'organManagement', component: OrganManagementComponent, canActivate: [AuthGuard] },
+  { path: 'accountManagement', component: AccountManagementComponent, canActivate: [AuthGuard] },
   { path: 'child-case-inquiry', component: ChildCaseInquiryComponent },
   { path: 'case-view-list', component: CaseViewListComponent },
   { path: 'case-referral', component: CaseReferralComponent },

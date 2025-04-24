@@ -164,7 +164,7 @@ export class OrganAccountListComponent implements OnInit {
   }
 
   back() {
-    this.router.navigateByUrl('/hospManagement');
+    this.router.navigateByUrl('/organManagement');
   }
 
   onEdit(item: any) {

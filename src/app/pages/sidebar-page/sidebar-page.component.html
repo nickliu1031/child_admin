@@ -12,30 +12,33 @@
       </mat-nav-list>
     </mat-sidenav>
   </mat-sidenav-container>
-  
+
   <div class="menu-container">
     <div class="menu-button" (click)="toggleSidebar()">
       <mat-icon class="icon_style">menu</mat-icon>
       <span>系統功能選單</span>
       <mat-icon class="icon_style" *ngIf="!isSidebarVisible">chevron_right</mat-icon>
-      <mat-icon class="icon_style"*ngIf="isSidebarVisible">chevron_left</mat-icon>
+      <mat-icon class="icon_style" *ngIf="isSidebarVisible">chevron_left</mat-icon>
     </div>
   </div>
-  
-  <div class="menu-container">
+
+  <div class="menu-container" *ngIf="organIsRoleAllowed() || accountIsRoleAllowed()">
     <div class="menu-item" (click)="toggleAccountMenu('1')">
       <mat-icon class="icon_style">account_circle</mat-icon>
       <span>帳號管理</span>
       <mat-icon class="icon_style" *ngIf="!isAccountMenuOpen1">expand_more</mat-icon>
-      <mat-icon class="icon_style"*ngIf="isAccountMenuOpen1">expand_less</mat-icon>
+      <mat-icon class="icon_style" *ngIf="isAccountMenuOpen1">expand_less</mat-icon>
     </div>
-  
+
     <div class="sub-menu" *ngIf="isAccountMenuOpen1">
       <ul>
-        <li *ngIf="isRoleAllowed()">
-          <a href="javascript:void(0)" (click)="navigateToPage()">● 醫療院所管理</a>
+        <li *ngIf="organIsRoleAllowed()">
+          <a href="javascript:void(0)" (click)="organNavigateToPage()">● 醫療院所管理</a>
         </li>
-        <li><a [routerLink]="['/case-view-list']">● 幼兒安全健康諮詢</a></li>
+        <li *ngIf="accountIsRoleAllowed()">
+          <a href="javascript:void(0)" (click)="accountNavigateToPage()">● 帳號管理</a>
+        </li>
+        <!-- <li><a [routerLink]="['/case-view-list']">● 幼兒安全健康諮詢</a></li> -->
       </ul>
     </div>
   </div>
@@ -206,7 +209,7 @@
       </ul>
     </div>
   </div> -->
-  
+
   <!-- <div class="menu-container">
     <div class="menu-item" (click)="toggleAccountMenu('9')">
       <mat-icon class="icon_style">chat</mat-icon>

@@ -414,7 +414,7 @@ export class OrganModifyComponent implements OnInit {
       let resultMessage = `${this.OrganLabel}【${requestData.OrganCode}】資料${modeName}成功`;
       await this.sweetAlertService.showSuccess(resultMessage);
 
-      // this.router.navigateByUrl('/hospManagement');
+      // this.router.navigateByUrl('/organManagement');
 
     } catch (err) {
       // 錯誤訊息處理
@@ -448,8 +448,8 @@ export class OrganModifyComponent implements OnInit {
     this.ori_data = null;
     this.ori_data_save = null;
 
-    // 導航回 /hospManagement
-    this.router.navigateByUrl('/hospManagement');
+    // 導航回 /organManagement
+    this.router.navigateByUrl('/organManagement');
   }
   //#endregion
 

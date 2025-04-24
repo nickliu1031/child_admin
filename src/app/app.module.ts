@@ -64,7 +64,6 @@ import { ThLoaderComponent } from './components/th-loader/th-loader.component';
 import { changePassWordComponent } from './components/change_pass_word/change_pass_wordcomponent';
 import { editUserInfoComponent } from './components/edit_user_info/edit_user_info.component';
 import { ParentsDownloadComponent } from './pages/parents-download/parents-download.component';
-import { AccountAdminComponent } from './pages/account-Admin/account-Admin.component';
 
 // import { GuardService } from './guard/guard.service';
 import { AuthGuard } from './pages/auth/auth.guard';
@@ -72,6 +71,7 @@ import { AppInitializationService } from './providers/services/app-initializatio
 import { DateAdapter, MAT_DATE_FORMATS, MAT_DATE_LOCALE, NativeDateAdapter } from '@angular/material/core';
 import { Injectable } from '@angular/core'; // 新增這行導入 Injectable
 
+import { AccountManagementComponent } from './pages/accountManagement/accountManagement.component';
 import { OrganManagementComponent } from './pages/organManagement/organManagement.component';
 import { OrganContentComponent } from './pages/organContent/organContent.component';
 import { OrganModifyComponent } from './pages/organModify/organModify.component'
@@ -147,7 +147,7 @@ export const CUSTOM_DATE_FORMATS = {
     changePassWordComponent,
     editUserInfoComponent,
     ParentsDownloadComponent,
-    AccountAdminComponent,
+    AccountManagementComponent,
     OrganManagementComponent,
     OrganContentComponent,
     OrganModifyComponent,
