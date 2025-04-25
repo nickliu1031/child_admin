@@ -30,6 +30,8 @@ import { AuthGuard } from './pages/auth/auth.guard'
 import { ParentsDownloadComponent } from './pages/parents-download/parents-download.component';
 
 import { AccountManagementComponent } from './pages/accountManagement/accountManagement.component';
+import { AccountContentComponent } from './pages/accountContent/accountContent.component';
+import { AccountAddedComponent } from './pages/accountAdded/accountAdded.component';
 import { OrganManagementComponent } from './pages/organManagement/organManagement.component';
 import { OrganContentComponent } from './pages/organContent/organContent.component';
 import { OrganModifyComponent } from './pages/organModify/organModify.component';
@@ -93,6 +95,16 @@ const routes: Routes = [
       { path: 'organAccountList', component: OrganAccountListComponent },  // 人員資料
       { path: 'organDoctorCheck', component: OrganAccountCheckComponent },  // 檢查醫師帳號
       { path: 'organAccountAdded', component: OrganAccountAddedComponent }, // 新增帳戶表單
+
+    ],
+    canActivate: [AuthGuard]
+  },
+  {
+    path: 'accountContent',
+    component: AccountContentComponent,
+    children: [
+      { path: '', redirectTo: 'accountAdded', pathMatch: 'full' }, // 添加默認重定向
+      { path: 'accountAdded', component: AccountAddedComponent },  // 新增使用者
 
     ],
     canActivate: [AuthGuard]

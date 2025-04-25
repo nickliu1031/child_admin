@@ -1,0 +1,83 @@
+<div class="formcontent-form">
+    <form [formGroup]="Form">
+        <ng-container [ngSwitch]="selectedTab">
+            <!-- 醫師 -->
+            <ng-container *ngSwitchCase="'0'">
+                <div class="area_title">
+                    <mat-icon class="icon_style">edit_note</mat-icon>
+                    {{ selectedRoleName }}基本資料
+                </div>
+                <div class="area_content">
+                    <div class="form_item">
+                        <div class="item-name required-field">＊使用者角色</div>
+                        <select formControlName="role_type" class="form-control">
+                            <option value="">選擇使用者角色</option>
+                            <ng-container *ngFor="let item of filteredUserRoleList">
+                                <option [value]="item.value">{{ item.name }}</option>
+                              </ng-container>
+                        </select>
+                    </div>
+
+                    <div class="form_item" *ngIf="Form.get('role_type').value !== ''">
+                        <div class="item-name required-field">＊所屬單位</div>
+                        <input type="text" formControlName="organname" class="form-control" placeholder="輸入所屬單位">
+                    </div>
+
+                    <div class="form_item" *ngIf="Form.get('role_type').value !== ''">
+                        <div class="item-name required-field">{{ AccountLabel }}</div>
+                        <input type="text" formControlName="username" class="form-control" placeholder="輸入醫師證號">
+                    </div>
+
+                    <div class="form_item" *ngIf="Form.get('role_type').value !== ''">
+                        <div class="item-name required-field">＊姓名</div>
+                        <input type="text" formControlName="c_name" class="form-control" placeholder="輸入姓名">
+                    </div>
+
+                    <div class="form_item" *ngIf="Form.get('role_type').value !== ''">
+                        <div class="item-name required-field">＊電子信箱</div>
+                        <input type="text" formControlName="email" class="form-control" placeholder="輸入電子信箱">
+                    </div>
+
+                    <div class="form_item" *ngIf="Form.get('role_type').value === '6'">
+                        <div class="item-name required-field">＊專科別</div>
+                        <select formControlName="Specialty" class="form-control">
+                            <option value="">選擇專科別</option>
+                            <ng-container *ngFor="let item of SpecialtyType_list">
+                                <option [value]="item.value">{{item.name}}</option>
+                            </ng-container>
+                        </select>
+                        <input type="text" formControlName="OtherSpecialty" class="form-control" placeholder="選擇'其他'需填寫其他專科別">
+                    </div>
+
+                    <div class="form_item" *ngIf="Form.get('role_type').value === '6'">
+                        <div class="item-name">聯絡電話</div>
+                        <input type="text" formControlName="cellphone" class="form-control" placeholder="輸入聯絡電話">
+                    </div>
+
+                    <div class="form_item" *ngIf="Form.get('role_type').value === '6'">
+                        <div class="item-name">次專科別</div>
+                        <input type="text" formControlName="SubSpecialty" class="form-control" placeholder="">
+                    </div>
+
+                    <!-- 狀態 -->
+                    <div class="form_item" *ngIf="Form.get('role_type').value !== ''">
+                        <div class="item-name required-field">＊狀態</div>
+                        <button class="status-button"
+                            [ngClass]="{ 'on': StatusControl?.value === 'Y', 'off': StatusControl?.value === 'N', 'lock': StatusControl?.value === 'L'}"
+                            (click)="toggleStatus()">
+                            {{ getStatusLabel(StatusControl?.value) }}
+                        </button>
+                    </div>
+                </div>
+
+                <div class="form-group button-group">
+                    <button status="success" size="medium" type="button" (click)="onAcceptCase()" class="accept-button">儲存
+                    </button>
+                    <button size="medium" type="button" (click)="back()" class="back-button">
+                        關閉
+                    </button>
+                </div>
+            </ng-container>
+        </ng-container>
+    </form>
+</div>

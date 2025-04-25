@@ -70,7 +70,7 @@ export class ParentsApplycontentHBComponent implements OnInit {
 
   start = false;
   ori_data_save: any;
-  
+
 
   async ngOnInit(): Promise<void> {
     this.appInitializationService.onAppInitialized().subscribe(async () => {
@@ -101,22 +101,22 @@ export class ParentsApplycontentHBComponent implements OnInit {
           this.appli_hosp_city_area_b_list = this.cityAreaB.filter(
             (option1: any) => option1.areaCode.slice(0, 2) === this.ori_data.appli_hosp_city_area_a
           );
-          
+
           // 設定醫院選項
           if (this.ori_data.appli_hosp_city_area_b) {
             const hospitals = await this.search_match_hosp_code(
-              this.ori_data.appli_hosp_city_area_a, 
+              this.ori_data.appli_hosp_city_area_a,
               this.ori_data.appli_hosp_city_area_b
             );
             this.appli_hosp_code_list = hospitals;
-            
+
             // 設定醫師選項
             if (this.ori_data.appli_hosp_code) {
               const doctors = await this.search_match_hosp_doc(
                 this.ori_data.appli_hosp_code
               );
               this.appli_childDoc_list = doctors;
-              
+
               // 手動設定表單值
               this.parentApplyForm.patchValue({
                 appli_hosp_code: this.ori_data.appli_hosp_code,
@@ -144,7 +144,7 @@ export class ParentsApplycontentHBComponent implements OnInit {
         // **確保 loading 停止**
         this.loadingService.CloseLoading();
       }
-    });    
+    });
   }
 
   async get_data() {
@@ -303,7 +303,7 @@ export class ParentsApplycontentHBComponent implements OnInit {
       }
       this.parentApplyForm.controls['p1_childDoc'].setValue('')
     });
-    //#endregion 
+    //#endregion
 
     //#region 第二家預約院所資訊
 
@@ -344,7 +344,7 @@ export class ParentsApplycontentHBComponent implements OnInit {
       }
       this.parentApplyForm.controls['p2_childDoc'].setValue('')
     });
-    //#endregion 
+    //#endregion
 
     //#region 第三家預約院所資訊
 
@@ -385,16 +385,16 @@ export class ParentsApplycontentHBComponent implements OnInit {
       }
       this.parentApplyForm.controls['p3_childDoc'].setValue('')
     });
-    //#endregion 
+    //#endregion
 
     // 市區連動
     this.parentApplyForm.get('appli_hosp_city_area_a').valueChanges.subscribe(async (option: any) => {
       if (option) {
         // 更新區域選項
-        this.appli_hosp_city_area_b_list = this.cityAreaB.filter((option1: any) => 
+        this.appli_hosp_city_area_b_list = this.cityAreaB.filter((option1: any) =>
           option1.areaCode.slice(0, 2) === option
         );
-        
+
         const area = this.parentApplyForm.get('appli_hosp_city_area_b').value;
         if (area) {
           // 更新醫院選項
@@ -594,11 +594,11 @@ export class ParentsApplycontentHBComponent implements OnInit {
     })
   }
 
-  search_account_list(organSno: number): Promise<any> {
+  search_account_list(unit_id: number): Promise<any> {
     const data_import = {
-      OrganSno: organSno,
+      unit_id: unit_id,
     };
-  
+
     return new Promise((resolve, reject) => {
       this.commonApiService.get_account_list(data_import).subscribe(
         (response: any) => {
@@ -615,17 +615,17 @@ export class ParentsApplycontentHBComponent implements OnInit {
   async onAcceptCase() {
     const form_values = this.parentApplyForm.getRawValue();
     const requestData = { ...form_values, application_status: '3' };
-    
+
     const appliHospName: any = this.appli_hosp_code_list.find((option: any) => option.OrganCode === form_values.appli_hosp_code) ?? {};
     requestData['appli_hosp_name'] = appliHospName['OrganName'] ?? '';
 
     const appliDocName: any = this.appli_childDoc_list.find((option: any) => option.account === form_values.appli_childDoc) ?? {};
     requestData['appli_doc_name'] = appliDocName['doctorName'] ?? '';
-      
+
     if (this.parentApplyForm.valid) {
       this.loadingService.OpenLoading();
       this.parentApplyService.hosp_update(requestData).pipe(
-        finalize(() => {   
+        finalize(() => {
           this.loadingService.CloseLoading();
         })
       ).subscribe(
@@ -675,7 +675,7 @@ export class ParentsApplycontentHBComponent implements OnInit {
                 // 取得所有衛生局 email
                 const account_list: any = await this.search_account_list(hospbureauObj[0].OrganSno);
                 const bureauEmails = account_list.map((account: { email: any; }) => account.email);
-                
+
                 // 先將資料整理成所需的格式
                 const listContent = [{
                   ChildId: requestData.childId,
@@ -683,8 +683,8 @@ export class ParentsApplycontentHBComponent implements OnInit {
                   ContactTel: requestData.contactTel,
                   hospname: oldCaseHosp
                 }];
-                  
-                if (bureauEmails) {            
+
+                if (bureauEmails) {
                   this.http.post('/admin/api/verification/sendemail', {
                     email: bureauEmails,
                     ContacCaseNO: requestData.ContacCaseNO,

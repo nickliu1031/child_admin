@@ -25,16 +25,16 @@ interface CodeDtl {
 
 })
 export class AccountManagementComponent implements OnInit {
-  cityAreaA: CityArea[] = [];
-  cityAreaB: CityArea[] = [];
+  // cityAreaA: CityArea[] = [];
+  // cityAreaB: CityArea[] = [];
 
   data: any[] = [];
   user_obj: any = {};
 
-  organtype_list: CodeDtl[] = [];
   status_list: CodeDtl[] = [];
   roletype_list: CodeDtl[] = [];
-  city_area_b_list: any = [];
+  RoleType_list: CodeDtl[] = [];
+  organ_list: CodeDtl[] = [];
 
   start = false;
   isDialogOpen = false; // 控制彈窗顯示
@@ -58,25 +58,30 @@ export class AccountManagementComponent implements OnInit {
     this.appInitializationService.onAppInitialized().subscribe(async () => {
       this.start = true;
 
+
+
       // 初始化登入用戶資料
       this.user_obj = this.authService.get_usr_obj();
+      const user = this.user_obj
 
-      // 呼叫 getCityAreaA 獲取家長居住城市清單
-      this.commonApiService.getCityArea().subscribe(
-        (data) => {
-          this.cityAreaA = data.filter((options: any) => options.areaType === 'A');
-          // this.cityAreaB = data.filter((options: any) => options.areaType === 'B');
-
-          // this.form_item_init();
-          // this.form_change()
-        },
-        (error) => {
-          console.error('Error fetching cityarea:', error);
+      // 獲取所屬單位清單
+      if (user) {
+        if (user.role_type === '5') {
+          this.organ_list = [
+            {
+              name: user.TransferHospsName,
+              value: user.unit_id
+            }
+          ];
         }
-      );
-      this.get_code_id('ORGAN_TYPE');
-      this.get_code_id('USER_ROLE_TYPE');
+        this.organ_list = await this.get_data();
+      }
+
+      this.form_item_init();
+      // this.form_change()
+
       this.get_code_id('ACCOUNT_STATUS');
+      this.get_code_id('USER_ROLE_TYPE');
     });
   }
   //#endregion
@@ -84,58 +89,121 @@ export class AccountManagementComponent implements OnInit {
   //#region 表單功能
   Form: any = this.fb.group({
     username: [{ value: '', disabled: false }], // 帳號
-    city_area_a: [{ value: '', disabled: false }], // 縣市
+    unit_id: [{ value: '', disabled: false }], // 所屬單位
     c_name: [{ value: '', disabled: false }], // 姓名
-    organtype: [{ value: '', disabled: false }], // 單位類型
-    organname: [{ value: '', disabled: false }], // 單位名稱
-    role_type: [{ value: '', disabled: false }], // 使用者角色
     status: [{ value: '', disabled: false }], // 狀態
+    role_type: [{ value: '', disabled: false }], // 使用者角色
   });
 
   FromClear() {
+    const user = this.user_obj
     // 重置整個表單
     this.Form.reset();
 
     // 重新設定 city_area_a 的值
     this.Form.patchValue({
       username: '',
-      city_area_a: '',
+      unit_id: '',
       c_name: '',
-      organtype: '',
-      organname: '',
-      role_type: '',
       status: '',
+      role_type: '',
     });
 
     // 清空搜尋結果
     this.data = [];
 
-    // 如果登入者為[衛生局]，Form清除後需要再把縣市塞回去
-    if (this.user_obj.role_type === '3') {
-      this.Form.controls['city_area_a'].setValue(this.user_obj.priorityCitycode);
+    // Form清除後需要再把值塞回去
+    if (user.role_type === '5') {
+      this.Form.get('unit_id')?.enable({ emitEvent: false });
+      this.Form.get('unit_id')?.setValue(user.unit_id);
+      this.Form.get('unit_id')?.disable({ emitEvent: false });
     }
+
   }
 
   form_item_init() {
     const user = this.user_obj;
 
-    // 縣市欄位控制
-    if (user.role_type === '3') {
-      this.Form.controls['city_area_a'].disable();
-      this.Form.controls['city_area_a'].setValue(user.priorityCitycode);
-      this.city_area_b_list = this.cityAreaB.filter((option1: any) => option1.areaCode.slice(0, 2) === user.priorityCitycode);
+    if (user.role_type === '5') {
+      this.FromClear();
+      this.Form.get('unit_id')?.enable({ emitEvent: false });
+      this.Form.get('unit_id')?.setValue(user.unit_id);
+      this.Form.get('unit_id')?.disable({ emitEvent: false });
     }
   }
 
-  form_change() {
-    this.Form.get('city_area_a').valueChanges.subscribe((option: any) => {
-      this.city_area_b_list = this.cityAreaB.filter((option1: any) => option1.areaCode.slice(0, 2) === option);
-      this.Form.controls['city_area_b'].setValue('')
-    });
-  }
+  // form_change() {
+  //   this.Form.get('city_area_a').valueChanges.subscribe((option: any) => {
+  //     this.city_area_b_list = this.cityAreaB.filter((option1: any) => option1.areaCode.slice(0, 2) === option);
+  //     this.Form.controls['city_area_b'].setValue('')
+  //   });
+  // }
   //#endregion
 
   //#region 獲取資料功能
+  async get_data(): Promise<CodeDtl[]> { // 明確指定回傳 Promise<CodeDtl[]>
+    const user = this.user_obj;
+
+    // 檢查 OrganName 是否為空或 undefined
+    if (!user) {
+      return Promise.resolve([]); // 如果 user 不存在，回傳空的 CodeDtl 陣列
+    }
+
+    let OrganType: string[] = [];
+
+    if (user.role_type === '1' || user.role_type === '2') {
+      OrganType = ['0', '1', '2'];
+    } else if (user.role_type === '3' || user.role_type === '4') {
+      OrganType = ['1', '2'];
+    } else if (user.role_type === '5' || user.role_type === '6') {
+      OrganType = ['2'];
+    }
+
+
+    const data_import = {
+      unit_id: user.unit_id,
+      OrganType: OrganType
+    };
+
+    return new Promise((resolve, reject) => {
+      this.commonApiService.get_account_mgmt_Organ_list(data_import).subscribe(
+        (response: any[]) => {
+          if (Array.isArray(response) && response.length > 0) {
+            const codeDtlArray: CodeDtl[] = response.map(item => ({
+              name: item.organname,
+              value: item.unit_id
+            }));
+            resolve(codeDtlArray);
+          } else {
+            resolve([]);
+          }
+        },
+        (error) => {
+          reject(error);
+        }
+      );
+    });
+
+    // return new Promise((resolve, reject) => {
+    //   this.commonApiService.get_account_mgmt_Organ_list(data_import).subscribe(
+    //     (response: any[]) => {
+    //       if (Array.isArray(response) && response.length > 0) {
+    //         const codeDtlArray: CodeDtl[] = response.map(item => ({
+    //           name: item.name,
+    //           value: item.value
+    //         }));
+    //         resolve(codeDtlArray);
+    //       } else {
+    //         resolve([]);
+    //       }
+    //     },
+    //     (error) => {
+    //       reject(error);
+    //     }
+    //   );
+    // });
+  }
+
   get_code_id(code_id: string) {
     const user = this.user_obj;
 
@@ -151,19 +219,30 @@ export class AccountManagementComponent implements OnInit {
             'value': option.codeNo,
           }
         });
-        if (code_id === 'ORGAN_TYPE') {
-          this.organtype_list = list;
+
+        if (code_id === 'USER_ROLE_TYPE') {
+          this.roletype_list = list;
         } else if (code_id === 'ACCOUNT_STATUS') {
           this.status_list = list;
-        } else if (code_id === 'USER_ROLE_TYPE') {
-          this.roletype_list = list;
         }
 
-        // 限制衛生局不能搜尋到上層單位
-        if (this.organtype_list) {
-          if (user.role_type === '3') {
-            this.organtype_list = this.organtype_list.filter(item => item.value !== "0");
-          }
+        // 依據 Role_Type 給予適當的查詢權限
+        if (user.role_type === '3') {
+          this.RoleType_list = this.roletype_list.filter(item => {
+            return item.value === '3' || item.value === '4' || item.value === '5' || item.value === '6';
+          });
+        } else if (user.role_type === '4') {
+          this.RoleType_list = this.roletype_list.filter(item => {
+            return item.value === '4' || item.value === '5' || item.value === '6';
+          });
+        } else if (user.role_type === '5') {
+          this.RoleType_list = this.roletype_list.filter(item => {
+            return item.value === '5' || item.value === '6' || item.value === '7';
+          });
+        } else if (user.role_type === '6') {
+          this.RoleType_list = this.roletype_list.filter(item => {
+            return item.value === '6' || item.value === '7';
+          });
         }
       },
       (error) => {
@@ -172,24 +251,24 @@ export class AccountManagementComponent implements OnInit {
     );
   }
 
-  getCityAndAreaName(): void {
-    this.data = this.data.map((item) => {
-      // 找到對應的縣市名稱
-      const city = this.cityAreaA.find(city => city.areaCode === item.OrganCityCode);
-      const OrganCityName = city ? city.areaName : "-";
+  // getCityAndAreaName(): void {
+  //   this.data = this.data.map((item) => {
+  //     // 找到對應的縣市名稱
+  //     const city = this.cityAreaA.find(city => city.areaCode === item.OrganCityCode);
+  //     const OrganCityName = city ? city.areaName : "-";
 
-      // 找到對應的區域名稱
-      const area = this.cityAreaB.find(area => area.areaCode === item.OrganAreaCode);
-      const OrganAreaName = area ? area.areaName : "-";
+  //     // 找到對應的區域名稱
+  //     const area = this.cityAreaB.find(area => area.areaCode === item.OrganAreaCode);
+  //     const OrganAreaName = area ? area.areaName : "-";
 
-      // 回傳新的物件，包含原始資料與新增的 cityName、areaName
-      return {
-        ...item,
-        OrganCityName,
-        OrganAreaName
-      };
-    });
-  }
+  //     // 回傳新的物件，包含原始資料與新增的 cityName、areaName
+  //     return {
+  //       ...item,
+  //       OrganCityName,
+  //       OrganAreaName
+  //     };
+  //   });
+  // }
 
   getAccountStatusName(): void {
     this.data = this.data.map((item) => {
@@ -229,13 +308,12 @@ export class AccountManagementComponent implements OnInit {
     try {
       const data_import = this.Form.getRawValue();
 
-      // if (!data_import.organtype) {
-      //   if (user.role_type === '3') {
-      //     data_import.organtype = this.organtype_list.map(item => item.value);
-      //   }
-      // }
+      // 如果 role_type 沒有被選擇的話，就將所有使用者角色帶入
+      if (!data_import.role_type) {
+        data_import.role_type = this.RoleType_list.map(item => item.value);
+      }
 
-      const response = await this.commonApiService.get_account_mgmt_list_by(data_import).toPromise();
+      const response = await this.commonApiService.get_account_mgmt_Search(data_import).toPromise();
       this.data = response || [];
 
       // this.getCityAndAreaName();
@@ -253,19 +331,19 @@ export class AccountManagementComponent implements OnInit {
     this.organService.clearOrganInfo();
     this.accountService.clearAccountInfo();
 
-    this.router.navigate(['/organContent/organModify'], { queryParams: { mode: 'add' } });
+    this.router.navigate(['/accountContent/accountAdded'], { queryParams: { mode: 'add' } });
   }
 
   onEdit(item: any) {
-    this.organService.setOrganInfo({
-      organname: item.organname,
-      OrganCode: item.OrganCode,
-      OrganSno: item.OrganSno,
-      OrganRole: item.OrganRole
+    const AccountID = item.account_id === null ? "" : item.account_id;
+
+    // 保存Accoount資料
+    this.accountService.setAccountInfo({
+      AccountID: AccountID
     });
 
     // 直接導航，不傳 `state`
-    this.router.navigate(['/organContent/organModify'], { queryParams: { mode: 'edit' } });
+    this.router.navigate(['/accountContent/accountAdded'], { queryParams: { mode: 'edit' } });
   }
 
   isRoleAllowAdded(): boolean {

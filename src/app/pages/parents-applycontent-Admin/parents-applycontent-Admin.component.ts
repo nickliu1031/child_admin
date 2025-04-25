@@ -72,14 +72,14 @@ export class ParentsApplycontentAdminComponent implements OnInit {
 
   start = false;
   ori_data_save: any;
-  
+
 
   async ngOnInit(): Promise<void> {
     this.appInitializationService.onAppInitialized().subscribe(async () => {
       try {
         this.start = true;
         this.loadingService.OpenLoading();
-        
+
         // 先取得所有基礎資料
         await Promise.all([
           this.get_code_id('RELATION_TYPE'),
@@ -103,22 +103,22 @@ export class ParentsApplycontentAdminComponent implements OnInit {
           this.appli_hosp_city_area_b_list = this.cityAreaB.filter(
             (option1: any) => option1.areaCode.slice(0, 2) === this.ori_data.appli_hosp_city_area_a
           );
-          
+
           // 設定醫院選項
           if (this.ori_data.appli_hosp_city_area_b) {
             const hospitals = await this.search_match_hosp_code(
-              this.ori_data.appli_hosp_city_area_a, 
+              this.ori_data.appli_hosp_city_area_a,
               this.ori_data.appli_hosp_city_area_b
             );
             this.appli_hosp_code_list = hospitals;
-            
+
             // 設定醫師選項
             if (this.ori_data.appli_hosp_code) {
               const doctors = await this.search_match_hosp_doc(
                 this.ori_data.appli_hosp_code
               );
               this.appli_childDoc_list = doctors;
-              
+
               // 手動設定表單值
               this.parentApplyForm.patchValue({
                 appli_hosp_code: this.ori_data.appli_hosp_code,
@@ -133,7 +133,7 @@ export class ParentsApplycontentAdminComponent implements OnInit {
         // **確保 loading 停止**
         this.loadingService.CloseLoading();
       }
-    });    
+    });
   }
 
   async get_data() {
@@ -297,7 +297,7 @@ export class ParentsApplycontentAdminComponent implements OnInit {
       }
       this.parentApplyForm.controls['p1_childDoc'].setValue('')
     });
-    //#endregion 
+    //#endregion
 
     //#region 第二家預約院所資訊
 
@@ -338,7 +338,7 @@ export class ParentsApplycontentAdminComponent implements OnInit {
       }
       this.parentApplyForm.controls['p2_childDoc'].setValue('')
     });
-    //#endregion 
+    //#endregion
 
     //#region 第三家預約院所資訊
 
@@ -379,16 +379,16 @@ export class ParentsApplycontentAdminComponent implements OnInit {
       }
       this.parentApplyForm.controls['p3_childDoc'].setValue('')
     });
-    //#endregion 
+    //#endregion
 
     // 市區連動
     this.parentApplyForm.get('appli_hosp_city_area_a').valueChanges.subscribe(async (option: any) => {
       if (option) {
         // 更新區域選項
-        this.appli_hosp_city_area_b_list = this.cityAreaB.filter((option1: any) => 
+        this.appli_hosp_city_area_b_list = this.cityAreaB.filter((option1: any) =>
           option1.areaCode.slice(0, 2) === option
         );
-        
+
         const area = this.parentApplyForm.get('appli_hosp_city_area_b').value;
         if (area) {
           // 更新醫院選項
@@ -424,7 +424,7 @@ export class ParentsApplycontentAdminComponent implements OnInit {
     contactTel: [{ value: '', disabled: false }, [Validators.required]], //聯絡人手機
     contactEmail: [{ value: '', disabled: false }, [Validators.required]], //聯絡人信箱
     isborn: [{ value: true, disabled: false }, [Validators.required]], //是否出生
-    
+
     childName: [{ value: '', disabled: false }, Validators.required], // 幼兒姓名
     ChildSex: [{ value: '1', disabled: false }, [Validators.required]], // 幼兒性別
     childId: [{ value: '', disabled: false }], // 幼兒身分證號碼
@@ -589,11 +589,11 @@ export class ParentsApplycontentAdminComponent implements OnInit {
     })
   }
 
-  search_account_list(organSno: number): Promise<any> {
+  search_account_list(unit_id: number): Promise<any> {
     const data_import = {
-      OrganSno: organSno,
+      unit_id: unit_id,
     };
-  
+
     return new Promise((resolve, reject) => {
       this.commonApiService.get_account_list(data_import).subscribe(
         (response: any) => {
@@ -613,39 +613,39 @@ export class ParentsApplycontentAdminComponent implements OnInit {
       '發信確認',
       '請問是否需要補發"申請成功"信件給家長?'
     );
-  
+
     const form_values = this.parentApplyForm.getRawValue();
     const requestData = { ...form_values };
     requestData['unit_id'] = 0; //用來判斷系統管理員身分
-  
+
     if (this.parentApplyForm.valid) {
       this.loadingService.OpenLoading();
-      
+
       try {
         // 更新資料
         await this.parentApplyService.hosp_update(requestData).toPromise();
-        
+
         // 只有在用戶選擇"是"時才發送郵件
         if (result.isConfirmed) {
           try {
             await this.sendEmail(requestData);
             await this.sweetAlertService.showSuccess('郵件發送成功');
           } catch (err) {
-            const errorMessage = err instanceof Error 
-              ? err.message 
+            const errorMessage = err instanceof Error
+              ? err.message
               : '發送過程中發生未知錯誤';
             await this.sweetAlertService.showError(`郵件發送失敗: ${errorMessage}`);
           }
         }
-        
+
         // 最後才進行頁面跳轉
         await this.sweetAlertService.showSuccess('資料變更完成');
         this.router.navigateByUrl('/parentsapplyAdmin');
-        
+
       } catch (err) {
         console.error('更新失敗:', err);
-        const errorMessage = err instanceof Error 
-          ? err.message 
+        const errorMessage = err instanceof Error
+          ? err.message
           : '更新過程中發生未知錯誤';
         await this.sweetAlertService.showError(`資料更新失敗: ${errorMessage}`);
       } finally {

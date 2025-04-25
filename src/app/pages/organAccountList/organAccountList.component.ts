@@ -81,14 +81,14 @@ export class OrganAccountListComponent implements OnInit {
 
   //#region 獲取資料功能
   async get_data() {
-    const OrganSno = this.organData.OrganSno;
+    const unit_id = this.organData.OrganSno;
 
     // 檢查 OrganName 是否為空或 undefined
-    if (!OrganSno) {
+    if (!unit_id) {
       return Promise.resolve({}); // 直接回傳空物件
     }
 
-    this.data_import = { OrganSno };
+    this.data_import = { unit_id };
 
     return new Promise((resolve, reject) => {
       this.commonApiService.get_account_list(this.data_import).subscribe(
@@ -191,7 +191,7 @@ export class OrganAccountListComponent implements OnInit {
     if (item.status === 'Y') {
       return;
     }
-    
+
     const user = this.user_obj
     const status = 'Y';
 
@@ -203,7 +203,7 @@ export class OrganAccountListComponent implements OnInit {
         status: status,
         ModifyUser: user.account_id
       };
-      
+
       await firstValueFrom(this.commonApiService.changeStatus(updateData));
 
       // **更新前端表格內的狀態，讓 UI 立即變更**

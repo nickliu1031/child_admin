@@ -57,7 +57,7 @@ export class ParentsApplycontentComponent implements OnInit {
   rejectionReasonOptions = [
     { value: '收案員額已滿', label: '收案員額已滿' },
     { value: '其他', label: '其他' },
-  ]; 
+  ];
 
   caseAcceptListRepository: any;
   caseAcceptList: any;
@@ -107,7 +107,7 @@ export class ParentsApplycontentComponent implements OnInit {
       } else {
         this.parentApplyForm.patchValue({ newRejectionReasonDesc: '' });
       }
-    });    
+    });
   }
 
   async get_data() {
@@ -359,7 +359,7 @@ export class ParentsApplycontentComponent implements OnInit {
       areaCode: area,
       roleCode: role,
     };
-  
+
     return new Promise((resolve, reject) => {
       this.commonApiService.get_hosp_list(data_import).subscribe(
         (response: any) => {
@@ -373,11 +373,11 @@ export class ParentsApplycontentComponent implements OnInit {
     });
   }
 
-  search_account_list(organSno: number): Promise<any> {
+  search_account_list(unit_id: number): Promise<any> {
     const data_import = {
-      OrganSno: organSno,
+      unit_id: unit_id,
     };
-  
+
     return new Promise((resolve, reject) => {
       this.commonApiService.get_account_list(data_import).subscribe(
         (response: any) => {
@@ -399,7 +399,7 @@ export class ParentsApplycontentComponent implements OnInit {
 
     const form_values = this.parentApplyForm.getRawValue();
     const requestData = { ...form_values, application_status: '3' };
-    
+
     if (this.parentApplyForm.valid) {
       try {
         // 重新查詢案件資料
@@ -408,7 +408,7 @@ export class ParentsApplycontentComponent implements OnInit {
           caseAcceptListId: this.ori_data.CaseAcceptListId // 從ori_data傳入
         }).toPromise();
         const hospName = caseData.object[0]?.hosp_name;
-        
+
         this.parentApplyService.hosp_update(requestData).subscribe({
           next: async (response: any) => {
             // 呼叫後端 API 寄送完成信 (To 家長)
@@ -461,7 +461,7 @@ export class ParentsApplycontentComponent implements OnInit {
                   // 取得所有衛生局 email
                   const account_list: any = await this.search_account_list(hospbureauObj[0].OrganSno);
                   const bureauEmails = account_list.map((account: { email: any; }) => account.email);
-                  
+
                   // 先將資料整理成所需的格式
                   const listContent = [{
                     ChildId: requestData.childId,
@@ -469,8 +469,8 @@ export class ParentsApplycontentComponent implements OnInit {
                     ContactTel: requestData.contactTel,
                     hospname: oldCaseHosp
                   }];
-                  
-                  if (bureauEmails) {            
+
+                  if (bureauEmails) {
                     this.http.post('/admin/api/verification/sendemail', {
                       email: bureauEmails,
                       ContacCaseNO: requestData.ContacCaseNO,
@@ -502,7 +502,7 @@ export class ParentsApplycontentComponent implements OnInit {
     }
     this.loadingService.CloseLoading(); // 確保無論成功或失敗都關閉 Loading 畫面
   }
- 
+
 
   onRejectCase() {
     // 顯示不收案原因表單
@@ -520,13 +520,13 @@ export class ParentsApplycontentComponent implements OnInit {
   back() {
     this.router.navigateByUrl('/parentsapply');
   }
-  
+
   // 提交不收案原因
   async onSubmitRejectionReason() {
     this.loadingService.OpenLoading();
 
     const form_values = this.parentApplyForm.getRawValue();
-  
+
     // 修改欄位值
     form_values.application_status = '4';  // 媒合狀態 CASE_ACCEPT_LIST_STATUS
     form_values.useraccount = this.authService.get_usr_obj().useraccount;
@@ -534,12 +534,12 @@ export class ParentsApplycontentComponent implements OnInit {
     // 取得所有衛生局 Code
     const hospbureauObj: any = await this.search_match_bureau_code(form_values.livingCityCode, '', '1'); //OrganRole: 1.衛生局 2.醫療院所
     const bureau_name = hospbureauObj[0].OrganName;
-    
+
     // 取得所有衛生局 Email
     const account_list: any = await this.search_account_list(hospbureauObj[0].OrganSno);
     const bureauEmails = account_list.map((account: { email: any; }) => account.email);
-    
-  
+
+
     if (this.parentApplyForm.valid) {
       // 呼叫 API，傳遞單一物件
       const searchParams = {
@@ -547,12 +547,12 @@ export class ParentsApplycontentComponent implements OnInit {
         hosp_code: form_values.hosp_code,
         childDoc: form_values.childDoc,
       };
-  
+
       this.parentApplyService.nextHosp(searchParams).subscribe(
         (nextHospResponse: any) => {
           // 先檢查回應狀態
           if (nextHospResponse.status === 'error') {
-            
+
             // 如果沒有下一順位醫院，直接呼叫 hosp_update API
             this.parentApplyService.hosp_update(form_values).subscribe(
               (response: any) => {
@@ -610,8 +610,8 @@ export class ParentsApplycontentComponent implements OnInit {
                 this.router.navigateByUrl('/parentsapply');
               }
             });
-          }        
-  
+          }
+
           // 繼續呼叫 hosp_update API
           this.parentApplyService.hosp_update(form_values).subscribe(
             () => {

@@ -47,8 +47,8 @@ export class OrganAddedComponent implements OnInit {
   selectedTab: string = 'HealthBureau';
   // selectedTab: string = 'Hospital';
 
-  
-  
+
+
 
   cityAreaA: CityArea[] = [];
   cityAreaB: CityArea[] = [];
@@ -84,13 +84,13 @@ export class OrganAddedComponent implements OnInit {
 
   start = false;
   ori_data_save: any;
-  
+
 
   async ngOnInit(): Promise<void> {
     this.appInitializationService.onAppInitialized().subscribe(async () => {
       try {
         this.start = true;
-        
+
         // 先取得所有基礎資料
         await Promise.all([
           this.get_code_id('RELATION_TYPE'),
@@ -112,7 +112,7 @@ export class OrganAddedComponent implements OnInit {
       } catch (error) {
         console.error('Error during initialization:', error);
       }
-    });    
+    });
   }
 
   async get_data() {
@@ -186,7 +186,7 @@ export class OrganAddedComponent implements OnInit {
     ContactName: [{ value: '', disabled: false }, [Validators.required]], // 聯絡人姓名
     ContactJobTitle: [{ value: '', disabled: false }, Validators.required], // 聯絡人職稱
     OrganContactTel: [{ value: '', disabled: false }, [Validators.required]], // 聯絡人電話
-    IsMedicalInstitutionMail: [{ value: '', disabled: false }, [Validators.required, Validators.email]], // 聯絡人信箱    
+    IsMedicalInstitutionMail: [{ value: '', disabled: false }, [Validators.required, Validators.email]], // 聯絡人信箱
     OrganLevel: [{ value: '', disabled: false }, [Validators.required]], // 醫療院所層級
     OwnerPName: [{ value: '', disabled: false }], // 負責人姓名
     OwnerPJobTitle : [{ value: '', disabled: false }], // 負責人職稱
@@ -200,7 +200,7 @@ export class OrganAddedComponent implements OnInit {
     ModifyDT: [{ value: '2025/2/27 18:00:00', disabled: false }, Validators.required], // 最後異動時間
   });
 
-  livingAreaCode_list: any = [];  
+  livingAreaCode_list: any = [];
 
   async get_city_area_code() {
     return new Promise((resolve, reject) => {
@@ -287,11 +287,11 @@ export class OrganAddedComponent implements OnInit {
     })
   }
 
-  search_account_list(organSno: number): Promise<any> {
+  search_account_list(unit_id: number): Promise<any> {
     const data_import = {
-      OrganSno: organSno,
+      unit_id: unit_id,
     };
-  
+
     return new Promise((resolve, reject) => {
       this.commonApiService.get_account_list(data_import).subscribe(
         (response: any) => {
@@ -311,39 +311,39 @@ export class OrganAddedComponent implements OnInit {
       '發信確認',
       '請問是否需要補發"申請成功"信件給家長?'
     );
-  
+
     const form_values = this.parentApplyForm.getRawValue();
     const requestData = { ...form_values };
     requestData['unit_id'] = 0; //用來判斷系統管理員身分
-  
+
     if (this.parentApplyForm.valid) {
       this.loadingService.OpenLoading();
-      
+
       try {
         // 更新資料
         await this.parentApplyService.hosp_update(requestData).toPromise();
-        
+
         // 只有在用戶選擇"是"時才發送郵件
         if (result.isConfirmed) {
           try {
             await this.sendEmail(requestData);
             await this.sweetAlertService.showSuccess('郵件發送成功');
           } catch (err) {
-            const errorMessage = err instanceof Error 
-              ? err.message 
+            const errorMessage = err instanceof Error
+              ? err.message
               : '發送過程中發生未知錯誤';
             await this.sweetAlertService.showError(`郵件發送失敗: ${errorMessage}`);
           }
         }
-        
+
         // 最後才進行頁面跳轉
         await this.sweetAlertService.showSuccess('資料變更完成');
         this.router.navigateByUrl('/parentsapplyAdmin');
-        
+
       } catch (err) {
         console.error('更新失敗:', err);
-        const errorMessage = err instanceof Error 
-          ? err.message 
+        const errorMessage = err instanceof Error
+          ? err.message
           : '更新過程中發生未知錯誤';
         await this.sweetAlertService.showError(`資料更新失敗: ${errorMessage}`);
       } finally {
@@ -358,7 +358,7 @@ export class OrganAddedComponent implements OnInit {
 
   toggleHospStatus() {
     this.OrganStatus = this.OrganStatus === 'ON' ? 'OFF' : 'ON';
-  } 
+  }
 
   async sendEmail(requestData: any): Promise<void> {
     return new Promise((resolve, reject) => {

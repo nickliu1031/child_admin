@@ -29,8 +29,12 @@ export class CommonApiService {
 
   get_account_list(data_import: any): Observable<any[]> {
 
-    let params = new HttpParams()
-      .set('unit_id', data_import?.OrganSno || '');
+    // 確保 data_import.unit_id 存在且不是 null/undefined，若否則設為空字串
+    if (data_import.unit_id === null || data_import.unit_id === undefined) {
+      data_import.unit_id = '';
+    }
+
+    let params = new HttpParams();
 
     // 動態加入 data_import 內的所有 key-value
     Object.entries(data_import).forEach(([key, value]) => {
@@ -38,6 +42,7 @@ export class CommonApiService {
         params = params.set(key, value.toString());
       }
     });
+
     return this.http.get<Account[]>(`/admin/api/account/search`, { params });
   }
 
@@ -45,8 +50,12 @@ export class CommonApiService {
     return this.http.get<Account[]>(`/admin/api/account/searchby`, { params: data_import });
   }
 
-  get_account_mgmt_list_by(data_import: any): Observable<any[]> {
+  get_account_mgmt_Search(data_import: any): Observable<any[]> {
     return this.http.get<Account[]>(`/admin/api/account/accountMgmtSearch`, { params: data_import });
+  }
+
+  get_account_mgmt_Organ_list(data_import: any): Observable<any[]> {
+    return this.http.get<Account[]>(`/admin/api/account/accountMgmtOrganList`, { params: data_import });
   }
 
   get_hosp_list(data_import: any): Observable<any[]> {

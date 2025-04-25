@@ -19,43 +19,16 @@
           </div>
 
           <div class="form_item">
-            <div class="item-name">縣市區域</div>
-            <select formControlName="city_area_a" name="city_area_a">
-              <option value="" selected>選擇縣市</option>
-              <option *ngFor="let area of cityAreaA" [value]="area.areaCode">{{ area.areaName }}</option>
+            <div class="item-name">所屬單位</div>
+            <select formControlName="unit_id" name="unit_id">
+              <option value="" selected>選擇所屬單位</option>
+              <option *ngFor="let item of organ_list" [value]="item.value">{{ item.name }}</option>
             </select>
           </div>
 
           <div class="form_item">
             <div class="item-name">姓名</div>
             <input placeholder="輸入姓名" formControlName="c_name" name="c_name">
-          </div>
-
-          <div class="form_item">
-            <div class="item-name">單位類型</div>
-            <mat-form-field>
-              <mat-select formControlName="organtype" name="organtype" multiple placeholder="可複選">
-                @for (item of organtype_list; track item) {
-                <mat-option [value]="item.value">{{item.name}}</mat-option>
-                }
-              </mat-select>
-            </mat-form-field>
-          </div>
-        
-          <div class="form_item">
-            <div class="item-name">單位名稱</div>
-            <input placeholder="輸入單位名稱" formControlName="organname" name="organname">
-          </div>
-
-          <div class="form_item">
-            <div class="item-name">使用者角色</div>
-            <mat-form-field>
-              <mat-select formControlName="role_type" name="role_type" multiple placeholder="可複選">
-                @for (item of roletype_list; track item) {
-                <mat-option [value]="item.value">{{item.name}}</mat-option>
-                }
-              </mat-select>
-            </mat-form-field>
           </div>
 
           <div class="form_item">
@@ -69,8 +42,16 @@
             </mat-form-field>
           </div>
 
-          
-
+          <div class="form_item">
+            <div class="item-name">使用者角色</div>
+            <mat-form-field>
+              <mat-select formControlName="role_type" name="role_type" multiple placeholder="可複選">
+                @for (item of RoleType_list; track item) {
+                <mat-option [value]="item.value">{{item.name}}</mat-option>
+                }
+              </mat-select>
+            </mat-form-field>
+          </div>
         </form>
       </div>
       <div class="button-container">

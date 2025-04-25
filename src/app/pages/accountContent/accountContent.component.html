@@ -1,0 +1,17 @@
+<div class="buttons">
+    <button class="tab-btn tab4" [class.active]="isActive('accountAdded')"
+        *ngIf="mode === 'edit' && showTab1()">
+        編輯使用者帳號
+    </button>
+    <button class="tab-btn tab6" [class.active]="isActive('accountAdded')"
+        *ngIf="mode === 'add' && showTab1()">
+        新增使用者帳號
+    </button>
+</div>
+<div class="content">
+    <mat-card *ngIf="start">
+        <div class="formcontent-container">
+            <router-outlet></router-outlet>
+        </div>
+    </mat-card>
+</div>
