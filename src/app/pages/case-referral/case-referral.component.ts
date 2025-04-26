@@ -26,13 +26,13 @@ export class CaseReferralComponent {
     { No: '2', circular_date: '2023/07/26', circular_city: '嘉義市', circular_hosp: '嘉義基督教醫院', circular_person: '林測試', create_date: '2023/07/29' },
   ];
 
-  test_referral_case = 
+  test_referral_case =
     {
       child_name: '王平敏', child_id: 'W201120399', child_birthday: '', referral_date: '',
       father_name: '王爸爸', father_id: 'W123666585', father_phone : '0988-666123' ,
       mother_name : '王媽媽' , mother_id : 'H223666585' , mother_phone : '0922-888168'
     }
-  
+
   //endregion
 
   //各縣市
@@ -140,8 +140,8 @@ export class CaseReferralComponent {
       // 初始化用戶資料
       this.user_obj = this.authService.get_usr_obj();
       this.match_hosp_code_list = [{
-        OrganCode: this.user_obj['priorityHospcode'],
-        OrganName: this.user_obj['TransferHospsName'],
+        OrganCode: this.user_obj['userHospcode'],
+        OrganName: this.user_obj['userHospsName'],
       }]
 
       // 呼叫 getCityAreaA 獲取家長居住城市清單

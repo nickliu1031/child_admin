@@ -20,11 +20,11 @@
 
           <div class="form_item">
             <div class="item-name">所屬單位</div>
-            <select formControlName="unit_id" name="unit_id">
-              <option value="" selected>選擇所屬單位</option>
-              <option *ngFor="let item of organ_list" [value]="item.value">{{ item.name }}</option>
-            </select>
+            <ng-select formControlName="unit_id" name="unit_id" [items]="organ_list" bindLabel="name" bindValue="value"
+              placeholder="選擇單位 或 輸入名稱搜尋" [clearable]="false">
+            </ng-select>
           </div>
+
 
           <div class="form_item">
             <div class="item-name">姓名</div>
@@ -57,7 +57,8 @@
       <div class="button-container">
         <button mat-raised-button color="primary" (click)="onSearch()">查詢</button>
         <button mat-raised-button color="primary" (click)="FromClear()" style="margin-left:5px;">清除條件</button>
-        <button mat-raised-button color="primary" (click)="onAdded()" style="margin-left:5px;" *ngIf="isRoleAllowAdded()">新增</button>
+        <button mat-raised-button color="primary" (click)="onAdded()" style="margin-left:5px;"
+          *ngIf="isRoleAllowAdded()">新增</button>
       </div>
     </div>
 

@@ -69,7 +69,7 @@ export class AccountManagementComponent implements OnInit {
         if (user.role_type === '5') {
           this.organ_list = [
             {
-              name: user.TransferHospsName,
+              name: user.userHospsName,
               value: user.unit_id
             }
           ];
@@ -89,7 +89,7 @@ export class AccountManagementComponent implements OnInit {
   //#region 表單功能
   Form: any = this.fb.group({
     username: [{ value: '', disabled: false }], // 帳號
-    unit_id: [{ value: '', disabled: false }], // 所屬單位
+    unit_id: [{ value: null, disabled: false }], // 所屬單位
     c_name: [{ value: '', disabled: false }], // 姓名
     status: [{ value: '', disabled: false }], // 狀態
     role_type: [{ value: '', disabled: false }], // 使用者角色
@@ -103,7 +103,7 @@ export class AccountManagementComponent implements OnInit {
     // 重新設定 city_area_a 的值
     this.Form.patchValue({
       username: '',
-      unit_id: '',
+      unit_id: null,
       c_name: '',
       status: '',
       role_type: '',
@@ -159,9 +159,8 @@ export class AccountManagementComponent implements OnInit {
       OrganType = ['2'];
     }
 
-
     const data_import = {
-      unit_id: user.unit_id,
+      CityCode: user.userCitycode ?? '',
       OrganType: OrganType
     };
 
@@ -170,8 +169,8 @@ export class AccountManagementComponent implements OnInit {
         (response: any[]) => {
           if (Array.isArray(response) && response.length > 0) {
             const codeDtlArray: CodeDtl[] = response.map(item => ({
-              name: item.organname,
-              value: item.unit_id
+              name: item.OrganName,
+              value: item.OrganSno
             }));
             resolve(codeDtlArray);
           } else {
@@ -183,25 +182,6 @@ export class AccountManagementComponent implements OnInit {
         }
       );
     });
-
-    // return new Promise((resolve, reject) => {
-    //   this.commonApiService.get_account_mgmt_Organ_list(data_import).subscribe(
-    //     (response: any[]) => {
-    //       if (Array.isArray(response) && response.length > 0) {
-    //         const codeDtlArray: CodeDtl[] = response.map(item => ({
-    //           name: item.name,
-    //           value: item.value
-    //         }));
-    //         resolve(codeDtlArray);
-    //       } else {
-    //         resolve([]);
-    //       }
-    //     },
-    //     (error) => {
-    //       reject(error);
-    //     }
-    //   );
-    // });
   }
 
   get_code_id(code_id: string) {
@@ -243,6 +223,8 @@ export class AccountManagementComponent implements OnInit {
           this.RoleType_list = this.roletype_list.filter(item => {
             return item.value === '6' || item.value === '7';
           });
+        } else {
+          this.RoleType_list = this.roletype_list;
         }
       },
       (error) => {

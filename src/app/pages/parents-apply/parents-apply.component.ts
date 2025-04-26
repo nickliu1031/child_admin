@@ -11,31 +11,6 @@ import { Router } from '@angular/router';
 import { AppInitializationService } from '../../providers/services/app-initialization';
 import { LoadingService } from '../../providers/services/loading.service';
 
-interface TreeNode<T> {
-  data: T;
-  children?: TreeNode<T>[];
-  expanded?: boolean;
-}
-
-interface FSEntry {
-  name: string;
-  size: string;
-  kind: string;
-  items?: number;
-}
-
-interface CaseItem {
-  ContacCaseNO: string;
-  ContactName: string;
-  KidsBD: Date;
-  KidsHopsName: string;
-  CreateDT: Date;
-  TransferHospsName: string;
-  TransferHospsDT: Date;
-  ContactStatusDesc: string;
-  selected: boolean; // 新增的選擇屬性
-}
-
 @Component({
   selector: 'app-parents-apply',
   templateUrl: './parents-apply.component.html',
@@ -45,7 +20,7 @@ interface CaseItem {
 export class ParentsApplyComponent implements OnInit {
   cityAreaA: CityArea[] = [];
   cityAreaB: CityArea[] = [];
-  //data = []; 
+  //data = [];
   data: any = [];
 
   match_hosp_code_list: any = [];
@@ -142,8 +117,8 @@ export class ParentsApplyComponent implements OnInit {
       // 初始化用戶資料
       this.user_obj = this.authService.get_usr_obj();
       this.match_hosp_code_list = [{
-        OrganCode: this.user_obj['priorityHospcode'],
-        OrganName: this.user_obj['TransferHospsName'],
+        OrganCode: this.user_obj['userHospcode'],
+        OrganName: this.user_obj['userHospsName'],
       }]
 
       // 呼叫 getCityAreaA 獲取家長居住城市清單
@@ -169,14 +144,16 @@ export class ParentsApplyComponent implements OnInit {
 
 
   form_item_init() {
+    const user = this.authService.get_usr_obj();
+
     // 若院所登入，則鎖定查詢條件
     this.Form.controls['match_hosp_city_area_a'].disable();
     this.Form.controls['match_hosp_city_area_b'].disable();
     this.Form.controls['match_hosp_code'].disable();
 
-    this.Form.controls['match_hosp_city_area_a'].setValue(this.user_obj['priorityCitycode']);
-    this.Form.controls['match_hosp_city_area_b'].setValue(this.user_obj['priorityAreacode']);
-    this.Form.controls['match_hosp_code'].setValue(this.user_obj['priorityHospcode']);
+    this.Form.controls['match_hosp_city_area_a'].setValue(user['userCitycode']);
+    this.Form.controls['match_hosp_city_area_b'].setValue(user['userAreacode']);
+    this.Form.controls['match_hosp_code'].setValue(user['userHospcode']);
   }
 
   form_change() {
@@ -361,7 +338,7 @@ export class ParentsApplyComponent implements OnInit {
         return {
           '幼兒姓名': item.ChildName,
           '幼兒暫無身分證字號': item.ChildIdno === '' ? '1' : '',
-          '幼兒身分證字號': item.ChildIdno,  
+          '幼兒身分證字號': item.ChildIdno,
           '性別': item.ChildSex,
           '是否為多胞胎': item.Parity,
           '同胎次序': item.Parity_num === 0 ? '' : item.Parity_num,
@@ -415,7 +392,7 @@ export class ParentsApplyComponent implements OnInit {
     this.router.navigate(['/parentsapplycontent/' + ContacCaseNO], { state: obj });
   }
 
-  FromClear() {  
+  FromClear() {
     // 重新設定 city_area_a 的值
     this.Form.patchValue({
       city_area_a: '',
@@ -431,7 +408,7 @@ export class ParentsApplyComponent implements OnInit {
       ccase_status: [],
       reserve_status: [],
     });
-    
+
     // 清空搜尋結果
     this.data = [];
   }
@@ -441,7 +418,7 @@ export class ParentsApplyComponent implements OnInit {
     const year = date.getFullYear() - 1911; // 轉換成民國年
     const month = (date.getMonth() + 1).toString().padStart(2, '0'); // 月份補0
     const day = date.getDate().toString().padStart(2, '0'); // 日期補0
-    
+
     return `${year}/${month}/${day}`;
   }
 }

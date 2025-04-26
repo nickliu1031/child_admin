@@ -91,6 +91,8 @@ export class OrganManagementComponent implements OnInit {
   });
 
   FromClear() {
+    const user = this.user_obj;
+
     // 重置整個表單
     this.Form.reset();
 
@@ -110,7 +112,7 @@ export class OrganManagementComponent implements OnInit {
 
     // 如果登入者為[衛生局]，Form清除後需要再把縣市塞回去
     if (this.user_obj.role_type === '3') {
-      this.Form.controls['city_area_a'].setValue(this.user_obj.priorityCitycode);
+      this.Form.controls['city_area_a'].setValue(user.userCitycode);
     }
   }
 
@@ -120,8 +122,8 @@ export class OrganManagementComponent implements OnInit {
     // 縣市欄位控制
     if (user.role_type === '3') {
       this.Form.controls['city_area_a'].disable();
-      this.Form.controls['city_area_a'].setValue(user.priorityCitycode);
-      this.city_area_b_list = this.cityAreaB.filter((option1: any) => option1.areaCode.slice(0, 2) === user.priorityCitycode);
+      this.Form.controls['city_area_a'].setValue(user.userCitycode);
+      this.city_area_b_list = this.cityAreaB.filter((option1: any) => option1.areaCode.slice(0, 2) === user.userCitycode);
     }
   }
 

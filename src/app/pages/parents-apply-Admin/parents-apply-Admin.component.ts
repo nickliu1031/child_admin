@@ -10,31 +10,6 @@ import { Router } from '@angular/router';
 import { AppInitializationService } from '../../providers/services/app-initialization';
 import { AuthService } from '../../pages/auth/auth.service';
 
-interface TreeNode<T> {
-  data: T;
-  children?: TreeNode<T>[];
-  expanded?: boolean;
-}
-
-interface FSEntry {
-  name: string;
-  size: string;
-  kind: string;
-  items?: number;
-}
-
-interface CaseItem {
-  ContacCaseNO: string;
-  ContactName: string;
-  KidsBD: Date;
-  KidsHopsName: string;
-  CreateDT: Date;
-  TransferHospsName: string;
-  TransferHospsDT: Date;
-  ContactStatusDesc: string;
-  selected: boolean; // 新增的選擇屬性
-}
-
 @Component({
   selector: 'app-parents-apply-Admin',
   templateUrl: './parents-apply-Admin.component.html',
@@ -138,9 +113,9 @@ export class ParentsApplyAdminComponent implements OnInit {
   }
 
   form_item_init() {
-    const usr = this.authService.get_usr_obj();
-    this.Form.controls['city_area_a'].setValue(usr.priorityCitycode);
-    this.city_area_b_list = this.cityAreaB.filter((option1: any) => option1.areaCode.slice(0, 2) === usr.priorityCitycode);
+    const user = this.authService.get_usr_obj();
+    this.Form.controls['city_area_a'].setValue(user.userCitycode);
+    this.city_area_b_list = this.cityAreaB.filter((option1: any) => option1.areaCode.slice(0, 2) === user.userCitycode);
   }
 
   form_change() {

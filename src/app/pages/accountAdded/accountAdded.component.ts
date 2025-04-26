@@ -128,7 +128,7 @@ export class AccountAddedComponent implements OnInit {
   async form_item_init() {
     // 如果是新增帳號，就清除比表單資料
     if (this.mode === 'add') {
-      const OrganName = this.user_obj.TransferHospsName;
+      const OrganName = this.user_obj.userHospsName;
 
       this.FromClear();
       this.Form.get('organname')?.enable({ emitEvent: false });

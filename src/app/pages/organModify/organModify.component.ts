@@ -164,8 +164,8 @@ export class OrganModifyComponent implements OnInit {
     } else {
       if (user.role_type === '3' || user.role_type === '5') {
         this.Form.controls['OrganCityCode'].disable();
-        this.Form.controls['OrganCityCode'].setValue(user.priorityCitycode);
-        this.OrganAreaCode_list = this.cityAreaB.filter((option1: any) => option1.areaCode.slice(0, 2) === user.priorityCitycode);
+        this.Form.controls['OrganCityCode'].setValue(user.userCitycode);
+        this.OrganAreaCode_list = this.cityAreaB.filter((option1: any) => option1.areaCode.slice(0, 2) === user.userCitycode);
       }
     }
   }

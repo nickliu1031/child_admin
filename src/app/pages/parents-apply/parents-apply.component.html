@@ -38,7 +38,7 @@
                 </option>
               </select>
 
-              <ng-container *ngIf="this.user_obj['priorityCitycode']">
+              <ng-container *ngIf="this.user_obj['userCitycode']">
                 <select formControlName="match_hosp_code" name="match_hosp_code">
                   <option *ngFor="let item of match_hosp_code_list" [value]="item.OrganCode">{{ item.OrganName }}
                   </option>
@@ -94,7 +94,7 @@
             </select>
             <input formControlName="parity_num" name="parity_num">
           </div>
-          
+
           <div class="form_item">
             <div class="item-name">媒合狀態</div>
             <mat-form-field>
@@ -103,7 +103,7 @@
                 <mat-option [value]="item.value">{{item.name}}</mat-option>
                 }
               </mat-select>
-            </mat-form-field>            
+            </mat-form-field>
           </div>
 
           <div class="form_item">
@@ -168,7 +168,7 @@
               <td>{{ item.KidsBD | date: 'yyyy-MM-dd' }}</td>
               <td>{{ item.KidsHopsName }}</td>
               <td>{{ item.STATUS_DESC }}</td>
-              <td>{{ item.STATUS_OTHER }}</td>  
+              <td>{{ item.STATUS_OTHER }}</td>
               <td>{{ item.ContactStatusDesc }}</td>
             </tr>
           </tbody>

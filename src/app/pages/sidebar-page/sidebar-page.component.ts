@@ -195,15 +195,16 @@ export class SidebarPageComponent implements OnInit {
   }
 
   organNavigateToPage(): void {
+    const user = this.user_obj;
+
     // 帳號角色：1.醫事司 2.管理中心 3.衛生局主管 4.衛生局個管員 5.醫療院所 6.醫療院所醫師 7.醫師個管員
-    if (['1', '2', '3'].includes(this.user_obj.role_type)) {
+    if (['1', '2', '3'].includes(user.role_type)) {
       this.router.navigate(['/organManagement']);
-    } else if (['5'].includes(this.user_obj.role_type)) {
-      const item = this.user_obj;
-      const OrganName = item.username === null ? "" : item.username;
-      const OrganCode = item.priorityHospcode === null ? "" : item.priorityHospcode;
-      const OrganSno = item.unit_id === null ? "" : item.unit_id;
-      const OrganRole = item.role_type === null ? "" : item.role_type;
+    } else if (['5'].includes(user.role_type)) {
+      const OrganName = user.username === null ? "" : user.username;
+      const OrganCode = user.userHospcode ?? '';
+      const OrganSno = user.unit_id === null ? "" : user.unit_id;
+      const OrganRole = user.role_type === null ? "" : user.role_type;
 
       // 存入 sessionStorage，確保不會存入 "null"（字串）
       this.organService.setOrganInfo({

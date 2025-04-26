@@ -237,7 +237,6 @@ label {
 					text-align: left;
 					border-color: transparent;
 					outline-style: none;
-
 					margin-right: 5px;
 				}
 
@@ -796,4 +795,39 @@ label {
 	font-family: '微軟正黑體';
 	font-style: normal;
 	font-size: 16px;
+}
+
+/* =========================================
+ * ng-select樣式
+ * ========================================= */
+// .user-search-container .search-form .form_item ng-select {
+//   flex-grow: 1;
+//   margin-right: 5px;
+// }
+
+.ng-select .ng-select-container {
+  border: none !important;
+  border-bottom: 1px solid #949494 !important;
+  border-radius: 4px 4px 0 0 !important;
+}
+
+.ng-select .ng-arrow-wrapper {
+  padding-right: 0 !important;
+}
+
+/* 修改 ng-select 整體的字體大小 */
+ng-select {
+  flex-grow: 1;
+  margin-right: 5px;
+  font-size: 14px;
+}
+
+/* 修改選單中選項的字體大小 */
+ng-select .ng-option {
+  font-size: 14px;
+}
+
+/* 修改顯示的選擇項目字體大小 */
+ng-select .ng-select-container {
+  font-size: 14px;
 }

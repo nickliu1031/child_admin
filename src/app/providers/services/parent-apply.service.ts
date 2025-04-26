@@ -27,7 +27,7 @@ export class ParentApplyService {
 
     return this.http.get('/admin/api/applyjoincontact/findhosp', {
       params: {
-        hospCode: user.priorityHospcode,
+        hospCode: user.userHospcode,
         ProcessUnit: user.ProcessUnit,
         caseNumber: data_import.ContacCaseNO,
         caseAcceptListId: data_import.caseAcceptListId
@@ -50,7 +50,7 @@ export class ParentApplyService {
     const user: any = this.authService.get_usr_obj();
     return this.http.get('/admin/api/applyjoincontact/findbureau', {
       params: {
-        hospCode: user.priorityHospcode,
+        hospCode: user.userHospcode,
         ProcessUnit: user.ProcessUnit,
         caseNumber: data_import.ContacCaseNO,
       },
@@ -112,5 +112,5 @@ export class ParentApplyService {
         return throwError(() => new Error('Failed to fetch search results. Please try again later.'));
       })
     );
-  }  
+  }
 }
