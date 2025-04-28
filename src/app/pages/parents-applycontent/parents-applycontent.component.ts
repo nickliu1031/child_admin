@@ -395,12 +395,11 @@ export class ParentsApplycontentComponent implements OnInit {
 
   //儲存按鈕事件
   async onAcceptCase() {
-    this.loadingService.OpenLoading();
-
-    const form_values = this.parentApplyForm.getRawValue();
-    const requestData = { ...form_values, application_status: '3' };
-
     if (this.parentApplyForm.valid) {
+      this.loadingService.OpenLoading();
+
+      const form_values = this.parentApplyForm.getRawValue();
+      const requestData = { ...form_values, application_status: '3' };
       try {
         // 重新查詢案件資料
         const caseData: any = await this.parentApplyService.queryCase({
@@ -429,6 +428,9 @@ export class ParentsApplycontentComponent implements OnInit {
                   console.error('信件寄送失敗', emailError);
                   alert('信件寄送失敗，但已完成狀態更新。');
                   this.router.navigateByUrl('/parentsapply');
+                },
+                complete: () => {
+                  this.loadingService.CloseLoading(); // 確保在此關閉 loading
                 }
               });
             }
@@ -482,25 +484,34 @@ export class ParentsApplycontentComponent implements OnInit {
                     }).subscribe({
                       error: (error) => {
                         console.error('Email寄送失敗 (To 衛生局)', error);
+                      },
+                      complete: () => {
+                        this.loadingService.CloseLoading(); // 確保在此關閉 loading
                       }
                     });
                   }
                   this.router.navigateByUrl('/parentsapply');
+                  this.loadingService.CloseLoading();
                 };
               }
             } catch (error) {
               console.error('查詢舊案件資料失敗:', error);
+              this.loadingService.CloseLoading();
             }
           },
           error: (error) => {
             console.error('更新狀態失敗:', error);
+            this.loadingService.CloseLoading();
+          },
+          complete: () => {
+            this.loadingService.CloseLoading(); // 確保在此關閉 loading
           }
         });
       } catch (error) {
         console.error('查詢案件資料失敗:', error);
+        this.loadingService.CloseLoading();
       }
     }
-    this.loadingService.CloseLoading(); // 確保無論成功或失敗都關閉 Loading 畫面
   }
 
 
@@ -523,6 +534,7 @@ export class ParentsApplycontentComponent implements OnInit {
 
   // 提交不收案原因
   async onSubmitRejectionReason() {
+    // 開啟 loading
     this.loadingService.OpenLoading();
 
     const form_values = this.parentApplyForm.getRawValue();
@@ -531,105 +543,119 @@ export class ParentsApplycontentComponent implements OnInit {
     form_values.application_status = '4';  // 媒合狀態 CASE_ACCEPT_LIST_STATUS
     form_values.useraccount = this.authService.get_usr_obj().useraccount;
 
-    // 取得所有衛生局 Code
-    const hospbureauObj: any = await this.search_match_bureau_code(form_values.livingCityCode, '', '1'); //OrganRole: 1.衛生局 2.醫療院所
-    const bureau_name = hospbureauObj[0].OrganName;
+    try {
+      // 取得所有衛生局 Code
+      const hospbureauObj: any = await this.search_match_bureau_code(form_values.livingCityCode, '', '1'); // OrganRole: 1.衛生局 2.醫療院所
+      const bureau_name = hospbureauObj[0].OrganName;
 
-    // 取得所有衛生局 Email
-    const account_list: any = await this.search_account_list(hospbureauObj[0].OrganSno);
-    const bureauEmails = account_list.map((account: { email: any; }) => account.email);
+      // 取得所有衛生局 Email
+      const account_list: any = await this.search_account_list(hospbureauObj[0].OrganSno);
+      const bureauEmails = account_list.map((account: { email: any; }) => account.email);
 
+      if (this.parentApplyForm.valid) {
+        // 呼叫 API，傳遞單一物件
+        const searchParams = {
+          ContacCaseNO: form_values.ContacCaseNO,
+          hosp_code: form_values.hosp_code,
+          childDoc: form_values.childDoc,
+        };
 
-    if (this.parentApplyForm.valid) {
-      // 呼叫 API，傳遞單一物件
-      const searchParams = {
-        ContacCaseNO: form_values.ContacCaseNO,
-        hosp_code: form_values.hosp_code,
-        childDoc: form_values.childDoc,
-      };
+        this.parentApplyService.nextHosp(searchParams).subscribe({
+          next: (nextHospResponse: any) => {
+            // 先檢查回應狀態
+            if (nextHospResponse.status === 'error') {
+              // 如果沒有下一順位醫院，直接呼叫 hosp_update API
+              this.parentApplyService.hosp_update(form_values).subscribe({
+                next: (response: any) => {
+                  // 先將資料整理成所需的格式
+                  let listContent = [{
+                    ContacCaseNO: form_values.ContacCaseNO,
+                    ContactName: form_values.contactName
+                  }];
 
-      this.parentApplyService.nextHosp(searchParams).subscribe(
-        (nextHospResponse: any) => {
-          // 先檢查回應狀態
-          if (nextHospResponse.status === 'error') {
+                  // 呼叫後端 API 寄送媒合通知信 (To 衛生局)
+                  this.http.post('/admin/api/verification/sendemail', {
+                    email: bureauEmails,
+                    ContacCaseNO: null,
+                    UserType: 'NonAgreeToBureau',
+                    HospName: bureau_name,
+                    ListContent: listContent,
+                    StartDate: null,
+                    EndDate: null,
+                  }).subscribe({
+                    error: (error) => {
+                      console.error('Email寄送失敗 (To 衛生局)', error);
+                    }
+                  });
+                  this.router.navigateByUrl('/parentsapply');
+                  this.loadingService.CloseLoading();
+                },
+                error: (error: any) => {
+                  console.error('提交不收案原因失敗:', error);
+                  alert('提交失敗，請稍後再試');
+                  this.loadingService.CloseLoading();
+                }
+              });
+              return;
+            }
 
-            // 如果沒有下一順位醫院，直接呼叫 hosp_update API
-            this.parentApplyService.hosp_update(form_values).subscribe(
-              (response: any) => {
-                // 先將資料整理成所需的格式
-                let listContent = [{
-                  ContacCaseNO: form_values.ContacCaseNO,
-                  ContactName: form_values.contactName
-                }];
-
-                // 呼叫後端 API 寄送媒合通知信 (To 衛生局)
-                this.http.post('/admin/api/verification/sendemail', {
-                  email: bureauEmails,
-                  ContacCaseNO: null,
-                  UserType: 'NonAgreeToBureau',
-                  HospName: bureau_name,
-                  ListContent: listContent,
-                  StartDate: null,
-                  EndDate: null,
-                }).subscribe({
-                  error: (error) => {
-                    console.error('Email寄送失敗 (To 衛生局)', error);
-                  }
-                });
-                this.router.navigateByUrl('/parentsapply');
-              },
-              (error: any) => {
-                console.error('提交不收案原因失敗:', error);
-              }
-            );
-            return;
-          }
-
-          // 如果有下一順位醫院，才執行寄信
-          let listContent = [{
-            ContacCaseNO: form_values.ContacCaseNO,
-            DoctorName: nextHospResponse.data.account.C_NAME
-          }];
-
-          if (nextHospResponse.data && nextHospResponse.data.account) {
-            this.http.post('/admin/api/verification/sendemail', {
-              email: nextHospResponse.data.account.EMAIL,
+            // 如果有下一順位醫院，才執行寄信
+            let listContent = [{
               ContacCaseNO: form_values.ContacCaseNO,
-              UserType: 'FinishToHosp',
-              HospName: null,
-              ListContent: listContent,
-              StartDate: null,
-              EndDate: null,
-            }).subscribe({
+              DoctorName: nextHospResponse.data.account.C_NAME
+            }];
+
+            if (nextHospResponse.data && nextHospResponse.data.account) {
+              this.http.post('/admin/api/verification/sendemail', {
+                email: nextHospResponse.data.account.EMAIL,
+                ContacCaseNO: form_values.ContacCaseNO,
+                UserType: 'FinishToHosp',
+                HospName: null,
+                ListContent: listContent,
+                StartDate: null,
+                EndDate: null,
+              }).subscribe({
+                next: () => {
+                  this.router.navigateByUrl('/parentsapply');
+                },
+                error: (emailError) => {
+                  console.error('信件寄送失敗', emailError);
+                  alert('信件寄送失敗，但已完成狀態更新。');
+                  this.router.navigateByUrl('/parentsapply');
+                },
+                complete: () => {
+                  this.loadingService.CloseLoading();
+                }
+              });
+            }
+
+            // 繼續呼叫 hosp_update API
+            this.parentApplyService.hosp_update(form_values).subscribe({
               next: () => {
                 this.router.navigateByUrl('/parentsapply');
               },
-              error: (emailError) => {
-                console.error('信件寄送失敗', emailError);
-                alert('信件寄送失敗，但已完成狀態更新。');
-                this.router.navigateByUrl('/parentsapply');
+              error: (error: any) => {
+                console.error('提交不收案原因失敗:', error);
+                alert('提交失敗，請稍後再試');
+              },
+              complete: () => {
+                this.loadingService.CloseLoading();
               }
             });
+          },
+          error: (error: any) => {
+            console.error('查詢下一順位醫院失敗:', error);
+            alert('查詢失敗，請稍後再試');
+            this.loadingService.CloseLoading();
           }
-
-          // 繼續呼叫 hosp_update API
-          this.parentApplyService.hosp_update(form_values).subscribe(
-            () => {
-              this.router.navigateByUrl('/parentsapply');
-            },
-            (error: any) => {
-              console.error('提交不收案原因失敗:', error);
-            }
-          );
-        },
-        (error: any) => {
-          console.error('查詢下一順位醫院失敗:', error);
-        }
-      );
+        });
+      }
+    } catch (error) {
+      console.error('處理過程中發生錯誤:', error);
+      alert('處理過程中發生錯誤，請稍後再試');
+      this.loadingService.CloseLoading();
     }
-    this.loadingService.CloseLoading();
   }
-
 
   close_RejectionReason() {
     this.showRejectionReason = false;
