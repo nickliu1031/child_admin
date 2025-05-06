@@ -17,6 +17,7 @@ body {
   padding: 10px;
   background-color: #fff;
 }
+
 @media screen and (max-width: 480px) and (orientation: portrait) {
   .main-container {
     width: 812px;
@@ -30,6 +31,7 @@ body {
     width: 812px;
   }
 }
+
 @media screen and (max-width: 812px) and (orientation: landscape) {
   .main-container {
     width: 812px;
@@ -79,6 +81,7 @@ footer {
     display: block;
   }
 }
+
 // footer page 手機橫式
 @media screen and (max-width: 812px) and (orientation: landscape) {
   footer {
@@ -595,24 +598,8 @@ label {
   /* 滑鼠懸停時的顏色 */
 }
 
-.edit_user_info_dialog,
-.open_change_pass_dialog {
-  width: 40%;
-  // height: 80%;
 
-  .mat-dialog-container {
-    padding: 8px;
-    overflow: hidden;
-  }
-}
 
-.cdk-overlay-container {
-  .cdk-global-overlay-wrapper {
-    background-color: #80808045;
-    pointer-events: auto;
-    /* 禁用所有背後元素的點擊 */
-  }
-}
 
 // 新增/儲存按鈕
 .accept-button {
@@ -856,10 +843,6 @@ input::placeholder {
 /* =========================================
  * ng-select樣式
  * ========================================= */
-// .user-search-container .search-form .form_item ng-select {
-//   flex-grow: 1;
-//   margin-right: 5px;
-// }
 
 .ng-select .ng-select-container {
   border: none !important;
@@ -889,6 +872,114 @@ ng-select .ng-option {
   border-bottom: none !important;
 }
 
+/* =========================================
+ * 彈跳表單與輸入框樣式
+ * ========================================= */
+.left-section {
+  .popup-form {
+    margin-left: 30px;
+    margin-right: 30px;
 
-//
+    input {
+      display: block;
+      margin: 10px 0;
+      padding: 10px;
+      width: 100%;
+      border: 1px solid #9999a6;
+    }
 
+    label + .error-message {
+      display: inline-block;
+      margin-left: 10px; // ✅ 與 label 之間距離
+      color: red;
+      font-size: 14px;
+      white-space: nowrap;
+      vertical-align: middle;
+    }
+
+    .form-row {
+      display: flex;
+      align-items: center;
+      width: 100%;
+
+      input {
+        flex: 0 0 100%;
+        max-width: 100%;
+        padding: 10px;
+        border: 1px solid #9999a6;
+        box-sizing: border-box;
+      }
+    }
+
+    label {
+      color: #000000;
+      display: inline-block; // ✅ 確保與 error-message 並排
+      margin-right: 4px;
+    }
+  }
+}
+
+/* =========================================
+ * 彈跳表單與輸入框樣式
+ * ========================================= */
+.edit_user_info_dialog,
+.open_change_pass_dialog {
+  width: 40%;
+  max-height: 90vh;
+
+  .mat-dialog-container {
+    padding: 8px;
+    overflow-y: auto;
+    overflow-x: hidden;
+    display: flex;
+    flex-direction: column;
+    max-height: 85vh;
+  }
+}
+
+/* ===== 手機直式 ===== */
+@media screen and (max-width: 480px) and (orientation: portrait) {
+
+  .edit_user_info_dialog,
+  .open_change_pass_dialog {
+    width: 90vw;
+    height: auto;
+    max-height: 80vh;
+
+    .mat-dialog-container {
+      padding: 8px;
+      overflow-y: auto !important;
+      overflow-x: hidden;
+      -webkit-overflow-scrolling: touch;
+      display: flex;
+      flex-direction: column;
+    }
+  }
+}
+
+/* ===== 手機橫式 ===== */
+@media screen and (max-width: 915px) and (orientation: landscape) {
+
+  .edit_user_info_dialog,
+  .open_change_pass_dialog {
+    width: 70vw;
+    max-height: 90vh;
+
+    .mat-dialog-container {
+      padding: 8px;
+      overflow-y: auto !important;
+      overflow-x: hidden;
+      -webkit-overflow-scrolling: touch;
+      max-height: 85vh;
+    }
+  }
+}
+
+.cdk-overlay-container {
+  .cdk-global-overlay-wrapper {
+    background-color: #80808045;
+    pointer-events: auto;
+    // overflow: auto;
+    /* 允許背景滾動 */
+  }
+}
