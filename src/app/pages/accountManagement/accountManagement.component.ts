@@ -1,6 +1,7 @@
 import { Component, OnInit } from '@angular/core';
 import { FormBuilder, Validators } from '@angular/forms';
 import { CommonApiService } from '../../providers/services/common-api.service';
+import { CommonService } from '../../providers/services/common.service';
 import { CityArea } from '../../../models/city-area.model';
 import { HospitalOrgan } from '../../../models/hospital-organ.model'
 import { LoadingService } from '../../providers/services/loading.service';
@@ -18,6 +19,12 @@ interface CodeDtl {
   value: string;
 }
 
+interface OrganDtl {
+  name: string;
+  value: string;
+  role: string;
+}
+
 @Component({
   selector: 'app-accountManagement',
   templateUrl: './accountManagement.component.html',
@@ -25,16 +32,13 @@ interface CodeDtl {
 
 })
 export class AccountManagementComponent implements OnInit {
-  // cityAreaA: CityArea[] = [];
-  // cityAreaB: CityArea[] = [];
-
   data: any[] = [];
   user_obj: any = {};
 
   status_list: CodeDtl[] = [];
   roletype_list: CodeDtl[] = [];
   RoleType_list: CodeDtl[] = [];
-  organ_list: CodeDtl[] = [];
+  organ_list: OrganDtl[] = [];
 
   start = false;
   isDialogOpen = false; // 控制彈窗顯示
@@ -51,14 +55,13 @@ export class AccountManagementComponent implements OnInit {
     private organService: OrganService,
     private sweetAlertService: SweetAlertService,
     private accountService: AccountService,
+    private commonService: CommonService,
   ) { }
 
   //#region 初始化
   ngOnInit(): void {
     this.appInitializationService.onAppInitialized().subscribe(async () => {
       this.start = true;
-
-
 
       // 初始化登入用戶資料
       this.user_obj = this.authService.get_usr_obj();
@@ -70,7 +73,8 @@ export class AccountManagementComponent implements OnInit {
           this.organ_list = [
             {
               name: user.userHospsName,
-              value: user.unit_id
+              value: user.unit_id,
+              role: user.organtype
             }
           ];
         }
@@ -91,7 +95,7 @@ export class AccountManagementComponent implements OnInit {
     username: [{ value: '', disabled: false }], // 帳號
     unit_id: [{ value: null, disabled: false }], // 所屬單位
     c_name: [{ value: '', disabled: false }], // 姓名
-    status: [{ value: '', disabled: false }], // 狀態
+    status: [{ value: [], disabled: false }], // 狀態
     role_type: [{ value: '', disabled: false }], // 使用者角色
   });
 
@@ -118,7 +122,6 @@ export class AccountManagementComponent implements OnInit {
       this.Form.get('unit_id')?.setValue(user.unit_id);
       this.Form.get('unit_id')?.disable({ emitEvent: false });
     }
-
   }
 
   form_item_init() {
@@ -131,20 +134,13 @@ export class AccountManagementComponent implements OnInit {
       this.Form.get('unit_id')?.disable({ emitEvent: false });
     }
   }
-
-  // form_change() {
-  //   this.Form.get('city_area_a').valueChanges.subscribe((option: any) => {
-  //     this.city_area_b_list = this.cityAreaB.filter((option1: any) => option1.areaCode.slice(0, 2) === option);
-  //     this.Form.controls['city_area_b'].setValue('')
-  //   });
-  // }
   //#endregion
 
   //#region 獲取資料功能
-  async get_data(): Promise<CodeDtl[]> { // 明確指定回傳 Promise<CodeDtl[]>
+  async get_data(): Promise<OrganDtl[]> { // 明確指定回傳 Promise<CodeDtl[]>
     const user = this.user_obj;
 
-    // 檢查 OrganName 是否為空或 undefined
+    // 檢查 user 是否為空或 undefined
     if (!user) {
       return Promise.resolve([]); // 如果 user 不存在，回傳空的 CodeDtl 陣列
     }
@@ -168,9 +164,11 @@ export class AccountManagementComponent implements OnInit {
       this.commonApiService.get_account_mgmt_Organ_list(data_import).subscribe(
         (response: any[]) => {
           if (Array.isArray(response) && response.length > 0) {
-            const codeDtlArray: CodeDtl[] = response.map(item => ({
+            const codeDtlArray: OrganDtl[] = response.map(item => ({
               name: item.OrganName,
-              value: item.OrganSno
+              value: item.OrganSno,
+              role: item.OrganRole,
+              code: item.OrganCode
             }));
             resolve(codeDtlArray);
           } else {
@@ -207,21 +205,25 @@ export class AccountManagementComponent implements OnInit {
         }
 
         // 依據 Role_Type 給予適當的查詢權限
+        // 衛生局
         if (user.role_type === '3') {
-          this.RoleType_list = this.roletype_list.filter(item => {
-            return item.value === '3' || item.value === '4' || item.value === '5' || item.value === '6';
-          });
-        } else if (user.role_type === '4') {
           this.RoleType_list = this.roletype_list.filter(item => {
             return item.value === '4' || item.value === '5' || item.value === '6';
           });
+          // 醫療院所
+        } else if (user.role_type === '4') {
+          this.RoleType_list = this.roletype_list.filter(item => {
+            return item.value === '5' || item.value === '6';
+          });
+          // 醫療院所醫師
         } else if (user.role_type === '5') {
           this.RoleType_list = this.roletype_list.filter(item => {
-            return item.value === '5' || item.value === '6' || item.value === '7';
+            return item.value === '6' || item.value === '7';
           });
+          // 醫療院所個管員
         } else if (user.role_type === '6') {
           this.RoleType_list = this.roletype_list.filter(item => {
-            return item.value === '6' || item.value === '7';
+            return item.value === '7';
           });
         } else {
           this.RoleType_list = this.roletype_list;
@@ -233,33 +235,14 @@ export class AccountManagementComponent implements OnInit {
     );
   }
 
-  // getCityAndAreaName(): void {
-  //   this.data = this.data.map((item) => {
-  //     // 找到對應的縣市名稱
-  //     const city = this.cityAreaA.find(city => city.areaCode === item.OrganCityCode);
-  //     const OrganCityName = city ? city.areaName : "-";
-
-  //     // 找到對應的區域名稱
-  //     const area = this.cityAreaB.find(area => area.areaCode === item.OrganAreaCode);
-  //     const OrganAreaName = area ? area.areaName : "-";
-
-  //     // 回傳新的物件，包含原始資料與新增的 cityName、areaName
-  //     return {
-  //       ...item,
-  //       OrganCityName,
-  //       OrganAreaName
-  //     };
-  //   });
-  // }
-
   getAccountStatusName(): void {
     this.data = this.data.map((item) => {
       const status = this.status_list.find(status => status.value === item.status);
-      const StatusName = status ? status.name : '-';
+      const statusName = status ? status.name : '-';
 
       return {
         ...item,
-        StatusName
+        statusName
       }
     });
   }
@@ -290,9 +273,22 @@ export class AccountManagementComponent implements OnInit {
     try {
       const data_import = this.Form.getRawValue();
 
-      // 如果 role_type 沒有被選擇的話，就將所有使用者角色帶入
+      // 將調整過的 organ_list 帶入data_import.unit_id
+      if (!data_import.unit_id) {
+        if (user.role_type === '1' || user.role_type === '2') {
+          data_import.unit_id = '';
+        } else {
+          data_import.unit_id = this.organ_list.map(item => item.value);
+        }
+      }
+
+      // 將調整過的 RoleType_list 帶入data_import.unit_id
       if (!data_import.role_type) {
-        data_import.role_type = this.RoleType_list.map(item => item.value);
+        if (user.role_type === '1' || user.role_type === '2') {
+          data_import.role_type = '';
+        } else {
+          data_import.role_type = this.RoleType_list.map(item => item.value);
+        }
       }
 
       const response = await this.commonApiService.get_account_mgmt_Search(data_import).toPromise();
@@ -302,7 +298,7 @@ export class AccountManagementComponent implements OnInit {
       this.getAccountStatusName();
       this.getRoleTypeName();
     } catch (error) {
-      console.error('查詢失敗:', error);
+      await this.commonService.handleError(error);
     } finally {
       this.loadingService.CloseLoading();
     }
@@ -324,6 +320,14 @@ export class AccountManagementComponent implements OnInit {
       AccountID: AccountID
     });
 
+    // 保存Accoount資料
+    this.organService.setOrganInfo({
+      OrganName: item.organname,
+      OrganCode: item.organcode,
+      OrganSno: item.unit_id,
+      OrganRole: item.organtype
+    });
+
     // 直接導航，不傳 `state`
     this.router.navigate(['/accountContent/accountAdded'], { queryParams: { mode: 'edit' } });
   }
@@ -335,104 +339,52 @@ export class AccountManagementComponent implements OnInit {
   //#endregion
 
   //#region 狀態相關功能
-  async changeStatusToEnable(item: any) {
-    // 如果狀態已經是 'Y'，直接返回，不繼續執行
-    if (item.OrganStatus === 'Y') {
+  // 開啟原因輸入對話框
+  openReasonModal(item: any, newStatus: 'Y' | 'N') {
+    // 如果當前狀態已經是目標狀態，直接返回，不繼續執行
+    if (item.status === newStatus) {
       return;
     }
 
-    const OrganStatus = 'Y';
-    this.loadingService.OpenLoading();
+    // 根據狀態決定標題
+    const title = newStatus === 'Y' ? '請填寫啟用原因' : '請填寫停用原因';
+    const prefix = newStatus === 'Y' ? '帳號啟用原因：' : '帳號停用原因：';
 
-    try {
-      const updateData = {
-        OrganCode: item.OrganCode,
-        organname: item.organname,
-        OrganStatus: OrganStatus
-      };
-
-      await firstValueFrom(this.organService.changeStatus(updateData));
-
-      //發送成功訊息
-      // await this.sweetAlertService.showSuccess('變更成功');
-
-      // **更新前端表格內的狀態，讓 UI 立即變更**
-      item.OrganStatus = 'Y';
-      item.OrganStatusName = '啟用';
-
-    } catch (err) {
-      console.error('更新失敗:', err);
-
-      // 錯誤訊息處理
-      let errorMessage = '更新過程中發生未知錯誤';
-      if (err instanceof HttpErrorResponse) {
-        errorMessage = err.error?.message || `HTTP Error: ${err.status}`;
-      } else if (err instanceof Error) {
-        errorMessage = err.message;
-      } else if (typeof err === 'string') {
-        errorMessage = err;
-      } else {
-        errorMessage = JSON.stringify(err);
+    // 使用剛剛添加的 showReasonInput 方法
+    this.sweetAlertService.showReasonInput(title).then((result) => {
+      // 如果用戶點擊確認，且輸入了原因
+      if (result.isConfirmed) {
+        const note = `${prefix} ${result.value}`; // 在原因前加上對應的文字
+        // 調用狀態變更函數，並傳入原因
+        this.changeStatus(item, newStatus, note);
       }
-
-      await this.sweetAlertService.showError(`資料更新失敗: ${errorMessage}`);
-    } finally {
-      this.loadingService.CloseLoading();
-    }
-
+    });
   }
 
-  async changeStatusToDisable(item: any) {
-    // 如果狀態已經是 'N'，直接返回，不繼續執行
-    if (item.OrganStatus === 'N') {
-      return;
-    }
-
-    const OrganStatus = 'N';
-
-    // 檢查是否已先停用單位底下所有帳號
-    const result = await this.checkOrganStatus(item.OrganSno)
-    if (result) {
-      await this.sweetAlertService.showWarning(
-        `發現醫療院所【${item.OrganCode}】尚有啟用中的帳號，<br>無法停用此醫療院所。`
-      );
-      return;
-    }
+  async changeStatus(item: any, newStatus: 'Y' | 'N', note: string) {
+    const user = this.user_obj;
 
     this.loadingService.OpenLoading();
 
     try {
       const updateData = {
-        OrganCode: item.OrganCode,
-        organname: item.organname,
-        OrganStatus: OrganStatus
+        account_id: item.account_id,
+        status: newStatus,
+        ModifyUser: user.account_id,
+        note: note  // 將原因一併送到後端
       };
 
-      await firstValueFrom(this.organService.changeStatus(updateData));
+      await firstValueFrom(this.commonApiService.changeStatus(updateData));
 
-      //發送成功訊息
-      // await this.sweetAlertService.showSuccess('變更成功');
+      // 更新前端表格內的狀態，讓 UI 立即變更
+      item.status = newStatus;
+      item.statusName = newStatus === 'Y' ? '啟用' : '停用';
 
-      // **更新前端表格內的狀態，讓 UI 立即變更**
-      item.OrganStatus = 'N';
-      item.OrganStatusName = '停用';
+      // 顯示成功訊息
+      // await this.sweetAlertService.showSuccess('狀態更新成功');
 
-    } catch (err) {
-      console.error('更新失敗:', err);
-
-      // 錯誤訊息處理
-      let errorMessage = '更新過程中發生未知錯誤';
-      if (err instanceof HttpErrorResponse) {
-        errorMessage = err.error?.message || `HTTP Error: ${err.status}`;
-      } else if (err instanceof Error) {
-        errorMessage = err.message;
-      } else if (typeof err === 'string') {
-        errorMessage = err;
-      } else {
-        errorMessage = JSON.stringify(err);
-      }
-
-      await this.sweetAlertService.showError(`資料更新失敗: ${errorMessage}`);
+    } catch (error) {
+      await this.commonService.handleError(error);
     } finally {
       this.loadingService.CloseLoading();
     }
@@ -467,10 +419,12 @@ export class AccountManagementComponent implements OnInit {
 
       return accountList.some(account => account.status === 'Y');
     } catch (error) {
-      console.error('查詢帳號狀態失敗:', error);
+      await this.commonService.handleError(error);
       return false;
     }
   }
+
+
   //#endregion
 
   //#region 頁數切換功能

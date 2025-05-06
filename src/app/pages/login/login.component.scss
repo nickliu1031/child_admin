@@ -13,6 +13,8 @@
   display: flex;
   justify-content: space-between;
   width: 100%;
+  // align-items: flex-start; /* 讓子元素對齊頂部 */
+  // gap: 20px;
 }
 
 .login-form {
@@ -32,7 +34,7 @@
   display: block;
   margin: 10px 0;
   padding: 10px;
-  width: 80%;
+  width: 82%;
   border-radius: 3px;
   border: 1px solid #ccc;
 }
@@ -72,13 +74,13 @@
 
 
 .left-section {
-  width: 60%;
+  width: 50%;
   background-color: #ffffff;
 }
 
 .right-section {
-  width: 35%;
-  padding-left: 20px;
+  width: 50%;
+  margin-left: 20px;
 }
 
 .announcement-section {
@@ -137,7 +139,8 @@ th {
 
 .tab-desc {
   background-color: #e4e4e4;
-  margin-right: 50px;
+  // margin-right: 50px;
+  width: 100%;
 
   .content-desc {
     padding-top: 2px;
@@ -170,10 +173,9 @@ label {
 }
 
 #captcha {
-  width: 100%;
-  margin: 0 0 0 0;
+  width: 91.5%;
+  margin: 10px 0 0 0;
 }
-
 
 
 button.btn-secondly,
@@ -181,12 +183,11 @@ button.btn-secondly,
   display: flex;
   justify-content: center;
   align-items: center;
-  padding: 0 10px;
-
 }
 
 .gcode {
   width: 150px;
+  // width: 48%;
 }
 
 
@@ -199,12 +200,131 @@ input[type="text"] {
 .button-gcode {
   display: flex;
   align-items: center;
-  width: 82.5%
+  width: 82.5%;
+  gap: 10px;
 }
-
-
 
 .btn-secondly:hover {
   background-color: #fcd13f;
 }
 
+/* 當畫面寬度小於 768px 時，讓子元素垂直排列 */
+// Login頁面(手機直式)
+@media screen and (max-width: 480px) and (orientation: portrait) {
+  .button-gcode {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  .button-gcode img.gcode,
+  .button-gcode button.btn-secondly {
+    flex: 0 0 calc(50% - 5px); /* 扣除 gap */
+    box-sizing: border-box;
+  }
+
+  .gcode {
+    width: 45%;
+  }
+
+  .login-section {
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .left-section,
+  .right-section {
+    width: 100%;
+    margin-bottom: 20px;
+  }
+
+  .right-section {
+    margin-bottom: 0;
+    margin-left: 0;
+  }
+}
+// Login頁面(手機橫式)
+@media screen and (max-width: 812px) and (orientation: landscape) {
+  .button-gcode {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  .button-gcode img.gcode,
+  .button-gcode button.btn-secondly {
+    flex: 0 0 calc(50% - 5px); /* 扣除 gap */
+    box-sizing: border-box;
+  }
+
+  .gcode {
+    width: 45%;
+  }
+
+  .login-section {
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .left-section,
+  .right-section {
+    width: 100%;
+    margin-bottom: 20px;
+  }
+
+  .right-section {
+    margin-bottom: 0;
+    margin-left: 0;
+  }
+}
+
+// @media (max-width: 768px) {
+//   .button-gcode {
+//     flex-direction: row;
+//     align-items: stretch;
+//     gap: 10px;
+//   }
+
+//   #captcha {
+//     width: 100%;
+//   }
+
+//   .button-gcode img.gcode {
+//     width: 100%;
+//   }
+
+//   .button-gcode button.btn-secondly {
+//     width: 100%; /* 讓圖片與按鈕滿版 */
+//   }
+
+//   .login-section {
+//     flex-direction: column; /* 改為垂直排列 */
+//     align-items: center; /* 讓項目置中 */
+//   }
+
+//   .left-section {
+//     width: 100%; /* 讓兩個區域寬度為 100%，以便占滿整個容器 */
+//     margin-bottom: 20px; /* 給每個區域加一些間隔 */
+//   }
+
+//   .right-section {
+//     width: 100%; /* 讓兩個區域寬度為 100%，以便占滿整個容器 */
+//     margin-bottom: 20px; /* 給每個區域加一些間隔 */
+//     margin-bottom: 0; /* 最後一個區域不需要底部間隔 */
+//   }
+// }
+
+/* 其他一般樣式 */
+.left-section, .right-section {
+  flex: 1; /* 讓兩個區域平分可用空間 */
+}
+
+::ng-deep .main-container {
+  width: 100% !important;
+  overflow: hidden !important;
+}
+
+::ng-deep .mat-mdc-card {
+  width: 100% !important;
+  overflow: hidden !important;
+}

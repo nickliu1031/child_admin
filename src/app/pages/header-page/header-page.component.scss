@@ -13,10 +13,12 @@ $text-color-light: #ffffff;
   flex-wrap: wrap;
 
   width: 100%;
-  min-height: 60px;
-  background: inherit;
+  // min-height: 60px;
   background-color: rgba(248, 246, 242, 1);
-  border: none;
+
+  // background: inherit;
+  // border: none;
+
   // border-radius: 0px;
   //box-shadow: 0px 2px 20px rgba(1, 41, 112, 0.1);
   // padding-left: 15px;
@@ -57,13 +59,26 @@ $text-color-light: #ffffff;
   padding-right: 12px;
 }
 
-// 標題區域s
+// 標題區域
 .header-title {
   font-family: '微軟正黑體 Bold', '微軟正黑體 Regular', '微軟正黑體';
   font-weight: 700;
   font-size: 26px;
   color: $text-color-primary;
-  margin-left: 20px;
+  margin-left: 15px;
+
+  overflow: visible;
+  /* 確保內容不會被遮擋 */
+  white-space: normal;
+  /* 允許換行 */
+  word-wrap: break-word;
+  /* 防止文字過長時超出邊界 */
+}
+// 標題區域(手機板)
+@media screen and (max-width: 768px) {
+  .header-title {
+    font-size: 20px;
+  }
 }
 
 // 衛生部標誌
@@ -85,6 +100,7 @@ $text-color-light: #ffffff;
   color: $text-color-primary;
   display: flex;
   align-items: center;
+  margin-left: 15px;
 }
 
 // 登出按鈕區域
@@ -123,6 +139,23 @@ $text-color-light: #ffffff;
     }
   }
 }
+// 登出按鈕區域(手機板)
+@media screen and (max-width: 768px) {
+  .logout-section {
+    .logout-button {
+      .logout-icon {
+        img {
+          width: 20px;
+          height: 20px;
+        }
+      }
+      .text {
+        font-size: 13px;
+        margin-left: 2px;
+      }
+    }
+  }
+}
 
 // 通知區域
 .notification-section {
@@ -157,11 +190,12 @@ $text-color-light: #ffffff;
 // 使用者名稱
 .user-details {
   display: flex;
-  align-items: center;  
-  gap: 6px;  
+  align-items: center;
+  gap: 6px;
 }
 
-.mat-icon {  
+// 使用者資料變更按鈕
+.mat-icon {
   font-size: 30px;
   height: 30px;
   width: 30px;
@@ -170,5 +204,34 @@ $text-color-light: #ffffff;
 }
 
 mat-icon:hover {
-  color: #3b8ddf; /* 滑鼠移過變藍 */
+  color: #3b8ddf;
+  /* 滑鼠移過變藍 */
 }
+
+
+// @media screen and (max-width: 768px) {
+//   .header-title {
+//     font-size: 18px;
+//     margin-left: 10px; /* 調整邊距 */
+//   }
+
+//   /* 只針對 login 頁面進行調整 */
+//   body.login-page {
+//     background-color: lightblue; /* 針對 login 頁面進行特殊樣式 */
+//   }
+
+//   .logout-section {
+//     .logout-button {
+//       .text {
+//         font-size: 12px;
+//       }
+
+//       .logout-icon {
+//         img {
+//           width: 20px;
+//           height: 20px;
+//         }
+//       }
+//     }
+//   }
+// }

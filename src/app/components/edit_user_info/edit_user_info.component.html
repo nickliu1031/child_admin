@@ -1,4 +1,4 @@
-<div class="left-section">
+<!-- <div class="left-section">
   <div class="tabs">
     <button class="active">個人基本資料維護</button>
   </div>
@@ -40,7 +40,7 @@
         <input id="original_password" type="password" formControlName="original_password" placeholder="請輸入原密碼">
       </div>
 
-      <!-- 密碼策略說明區塊開始 -->
+      
       <div class="password-policy" *ngIf="showPasswordFields">
         <h4>密碼策略</h4>
         <ul>
@@ -48,7 +48,7 @@
           <li>混合大小寫英文字母、數字及特殊符號(如：! &#64; # $ % ^ & * + )</li>
         </ul>
       </div>
-      <!-- 密碼策略說明區塊結束 -->
+      
 
       <label for="new_password" class="required-field" *ngIf="showPasswordFields">*新密碼</label>
       <div class="form-row" *ngIf="showPasswordFields">
@@ -72,6 +72,84 @@
         </button>
         <button class="btnApply" (click)="close()">關閉</button>
         
+      </div>
+    </form>
+  </div>
+</div> -->
+
+<div class="left-section">
+  <div class="tabs">
+    <button class="active">個人基本資料維護</button>
+  </div>
+
+  <div class="login-form">
+    <form [formGroup]="Form">
+      <label for="c_name" class="required-field">*姓名</label>
+      <div class="form-row">
+        <input id="c_name" type="text" formControlName="c_name" placeholder="請輸入姓名">
+      </div>
+
+      <label for="idno">身分證字號</label>
+      <div class="form-row">
+        <input id="idno" type="text" formControlName="idno" placeholder="請輸入身分證字號" />
+        <span *ngIf="Form.get('idno')?.hasError('invalidIdNumber') && Form.get('idno')?.touched"
+          class="error-message">格式不正確</span>
+      </div>
+
+      <label for="email" class="required-field">*電子信箱</label>
+      <div class="form-row">
+        <input id="email" type="text" formControlName="email" placeholder="請輸入電子信箱" />
+        <span *ngIf="Form.get('email')?.errors?.['email'] && Form.get('email')?.touched"
+          class="error-message">格式不正確</span>
+      </div>
+
+      <label for="jobtitle">職稱</label>
+      <div class="form-row">
+        <input id="jobtitle" type="text" formControlName="jobtitle" placeholder="請輸入職稱">
+      </div>
+
+      <label for="cellphone">連絡電話</label>
+      <div class="form-row">
+        <input id="cellphone" type="text" formControlName="cellphone" placeholder="請輸入連絡電話">
+      </div>
+
+      <label for="original_password" class="required-field">*原密碼</label>
+      <div class="form-row">
+        <input id="original_password" type="password" formControlName="original_password" placeholder="請輸入原密碼">
+      </div>
+
+      <!-- 密碼策略說明區塊 -->
+      <div class="password-policy" *ngIf="showPasswordFields">
+        <h4>密碼策略</h4>
+        <ul>
+          <li>密碼長度應至少 8 碼</li>
+          <li>混合大小寫英文字母、數字及特殊符號(如：! &#64; # $ % ^ & * + )</li>
+        </ul>
+      </div>
+
+      <div *ngIf="showPasswordFields">
+        <label for="new_password" class="required-field">*新密碼</label>
+        <div class="form-row">
+          <input id="new_password" type="password" formControlName="new_password" placeholder="請輸入新密碼" />
+          <span *ngIf="Form.get('new_password')?.hasError('pattern') && Form.get('new_password')?.touched"
+            class="error-message">密碼強度不足</span>
+        </div>
+
+        <label for="check_new_password" class="required-field">*確認新密碼</label>
+        <div class="form-row">
+          <input id="check_new_password" type="password" formControlName="check_new_password" placeholder="請確認新密碼" />
+          <span class="error-message" *ngIf="!need_same() && Form.get('check_new_password')?.touched">
+            密碼不一致
+          </span>
+        </div>
+      </div>
+
+      <div class="button-flex">
+        <button class="submit_button" [disabled]="!check_submit()" (click)="submit()">送出</button>
+        <button class="btnApply" type="button" (click)="togglePasswordFields()">
+          {{ showPasswordFields ? '取消變更密碼' : '變更密碼' }}
+        </button>
+        <button class="btnApply" (click)="close()">關閉</button>
       </div>
     </form>
   </div>

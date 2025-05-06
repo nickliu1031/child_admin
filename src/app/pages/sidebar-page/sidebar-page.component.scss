@@ -50,8 +50,8 @@
 //         margin: 0;
 
 //         li {
-//           padding: 5px 0; 
-//           line-height: 1.2; 
+//           padding: 5px 0;
+//           line-height: 1.2;
 
 //           a {
 //             color: #337ab7;
@@ -119,6 +119,7 @@
   color: #ffffff;
   /* 文字顏色為白色 */
   font-weight: bold;
+
   span {
     flex-grow: 1; // 讓文字撐開，圖示才會分開
     text-align: left; // 文字靠左
@@ -144,6 +145,7 @@
   color: #333;
   font-weight: bold;
   border-top: none; // 移除下邊框
+
   &:hover {
     background-color: #5c88bb;
     color: #ffffff;
@@ -152,6 +154,7 @@
       color: #ffffff;
     }
   }
+
   span {
     flex-grow: 1; // 讓文字撐開，圖示才會分開
     text-align: left; // 文字靠左
@@ -231,59 +234,59 @@
   background-color: #d1e7ff;
 }
 
-// .sub-menu {
-//   font-size: 16px;
-//   background-color: #f0f8ff; // 更改背景顏色為淺藍色
-//   border-left: 3px solid #337ab7; // 增加左邊框以突出顯示
-//   padding-left: 15px;
-//   width: 100%;
-//   box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1); // 增加陰影效果
+.sub-menu {
+  font-size: 16px;
+  background-color: #f0f8ff; // 更改背景顏色為淺藍色
+  border-left: 3px solid #337ab7; // 增加左邊框以突出顯示
+  padding-left: 15px;
+  width: 100%;
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1); // 增加陰影效果
 
-//   ul {
-//     list-style: none;
-//     padding: 0;
-//     margin: 0;
+  ul {
+    list-style: none;
+    padding: 0;
+    margin: 0;
 
-//     li {
-//       padding: 5px 0;
-//       line-height: 1.2;
+    li {
+      padding: 5px 0;
+      line-height: 1.2;
 
-//       a {
-//         color: #337ab7;
-//         text-decoration: none; // 去掉底線
+      a {
+        color: #337ab7;
+        text-decoration: none; // 去掉底線
 
-//         &:hover {
-//           text-decoration: none; // 確保 hover 時也不顯示底線
-//           background-color: #d1e7ff; // 可以選擇一個 hover 背景顏色
-//         }
-//       }
-//     }
-//   }
-// }
+        &:hover {
+          text-decoration: none; // 確保 hover 時也不顯示底線
+          background-color: #d1e7ff; // 可以選擇一個 hover 背景顏色
+        }
+      }
+    }
+  }
+}
 
 /* 響應式設計，根據螢幕大小自動調整 */
 @media (max-width: 768px) {
-  .sidebar {
+  // .sidebar {
     // width: 200px;
     // left: -200px; /* 調整隱藏的寬度 */
-  }
+  // }
 
   .sidebar.active {
     left: 0;
   }
 }
 
-@media (max-width: 480px) {
-  .sidebar {
-    width: 100%;
-    left: -100%;
-    /* 在手機上隱藏整個 sidebar */
-  }
+// @media (max-width: 480px) {
+//   .sidebar {
+//     width: 100%;
+//     left: -100%;
+//     /* 在手機上隱藏整個 sidebar */
+//   }
 
-  .sidebar.active {
-    left: 0;
-  }
-}
+//   .sidebar.active {
+//     left: 0;
+//   }
+// }
 
 .menu-container {
   display: flex;

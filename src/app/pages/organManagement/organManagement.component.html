@@ -13,13 +13,12 @@
     <div class="user-search-container">
       <div class="search-form">
         <form [formGroup]="Form">
+
           <div class="form_item">
             <div class="item-name">單位種類</div>
             <mat-form-field>
-              <mat-select formControlName="OrganType" name="OrganType" multiple placeholder="可複選">
-                @for (item of OrganType_list; track item) {
-                <mat-option [value]="item.value">{{item.name}}</mat-option>
-                }
+              <mat-select formControlName="OrganType" name="OrganType" multiple placeholder="選擇單位種類">
+                <mat-option *ngFor="let item of OrganType_list" [value]="item.value">{{ item.name }}</mat-option>
               </mat-select>
             </mat-form-field>
           </div>
@@ -31,15 +30,14 @@
 
           <div class="form_item">
             <div class="item-name">縣市區域</div>
-            <select formControlName="city_area_a" name="city_area_a">
-              <option value="" selected>選擇縣市</option> <!-- Placeholder -->
-              <option *ngFor="let area of cityAreaA" [value]="area.areaCode">{{ area.areaName }}</option>
-            </select>
-            <select formControlName="city_area_b" name="city_area_b">
-              <option value="" selected>選擇區域</option> <!-- Placeholder -->
-              <option *ngFor="let area of city_area_b_list" [value]="area.areaCode">{{ area.areaName }}</option>
-            </select>
+            <ng-select formControlName="city_area_a" name="city_area_a" [items]="cityAreaA" bindLabel="areaName"
+              bindValue="areaCode" placeholder="選擇縣市" [searchable]="false" [clearable]="true">
+            </ng-select>
+            <ng-select formControlName="city_area_b" name="city_area_b" [items]="city_area_b_list" bindLabel="areaName"
+              bindValue="areaCode" placeholder="選擇區域" [searchable]="false" [clearable]="true">
+            </ng-select>
           </div>
+
 
           <div class="form_item">
             <div class="item-name">單位代碼</div>
@@ -60,7 +58,8 @@
       <div class="button-container">
         <button mat-raised-button color="primary" (click)="onSearch()">查詢</button>
         <button mat-raised-button color="primary" (click)="FromClear()" style="margin-left:5px;">清除條件</button>
-        <button mat-raised-button color="primary" (click)="onAdded()" style="margin-left:5px;" *ngIf="isRoleAllowAdded()">新增</button>
+        <button mat-raised-button color="primary" (click)="onAdded()" style="margin-left:5px;"
+          *ngIf="isRoleAllowAdded()">新增</button>
       </div>
     </div>
 

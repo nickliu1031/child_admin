@@ -20,6 +20,7 @@ import { MatProgressBarModule } from '@angular/material/progress-bar';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { DatePipe } from '@angular/common';
 
+
 import { ReactiveFormsModule } from '@angular/forms';
 import { FormsModule } from '@angular/forms';
 import { AppRoutingModule } from './app-routing.module';
@@ -78,7 +79,6 @@ import { AccountAddedComponent } from './pages/accountAdded/accountAdded.compone
 import { OrganManagementComponent } from './pages/organManagement/organManagement.component';
 import { OrganContentComponent } from './pages/organContent/organContent.component';
 import { OrganModifyComponent } from './pages/organModify/organModify.component'
-import { OrganAddedComponent } from './pages/organAdded/organAdded.component';
 import { OrganAccountListComponent } from './pages/organAccountList/organAccountList.component';
 import { OrganAccountCheckComponent } from './pages/organAccountCheck/organAccountCheck.component';
 import { OrganAccountAddedComponent } from './pages/organAccountAdded/organAccountAdded.component';
@@ -156,7 +156,6 @@ export const CUSTOM_DATE_FORMATS = {
     OrganManagementComponent,
     OrganContentComponent,
     OrganModifyComponent,
-    OrganAddedComponent,
     OrganAccountListComponent,
     OrganAccountCheckComponent,
     OrganAccountAddedComponent,

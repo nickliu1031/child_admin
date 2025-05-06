@@ -56,6 +56,10 @@ td:last-child {
   z-index: 10; /* 降低 z-index，避免覆蓋彈窗 */
 }
 
+.table {
+  min-width: 600px;
+}
+
 .table tbody tr:hover td {
   background-color: #cceeff;
   /* 滑鼠移過去時變色 */

@@ -100,12 +100,12 @@ export class OrganAccountAddedComponent implements OnInit {
 
   //#region 表單功能
   Form: any = this.fb.group({
-    role_type: [{ value: '', disabled: false }, Validators.required], // 使用者角色
+    role_type: [{ value: null, disabled: false }, Validators.required], // 使用者角色
     organname: [{ value: '', disabled: true }, Validators.required], // 所屬單位
     username: [{ value: '', disabled: false }, Validators.required], // 帳號
     c_name: [{ value: '', disabled: false }, Validators.required], // 姓名
     email: [{ value: '', disabled: false }, Validators.required], //電子信箱
-    Specialty: [{ value: '', disabled: false }], // 專科別
+    Specialty: [{ value: null, disabled: false }], // 專科別
     OtherSpecialty: [{ value: '', disabled: false }], // 專科別
     cellphone: [{ value: '', disabled: false }], // 聯絡電話
     SubSpecialty: [{ value: '', disabled: false }], // 次專科別
@@ -114,11 +114,11 @@ export class OrganAccountAddedComponent implements OnInit {
 
   FromClear() {
     this.Form.patchValue({
-      role_type: '',
+      role_type: null,
       username: '',
       c_name: '',
       email: '',
-      Specialty: '',
+      Specialty: null,
       OtherSpecialty: '',
       cellphone: '',
       SubSpecialty: '',
@@ -139,7 +139,7 @@ export class OrganAccountAddedComponent implements OnInit {
     } else if (this.mode === 'edit') {
       const patchData = {
         ...this.ori_data,
-        Specialty: this.ori_data.Specialty?.toUpperCase() || ''
+        Specialty: this.ori_data.Specialty?.toUpperCase() || null
       };
 
       // 先使用 patchValue 來更新整個表單

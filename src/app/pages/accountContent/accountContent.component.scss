@@ -139,6 +139,18 @@ form {
   top: -21px; /* 內容區域向上移動1px */
   z-index: 1; /* 確保內容區在按鈕下方但可見 */
 }
+// accountContent 手機直式
+@media screen and (max-width: 480px) and (orientation: portrait) {
+  .content{
+    min-width: 812px;
+  }
+}
+// accountContent 手機橫式
+@media screen and (max-width: 812px) and (orientation: landscape) {
+  .content{
+    min-width: 812px;
+  }
+}
 /* =========================================
  * 表格與列表樣式
  * ========================================= */

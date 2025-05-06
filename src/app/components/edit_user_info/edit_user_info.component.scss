@@ -236,3 +236,10 @@ th {
   width: 150px;
   padding: 0 10px;
 }
+
+::ng-deep .mat-dialog-container {
+  width: 100vw !important;
+  max-width: 100vw !important;
+  padding: 0 !important;  /* 若需要 */
+  box-sizing: border-box;
+}

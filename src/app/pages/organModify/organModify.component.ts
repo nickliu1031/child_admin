@@ -115,17 +115,17 @@ export class OrganModifyComponent implements OnInit {
     OrganShortName: [{ value: '', disabled: false }], // 醫事機構簡稱
     OrganTel: [{ value: '', disabled: false }], // 醫事機構電話
     OrganContactEmail: [{ value: '', disabled: false }, Validators.email], //醫事機構信箱
-    OrganCityCode: [{ value: '', disabled: false }], // 醫事機構城市
-    OrganAreaCode: [{ value: '', disabled: false }], // 醫事機構區域
+    OrganCityCode: [{ value: null, disabled: false }], // 醫事機構城市
+    OrganAreaCode: [{ value: null, disabled: false }], // 醫事機構區域
     OrganAddress: [{ value: '', disabled: false }], // 醫事機構詳細地址
     OrganStatus: [{ value: 'Y', disabled: false }], // 醫事機構狀態
-    HospType: [{ value: '', disabled: false }], // 醫療院所類型
-    OwnershipCode: [{ value: '', disabled: false }], // 權屬別
+    HospType: [{ value: null, disabled: false }], // 醫療院所類型
+    OwnershipCode: [{ value: null, disabled: false }], // 權屬別
     ContactName: [{ value: '', disabled: false }], // 聯絡人姓名
     ContactEmail: [{ value: '', disabled: false }, Validators.email], // 聯絡人信箱
     ContactJobTitle: [{ value: '', disabled: false }], // 聯絡人職稱
     OrganContactTel: [{ value: '', disabled: false }], // 聯絡人電話
-    OrganLevel: [{ value: '', disabled: false }], // 醫療院所層級
+    OrganLevel: [{ value: null, disabled: false }], // 醫療院所層級
     UserName: [{ value: '', disabled: false }], // 帳號
     WebsiteLink: [{ value: '', disabled: false }], // 縣市網站連結
     OwnerPName: [{ value: '', disabled: false }], // 負責人姓名
@@ -221,8 +221,8 @@ export class OrganModifyComponent implements OnInit {
       this.Form.get('OwnershipCode')?.setValidators([Validators.required]);
 
       // 填入 HospType
-      const hospType = this.ori_data?.HospType || this.Form.get('HospType')?.value || '';
-      const ownershipCode = this.ori_data?.OwnershipCode || this.Form.get('OwnershipCode')?.value || '';
+      const hospType = this.ori_data?.HospType || this.Form.get('HospType')?.value || null;
+      const ownershipCode = this.ori_data?.OwnershipCode || this.Form.get('OwnershipCode')?.value || null;
 
       // 總是設值，無論 edit / add
       this.Form.get('HospType')?.setValue(hospType);

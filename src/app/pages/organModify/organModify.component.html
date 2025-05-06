@@ -1,407 +1,381 @@
 <div class="formcontent-form">
-    <form [formGroup]="Form">
-        <ng-container [ngSwitch]="selectedTab">
-            <!-- 新增編輯管理中心-->
-            <ng-container *ngSwitchCase="'0'">
-                <div class="area_title">
-                    <mat-icon class="icon_style">edit_note</mat-icon>
-                    管理中心基本資料
-                </div>
+  <form [formGroup]="Form">
+    <ng-container [ngSwitch]="selectedTab">
+      <!-- 新增編輯管理中心-->
+      <ng-container *ngSwitchCase="'0'">
+        <div class="area_title">
+          <mat-icon class="icon_style">edit_note</mat-icon>
+          管理中心基本資料
+        </div>
 
-                <div class="area_content">
-                    <!-- 單位類別 -->
-                    <div class="form_item">
-                        <div class="item-name required-field">＊單位類別</div>
-                        <select formControlName="OrganRole" class="form-control">
-                            <option value="">選擇單位類別</option>
-                            <ng-container *ngFor="let item of OrganType_list">
-                                <option [value]="item.value">{{item.name}}</option>
-                            </ng-container>
-                        </select>
-                    </div>
-                    <!-- 管理中心名稱 -->
-                    <div class="form_item">
-                        <div class="item-name required-field">＊單位名稱</div>
-                        <input type="text" formControlName="OrganName" class="form-control" placeholder="輸入單位名稱">
-                    </div>
-                    <!-- 帳號 -->
-                    <div class="form_item">
-                        <div class="item-name required-field">＊帳號</div>
-                        <input type="text" formControlName="UserName" class="form-control" placeholder="輸入帳號">
-                    </div>
-                    <!-- 聯絡人 -->
-                    <div class="form_item">
-                        <div class="item-name required-field">＊聯絡人</div>
-                        <input type="text" formControlName="ContactName" class="form-control" placeholder="輸入聯絡人">
-                    </div>
-                    <!-- 聯絡電話 -->
-                    <div class="form_item">
-                        <div class="item-name">聯絡電話</div>
-                        <input type="text" formControlName="OrganContactTel" class="form-control" placeholder="輸入聯絡電話">
-                    </div>
-                    <!-- 聯絡地址 -->
-                    <div class="form_item">
-                        <div class="item-name required-field">＊聯絡地址</div>
-                        <select formControlName="OrganCityCode" class="form-control">
-                            <option value="">選擇市</option>
-                            <option *ngFor="let area of cityAreaA" [value]="area.areaCode">{{
-                                area.areaName }}
-                            </option>
-                        </select>
-                        <select formControlName="OrganAreaCode" class="form-control">
-                            <option value="">選擇區</option>
-                            <option *ngFor="let area of OrganAreaCode_list" [value]="area.areaCode">{{
-                                area.areaName }}
-                            </option>
-                        </select>
-                        <input type="text" formControlName="OrganAddress" class="form-control long"
-                            placeholder="輸入詳細地址">
-                    </div>
-                </div>
+        <div class="area_content">
+          <!-- 單位類別 -->
+          <div class="form_item">
+            <div class="item-name required-field">＊單位類別</div>
+            <ng-select [items]="OrganType_list" bindLabel="name" bindValue="value" formControlName="OrganRole"
+              [searchable]="false" placeholder="選擇單位類別" class="form-control">
+            </ng-select>
+          </div>
+          <!-- 管理中心名稱 -->
+          <div class="form_item">
+            <div class="item-name required-field">＊單位名稱</div>
+            <input type="text" formControlName="OrganName" class="form-control" placeholder="輸入單位名稱">
+          </div>
+          <!-- 帳號 -->
+          <div class="form_item">
+            <div class="item-name required-field">＊帳號</div>
+            <input type="text" formControlName="UserName" class="form-control" placeholder="輸入帳號">
+          </div>
+          <!-- 聯絡人 -->
+          <div class="form_item">
+            <div class="item-name required-field">＊聯絡人</div>
+            <input type="text" formControlName="ContactName" class="form-control" placeholder="輸入聯絡人">
+          </div>
+          <!-- 聯絡電話 -->
+          <div class="form_item">
+            <div class="item-name">聯絡電話</div>
+            <input type="text" formControlName="OrganContactTel" class="form-control" placeholder="輸入聯絡電話">
+          </div>
+          <!-- 聯絡地址 -->
+          <div class="form_item">
+            <div class="item-name required-field">＊聯絡地址</div>
+            <ng-select [items]="cityAreaA" bindLabel="areaName" bindValue="areaCode" formControlName="OrganCityCode"
+              [searchable]="false" placeholder="選擇市" class="form-control">
+            </ng-select>
+            <ng-select [items]="OrganAreaCode_list" bindLabel="areaName" bindValue="areaCode"
+              formControlName="OrganAreaCode" [searchable]="false" placeholder="選擇區" class="form-control">
+            </ng-select>
+            <input type="text" formControlName="OrganAddress" class="form-control long" placeholder="輸入詳細地址">
+          </div>
+        </div>
 
-                <div class="area_title change_data_title" *ngIf="mode === 'edit'">
-                    <mat-icon class="icon_style">event_note</mat-icon>
-                    異動資料
-                </div>
+        <div class="area_title change_data_title" *ngIf="mode === 'edit'">
+          <mat-icon class="icon_style">event_note</mat-icon>
+          異動資料
+        </div>
 
-                <div class="area_content" *ngIf="mode === 'edit'">
-                    <!-- 建立人員 -->
-                    <div class="form_item">
-                        <div class="item-name">建立人員</div>
-                        <div> {{ this.Form.controls['CreateUserName'].value }} </div>
-                    </div>
-                    <!-- 建立時間 -->
-                    <div class="form_item">
-                        <div class="item-name">建立時間</div>
-                        <div>{{ this.Form.controls['CreateDT'].value | date: 'yyyy-MM-dd HH:mm:ss' }}</div>
-                    </div>
-                    <!-- 最後異動人員 -->
-                    <div class="form_item">
-                        <div class="item-name">最後異動人員</div>
-                        <div> {{ this.Form.controls['ModifyUserName'].value }} </div>
-                    </div>
-                    <!-- 最後異動時間 -->
-                    <div class="form_item">
-                        <div class="item-name">最後異動時間</div>
-                        <div>{{ this.Form.controls['ModifyDT'].value | date: 'yyyy-MM-dd HH:mm:ss' }}</div>
-                    </div>
-                </div>
+        <div class="area_content" *ngIf="mode === 'edit'">
+          <!-- 建立人員 -->
+          <div class="form_item">
+            <div class="item-name">建立人員</div>
+            <div> {{ this.Form.controls['CreateUserName'].value }} </div>
+          </div>
+          <!-- 建立時間 -->
+          <div class="form_item">
+            <div class="item-name">建立時間</div>
+            <div>{{ this.Form.controls['CreateDT'].value | date: 'yyyy-MM-dd HH:mm:ss' }}</div>
+          </div>
+          <!-- 最後異動人員 -->
+          <div class="form_item">
+            <div class="item-name">最後異動人員</div>
+            <div> {{ this.Form.controls['ModifyUserName'].value }} </div>
+          </div>
+          <!-- 最後異動時間 -->
+          <div class="form_item">
+            <div class="item-name">最後異動時間</div>
+            <div>{{ this.Form.controls['ModifyDT'].value | date: 'yyyy-MM-dd HH:mm:ss' }}</div>
+          </div>
+        </div>
 
-                <div class="form-group button-group">
-                    <button status="success" size="medium" type="button" (click)="onAcceptCase()"
-                        class="accept-button">送出變更
-                    </button>
-                    <button size="medium" type="button" (click)="back()" class="back-button">
-                        關閉分頁
-                    </button>
-                </div>
-            </ng-container>
+        <div class="form-group button-group">
+          <button status="success" size="medium" type="button" (click)="onAcceptCase()" class="accept-button">送出變更
+          </button>
+          <button size="medium" type="button" (click)="back()" class="back-button">
+            關閉分頁
+          </button>
+        </div>
+      </ng-container>
 
-            <!-- 新增編輯衛生局 -->
-            <ng-container *ngSwitchCase="'1'">
-                <div class="area_title">
-                    <mat-icon class="icon_style">edit_note</mat-icon>
-                    衛生局基本資料
-                </div>
+      <!-- 新增編輯衛生局 -->
+      <ng-container *ngSwitchCase="'1'">
+        <div class="area_title">
+          <mat-icon class="icon_style">edit_note</mat-icon>
+          衛生局基本資料
+        </div>
 
-                <div class="area_content">
-                    <!-- 單位類別 -->
-                    <div class="form_item">
-                        <div class="item-name required-field">＊單位類別</div>
-                        <select formControlName="OrganRole" class="form-control">
-                            <option value="">選擇單位類別</option>
-                            <ng-container *ngFor="let item of OrganType_list">
-                                <option [value]="item.value">{{item.name}}</option>
-                            </ng-container>
-                        </select>
-                    </div>
-                    <!-- 衛生局名稱 -->
-                    <div class="form_item">
-                        <div class="item-name required-field">＊單位名稱</div>
-                        <input type="text" formControlName="OrganName" class="form-control" placeholder="輸入單位名稱">
-                    </div>
-                    <!-- 帳號 -->
-                    <div class="form_item">
-                        <div class="item-name required-field">＊帳號</div>
-                        <input type="text" formControlName="UserName" class="form-control" placeholder="輸入帳號">
-                    </div>
-                    <!-- 聯絡人 -->
-                    <div class="form_item">
-                        <div class="item-name required-field">＊聯絡人</div>
-                        <input type="text" formControlName="ContactName" class="form-control" placeholder="輸入聯絡人">
-                    </div>
-                    <!-- 聯絡電話 -->
-                    <div class="form_item">
-                        <div class="item-name">聯絡電話</div>
-                        <input type="text" formControlName="OrganContactTel" class="form-control" placeholder="輸入聯絡電話">
-                    </div>
-                    <!-- 聯絡地址 -->
-                    <div class="form_item">
-                        <div class="item-name required-field">＊聯絡地址</div>
-                        <select formControlName="OrganCityCode" class="form-control">
-                            <option value="" selected>選擇市</option>
-                            <option *ngFor="let area of cityAreaA" [value]="area.areaCode">{{ area.areaName }} </option>
-                        </select>
-                        <select formControlName="OrganAreaCode" class="form-control">
-                            <option value="" selected>選擇區</option>
-                            <option *ngFor="let area of OrganAreaCode_list" [value]="area.areaCode">{{ area.areaName }}
-                            </option>
-                        </select>
-                        <input type="text" formControlName="OrganAddress" class="form-control long"
-                            placeholder="輸入詳細地址">
-                    </div>
+        <div class="area_content">
+          <!-- 單位類別 -->
+          <div class="form_item">
+            <div class="item-name required-field">＊單位類別</div>
+            <ng-select [items]="OrganType_list" bindLabel="name" bindValue="value" formControlName="OrganRole"
+              [searchable]="false" placeholder="選擇單位類別" class="form-control">
+            </ng-select>
+          </div>
+          <!-- 衛生局名稱 -->
+          <div class="form_item">
+            <div class="item-name required-field">＊單位名稱</div>
+            <input type="text" formControlName="OrganName" class="form-control" placeholder="輸入單位名稱">
+          </div>
+          <!-- 帳號 -->
+          <div class="form_item">
+            <div class="item-name required-field">＊帳號</div>
+            <input type="text" formControlName="UserName" class="form-control" placeholder="輸入帳號">
+          </div>
+          <!-- 聯絡人 -->
+          <div class="form_item">
+            <div class="item-name required-field">＊聯絡人</div>
+            <input type="text" formControlName="ContactName" class="form-control" placeholder="輸入聯絡人">
+          </div>
+          <!-- 聯絡電話 -->
+          <div class="form_item">
+            <div class="item-name">聯絡電話</div>
+            <input type="text" formControlName="OrganContactTel" class="form-control" placeholder="輸入聯絡電話">
+          </div>
+          <!-- 聯絡地址 -->
+          <div class="form_item">
+            <div class="item-name required-field">＊聯絡地址</div>
+            <ng-select [items]="cityAreaA" bindLabel="areaName" bindValue="areaCode" formControlName="OrganCityCode"
+              [searchable]="false" placeholder="選擇市" class="form-control">
+            </ng-select>
+            <ng-select [items]="OrganAreaCode_list" bindLabel="areaName" bindValue="areaCode"
+              formControlName="OrganAreaCode" [searchable]="false" placeholder="選擇區" class="form-control">
+            </ng-select>
+            <input type="text" formControlName="OrganAddress" class="form-control long" placeholder="輸入詳細地址">
+          </div>
 
-                    <!-- 縣市網站連結 -->
-                    <div class="form_item">
-                        <div class="item-name">縣市網站連結</div>
-                        <input type="text" formControlName="WebsiteLink" class="form-control" placeholder="輸入網站連結">
-                    </div>
-                </div>
+          <!-- 縣市網站連結 -->
+          <div class="form_item">
+            <div class="item-name">縣市網站連結</div>
+            <input type="text" formControlName="WebsiteLink" class="form-control" placeholder="輸入網站連結">
+          </div>
+        </div>
 
-                <div class="area_title change_data_title" *ngIf="mode === 'edit'">
-                    <mat-icon class="icon_style">event_note</mat-icon>
-                    異動資料
-                </div>
+        <div class="area_title change_data_title" *ngIf="mode === 'edit'">
+          <mat-icon class="icon_style">event_note</mat-icon>
+          異動資料
+        </div>
 
-                <div class="area_content" *ngIf="mode === 'edit'">
-                    <!-- 建立人員 -->
-                    <div class="form_item">
-                        <div class="item-name">建立人員</div>
-                        <div> {{ this.Form.controls['CreateUserName'].value }} </div>
-                    </div>
-                    <!-- 建立時間 -->
-                    <div class="form_item">
-                        <div class="item-name">建立時間</div>
-                        <div>{{ this.Form.controls['CreateDT'].value | date: 'yyyy-MM-dd HH:mm:ss' }}</div>
-                    </div>
-                    <!-- 最後異動人員 -->
-                    <div class="form_item">
-                        <div class="item-name">最後異動人員</div>
-                        <div> {{ this.Form.controls['ModifyUserName'].value }} </div>
-                    </div>
-                    <!-- 最後異動時間 -->
-                    <div class="form_item">
-                        <div class="item-name">最後異動時間</div>
-                        <div>{{ this.Form.controls['ModifyDT'].value | date: 'yyyy-MM-dd HH:mm:ss' }}</div>
-                    </div>
-                </div>
+        <div class="area_content" *ngIf="mode === 'edit'">
+          <!-- 建立人員 -->
+          <div class="form_item">
+            <div class="item-name">建立人員</div>
+            <div> {{ this.Form.controls['CreateUserName'].value }} </div>
+          </div>
+          <!-- 建立時間 -->
+          <div class="form_item">
+            <div class="item-name">建立時間</div>
+            <div>{{ this.Form.controls['CreateDT'].value | date: 'yyyy-MM-dd HH:mm:ss' }}</div>
+          </div>
+          <!-- 最後異動人員 -->
+          <div class="form_item">
+            <div class="item-name">最後異動人員</div>
+            <div> {{ this.Form.controls['ModifyUserName'].value }} </div>
+          </div>
+          <!-- 最後異動時間 -->
+          <div class="form_item">
+            <div class="item-name">最後異動時間</div>
+            <div>{{ this.Form.controls['ModifyDT'].value | date: 'yyyy-MM-dd HH:mm:ss' }}</div>
+          </div>
+        </div>
 
-                <div class="form-group button-group">
-                    <button status="success" size="medium" type="button" (click)="onAcceptCase()"
-                        class="accept-button">送出變更
-                    </button>
-                    <button size="medium" type="button" (click)="back()" class="back-button">
-                        關閉分頁
-                    </button>
-                </div>
-            </ng-container>
+        <div class="form-group button-group">
+          <button status="success" size="medium" type="button" (click)="onAcceptCase()" class="accept-button">送出變更
+          </button>
+          <button size="medium" type="button" (click)="back()" class="back-button">
+            關閉分頁
+          </button>
+        </div>
+      </ng-container>
 
-            <!-- 新增編輯醫事單位 -->
-            <ng-container *ngSwitchCase="'2'">
-                <div class="area_title">
-                    <mat-icon class="icon_style">edit_note</mat-icon>
-                    {{ OrganLabel }}基本資料
-                </div>
+      <!-- 新增編輯醫事單位 -->
+      <ng-container *ngSwitchCase="'2'">
+        <div class="area_title">
+          <mat-icon class="icon_style">edit_note</mat-icon>
+          {{ OrganLabel }}基本資料
+        </div>
 
-                <div class="area_content">
-                    <!-- 單位類別 -->
-                    <div class="form_item">
-                        <div class="item-name required-field">＊單位類別</div>
-                        <select formControlName="OrganRole" class="form-control">
-                            <option value="">選擇單位類別</option>
-                            <ng-container *ngFor="let item of OrganType_list">
-                                <option [value]="item.value">{{item.name}}</option>
-                            </ng-container>
-                        </select>
-                    </div>
-                    <!-- 醫事機構代碼 -->
-                    <div class="form_item" *ngIf="Form.get('OrganRole').value === '2'">
-                        <div class="item-name required-field">＊醫事機構代碼</div>
-                        <input type="text" formControlName="OrganCode" class="form-control" placeholder="輸入醫事機構代碼">
-                    </div>
-                    <!-- 帳號 -->
-                    <div class="form_item"
-                        *ngIf="Form.get('OrganRole')?.value === '0' || Form.get('OrganRole')?.value === '1'">
-                        <div class="item-name required-field">＊帳號</div>
-                        <input type="text" formControlName="UserName" class="form-control" placeholder="輸入帳號">
-                    </div>
-                    <!-- 聯絡人姓名 -->
-                    <div class="form_item">
-                        <div class="item-name required-field">＊聯絡人姓名</div>
-                        <input type="text" formControlName="ContactName" class="form-control" placeholder="輸入聯絡人姓名">
-                    </div>
-                    <!-- 醫事機構名稱 -->
-                    <div class="form_item">
-                        <div class="item-name required-field">＊醫事機構名稱</div>
-                        <input type="text" formControlName="OrganName" class="form-control" placeholder="輸入醫事機構名稱">
-                    </div>
-                    <!-- 聯絡人職稱 -->
-                    <div class="form_item" *ngIf="Form.get('OrganRole').value === '2'">
-                        <div class="item-name required-field">＊聯絡人職稱</div>
-                        <input type="text" formControlName="ContactJobTitle" class="form-control" placeholder="輸入聯絡人職稱">
-                    </div>
-                    <!-- 醫事機構簡稱 -->
-                    <div class="form_item" *ngIf="Form.get('OrganRole').value === '2'">
-                        <div class="item-name required-field">＊醫事機構簡稱</div>
-                        <input type="text" formControlName="OrganShortName" class="form-control" placeholder="輸入醫事機構簡稱">
-                    </div>
-                    <!-- 聯絡人電話 -->
-                    <div class="form_item">
-                        <div class="item-name required-field">＊聯絡人電話</div>
-                        <input type="text" formControlName="OrganContactTel" class="form-control" placeholder="輸入聯絡人電話">
-                    </div>
-                    <!-- 電話 -->
-                    <div class="form_item" *ngIf="Form.get('OrganRole').value === '2'">
-                        <div class="item-name required-field">＊電話</div>
-                        <input type="text" formControlName="OrganTel" class="form-control" placeholder="輸入電話">
-                    </div>
-                    <!-- 聯絡人電子信箱 -->
-                    <div class="form_item" *ngIf="Form.get('OrganRole').value === '2'">
-                        <div class="item-name required-field">＊聯絡人電子信箱</div>
-                        <input type="text" formControlName="ContactEmail" class="form-control" placeholder="輸入聯絡人電子信箱">
-                    </div>
-                    <!-- 醫事機構電子信箱 -->
-                    <div class="form_item" *ngIf="Form.get('OrganRole').value === '2'">
-                        <div class="item-name required-field">＊電子信箱</div>
-                        <input type="text" formControlName="OrganContactEmail" class="form-control"
-                            placeholder="輸入電子信箱">
-                    </div>
-                    <!-- 醫療院所層級 -->
-                    <div class="form_item" *ngIf="Form.get('OrganRole').value === '2'">
-                        <div class="item-name required-field">＊醫療院所層級</div>
-                        <select formControlName="OrganLevel" class="form-control">
-                            <option value="">選擇層級</option>
-                            <ng-container *ngFor="let item of OrganLevel_list">
-                                <option [value]="item.value">{{item.name}}</option>
-                            </ng-container>
-                        </select>
-                    </div>
-                    <!-- 地址 -->
-                    <div class="form_item">
-                        <div class="item-name required-field">＊地址</div>
-                        <select formControlName="OrganCityCode" class="form-control">
-                            <option value="">選擇市</option>
-                            <option *ngFor="let area of cityAreaA" [value]="area.areaCode">{{
-                                area.areaName }}
-                            </option>
-                        </select>
-                        <select formControlName="OrganAreaCode" class="form-control">
-                            <option value="">選擇區</option>
-                            <option *ngFor="let area of OrganAreaCode_list" [value]="area.areaCode">{{
-                                area.areaName }}
-                            </option>
-                        </select>
-                        <input type="text" formControlName="OrganAddress" class="form-control long"
-                            placeholder="輸入詳細地址">
-                    </div>
-                    <!-- 權屬別 -->
-                    <div class="form_item" *ngIf="Form.get('OrganRole').value === '2'">
-                        <div class="item-name required-field">＊醫療院所權屬別</div>
-                        <select formControlName="HospType" class="form-control"
-                            (change)="onHospTypeChange($event.target.value)">
-                            <option value="">選擇院所類別</option>
-                            <option *ngFor="let item of OwnershipType_list" [value]="item.value">
-                                {{ item.name }}
-                            </option>
-                        </select>
-                        <select formControlName="OwnershipCode" class="form-control">
-                            <option value="">選擇權屬別</option>
-                            <option *ngFor="let item of filteredOwnershipList" [value]="item.value">
-                                {{ item.name }}
-                            </option>
-                        </select>
-                    </div>
-                    <!-- 狀態 -->
-                    <div class="form_item" *ngIf="Form.get('OrganRole').value === '2'">
-                        <div class="item-name required-field">＊狀態</div>
-                        <button class="status-button"
-                            [ngClass]="{ 'on': OrganStatusControl?.value === 'Y', 'off': OrganStatusControl?.value === 'N'}"
-                            (click)="toggleOrganStatus()">
-                            {{ getOrganStatusLabel(OrganStatusControl?.value) }}
-                        </button>
-                    </div>
-                    <!-- 負責人姓名 -->
-                    <div class="form_item" *ngIf="Form.get('OrganRole').value === '2'">
-                        <div class="item-name">負責人姓名</div>
-                        <input type="text" formControlName="OwnerPName" class="form-control" placeholder="輸入負責人姓名">
-                    </div>
-                    <!-- 是否為預防接種合約醫療院所 -->
-                    <div class="form_item" *ngIf="Form.get('OrganRole').value === '2'">
-                        <div class="item-name">是否為預防接種<br>合約醫療院所</div>
-                        <mat-radio-group formControlName="PreCancel">
-                            <mat-radio-button [value]="'Y'">是</mat-radio-button>
-                            <mat-radio-button [value]="'N'">否</mat-radio-button>
-                        </mat-radio-group>
-                    </div>
-                    <!-- 醫院評鑑合格校期 -->
-                    <div class="form_item" *ngIf="Form.get('OrganRole').value === '00000'">
-                        <div class="item-name">醫院評鑑合格校期</div>
-                        <input matInput [matDatepicker]="QualStartDate_datepicker" placeholder="年/月/日"
-                            formControlName="QualStartDate" name="QualStartDate"
-                            (dateChange)="formGroup.get('QualStartDate').setValue(formatDate($event.value))">
-                        <mat-datepicker-toggle matSuffix [for]="QualStartDate_datepicker"></mat-datepicker-toggle>
-                        <mat-datepicker #QualStartDate_datepicker></mat-datepicker>
+        <div class="area_content">
+          <!-- 單位類別 -->
+          <div class="form_item">
+            <div class="item-name required-field">＊單位類別</div>
+            <ng-select [items]="OrganType_list" bindLabel="name" bindValue="value" formControlName="OrganRole"
+              [searchable]="false" placeholder="選擇單位類別" class="form-control">
+            </ng-select>
+          </div>
+          <!-- 醫事機構代碼 -->
+          <div class="form_item" *ngIf="Form.get('OrganRole').value === '2'">
+            <div class="item-name required-field">＊醫事機構代碼</div>
+            <input type="text" formControlName="OrganCode" class="form-control" placeholder="輸入醫事機構代碼">
+          </div>
+          <!-- 帳號 -->
+          <div class="form_item" *ngIf="Form.get('OrganRole')?.value === '0' || Form.get('OrganRole')?.value === '1'">
+            <div class="item-name required-field">＊帳號</div>
+            <input type="text" formControlName="UserName" class="form-control" placeholder="輸入帳號">
+          </div>
+          <!-- 聯絡人姓名 -->
+          <div class="form_item">
+            <div class="item-name required-field">＊聯絡人姓名</div>
+            <input type="text" formControlName="ContactName" class="form-control" placeholder="輸入聯絡人姓名">
+          </div>
+          <!-- 醫事機構名稱 -->
+          <div class="form_item">
+            <div class="item-name required-field">＊醫事機構名稱</div>
+            <input type="text" formControlName="OrganName" class="form-control" placeholder="輸入醫事機構名稱">
+          </div>
+          <!-- 聯絡人職稱 -->
+          <div class="form_item" *ngIf="Form.get('OrganRole').value === '2'">
+            <div class="item-name required-field">＊聯絡人職稱</div>
+            <input type="text" formControlName="ContactJobTitle" class="form-control" placeholder="輸入聯絡人職稱">
+          </div>
+          <!-- 醫事機構簡稱 -->
+          <div class="form_item" *ngIf="Form.get('OrganRole').value === '2'">
+            <div class="item-name required-field">＊醫事機構簡稱</div>
+            <input type="text" formControlName="OrganShortName" class="form-control" placeholder="輸入醫事機構簡稱">
+          </div>
+          <!-- 聯絡人電話 -->
+          <div class="form_item">
+            <div class="item-name required-field">＊聯絡人電話</div>
+            <input type="text" formControlName="OrganContactTel" class="form-control" placeholder="輸入聯絡人電話">
+          </div>
+          <!-- 電話 -->
+          <div class="form_item" *ngIf="Form.get('OrganRole').value === '2'">
+            <div class="item-name required-field">＊電話</div>
+            <input type="text" formControlName="OrganTel" class="form-control" placeholder="輸入電話">
+          </div>
+          <!-- 聯絡人電子信箱 -->
+          <div class="form_item" *ngIf="Form.get('OrganRole').value === '2'">
+            <div class="item-name required-field">＊聯絡人電子信箱</div>
+            <input type="text" formControlName="ContactEmail" class="form-control" placeholder="輸入聯絡人電子信箱">
+          </div>
+          <!-- 醫事機構電子信箱 -->
+          <div class="form_item" *ngIf="Form.get('OrganRole').value === '2'">
+            <div class="item-name required-field">＊電子信箱</div>
+            <input type="text" formControlName="OrganContactEmail" class="form-control" placeholder="輸入電子信箱">
+          </div>
+          <!-- 醫療院所層級 -->
+          <div class="form_item" *ngIf="Form.get('OrganRole').value === '2'">
+            <div class="item-name required-field">＊醫療院所層級</div>
 
-                        <span style="padding: 0 10px;">~</span>
+            <ng-select [items]="OrganLevel_list" bindLabel="name" bindValue="value" formControlName="OrganLevel"
+              [searchable]="false" placeholder="選擇層級" class="form-control">
+            </ng-select>
+          </div>
+          <!-- 地址 -->
+          <div class="form_item">
+            <div class="item-name required-field">＊聯絡地址</div>
+            <ng-select [items]="cityAreaA" bindLabel="areaName" bindValue="areaCode" formControlName="OrganCityCode"
+              [searchable]="false" placeholder="選擇市" class="form-control">
+            </ng-select>
+            <ng-select [items]="OrganAreaCode_list" bindLabel="areaName" bindValue="areaCode"
+              formControlName="OrganAreaCode" [searchable]="false" placeholder="選擇區" class="form-control">
+            </ng-select>
+            <input type="text" formControlName="OrganAddress" class="form-control long" placeholder="輸入詳細地址">
+          </div>
+          <!-- 權屬別 -->
+          <div class="form_item" *ngIf="Form.get('OrganRole').value === '2'">
+            <div class="item-name required-field">＊醫療院所權屬別</div>
+            <ng-select [items]="OwnershipType_list" bindLabel="name" bindValue="value" formControlName="HospType"
+              [searchable]="false" placeholder="選擇院所類別" class="form-control" (change)="onHospTypeChange($event)">
+            </ng-select>
+            <ng-select [items]="filteredOwnershipList" bindLabel="name" bindValue="value"
+              formControlName="OwnershipCode" [searchable]="false" placeholder="選擇權屬別" class="form-control">
+            </ng-select>
+          </div>
 
-                        <input matInput [matDatepicker]="QualEndDate_datepicker" placeholder="年/月/日"
-                            formControlName="QualEndDate" name="QualEndDate"
-                            (dateChange)="formGroup.get('QualEndDate').setValue(formatDate($event.value))">
-                        <mat-datepicker-toggle matSuffix [for]="QualEndDate_datepicker"></mat-datepicker-toggle>
-                        <mat-datepicker #QualEndDate_datepicker></mat-datepicker>
-                    </div>
-                    <!-- 是否為兒童預防保健特約院所 -->
-                    <div class="form_item" *ngIf="Form.get('OrganRole').value === '2'">
-                        <div class="item-name">是否為兒童<br>預防保健特約院所</div>
-                        <mat-radio-group formControlName="PreProcess">
-                            <mat-radio-button [value]="'Y'">是</mat-radio-button>
-                            <mat-radio-button [value]="'N'">否</mat-radio-button>
-                        </mat-radio-group>
-                    </div>
-                    <!-- 縣市網站連結 -->
-                    <div class="form_item" *ngIf="Form.get('OrganRole').value === '1'">
-                        <div class="item-name">縣市網站連結</div>
-                        <input type="text" formControlName="WebsiteLink" class="form-control" placeholder="輸入網站連結">
-                    </div>
-                </div>
+          <!-- <div class="form_item" *ngIf="Form.get('OrganRole').value === '2'">
+            <div class="item-name required-field">＊醫療院所權屬別</div>
+            <select formControlName="HospType" class="form-control" (change)="onHospTypeChange($event.target.value)">
+              <option value="">選擇院所類別</option>
+              <option *ngFor="let item of OwnershipType_list" [value]="item.value">
+                {{ item.name }}
+              </option>
+            </select>
+            <select formControlName="OwnershipCode" class="form-control">
+              <option value="">選擇權屬別</option>
+              <option *ngFor="let item of filteredOwnershipList" [value]="item.value">
+                {{ item.name }}
+              </option>
+            </select>
+          </div> -->
+          <!-- 狀態 -->
+          <div class="form_item" *ngIf="Form.get('OrganRole').value === '2'">
+            <div class="item-name required-field">＊狀態</div>
+            <button class="status-button"
+              [ngClass]="{ 'on': OrganStatusControl?.value === 'Y', 'off': OrganStatusControl?.value === 'N'}"
+              (click)="toggleOrganStatus()">
+              {{ getOrganStatusLabel(OrganStatusControl?.value) }}
+            </button>
+          </div>
+          <!-- 負責人姓名 -->
+          <div class="form_item" *ngIf="Form.get('OrganRole').value === '2'">
+            <div class="item-name">負責人姓名</div>
+            <input type="text" formControlName="OwnerPName" class="form-control" placeholder="輸入負責人姓名">
+          </div>
+          <!-- 是否為預防接種合約醫療院所 -->
+          <div class="form_item" *ngIf="Form.get('OrganRole').value === '2'">
+            <div class="item-name">是否為預防接種<br>合約醫療院所</div>
+            <mat-radio-group formControlName="PreCancel">
+              <mat-radio-button [value]="'Y'">是</mat-radio-button>
+              <mat-radio-button [value]="'N'">否</mat-radio-button>
+            </mat-radio-group>
+          </div>
+          <!-- 醫院評鑑合格校期 -->
+          <div class="form_item" *ngIf="Form.get('OrganRole').value === '00000'">
+            <div class="item-name">醫院評鑑合格校期</div>
+            <input matInput [matDatepicker]="QualStartDate_datepicker" placeholder="年/月/日"
+              formControlName="QualStartDate" name="QualStartDate"
+              (dateChange)="formGroup.get('QualStartDate').setValue(formatDate($event.value))">
+            <mat-datepicker-toggle matSuffix [for]="QualStartDate_datepicker"></mat-datepicker-toggle>
+            <mat-datepicker #QualStartDate_datepicker></mat-datepicker>
 
-                <div class="area_title change_data_title" *ngIf="mode === 'edit'">
-                    <mat-icon class="icon_style">event_note</mat-icon>
-                    異動資料
-                </div>
+            <span style="padding: 0 10px;">~</span>
 
-                <div class="area_content" *ngIf="mode === 'edit'">
-                    <!-- 建立人員 -->
-                    <div class="form_item">
-                        <div class="item-name">建立人員</div>
-                        <div class="modify-data"> {{ this.Form.controls['CreateUserName'].value }} </div>
-                    </div>
-                    <!-- 建立時間 -->
-                    <div class="form_item">
-                        <div class="item-name">建立時間</div>
-                        <div class="modify-data">{{ this.Form.controls['CreateDT'].value | date: 'yyyy-MM-dd HH:mm:ss' }}</div>
-                    </div>
-                    <!-- 最後異動人員 -->
-                    <div class="form_item">
-                        <div class="item-name">最後異動人員</div>
-                        <div class="modify-data"> {{ this.Form.controls['ModifyUserName'].value }} </div>
-                    </div>
-                    <!-- 最後異動時間 -->
-                    <div class="form_item">
-                        <div class="item-name">最後異動時間</div>
-                        <div class="modify-data">{{ this.Form.controls['ModifyDT'].value | date: 'yyyy-MM-dd HH:mm:ss' }}</div>
-                    </div>
-                </div>
+            <input matInput [matDatepicker]="QualEndDate_datepicker" placeholder="年/月/日" formControlName="QualEndDate"
+              name="QualEndDate" (dateChange)="formGroup.get('QualEndDate').setValue(formatDate($event.value))">
+            <mat-datepicker-toggle matSuffix [for]="QualEndDate_datepicker"></mat-datepicker-toggle>
+            <mat-datepicker #QualEndDate_datepicker></mat-datepicker>
+          </div>
+          <!-- 是否為兒童預防保健特約院所 -->
+          <div class="form_item" *ngIf="Form.get('OrganRole').value === '2'">
+            <div class="item-name">是否為兒童<br>預防保健特約院所</div>
+            <mat-radio-group formControlName="PreProcess">
+              <mat-radio-button [value]="'Y'">是</mat-radio-button>
+              <mat-radio-button [value]="'N'">否</mat-radio-button>
+            </mat-radio-group>
+          </div>
+          <!-- 縣市網站連結 -->
+          <div class="form_item" *ngIf="Form.get('OrganRole').value === '1'">
+            <div class="item-name">縣市網站連結</div>
+            <input type="text" formControlName="WebsiteLink" class="form-control" placeholder="輸入網站連結">
+          </div>
+        </div>
 
-                <div class="form-group button-group">
-                    <button status="success" size="medium" type="button" (click)="onAcceptCase()"
-                        class="accept-button">送出變更
-                    </button>
-                    <button size="medium" type="button" (click)="back()" class="back-button">
-                        關閉分頁
-                    </button>
-                </div>
-            </ng-container>
-        </ng-container>
-    </form>
+        <div class="area_title change_data_title" *ngIf="mode === 'edit'">
+          <mat-icon class="icon_style">event_note</mat-icon>
+          異動資料
+        </div>
+
+        <div class="area_content" *ngIf="mode === 'edit'">
+          <!-- 建立人員 -->
+          <div class="form_item">
+            <div class="item-name">建立人員</div>
+            <div class="modify-data"> {{ this.Form.controls['CreateUserName'].value }} </div>
+          </div>
+          <!-- 建立時間 -->
+          <div class="form_item">
+            <div class="item-name">建立時間</div>
+            <div class="modify-data">{{ this.Form.controls['CreateDT'].value | date: 'yyyy-MM-dd HH:mm:ss' }}</div>
+          </div>
+          <!-- 最後異動人員 -->
+          <div class="form_item">
+            <div class="item-name">最後異動人員</div>
+            <div class="modify-data"> {{ this.Form.controls['ModifyUserName'].value }} </div>
+          </div>
+          <!-- 最後異動時間 -->
+          <div class="form_item">
+            <div class="item-name">最後異動時間</div>
+            <div class="modify-data">{{ this.Form.controls['ModifyDT'].value | date: 'yyyy-MM-dd HH:mm:ss' }}</div>
+          </div>
+        </div>
+
+        <div class="form-group button-group">
+          <button status="success" size="medium" type="button" (click)="onAcceptCase()" class="accept-button">送出變更
+          </button>
+          <button size="medium" type="button" (click)="back()" class="back-button">
+            關閉分頁
+          </button>
+        </div>
+      </ng-container>
+    </ng-container>
+  </form>
 </div>

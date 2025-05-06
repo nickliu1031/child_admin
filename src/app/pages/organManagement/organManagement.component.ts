@@ -83,8 +83,8 @@ export class OrganManagementComponent implements OnInit {
   Form: any = this.fb.group({
     OrganType: [{ value: '', disabled: false }], // 單位種類
     OrganName: [{ value: '', disabled: false }], // 單位名稱
-    city_area_a: [{ value: '', disabled: false }], // 縣市
-    city_area_b: [{ value: '', disabled: false }], // 區域
+    city_area_a: [{ value: null, disabled: false }], // 縣市
+    city_area_b: [{ value: null, disabled: false }], // 區域
     OrganCode: [{ value: '', disabled: false }], // 單位代碼
     ContactName: [{ value: '', disabled: false }], // 聯絡人姓名
     OrganContactEmail: [{ value: '', disabled: false }, [Validators.email]], //單位信箱
@@ -100,8 +100,8 @@ export class OrganManagementComponent implements OnInit {
     this.Form.patchValue({
       OrganType: '',
       OrganName: '',
-      city_area_a: '',
-      city_area_b: '',
+      city_area_a: null,
+      city_area_b: null,
       OrganCode: '',
       ContactName: '',
       OrganContactEmail: '',
@@ -130,7 +130,7 @@ export class OrganManagementComponent implements OnInit {
   form_change() {
     this.Form.get('city_area_a').valueChanges.subscribe((option: any) => {
       this.city_area_b_list = this.cityAreaB.filter((option1: any) => option1.areaCode.slice(0, 2) === option);
-      this.Form.controls['city_area_b'].setValue('')
+      this.Form.controls['city_area_b'].setValue(null)
     });
   }
   //#endregion

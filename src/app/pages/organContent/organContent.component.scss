@@ -24,6 +24,18 @@
   margin: 0;
   background-color: white;
 }
+// accountContent 手機直式
+@media screen and (max-width: 480px) and (orientation: portrait) {
+  .form-container{
+    min-width: 812px;
+  }
+}
+// accountContent 手機橫式
+@media screen and (max-width: 812px) and (orientation: landscape) {
+  .form-container{
+    min-width: 812px;
+  }
+}
 
 label {
   display: block;
@@ -92,6 +104,18 @@ form {
   display: flex;
   margin-bottom: 20px;
 }
+// accountContent 手機直式
+@media screen and (max-width: 480px) and (orientation: portrait) {
+  .buttons{
+    min-width: 812px;
+  }
+}
+// accountContent 手機橫式
+@media screen and (max-width: 812px) and (orientation: landscape) {
+  .buttons{
+    min-width: 812px;
+  }
+}
 
 .tab-btn {
   padding: 10px 20px;
@@ -138,6 +162,18 @@ form {
   position: relative;
   top: -21px; /* 內容區域向上移動1px */
   z-index: 1; /* 確保內容區在按鈕下方但可見 */
+}
+// accountContent 手機直式
+@media screen and (max-width: 480px) and (orientation: portrait) {
+  .content{
+    min-width: 812px;
+  }
+}
+// accountContent 手機橫式
+@media screen and (max-width: 812px) and (orientation: landscape) {
+  .content{
+    min-width: 812px;
+  }
 }
 /* =========================================
  * 表格與列表樣式

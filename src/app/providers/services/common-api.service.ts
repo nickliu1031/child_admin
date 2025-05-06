@@ -51,7 +51,7 @@ export class CommonApiService {
   }
 
   get_account_mgmt_Search(data_import: any): Observable<any[]> {
-    return this.http.get<Account[]>(`/admin/api/account/accountMgmtSearch`, { params: data_import });
+    return this.http.post<Account[]>(`/admin/api/account/accountMgmtSearch`, data_import);
   }
 
   get_account_mgmt_Organ_list(data_import: any): Observable<any[]> {
@@ -109,14 +109,14 @@ export class CommonApiService {
   // 變更 Account 狀態
   changeStatus(searchParams: any): Observable<any> {
     return this.http.post(`/admin/api/account/changeStatus`, searchParams).pipe(
-      catchError((error) => {
-        if (error.status === 401) {
-          this.commonService.timeout_alert()
-        } else {
-          alert(error.statusText || error.message);
-        }
-        return throwError(() => new Error('Failed to fetch search results. Please try again later.'));
-      })
+      catchError((error) => this.handleHttpError(error))
     );
+  }
+
+  private handleHttpError(error: any): Observable<never> {
+    if (error.status === 401) {
+      this.commonService.timeout_alert();
+    }
+    return throwError(() => error);
   }
 }

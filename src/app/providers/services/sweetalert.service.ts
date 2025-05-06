@@ -5,7 +5,7 @@ import Swal from 'sweetalert2';
   providedIn: 'root'
 })
 export class SweetAlertService {
-      
+
   // 成功提示
   async showSuccess(message: string) {
     return await Swal.fire({
@@ -53,7 +53,7 @@ export class SweetAlertService {
   // 自訂提示訊息
   async showAlert(
     type: 'success' | 'error' | 'warning' | 'info' | 'question',
-    title: string, 
+    title: string,
     message: string
   ) {
     return await Swal.fire({
@@ -67,9 +67,9 @@ export class SweetAlertService {
 
   // 確認對話框
   async showConfirm(
-    title: string, 
-    message: string, 
-    confirmText: string = '是', 
+    title: string,
+    message: string,
+    confirmText: string = '是',
     cancelText: string = '否'
   ) {
     return await Swal.fire({
@@ -93,6 +93,27 @@ export class SweetAlertService {
       reverseButtons: true,
       heightAuto: false,
       ...options
+    });
+  }
+
+  // 新增: 原因輸入對話框
+  async showReasonInput(title: string, placeholder: string = '請輸入原因...', isRequired: boolean = true) {
+    return await Swal.fire({
+      title: title,
+      input: 'textarea',
+      inputPlaceholder: placeholder,
+      showCancelButton: true,
+      confirmButtonText: '確認',
+      cancelButtonText: '取消',
+      reverseButtons: true,
+      heightAuto: false,
+      inputValidator: (value) => {
+        // 若設定為必填，則驗證輸入是否為空
+        if (isRequired && !value.trim()) {
+          return '請填寫原因';
+        }
+        return null;
+      }
     });
   }
 }

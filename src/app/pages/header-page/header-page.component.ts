@@ -42,6 +42,13 @@ export class HeaderPageComponent implements OnInit {
   ) { }
 
   ngOnInit(): void {
+    // 檢查當前路由是否為 '/login'，如果是的話，執行登出
+    const userObj = this.authService.get_usr_obj();
+    if (userObj && Object.keys(userObj).length > 0 && this.router.url === '/login') {
+      this.logout(true);  // 呼叫 logout 方法並傳遞 true，表示強制登出
+      // return; // 退出 ngOnInit，避免繼續執行後面的邏輯
+    }
+
     // 先從存儲中取得用戶資訊
     this.authService.get_storage_usr().then(() => {
       this.user_obj = this.authService.get_usr_obj();
@@ -59,16 +66,16 @@ export class HeaderPageComponent implements OnInit {
     setTimeout(() => {
       this.showToggleIcon = this.router.url !== '/login';
     }, 0);
-  }  
+  }
 
   logout(kick: boolean) {
     this.authService.logout(kick);
     this.organService.clearOrganInfo();
     this.accountService.clearAccountInfo();
-  
+
     this.sidebarService.closeSidebar();
     this.router.navigate(['/login']);
-  
+
     setTimeout(() => {
       window.location.reload();
     }, 200);
@@ -100,7 +107,7 @@ export class HeaderPageComponent implements OnInit {
         console.error('更新失敗：', err);
       }
     });
-    
+
     return dialogData;
   }
 

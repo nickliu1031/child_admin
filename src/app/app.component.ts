@@ -46,6 +46,7 @@ export class AppComponent implements OnInit {
     if (this.router.url !== '/login') {
       this.startIdleWatcher();
     }
+    
   }
 
   // 當元件被銷毀時（例如離開頁面）清除監聽與計時器

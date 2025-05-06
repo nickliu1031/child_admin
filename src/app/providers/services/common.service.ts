@@ -1,8 +1,9 @@
 
 import { Injectable } from '@angular/core';
 import { Router } from '@angular/router';
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { StorageService } from '../../pages/auth/storage.service';
+import { SweetAlertService } from '../../providers/services/sweetalert.service';
 
 type getTodayDate_option_type = 'yyyymmdd' | 'yyyy/mm/dd' | 'yyymmdd' | 'yyyymmddhhmmss';
 
@@ -13,21 +14,12 @@ export class CommonService {
   constructor(
     private router: Router,
     private storageService: StorageService,
+    private sweetAlertService: SweetAlertService,
   ) { }
-
-
-  // async timeout_alert() {
-  //   await this.storageService.remove('user')
-  //   alert('登入逾時，請重新登入');
-  //   this.router.navigate(['/login']);
-  //   setTimeout(() => {
-  //     window.location.reload();
-  //   }, 200);
-  // }
 
   async timeout_alert() {
     await this.storageService.remove('user')
-    
+
     if (typeof window !== 'undefined') {
       // 瀏覽器環境
       alert('登入逾時，請重新登入');
@@ -68,7 +60,7 @@ export class CommonService {
   }
   /**
   * 檢核 外籍身分證字號(新)
-  * @param userid 
+  * @param userid
   * @returns  true or false
   * @example
   * const val = 'A823456788';
@@ -102,7 +94,7 @@ export class CommonService {
   }
   /**
    * 檢核 外籍身分證字號(舊)
-   * @param userid 
+   * @param userid
    * @returns  true or false
    * @example
    * const val = 'AB12345678';
@@ -188,4 +180,21 @@ export class CommonService {
     }
     return str;
   };
+
+  async handleError(err: any) {
+    let errorMessage = '更新過程中發生未知錯誤';
+
+    if (err instanceof HttpErrorResponse) {
+      errorMessage = err.error?.message || `HTTP Error: ${err.status}`;
+    } else if (err instanceof Error) {
+      errorMessage = err.message;
+    } else if (typeof err === 'string') {
+      errorMessage = err;
+    } else {
+      errorMessage = JSON.stringify(err);
+    }
+
+    // 顯示錯誤訊息
+    await this.sweetAlertService.showError(`發生錯誤: ${errorMessage}`);
+  }
 }

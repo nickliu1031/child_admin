@@ -47,9 +47,6 @@ export class OrganAddedComponent implements OnInit {
   selectedTab: string = 'HealthBureau';
   // selectedTab: string = 'Hospital';
 
-
-
-
   cityAreaA: CityArea[] = [];
   cityAreaB: CityArea[] = [];
 
@@ -179,8 +176,8 @@ export class OrganAddedComponent implements OnInit {
     OrganShortName: [{ value: '', disabled: false }, Validators.required], // 醫事機構簡稱
     OrganTel: [{ value: '', disabled: false }, Validators.required], // 醫事機構電話
     OrganContactEmail: [{ value: '', disabled: false }, [Validators.required, Validators.email]], //醫事機構信箱
-    livingCityCode: [{ value: '', disabled: false }, Validators.required], // 醫事機構城市
-    livingAreaCode: [{ value: '', disabled: false }, Validators.required], // 醫事機構區域
+    livingCityCode: [{ value: null, disabled: false }, Validators.required], // 醫事機構城市
+    livingAreaCode: [{ value: null, disabled: false }, Validators.required], // 醫事機構區域
     livingAdress: [{ value: '', disabled: false }, Validators.required], // 醫事機構詳細地址
     OrganStatus: [{ value: '', disabled: false }, [Validators.required]], // 醫事機構狀態
     ContactName: [{ value: '', disabled: false }, [Validators.required]], // 聯絡人姓名
