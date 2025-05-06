@@ -13,27 +13,58 @@
       <div class="search-form">
         <form [formGroup]="Form">
           <!-- 帳號 -->
-          <div class="form_item">
+          <!-- <div class="form_item">
             <div class="item-name">家長居住城市</div>
             <select formControlName="city_area_a" name="city_area_a">
-              <option value="" selected>選擇居住市</option> <!-- Placeholder -->
+              <option value="" selected>選擇居住市</option>
               <option *ngFor="let area of cityAreaA" [value]="area.areaCode">{{ area.areaName }}</option>
             </select>
             <select formControlName="city_area_b" name="city_area_b">
-              <option value="" selected>選擇居住區</option> <!-- Placeholder -->
+              <option value="" selected>選擇居住區</option>
               <option *ngFor="let area of city_area_b_list" [value]="area.areaCode">{{ area.areaName }}</option>
             </select>
+          </div> -->
+          <div class="form_item">
+            <div class="item-name">家長居住城市</div>
+            <ng-select [items]="cityAreaA" bindLabel="areaName" bindValue="areaCode" formControlName="city_area_a"
+              name="city_area_a" [searchable]="false" placeholder="選擇居住市">
+            </ng-select>
+            <ng-select [items]="city_area_b_list" bindLabel="areaName" bindValue="areaCode"
+              formControlName="city_area_b" name="city_area_b" [searchable]="false" placeholder="選擇居住區">
+            </ng-select>
           </div>
+
 
           <div class="form_item">
             <div class="item-name">家長媒合幼兒專責<br>醫療院所名稱</div>
             <div class="item-content">
+              <ng-select [items]="cityAreaA" bindLabel="areaName" bindValue="areaCode"
+                formControlName="match_hosp_city_area_a" name="match_hosp_city_area_a" [searchable]="false"
+                placeholder="選擇居住市">
+              </ng-select>
+
+              <ng-select [items]="match_hosp_city_area_b_list" bindLabel="areaName" bindValue="areaCode"
+                formControlName="match_hosp_city_area_b" name="match_hosp_city_area_b" [searchable]="false"
+                placeholder="選擇居住區">
+              </ng-select>
+
+              <ng-container *ngIf="user_obj['userCitycode']">
+                <ng-select [items]="match_hosp_code_list" bindLabel="OrganName" bindValue="OrganCode"
+                  formControlName="match_hosp_code" name="match_hosp_code" [searchable]="false" placeholder="選擇院所">
+                </ng-select>
+              </ng-container>
+            </div>
+          </div>
+
+          <!-- <div class="form_item">
+            <div class="item-name">家長媒合幼兒專責<br>醫療院所名稱</div>
+            <div class="item-content">
               <select formControlName="match_hosp_city_area_a" name="match_hosp_city_area_a">
-                <option value="" disabled selected>選擇居住市</option> <!-- Placeholder -->
+                <option value="" disabled selected>選擇居住市</option>
                 <option *ngFor="let area of cityAreaA" [value]="area.areaCode">{{ area.areaName }}</option>
               </select>
               <select formControlName="match_hosp_city_area_b" name="match_hosp_city_area_b">
-                <option value="" disabled selected>選擇居住區</option> <!-- Placeholder -->
+                <option value="" disabled selected>選擇居住區</option>
                 <option *ngFor="let area of match_hosp_city_area_b_list" [value]="area.areaCode">{{ area.areaName }}
                 </option>
               </select>
@@ -45,7 +76,7 @@
                 </select>
               </ng-container>
             </div>
-          </div>
+          </div> -->
 
           <div class="form_item">
             <div class="item-name">幼兒出生日期</div>
@@ -82,18 +113,26 @@
           </div>
 
           <div class="form_item">
-            <div class="item-name">案件編號:</div>
+            <div class="item-name">案件編號</div>
             <input placeholder="輸入案件編號" formControlName="caseno" name="caseno">
           </div>
 
-          <div class="form_item">
+          <!-- <div class="form_item">
             <div class="item-name">胎次</div>
             <select formControlName="parity" name="parity">
               <option value="1">單胞胎</option>
               <option value="2">多胞胎</option>
             </select>
             <input formControlName="parity_num" name="parity_num">
+          </div> -->
+          <div class="form_item">
+            <div class="item-name">胎次</div>
+            <ng-select [items]="[{ value: '1', label: '單胞胎' }, { value: '2', label: '多胞胎' }]" bindLabel="label"
+              bindValue="value" formControlName="parity" name="parity" [searchable]="false" placeholder="請選擇">
+            </ng-select>
+            <input formControlName="parity_num" name="parity_num">
           </div>
+
 
           <div class="form_item">
             <div class="item-name">媒合狀態</div>
@@ -103,7 +142,7 @@
               </mat-select>
             </mat-form-field>
           </div>
-          
+
           <div class="form_item">
             <div class="item-name">收案狀態</div>
             <mat-form-field>
@@ -112,7 +151,7 @@
               </mat-select>
             </mat-form-field>
           </div>
-          
+
         </form>
       </div>
       <div class="button-container">
@@ -151,7 +190,8 @@
           <tbody *ngIf="pagedData.length > 0; else noData">
             <tr *ngFor="let item of pagedData; let i = index">
               <td>
-                <input type="checkbox" [(ngModel)]="item.selected" [disabled]="item.STATUS_DESC !== '待簽署通知函' && item.STATUS_DESC !== '同意收案'">
+                <input type="checkbox" [(ngModel)]="item.selected"
+                  [disabled]="item.STATUS_DESC !== '待簽署通知函' && item.STATUS_DESC !== '同意收案'">
               </td>
               <td>{{ i + 1 }}</td>
               <td>

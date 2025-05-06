@@ -159,7 +159,7 @@ export class ParentsApplyComponent implements OnInit {
   form_change() {
     this.Form.get('city_area_a').valueChanges.subscribe((option: any) => {
       this.city_area_b_list = this.cityAreaB.filter((option1: any) => option1.areaCode.slice(0, 2) === option);
-      this.Form.controls['city_area_b'].setValue('');
+      this.Form.controls['city_area_b'].setValue(null);
     });
   }
 
@@ -172,11 +172,11 @@ export class ParentsApplyComponent implements OnInit {
   };
 
   Form: any = this.formBuilder.group({
-    city_area_a: [''],
-    city_area_b: [''],
-    match_hosp_city_area_a: [''],
-    match_hosp_city_area_b: [''],
-    match_hosp_code: [''],
+    city_area_a: [null],
+    city_area_b: [null],
+    match_hosp_city_area_a: [null],
+    match_hosp_city_area_b: [null],
+    match_hosp_code: [null],
     child_born_sdate: [''],
     child_born_edate: [''],
     application_sdate: [''],
@@ -185,7 +185,7 @@ export class ParentsApplyComponent implements OnInit {
     ccase_status: [[]],
     caseno: [''],
     reserve_status: [[]],
-    parity: [''],
+    parity: [null],
     parity_num: [''],
     useraccount: [''],
   });
@@ -251,135 +251,6 @@ export class ParentsApplyComponent implements OnInit {
     );
   }
 
-  exportData() {
-    this.loadingService.OpenLoading();
-
-    // 定義前三列固定值
-    const fixedRows = [
-      {
-          '欄位名稱': '填寫注意事項\n(不可刪除)',
-          '幼兒姓名': '必填',
-          '幼兒暫無身分證字號': '選填；如果無身份證字號填1；如有身份證字號則空白',
-          '幼兒身分證字號': '必填',
-          '性別': '必填；男填1，女填2',
-          '是否為多胞胎': '必填；否填1，是填2',
-          '同胎次序': '是否為多胞胎填2者必填；多胞胎中第1胎填1，以此類推，最多為第3胎次',
-          '出生日期': '必填\n使用民國年，格式如範例YYY/MM/DD。\n月份與日期若為個位數須補0',
-          '收案日期': '必填\n使用民國年，格式如範例YYY/MM/DD。\n月份與日期若為個位數須補0',
-          '聯絡人姓名': '必填',
-          '聯絡人身分證字號': '必填',
-          '關係': '必填；母填1，父填2，(外)祖父母填3，其他監護人填4，主責社工填5，其他填6',
-          '關係說明': '關係填4、6者必填',
-          '聯絡電話': '必填，手機及市話擇一，格式請依範例',
-          '聯絡地址(縣市)': '必填，\n※ㄊㄞˊ 字眼應使用[臺]',
-          '聯絡地址(區域)': '必填，\n※ㄊㄞˊ 字眼應使用[臺]',
-          '聯絡地址(郵遞區號)': '必填',
-          '聯絡地址': '必填',
-          '父親資料': '可後補；同家長資料填1，另外填寫填2，因特殊原因無法取得填3',
-          '父親姓名': '父親資料填2者必填',
-          '父親身分證字號': '父親資料填2者必填',
-          '無法取得父親資料之原因': '父親資料填3者必填',
-          '母親資料': '可後補；同家長資料填1，另外填寫填2，因特殊原因無法取得填3',
-          '母親姓名': '母親資料填2者必填',
-          '母親身分證字號': '母親資料填2者必填',
-          '無法取得母親資料之原因': '母親資料填3者必填',
-          '轉介院所醫事機構代碼': '非必填',
-          '轉介院所醫師姓名': '非必填',
-          // '國籍': '必填；本國籍填1，非本國籍填2',
-          // '非本國籍之說明': '國籍填2者必填',
-          '幼兒醫療史或健康相關說明': '非必填'
-      },
-      {
-          '欄位名稱': '填寫範例\n(不可刪除)',
-          '幼兒姓名': '王小明',
-          '幼兒暫無身分證字號': '',
-          '幼兒身分證字號': 'L123456789',
-          '性別': '1',
-          '是否為多胞胎': '2',
-          '同胎次序': '1',
-          '出生日期': '109/01/01',
-          '收案日期': '',
-          '聯絡人姓名': '王大明',
-          '聯絡人身分證字號': 'M123456789',
-          '關係': '2',
-          '關係說明': '',
-          '聯絡電話': '0912345678或04-12345678',
-          '聯絡地址(縣市)': '臺中市',
-          '聯絡地址(區域)': '北屯區',
-          '聯絡地址(郵遞區號)': '40666',
-          '聯絡地址': '明德里進化路123巷13弄200號9樓',
-          '父親資料': '',
-          '父親姓名': '',
-          '父親身分證字號': '',
-          '無法取得父親資料之原因': '',
-          '母親資料': '2',
-          '母親姓名': '黃大美',
-          '母親身分證字號': 'O123456789',
-          '無法取得母親資料之原因': '',
-          '轉介院所醫事機構代碼': '',
-          '轉介院所醫師姓名': '',
-          '幼兒醫療史或健康相關說明': ''
-      }
-    ];
-
-    const selectedData = this.data
-      .filter((item: any) => item.selected)
-      .map((item: any) => {
-        // 找到對應的縣市名稱
-        const cityName = this.cityAreaA.find(
-          city => city.areaCode === item.LivingCityCode
-        )?.areaName || '';
-
-        // 找到對應的地區名稱
-        const areaName = this.cityAreaB.find(
-          area => area.areaCode === item.LivingAreaCode
-        )?.areaName || '';
-
-        return {
-          '幼兒姓名': item.ChildName,
-          '幼兒暫無身分證字號': item.ChildIdno === '' ? '1' : '',
-          '幼兒身分證字號': item.ChildIdno,
-          '性別': item.ChildSex,
-          '是否為多胞胎': item.Parity,
-          '同胎次序': item.Parity_num === 0 ? '' : item.Parity_num,
-          '出生日期': item.KidsBD ? this.formatToTWDate(item.KidsBD) : '',
-          '收案日期': '',
-          '聯絡人姓名': item.ContactName,
-          '聯絡人身分證字號': item.ContactIdno,
-          '關係': item.Relation,
-          '關係說明': '',
-          '聯絡電話': item.ContactTel,
-          '聯絡地址(縣市)': cityName,
-          '聯絡地址(區域)': areaName,
-          '聯絡地址(郵遞區號)': item.LivingAdressZip === null ? '' : item.LivingAdressZip,
-          '聯絡地址': item.LivingAdress,
-          '父親資料': item.Relation === '2' ? '1' : '2',
-          '父親姓名': item.Relation === '2' ? item.ContactName : '',
-          '父親身分證字號': item.Relation === '2' ? item.ContactIdno : '',
-          '無法取得父親資料之原因': '',
-          '母親資料': item.Relation === '1' ? '1' : '2',
-          '母親姓名': item.Relation === '1' ? item.ContactName : '',
-          '母親身分證字號': item.MomIdno,
-          '無法取得母親資料之原因': '',
-          '轉介院所醫事機構代碼': '',
-          '轉介院所醫師姓名': '',
-          '幼兒醫療史或健康相關說明': ''
-        };
-      });
-
-    if (selectedData.length <= 0) {
-      this.loadingService.CloseLoading();
-      return;
-    }
-
-    // 合併固定值與動態資料
-    const exportData = [...fixedRows, ...selectedData];
-
-    this.esxportToExcelService.exportToExcel(exportData, this.commonService.getTodayDate('yyyy/mm/dd'));
-
-    this.loadingService.CloseLoading();
-  }
-
   nav(item: any) {
     const ContacCaseNO = item.ContacCaseNO;
     const CaseVerifyCode = item.CaseVerifyCode;
@@ -395,15 +266,15 @@ export class ParentsApplyComponent implements OnInit {
   FromClear() {
     // 重新設定 city_area_a 的值
     this.Form.patchValue({
-      city_area_a: '',
-      city_area_b: '',
+      city_area_a: null,
+      city_area_b: null,
       child_born_sdate: '',
       child_born_edate: '',
       application_sdate: '',
       application_edate: '',
       parents_idno: '',
       caseno: '',
-      parity: '',
+      parity: null,
       parity_num: '',
       ccase_status: [],
       reserve_status: [],

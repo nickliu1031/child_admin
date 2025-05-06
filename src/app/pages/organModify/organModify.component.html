@@ -271,22 +271,6 @@
               formControlName="OwnershipCode" [searchable]="false" placeholder="選擇權屬別" class="form-control">
             </ng-select>
           </div>
-
-          <!-- <div class="form_item" *ngIf="Form.get('OrganRole').value === '2'">
-            <div class="item-name required-field">＊醫療院所權屬別</div>
-            <select formControlName="HospType" class="form-control" (change)="onHospTypeChange($event.target.value)">
-              <option value="">選擇院所類別</option>
-              <option *ngFor="let item of OwnershipType_list" [value]="item.value">
-                {{ item.name }}
-              </option>
-            </select>
-            <select formControlName="OwnershipCode" class="form-control">
-              <option value="">選擇權屬別</option>
-              <option *ngFor="let item of filteredOwnershipList" [value]="item.value">
-                {{ item.name }}
-              </option>
-            </select>
-          </div> -->
           <!-- 狀態 -->
           <div class="form_item" *ngIf="Form.get('OrganRole').value === '2'">
             <div class="item-name required-field">＊狀態</div>

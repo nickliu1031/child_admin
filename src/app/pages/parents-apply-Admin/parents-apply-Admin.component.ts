@@ -121,16 +121,17 @@ export class ParentsApplyAdminComponent implements OnInit {
   form_change() {
     this.Form.get('city_area_a').valueChanges.subscribe((option: any) => {
       this.city_area_b_list = this.cityAreaB.filter((option1: any) => option1.areaCode.slice(0, 2) === option);
-      this.Form.controls['city_area_b'].setValue('')
+      this.Form.controls['city_area_b'].setValue(null)
     });
 
     //#region 家長媒合幼兒專責 醫療院所名稱
     this.Form.get('match_hosp_city_area_a').valueChanges.subscribe((option: any) => {
       this.match_hosp_city_area_b_list = this.cityAreaB.filter((option1: any) => option1.areaCode.slice(0, 2) === option);
-      this.Form.controls['match_hosp_code'].setValue('')
+      this.Form.controls['match_hosp_city_area_b'].setValue(null);
+      this.Form.controls['match_hosp_code'].setValue(null);
     });
     this.Form.get('match_hosp_city_area_b').valueChanges.subscribe((option: any) => {
-      this.Form.controls['match_hosp_code'].setValue('')
+      this.Form.controls['match_hosp_code'].setValue(null);
     });
 
     this.Form.get('match_hosp_city_area_a').valueChanges.subscribe((option: any) => {
@@ -162,11 +163,11 @@ export class ParentsApplyAdminComponent implements OnInit {
   };
 
   Form: any = this.formBuilder.group({
-    city_area_a: [''],
-    city_area_b: [''],
-    match_hosp_city_area_a: [''],
-    match_hosp_city_area_b: [''],
-    match_hosp_code: [''],
+    city_area_a: [null],
+    city_area_b: [null],
+    match_hosp_city_area_a: [null],
+    match_hosp_city_area_b: [null],
+    match_hosp_code: [null],
     child_born_sdate: [''],
     child_born_edate: [''],
     application_status: [''],
@@ -256,11 +257,11 @@ export class ParentsApplyAdminComponent implements OnInit {
 
     // 重新設定 city_area_a 的值
     this.Form.patchValue({
-      city_area_a: '',
-      city_area_b: '',
-      match_hosp_city_area_a: '',
-      match_hosp_city_area_b: '',
-      match_hosp_code: '',
+      city_area_a: null,
+      city_area_b: null,
+      match_hosp_city_area_a: null,
+      match_hosp_city_area_b: null,
+      match_hosp_code: null,
       child_born_sdate: '',
       child_born_edate: '',
       application_status: '',

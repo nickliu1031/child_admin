@@ -258,7 +258,6 @@ export class OrganModifyComponent implements OnInit {
     } else if (hospType === '2') {
       this.filteredOwnershipList = this.OwnershipTypeClinic_list;
     } else {
-      // 預設空選項以便 `<select>` 能正常顯示
       this.filteredOwnershipList = [];
     }
   }

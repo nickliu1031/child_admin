@@ -16,33 +16,27 @@
           <!-- 帳號 -->
           <div class="form_item">
             <div class="item-name">家長居住城市</div>
-            <select formControlName="city_area_a" name="city_area_a">
-              <option value="" selected>選擇居住市</option> <!-- Placeholder -->
-              <option *ngFor="let area of cityAreaA" [value]="area.areaCode">{{ area.areaName }}</option>
-            </select>
-            <select formControlName="city_area_b" name="city_area_b">
-              <option value="" selected>選擇居住區</option> <!-- Placeholder -->
-              <option *ngFor="let area of city_area_b_list" [value]="area.areaCode">{{ area.areaName }}</option>
-            </select>
+            <ng-select formControlName="city_area_a" name="city_area_a" [items]="cityAreaA" bindLabel="areaName"
+              bindValue="areaCode" [searchable]="false" placeholder="選擇居住市">
+            </ng-select>
+            <ng-select formControlName="city_area_b" name="city_area_b" [items]="city_area_b_list" bindLabel="areaName"
+              bindValue="areaCode" [searchable]="false" placeholder="選擇居住區">
+            </ng-select>
           </div>
 
           <div class="form_item">
             <div class="item-name">家長媒合幼兒專責<br>醫療院所名稱</div>
             <div class="item-content">
-              <select formControlName="match_hosp_city_area_a" name="match_hosp_city_area_a">
-                <option value="" selected>選擇居住市</option> <!-- Placeholder -->
-                <option *ngFor="let area of cityAreaA" [value]="area.areaCode">{{ area.areaName }}</option>
-              </select>
-              <select formControlName="match_hosp_city_area_b" name="match_hosp_city_area_b">
-                <option value="" selected>選擇居住區</option> <!-- Placeholder -->
-                <option *ngFor="let area of match_hosp_city_area_b_list" [value]="area.areaCode">{{ area.areaName }}
-                </option>
-              </select>
-              <select formControlName="match_hosp_code" name="match_hosp_code">
-                <option value="" selected>選擇院所</option> <!-- Placeholder -->
-                <option *ngFor="let item of match_hosp_code_list" [value]="item.OrganCode">{{ item.OrganName }}
-                </option>
-              </select>
+              <ng-select formControlName="match_hosp_city_area_a" name="match_hosp_city_area_a" [items]="cityAreaA"
+                bindLabel="areaName" bindValue="areaCode" [searchable]="false" placeholder="選擇居住市">
+              </ng-select>
+              <ng-select formControlName="match_hosp_city_area_b" name="match_hosp_city_area_b"
+                [items]="match_hosp_city_area_b_list" bindLabel="areaName" bindValue="areaCode" [searchable]="false"
+                placeholder="選擇居住區">
+              </ng-select>
+              <ng-select formControlName="match_hosp_code" name="match_hosp_code" [items]="match_hosp_code_list"
+                bindLabel="OrganName" bindValue="OrganCode" [searchable]="false" placeholder="選擇院所">
+              </ng-select>
             </div>
           </div>
 
@@ -80,7 +74,7 @@
               </mat-select>
             </mat-form-field>
           </div>
-          
+
           <div class="form_item">
             <div class="item-name">收案狀態</div>
             <mat-form-field>
@@ -88,7 +82,7 @@
                 <mat-option *ngFor="let item of reserve_status_list" [value]="item.value">{{ item.name }}</mat-option>
               </mat-select>
             </mat-form-field>
-          </div>          
+          </div>
 
           <div class="form_item">
             <div class="item-name">案件編號</div>
@@ -103,11 +97,8 @@
               </mat-select>
             </mat-form-field>
           </div>
-          
 
-          
-
-           <!-- 暫時隱藏 -->
+          <!-- 暫時隱藏 -->
           <div class="form_item" [style.visibility]="'hidden'">
             <div class="item-name">跨縣市查詢<br>個案理由</div>
             <mat-checkbox class="example-margin" formControlName="reason_query" name="reason_query">待提供</mat-checkbox>
@@ -160,7 +151,7 @@
               <td>{{ item.KidsBD | date: 'yyyy-MM-dd' }}</td>
               <td>{{ item.KidsHopsName }}</td>
               <td>{{ item.STATUS_DESC }}</td>
-              <td>{{ item.STATUS_OTHER }}</td>  
+              <td>{{ item.STATUS_OTHER }}</td>
               <td>{{ item.ContactStatusDesc }}</td>
             </tr>
           </tbody>
