@@ -1,4 +1,5 @@
 import { Component, OnInit } from '@angular/core';
+import { CommonService } from '../../providers/services/common.service';
 import { CommonApiService } from '../../providers/services/common-api.service';
 import { AuthService } from '../auth/auth.service';
 import { Router } from '@angular/router';
@@ -44,6 +45,7 @@ export class OrganAccountListComponent implements OnInit {
     private accountService: AccountService,
     private loadingService: LoadingService,
     private sweetAlertService: SweetAlertService,
+    private commonService: CommonService,
   ) {
   }
 
@@ -186,92 +188,49 @@ export class OrganAccountListComponent implements OnInit {
   //#endregion
 
   //#region 狀態相關功能
-  async changeStatusToEnable(item: any) {
-    // 如果狀態已經是 'Y'，直接返回，不繼續執行
-    if (item.status === 'Y') {
+  // 開啟原因輸入對話框
+  openReasonModal(item: any, newStatus: 'Y' | 'N') {
+    // 如果當前狀態已經是目標狀態，直接返回，不繼續執行
+    if (item.status === newStatus) {
       return;
     }
 
-    const user = this.user_obj
-    const status = 'Y';
+    // 根據狀態決定標題
+    const title = newStatus === 'Y' ? '請填寫啟用原因' : '請填寫停用原因';
+    const prefix = newStatus === 'Y' ? '帳號啟用原因：' : '帳號停用原因：';
 
-    this.loadingService.OpenLoading();
-
-    try {
-      const updateData = {
-        account_id: item.account_id,
-        status: status,
-        ModifyUser: user.account_id
-      };
-
-      await firstValueFrom(this.commonApiService.changeStatus(updateData));
-
-      // **更新前端表格內的狀態，讓 UI 立即變更**
-      item.status = 'Y';
-      item.statusName = '啟用';
-
-    } catch (err) {
-      console.error('更新失敗:', err);
-
-      // 錯誤訊息處理
-      let errorMessage = '更新過程中發生未知錯誤';
-      if (err instanceof HttpErrorResponse) {
-        errorMessage = err.error?.message || `HTTP Error: ${err.status}`;
-      } else if (err instanceof Error) {
-        errorMessage = err.message;
-      } else if (typeof err === 'string') {
-        errorMessage = err;
-      } else {
-        errorMessage = JSON.stringify(err);
+    // 使用剛剛添加的 showReasonInput 方法
+    this.sweetAlertService.showReasonInput(title).then((result) => {
+      // 如果用戶點擊確認，且輸入了原因
+      if (result.isConfirmed) {
+        const note = `${prefix} ${result.value}`; // 在原因前加上對應的文字
+        // 調用狀態變更函數，並傳入原因
+        this.changeStatus(item, newStatus, note);
       }
-
-      await this.sweetAlertService.showError(`資料更新失敗: ${errorMessage}`);
-    } finally {
-      this.loadingService.CloseLoading();
-    }
-
+    });
   }
 
-  async changeStatusToDisable(item: any) {
-    // 如果狀態已經是 'N'，直接返回，不繼續執行
-    if (item.status === 'N') {
-      return;
-    }
-
-    const user = this.user_obj
-    const status = 'N';
+  async changeStatus(item: any, newStatus: 'Y' | 'N', note: string) {
+    const user = this.user_obj;
 
     this.loadingService.OpenLoading();
 
     try {
       const updateData = {
         account_id: item.account_id,
-        status: status,
-        ModifyUser: user.account_id
+        status: newStatus,
+        ModifyUser: user.account_id,
+        note: note  // 將原因一併送到後端
       };
 
       await firstValueFrom(this.commonApiService.changeStatus(updateData));
 
-      // **更新前端表格內的狀態，讓 UI 立即變更**
-      item.status = 'N';
-      item.statusName = '停用';
+      // 更新前端表格內的狀態，讓 UI 立即變更
+      item.status = newStatus;
+      item.statusName = newStatus === 'Y' ? '啟用' : '停用';
 
-    } catch (err) {
-      console.error('更新失敗:', err);
-
-      // 錯誤訊息處理
-      let errorMessage = '更新過程中發生未知錯誤';
-      if (err instanceof HttpErrorResponse) {
-        errorMessage = err.error?.message || `HTTP Error: ${err.status}`;
-      } else if (err instanceof Error) {
-        errorMessage = err.message;
-      } else if (typeof err === 'string') {
-        errorMessage = err;
-      } else {
-        errorMessage = JSON.stringify(err);
-      }
-
-      await this.sweetAlertService.showError(`資料更新失敗: ${errorMessage}`);
+    } catch (error) {
+      await this.commonService.handleError(error);
     } finally {
       this.loadingService.CloseLoading();
     }

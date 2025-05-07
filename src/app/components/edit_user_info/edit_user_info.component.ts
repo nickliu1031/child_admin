@@ -75,6 +75,8 @@ export class editUserInfoComponent implements OnInit {
   });
 
   async form_item_init() {
+    const user = this.user_obj;
+
     const patchData = {
       c_name: this.ori_data.c_name || '',
       idno: this.ori_data.idno || '',
@@ -85,6 +87,10 @@ export class editUserInfoComponent implements OnInit {
 
     // 先使用 patchValue 來更新整個表單
     this.Form.patchValue(patchData, { emitEvent: false });
+
+    if (user.role_type === '7') {
+      this.Form.get('email')?.disable({ emitEvent: false });
+    }
   }
 
   need_same() {

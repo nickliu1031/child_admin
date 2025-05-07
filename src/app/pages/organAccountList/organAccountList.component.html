@@ -29,10 +29,10 @@
               <button class="btn btn-edit" (click)="onEdit(item)">
                 <i class="fas fa-edit"></i> 編輯
               </button>
-              <button class="btn btn-disable" (click)="changeStatusToDisable(item)">
+              <button class="btn btn-disable" (click)="openReasonModal(item, 'N')">
                 <i class="fas fa-ban"></i> 停用
               </button>
-              <button class="btn btn-enable" (click)="changeStatusToEnable(item)">
+              <button class="btn btn-enable" (click)="openReasonModal(item, 'Y')">
                 <i class="fas fa-check"></i> 啟用
               </button>
             </div>

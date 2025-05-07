@@ -380,9 +380,6 @@ export class AccountManagementComponent implements OnInit {
       item.status = newStatus;
       item.statusName = newStatus === 'Y' ? '啟用' : '停用';
 
-      // 顯示成功訊息
-      // await this.sweetAlertService.showSuccess('狀態更新成功');
-
     } catch (error) {
       await this.commonService.handleError(error);
     } finally {
