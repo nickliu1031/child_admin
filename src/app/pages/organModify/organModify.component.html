@@ -265,13 +265,12 @@
           <div class="form_item" *ngIf="Form.get('OrganRole').value === '2'">
             <div class="item-name required-field">＊醫療院所權屬別</div>
             <ng-select [items]="OwnershipType_list" bindLabel="name" bindValue="value" formControlName="HospType"
-              [searchable]="false" placeholder="選擇院所類別" class="form-control" (change)="onHospTypeChange($event)">
+              [searchable]="false" placeholder="選擇院所類別" class="form-control">
             </ng-select>
             <ng-select [items]="filteredOwnershipList" bindLabel="name" bindValue="value"
               formControlName="OwnershipCode" [searchable]="false" placeholder="選擇權屬別" class="form-control">
             </ng-select>
           </div>
-          <!-- 狀態 -->
           <div class="form_item" *ngIf="Form.get('OrganRole').value === '2'">
             <div class="item-name required-field">＊狀態</div>
             <button class="status-button"
@@ -294,7 +293,7 @@
             </mat-radio-group>
           </div>
           <!-- 醫院評鑑合格校期 -->
-          <div class="form_item" *ngIf="Form.get('OrganRole').value === '00000'">
+          <!-- <div class="form_item" *ngIf="Form.get('OrganRole').value === '00000'">
             <div class="item-name">醫院評鑑合格校期</div>
             <input matInput [matDatepicker]="QualStartDate_datepicker" placeholder="年/月/日"
               formControlName="QualStartDate" name="QualStartDate"
@@ -308,7 +307,7 @@
               name="QualEndDate" (dateChange)="formGroup.get('QualEndDate').setValue(formatDate($event.value))">
             <mat-datepicker-toggle matSuffix [for]="QualEndDate_datepicker"></mat-datepicker-toggle>
             <mat-datepicker #QualEndDate_datepicker></mat-datepicker>
-          </div>
+          </div> -->
           <!-- 是否為兒童預防保健特約院所 -->
           <div class="form_item" *ngIf="Form.get('OrganRole').value === '2'">
             <div class="item-name">是否為兒童<br>預防保健特約院所</div>

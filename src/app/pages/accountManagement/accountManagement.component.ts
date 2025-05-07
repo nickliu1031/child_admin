@@ -394,7 +394,7 @@ export class AccountManagementComponent implements OnInit {
       case '停用':
         return 'text-red'; // 紅色
       case '鎖定':
-        return 'color: #f39c12'; // 橘色
+        return 'text-orange'; // 橘色
       default:
         return ''; // 預設無顏色
     }

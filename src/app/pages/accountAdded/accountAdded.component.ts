@@ -97,8 +97,6 @@ export class AccountAddedComponent implements OnInit {
         // 初始化表單
         await this.form_item_init();
 
-        console.log('Specialty:',this.Form.get('Specialty')?.value)
-
       } catch (error) {
         console.error('初始化過程中發生錯誤:', error);
       } finally {
@@ -414,8 +412,37 @@ export class AccountAddedComponent implements OnInit {
     const OrganSno = formValues.unit_id;
     const selectedOrgan = this.organ_list.find(organ => organ.value === OrganSno);
     const OrganCode = selectedOrgan?.code ?? null;
+    let note = '';
 
-    // const OrganSno = this.organData.OrganSno;
+    // 變更狀態
+    if (this.mode === 'edit') {
+      const oldStatus = this.ori_data.status;
+      const newStatus = this.Form.get('status')?.value;
+
+      if (oldStatus !== newStatus) {
+        let title = '';
+        let prefix = '';
+
+        if (newStatus === 'Y') {
+          title = '請填寫啟用原因';
+          prefix = '帳號啟用原因：';
+        } else if (newStatus === 'N') {
+          title = '請填寫停用原因';
+          prefix = '帳號停用原因：';
+        } else if (newStatus === 'L') {
+          title = '請填寫鎖定原因';
+          prefix = '帳號鎖定原因：';
+        }
+
+        const result = await this.sweetAlertService.showReasonInput(title);
+
+        if (!result.isConfirmed || !result.value?.trim()) {
+          return; // ❌ 結束整個流程，不往下執行
+        } else {
+          note = `${prefix}${result.value.trim()}`;
+        }
+      }
+    }
 
     let modeName = '更新';
 
@@ -464,17 +491,21 @@ export class AccountAddedComponent implements OnInit {
         SubSpecialty: formValues.SubSpecialty,
         OtherSpecialty: formValues.OtherSpecialty,
         Specialty: formValues.Specialty,
-        OrganCode: OrganCode
+        OrganCode: OrganCode,
+        ...(note && { NOTE: note }),
       };
 
       // 呼叫 addAccount 新增帳號
       if (this.mode === 'add') {
         this.commonApiService.addAccount(data_import).subscribe({
-          next: (response: any) => {
-            // 你可以根據需求顯示成功訊息或進行後續操作
-            this.sweetAlertService.showSuccess(`帳號【${response.user_name}】資料${modeName}成功`);
+          next: async (response: any) => {
+            this.loadingService.CloseLoading();
+            await this.sweetAlertService.showSuccess(`帳號【${response.user_name}】資料${modeName}成功`);
+            this.router.navigate(['/accountManagement']);
           },
-          error: (err) => {
+          error: async (err) => {
+            this.loadingService.CloseLoading();
+
             // 如果 HTTP 請求錯誤，顯示錯誤訊息
             let errorMessage = '更新過程中發生未知錯誤';
             if (err instanceof HttpErrorResponse) {
@@ -486,17 +517,21 @@ export class AccountAddedComponent implements OnInit {
             } else {
               errorMessage = JSON.stringify(err);
             }
-            this.sweetAlertService.showError(`帳號${modeName}失敗: ${errorMessage}`);
+            await this.sweetAlertService.showError(`帳號${modeName}失敗: ${errorMessage}`);
+            this.router.navigate(['/accountManagement']);
           }
         });
         // 呼叫 updateAccount 更新帳號
       } else {
         this.commonApiService.updateAccount(data_import).subscribe({
-          next: (response: any) => {
-            // 你可以根據需求顯示成功訊息或進行後續操作
-            this.sweetAlertService.showSuccess(`帳號【${response.user_name}】資料${modeName}成功`);
+          next: async (response: any) => {
+            this.loadingService.CloseLoading();
+            await this.sweetAlertService.showSuccess(`帳號【${response.user_name}】資料${modeName}成功`);
+            this.router.navigate(['/accountManagement']);
           },
-          error: (err) => {
+          error: async (err) => {
+            this.loadingService.CloseLoading();
+
             // 如果 HTTP 請求錯誤，顯示錯誤訊息
             let errorMessage = '更新過程中發生未知錯誤';
             if (err instanceof HttpErrorResponse) {
@@ -508,11 +543,14 @@ export class AccountAddedComponent implements OnInit {
             } else {
               errorMessage = JSON.stringify(err);
             }
-            this.sweetAlertService.showError(`帳號${modeName}失敗: ${errorMessage}`);
+            await this.sweetAlertService.showError(`帳號${modeName}失敗: ${errorMessage}`);
+            this.router.navigate(['/accountManagement']);
           }
         });
       }
     } catch (err) {
+      this.loadingService.CloseLoading();
+
       // 錯誤訊息處理
       let errorMessage = '更新過程中發生未知錯誤';
       if (err instanceof HttpErrorResponse) {
@@ -526,10 +564,7 @@ export class AccountAddedComponent implements OnInit {
       }
 
       await this.sweetAlertService.showError(`資料${modeName}失敗: ${errorMessage}`);
-
-    } finally {
-      this.loadingService.CloseLoading();
-      this.router.navigate(['/accountContent/accountAdded'], { queryParams: { mode: 'edit' } });
+      this.router.navigate(['/accountManagement']);
     }
   }
 

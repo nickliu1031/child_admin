@@ -34,6 +34,10 @@ export class OrganService {
   organ_update(searchParams: any): Observable<any> {
     const user: any = this.authService.get_usr_obj();
 
+    if (!user || !user.useraccount) {
+      return throwError(() => new Error('使用者資訊錯誤，請重新登入'));
+    }
+
     // 額外儲存的值
     searchParams['ModifyUser'] = user.useraccount;
 
