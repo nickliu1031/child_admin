@@ -204,23 +204,19 @@ export class AccountManagementComponent implements OnInit {
           this.status_list = list;
         }
 
-        // 依據 Role_Type 給予適當的查詢權限
-        // 衛生局
+        // 依據 Role_Type 給予適當的查詢權限 (3.衛生局主管 4.衛生局個管員 5.醫療院所 6.醫療院所醫師 7.醫療院所個管員)
         if (user.role_type === '3') {
           this.RoleType_list = this.roletype_list.filter(item => {
             return item.value === '4' || item.value === '5' || item.value === '6';
           });
-          // 醫療院所
         } else if (user.role_type === '4') {
           this.RoleType_list = this.roletype_list.filter(item => {
             return item.value === '5' || item.value === '6';
           });
-          // 醫療院所醫師
         } else if (user.role_type === '5') {
           this.RoleType_list = this.roletype_list.filter(item => {
             return item.value === '6' || item.value === '7';
           });
-          // 醫療院所個管員
         } else if (user.role_type === '6') {
           this.RoleType_list = this.roletype_list.filter(item => {
             return item.value === '7';

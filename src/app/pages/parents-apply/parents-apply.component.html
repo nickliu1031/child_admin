@@ -13,17 +13,6 @@
       <div class="search-form">
         <form [formGroup]="Form">
           <!-- 帳號 -->
-          <!-- <div class="form_item">
-            <div class="item-name">家長居住城市</div>
-            <select formControlName="city_area_a" name="city_area_a">
-              <option value="" selected>選擇居住市</option>
-              <option *ngFor="let area of cityAreaA" [value]="area.areaCode">{{ area.areaName }}</option>
-            </select>
-            <select formControlName="city_area_b" name="city_area_b">
-              <option value="" selected>選擇居住區</option>
-              <option *ngFor="let area of city_area_b_list" [value]="area.areaCode">{{ area.areaName }}</option>
-            </select>
-          </div> -->
           <div class="form_item">
             <div class="item-name">家長居住城市</div>
             <ng-select [items]="cityAreaA" bindLabel="areaName" bindValue="areaCode" formControlName="city_area_a"
@@ -55,28 +44,6 @@
               </ng-container>
             </div>
           </div>
-
-          <!-- <div class="form_item">
-            <div class="item-name">家長媒合幼兒專責<br>醫療院所名稱</div>
-            <div class="item-content">
-              <select formControlName="match_hosp_city_area_a" name="match_hosp_city_area_a">
-                <option value="" disabled selected>選擇居住市</option>
-                <option *ngFor="let area of cityAreaA" [value]="area.areaCode">{{ area.areaName }}</option>
-              </select>
-              <select formControlName="match_hosp_city_area_b" name="match_hosp_city_area_b">
-                <option value="" disabled selected>選擇居住區</option>
-                <option *ngFor="let area of match_hosp_city_area_b_list" [value]="area.areaCode">{{ area.areaName }}
-                </option>
-              </select>
-
-              <ng-container *ngIf="this.user_obj['userCitycode']">
-                <select formControlName="match_hosp_code" name="match_hosp_code">
-                  <option *ngFor="let item of match_hosp_code_list" [value]="item.OrganCode">{{ item.OrganName }}
-                  </option>
-                </select>
-              </ng-container>
-            </div>
-          </div> -->
 
           <div class="form_item">
             <div class="item-name">幼兒出生日期</div>
@@ -117,14 +84,6 @@
             <input placeholder="輸入案件編號" formControlName="caseno" name="caseno">
           </div>
 
-          <!-- <div class="form_item">
-            <div class="item-name">胎次</div>
-            <select formControlName="parity" name="parity">
-              <option value="1">單胞胎</option>
-              <option value="2">多胞胎</option>
-            </select>
-            <input formControlName="parity_num" name="parity_num">
-          </div> -->
           <div class="form_item">
             <div class="item-name">胎次</div>
             <ng-select [items]="[{ value: '1', label: '單胞胎' }, { value: '2', label: '多胞胎' }]" bindLabel="label"

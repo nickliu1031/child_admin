@@ -84,8 +84,8 @@ export class HeaderPageComponent implements OnInit {
   async edit_user_info_dialog() {
     const dialogRef = this.matDialog.open(editUserInfoComponent, {
       hasBackdrop: true,
-      backdropClass: 'open_change_pass_backdrop',
-      panelClass: 'open_change_pass_dialog'
+      backdropClass: 'popup_form_backdrop',
+      panelClass: 'popup_form_dialog'
     });
 
     const dialogData: any = await lastValueFrom(dialogRef.afterClosed());

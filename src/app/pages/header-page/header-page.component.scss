@@ -22,6 +22,8 @@ $text-color-light: #ffffff;
   // border-radius: 0px;
   //box-shadow: 0px 2px 20px rgba(1, 41, 112, 0.1);
   // padding-left: 15px;
+  padding-top: 5px;
+  padding-bottom: 5px;
 }
 
 .header-cover .toggle-sidebar-btn {
@@ -74,6 +76,7 @@ $text-color-light: #ffffff;
   word-wrap: break-word;
   /* 防止文字過長時超出邊界 */
 }
+
 // 標題區域(手機板)
 @media screen and (max-width: 768px) {
   .header-title {
@@ -139,6 +142,7 @@ $text-color-light: #ffffff;
     }
   }
 }
+
 // 登出按鈕區域(手機板)
 @media screen and (max-width: 768px) {
   .logout-section {
@@ -149,6 +153,7 @@ $text-color-light: #ffffff;
           height: 20px;
         }
       }
+
       .text {
         font-size: 13px;
         margin-left: 2px;

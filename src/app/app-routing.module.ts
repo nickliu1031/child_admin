@@ -38,6 +38,7 @@ import { OrganModifyComponent } from './pages/organModify/organModify.component'
 import { OrganAccountListComponent } from './pages/organAccountList/organAccountList.component';
 import { OrganAccountCheckComponent } from './pages/organAccountCheck/organAccountCheck.component';
 import { OrganAccountAddedComponent } from './pages/organAccountAdded/organAccountAdded.component';
+import { BindingManagementComponent } from './pages/bindingManagement/bindingManagement.component';
 
 import { ChildCaseInquiryComponent } from './pages/child-case-inquiry/child-case-inquiry.component';
 import { CaseViewListComponent } from './pages/case-view-list/case-view-list.component';
@@ -79,6 +80,7 @@ const routes: Routes = [
   { path: 'parentsdownload', component: ParentsDownloadComponent, canActivate: [AuthGuard] },
   { path: 'organManagement', component: OrganManagementComponent, canActivate: [AuthGuard] },
   { path: 'accountManagement', component: AccountManagementComponent, canActivate: [AuthGuard] },
+  { path: 'bindingManagement', component: BindingManagementComponent, canActivate: [AuthGuard] },
   { path: 'child-case-inquiry', component: ChildCaseInquiryComponent },
   { path: 'case-view-list', component: CaseViewListComponent },
   { path: 'case-referral', component: CaseReferralComponent },

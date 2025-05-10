@@ -224,12 +224,23 @@ export class SidebarPageComponent implements OnInit {
 
   accountNavigateToPage(): void {
     // 帳號角色：1.醫事司 2.管理中心 3.衛生局主管 4.衛生局個管員 5.醫療院所 6.醫療院所醫師 7.醫師個管員
-    if (['1', '2', '3', '4', '5', '6'].includes(this.user_obj.role_type)) {
+    if (['1', '2', '3', '4', '5'].includes(this.user_obj.role_type)) {
       this.router.navigate(['/accountManagement']);
     }
   }
 
   accountIsRoleAllowed(): boolean {
-    return !['7'].includes(this.user_obj.role_type);
+    return !['6', '7'].includes(this.user_obj.role_type);
+  }
+
+  bindingNavigateToPage(): void {
+    // 帳號角色：1.醫事司 2.管理中心 3.衛生局主管 4.衛生局個管員 5.醫療院所 6.醫療院所醫師 7.醫師個管員
+    if (['5', '6'].includes(this.user_obj.role_type)) {
+      this.router.navigate(['/bindingManagement']);
+    }
+  }
+
+  bindingIsRoleAllowed(): boolean {
+    return !['1', '2', '3', '4', '7'].includes(this.user_obj.role_type);
   }
 }

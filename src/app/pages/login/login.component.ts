@@ -127,6 +127,10 @@ export class LoginComponent implements OnInit {
         if (!allowlogin) {
           // alert(response.message);
           await this.sweetAlertService.showError(response.message);
+
+          // 清空帳號驗證碼欄位
+          this.loginForm.get('captcha')?.setValue('');
+
           this.loadCaptcha();
           return; // 立即結束函數執行
         }
@@ -197,6 +201,10 @@ export class LoginComponent implements OnInit {
               });
             } else {
               this.sweetAlertService.showError('驗證碼錯誤，請重新輸入');
+
+              // 清空驗證碼欄位
+              this.loginForm.get('captcha')?.setValue('');
+
               this.loadCaptcha();
             }
           },
@@ -285,8 +293,8 @@ export class LoginComponent implements OnInit {
   async open_change_pass_dialog() {
     const dialogRef = this.matDialog.open(changePassWordComponent, {
       hasBackdrop: true,
-      backdropClass: 'open_change_pass_backdrop',
-      panelClass: 'open_change_pass_dialog'
+      backdropClass: 'popup_form_backdrop',
+      panelClass: 'popup_form_dialog'
     });
 
     const dialogData: any = await lastValueFrom(dialogRef.afterClosed());

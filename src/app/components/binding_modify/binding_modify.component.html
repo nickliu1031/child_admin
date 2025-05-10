@@ -1,0 +1,25 @@
+<div class="left-section">
+  <div class="tabs">
+    <button class="active">新增綁定醫師個管員</button>
+  </div>
+
+  <div class="popup-form">
+    <form [formGroup]="Form">
+      <label for="email">*個管員電子信箱(帳號)</label>
+      <span *ngIf="Form.get('email')?.errors?.['email'] && Form.get('email')?.touched" class="error-message">格式錯誤</span>
+      <div class="form-row">
+        <input id="email" type="text" formControlName="email" placeholder="請輸入電子信箱" />
+      </div>
+
+      <label for="c_name">*姓名</label>
+      <div class="form-row">
+        <input id="c_name" type="text" formControlName="c_name" placeholder="請輸入姓名">
+      </div>
+
+      <div class="button-flex">
+        <button class="submit_button" [disabled]="!check_submit()" (click)="submit()" *ngIf="mode !== 'view'">儲存</button>
+        <button class="btnApply" (click)="close()">關閉</button>
+      </div>
+    </form>
+  </div>
+</div>

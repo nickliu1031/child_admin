@@ -142,9 +142,9 @@ export class OrganModifyComponent implements OnInit {
   });
 
   async form_item_init() {
-    if (!this.ori_data) {
-      return;
-    }
+    if (!this.ori_data) return;
+
+    this.ori_data.OrganLevel = this.ori_data.OrganLevel === '' ? null : this.ori_data.OrganLevel;
 
     // 先使用 patchValue 來更新整個表單
     this.Form.patchValue(this.ori_data, { emitEvent: false });
@@ -169,7 +169,7 @@ export class OrganModifyComponent implements OnInit {
       }
     }
 
-    // 🆕 補上院所類別初始設定
+    // 補上院所類別初始設定
     if (this.ori_data.OrganRole === '2') {
       const hospType = this.ori_data.HospType || null;
       this.Form.get('HospType')?.setValue(hospType, { emitEvent: false }); // 避免觸發 valueChanges

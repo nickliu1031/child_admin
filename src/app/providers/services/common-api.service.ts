@@ -28,12 +28,6 @@ export class CommonApiService {
   }
 
   get_account_list(data_import: any): Observable<any[]> {
-
-    // 確保 data_import.unit_id 存在且不是 null/undefined，若否則設為空字串
-    if (data_import.unit_id === null || data_import.unit_id === undefined) {
-      data_import.unit_id = '';
-    }
-
     let params = new HttpParams();
 
     // 動態加入 data_import 內的所有 key-value
@@ -56,6 +50,10 @@ export class CommonApiService {
 
   get_account_mgmt_Organ_list(data_import: any): Observable<any[]> {
     return this.http.get<Account[]>(`/admin/api/account/accountMgmtOrganList`, { params: data_import });
+  }
+
+  get_binding_mgmt_Search_Hospital(data_import: any): Observable<any[]> {
+    return this.http.post<Account[]>(`/admin/api/CaseManagerBinding/bindingMgmtSearchForHospital`, data_import);
   }
 
   get_hosp_list(data_import: any): Observable<any[]> {
@@ -109,6 +107,13 @@ export class CommonApiService {
   // 變更 Account 狀態
   changeStatus(searchParams: any): Observable<any> {
     return this.http.post(`/admin/api/account/changeStatus`, searchParams).pipe(
+      catchError((error) => this.handleHttpError(error))
+    );
+  }
+
+  // 變更 Binding 狀態
+  changeBindingStatus(searchParams: any): Observable<any> {
+    return this.http.post(`/admin/api/CaseManagerBinding/changeBindingStatus`, searchParams).pipe(
       catchError((error) => this.handleHttpError(error))
     );
   }

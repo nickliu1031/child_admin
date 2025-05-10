@@ -101,17 +101,38 @@ export class AuthService {
     return this.http.post<any>('/admin/api/auth/updatePersonalData', data).pipe(
       catchError(error => {
         const errorMessage = error?.error?.message || '發生未知錯誤，請稍後再試。';
-      
+
         if (error.status === 401) {
           this.sweetAlertService.showWarning(errorMessage).then(() => {
             if (errorMessage.includes('帳號已暫時鎖定')) {
               this.logout(true);
             }
           });
-      
+
           return throwError(() => new Error(errorMessage));
         }
-      
+
+        this.sweetAlertService.showError(errorMessage);
+        return throwError(() => new Error(errorMessage));
+      })
+    );
+  }
+
+  updateBindingData(data: any): Observable<any> {
+    return this.http.post<any>('/admin/api/auth/updateBindingData', data).pipe(
+      catchError(error => {
+        const errorMessage = error?.error?.message || '發生未知錯誤，請稍後再試。';
+
+        if (error.status === 401) {
+          this.sweetAlertService.showWarning(errorMessage).then(() => {
+            if (errorMessage.includes('帳號已暫時鎖定')) {
+              this.logout(true);
+            }
+          });
+
+          return throwError(() => new Error(errorMessage));
+        }
+
         this.sweetAlertService.showError(errorMessage);
         return throwError(() => new Error(errorMessage));
       })
@@ -121,7 +142,7 @@ export class AuthService {
   logout(kick: boolean): void {
     // 清除使用者資訊
     this.storageService.remove('user');
-  
+
     // 發送登出請求
     this.http.post<any>('/admin/api/auth/logout', {
       kick: kick

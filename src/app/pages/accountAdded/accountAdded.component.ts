@@ -77,6 +77,7 @@ export class AccountAddedComponent implements OnInit {
     this.appInitializationService.onAppInitialized().subscribe(async () => {
       try {
         this.loadingService.OpenLoading();
+        const user = this.user_obj;
 
 
         // 先取得所有基礎資料
@@ -88,6 +89,11 @@ export class AccountAddedComponent implements OnInit {
         // 取得表單資料
         if (this.accountData) {
           this.ori_data = await this.get_data();
+        }
+
+        // 如果為空值的處理
+        if (!this.ori_data) {
+          if (user.roly_type === '') { }
         }
 
         // 設定表單監聽
@@ -108,8 +114,8 @@ export class AccountAddedComponent implements OnInit {
 
   //#region 表單功能
   Form: any = this.fb.group({
-    role_type: [{ value: null, disabled: false }, Validators.required], // 使用者角色
     unit_id: [{ value: null, disabled: false }, Validators.required], // 所屬單位
+    role_type: [{ value: null, disabled: false }, Validators.required], // 使用者角色
     username: [{ value: '', disabled: false }, Validators.required], // 帳號
     c_name: [{ value: '', disabled: false }, Validators.required], // 姓名
     email: [{ value: '', disabled: false }, Validators.required], //電子信箱
@@ -122,8 +128,8 @@ export class AccountAddedComponent implements OnInit {
 
   FromClear() {
     this.Form.patchValue({
-      role_type: null,
       unit_id: null,
+      role_type: null,
       username: '',
       c_name: '',
       email: '',
@@ -136,28 +142,38 @@ export class AccountAddedComponent implements OnInit {
   }
 
   async form_item_init() {
+    const user = this.user_obj;
+
     // 獲取所屬單位清單
     this.organ_list = await this.get_organ_list();
 
     // 如果是新增帳號，就清除比表單資料
     if (this.mode === 'add') {
-      return;
+
+      const unit_id = user.unit_id;
+
+      this.FromClear();
+      if (user.role_type === '5') {
+        this.Form.get('unit_id')?.setValue(unit_id);
+        this.Form.get('unit_id')?.disable({ emitEvent: false });
+      }
+
+    } else if (this.mode === 'edit') {
+      const patchData = {
+        ...this.ori_data,
+        Specialty: this.ori_data.Specialty?.toUpperCase() || null
+      };
+
+      // 先使用 patchValue 來更新整個表單
+      // this.Form.patchValue(patchData, { emitEvent: false });
+      this.Form.patchValue(patchData);
+
+      // 欄位禁用
+      this.Form.get('username')?.disable();
+      // this.Form.get('role_type')?.disable();
+      // this.Form.get('username')?.disable({ emitEvent: false });
+      // this.Form.get('role_type')?.disable({ emitEvent: false });
     }
-
-    const patchData = {
-      ...this.ori_data,
-      Specialty: this.ori_data.Specialty?.toUpperCase() || null
-    };
-
-    // 先使用 patchValue 來更新整個表單
-    // this.Form.patchValue(patchData, { emitEvent: false });
-    this.Form.patchValue(patchData);
-
-    // 欄位禁用
-    this.Form.get('username')?.disable();
-    // this.Form.get('role_type')?.disable();
-    // this.Form.get('username')?.disable({ emitEvent: false });
-    // this.Form.get('role_type')?.disable({ emitEvent: false });
   }
 
   form_change() {
@@ -170,8 +186,6 @@ export class AccountAddedComponent implements OnInit {
         this.Form.get('OtherSpecialty')?.reset('');
       }
     });
-
-
 
     // 監聽所屬單位的選擇，將role取出
     this.Form.get('unit_id')?.valueChanges.subscribe((option: any) => {
@@ -259,6 +273,8 @@ export class AccountAddedComponent implements OnInit {
             this.filteredUserRoleList = fullList.filter(item => ['5', '6'].includes(item.value));
           } else if (user.role_type === '4') {
             this.filteredUserRoleList = fullList.filter(item => ['5', '6'].includes(item.value));
+          } else if (user.role_type === '5') {
+            this.filteredUserRoleList = fullList.filter(item => ['6', '7'].includes(item.value));
           }
           break;
         default:
@@ -331,9 +347,18 @@ export class AccountAddedComponent implements OnInit {
       organType = ['1', '2'];
       cityCode = user.userCitycode ?? '';
       // 衛生局個管員/醫療院所醫師/醫療院所個管員
-    } else if (user.role_type === '4' || user.role_type === '5' || user.role_type === '6') {
+    } else if (user.role_type === '4') {
       organType = ['2'];
       cityCode = user.userCitycode ?? '';
+    } else if (user.role_type === '5') {
+      return Promise.resolve([
+        {
+          name: user.userHospsName,
+          value: user.unit_id,
+          role: user.ProcessUnit,
+          code: user.userHospcode
+        }
+      ]);
     }
 
     const data_import = {

@@ -65,6 +65,7 @@ import { ParentsApplycontentAdminComponent } from './pages/parents-applycontent-
 import { ThLoaderComponent } from './components/th-loader/th-loader.component';
 import { changePassWordComponent } from './components/change_pass_word/change_pass_wordcomponent';
 import { editUserInfoComponent } from './components/edit_user_info/edit_user_info.component';
+import { BindingModifyComponent } from './components/binding_modify/binding_modify.component';
 import { ParentsDownloadComponent } from './pages/parents-download/parents-download.component';
 
 // import { GuardService } from './guard/guard.service';
@@ -82,9 +83,11 @@ import { OrganModifyComponent } from './pages/organModify/organModify.component'
 import { OrganAccountListComponent } from './pages/organAccountList/organAccountList.component';
 import { OrganAccountCheckComponent } from './pages/organAccountCheck/organAccountCheck.component';
 import { OrganAccountAddedComponent } from './pages/organAccountAdded/organAccountAdded.component';
+import { BindingManagementComponent } from './pages/bindingManagement/bindingManagement.component';
 import { ChildCaseInquiryComponent } from './pages/child-case-inquiry/child-case-inquiry.component';
 import { CaseViewListComponent } from './pages/case-view-list/case-view-list.component';
 import { CaseReferralComponent } from './pages/case-referral/case-referral.component';
+import { MAT_DIALOG_DEFAULT_OPTIONS } from '@angular/material/dialog';
 
 
 // 自定義日期轉接器
@@ -149,6 +152,7 @@ export const CUSTOM_DATE_FORMATS = {
     ThLoaderComponent,
     changePassWordComponent,
     editUserInfoComponent,
+    BindingModifyComponent,
     ParentsDownloadComponent,
     AccountManagementComponent,
     AccountContentComponent,
@@ -159,6 +163,7 @@ export const CUSTOM_DATE_FORMATS = {
     OrganAccountListComponent,
     OrganAccountCheckComponent,
     OrganAccountAddedComponent,
+    BindingManagementComponent,
     ChildCaseInquiryComponent,
     CaseViewListComponent,
     CaseReferralComponent,
@@ -200,7 +205,15 @@ export const CUSTOM_DATE_FORMATS = {
     AppInitializationService,
     { provide: DateAdapter, useClass: CustomDateAdapter },
     { provide: MAT_DATE_FORMATS, useValue: CUSTOM_DATE_FORMATS },
-    { provide: MAT_DATE_LOCALE, useValue: 'zh-TW' }
+    { provide: MAT_DATE_LOCALE, useValue: 'zh-TW' },
+    {
+    provide: MAT_DIALOG_DEFAULT_OPTIONS,
+    useValue: {
+      autoFocus: false,        // 防止自動設置焦點
+      restoreFocus: true,      // 關閉後恢復焦點
+      closeOnNavigation: true  // 導航時自動關閉
+    }
+  }
   ],
   bootstrap: [AppComponent]
 })

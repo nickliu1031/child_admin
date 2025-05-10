@@ -83,6 +83,7 @@ export class OrganAccountListComponent implements OnInit {
 
   //#region 獲取資料功能
   async get_data() {
+    const user = this.user_obj;
     const unit_id = this.organData.OrganSno;
 
     // 檢查 OrganName 是否為空或 undefined
@@ -90,7 +91,20 @@ export class OrganAccountListComponent implements OnInit {
       return Promise.resolve({}); // 直接回傳空物件
     }
 
-    this.data_import = { unit_id };
+    // 依據 Role_Type 給予適當的查詢權限 (3.衛生局主管 4.衛生局個管員 5.醫療院所 6.醫療院所醫師 7.醫療院所個管員)
+    let roletypes: string[] = [];
+    if (user.role_type === '3') {
+      roletypes = ['4', '5', '6', '7'];
+    } else if (user.role_type === '4') {
+      roletypes = ['5', '6', '7'];
+    } else if (user.role_type === '5') {
+      roletypes = ['6', '7'];
+    }
+
+    this.data_import = {
+      unit_id: unit_id,
+      role_type: roletypes
+    };
 
     return new Promise((resolve, reject) => {
       this.commonApiService.get_account_list(this.data_import).subscribe(

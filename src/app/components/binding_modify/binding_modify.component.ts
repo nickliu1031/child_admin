@@ -1,0 +1,168 @@
+import { Component, OnInit, ChangeDetectionStrategy, Inject, ViewChild, ElementRef } from '@angular/core';
+import { MatDialogRef, MAT_DIALOG_DATA } from '@angular/material/dialog';
+import { FormBuilder, Validators } from '@angular/forms';
+import { AuthService } from '../../pages/auth/auth.service';
+import { LoadingService } from '../../providers/services/loading.service';
+import { AppInitializationService } from '../../providers/services/app-initialization';
+import { CommonApiService } from '../../providers/services/common-api.service';
+import { IdNumberValidator } from '../../providers/services/verification.service'
+
+@Component({
+  selector: 'binding_modify',
+  templateUrl: './binding_modify.component.html',
+  styleUrls: ['./binding_modify.component.scss'],
+  changeDetection: ChangeDetectionStrategy.OnPush
+})
+export class BindingModifyComponent implements OnInit {
+  user_obj: any;
+  ori_data: any;
+
+  showPasswordFields = false;
+
+  mode: 'edit' | 'add' | 'view';
+
+  constructor(
+    private fb: FormBuilder,
+    private authService: AuthService,
+    private loadingService: LoadingService,
+    private commonApiService: CommonApiService,
+    private appInitializationService: AppInitializationService,
+    private matDialogRef: MatDialogRef<BindingModifyComponent>,
+    @Inject(MAT_DIALOG_DATA) public data: any
+  ) {
+    this.mode = data.mode;
+  }
+
+  //#region 初始化
+  async ngOnInit() {
+    // 初始化登入用戶資料
+    // this.user_obj = this.authService.get_usr_obj();
+    const data = this.data;
+
+    this.appInitializationService.onAppInitialized().subscribe(async () => {
+      try {
+        this.loadingService.OpenLoading();
+
+        // 取得表單資料
+        if (data) {
+          if (data.mode === 'edit' || data.mode === 'view')
+            this.ori_data = await this.get_data();
+        }
+
+        // 初始化表單
+        if (this.ori_data) {
+          await this.form_item_init();
+        }
+
+
+      } catch (error) {
+        console.error('初始化過程中發生錯誤:', error);
+      } finally {
+        this.loadingService.CloseLoading();
+      }
+    });
+  }
+  //#endregion
+
+  //#region 表單功能
+  // 密碼規則：至少一個小寫、一個大寫、一個數字和一個特殊字元
+  passwordPattern: string = '^(?=.*[a-z])(?=.*[A-Z])(?=.*\\d)(?=.*[!@#$%^&*+]).{8,}$';
+
+  Form: any = this.fb.group({
+    email: [{ value: '', disabled: false }, [Validators.required, Validators.email]], // 電子信箱
+    c_name: [{ value: '', disabled: false }, Validators.required], // 姓名
+  });
+
+  async form_item_init() {
+    const mode = this.data.mode;
+
+    const patchData = {
+      email: this.ori_data.email || '',
+      c_name: this.ori_data.c_name || ''
+    };
+
+    // 先使用 patchValue 來更新整個表單
+    this.Form.patchValue(patchData, { emitEvent: false });
+
+    if (mode === 'view') {
+      this.Form.get('email')?.disable({ emitEvent: false });
+      this.Form.get('c_name')?.disable({ emitEvent: false });
+    }
+  }
+
+  //#endregion
+
+  //#region 獲取資料功能
+  async get_data() {
+    const account_id = this.data.account_id;
+
+    // 檢查 OrganName 是否為空或 undefined
+    if (!account_id) {
+      return Promise.resolve({}); // 直接回傳空物件
+    }
+
+    const data_import = { account_id };
+
+    return new Promise((resolve, reject) => {
+      this.commonApiService.get_account_list(data_import).subscribe(
+        (response: any[]) => { // 直接將 response 視為陣列
+          if (Array.isArray(response) && response.length > 0) {
+            resolve(response[0]); // 取第一個元素
+          } else {
+            resolve({}); // 回傳空物件
+          }
+        },
+        (error) => {
+          reject(error);
+        }
+      );
+    });
+  }
+  //#endregion
+
+  //#region 按鈕相關功能
+  close() {
+    return this.matDialogRef.close();
+  }
+
+  check_submit() {
+    if (!this.Form.valid) {
+      return false
+    }
+    return true
+  }
+
+  submit() {
+    const raw = this.Form.getRawValue();
+    return this.matDialogRef.close(raw);
+  }
+
+  // 變更密碼
+  togglePasswordFields() {
+    this.showPasswordFields = !this.showPasswordFields;
+
+    const newPasswordControl = this.Form.get('new_password');
+    const checkNewPasswordControl = this.Form.get('check_new_password');
+
+    // 設定變更密碼欄位檢查條件
+    if (this.showPasswordFields) {
+      newPasswordControl?.setValidators([
+        Validators.required,
+        Validators.minLength(8),
+        Validators.pattern(this.passwordPattern)
+      ]);
+      checkNewPasswordControl?.setValidators([Validators.required]);
+    } else {
+      newPasswordControl?.clearValidators();
+      checkNewPasswordControl?.clearValidators();
+      newPasswordControl?.setValue('');
+      checkNewPasswordControl?.setValue('');
+    }
+
+    // 更新欄位
+    newPasswordControl?.updateValueAndValidity();
+    checkNewPasswordControl?.updateValueAndValidity();
+  }
+  //#endregion
+
+}

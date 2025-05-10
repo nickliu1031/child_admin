@@ -1,0 +1,201 @@
+/* =========================================
+ * 容器與區塊樣式
+ * ========================================= */
+ .login-container {
+  padding: 20px;
+  background-color: #f7f8fc;
+  display: flex;
+  flex-wrap: wrap;
+  flex-direction: row;
+  gap: 10px;
+  justify-content: center;
+  flex-grow: 1;
+}
+
+.login-section,
+.left-section {
+  width: 100%;
+  background-color: #ffffff;
+}
+
+.right-section {
+  width: 35%;
+  padding-left: 20px;
+}
+
+.announcement-section {
+  margin-top: 20px;
+  width: 100%;
+}
+
+.tab-content {
+  margin-top: 20px;
+}
+
+.tab-desc {
+  background-color: #e4e4e4;
+  margin-right: 50px;
+}
+
+.password-policy {
+  background-color: #f9f9f9;
+  border-left: 4px solid #4CAF50;
+  padding: 10px 15px;
+  margin-top: 10px;
+  border-radius: 4px;
+  max-width: 100%;
+}
+
+.password-policy h4 {
+  margin: 0 0 5px 0;
+  color: #333;
+}
+
+.password-policy ul {
+  list-style-type: disc;
+  padding-left: 20px;
+  margin: 0;
+}
+
+.password-policy li {
+  color: #555;
+  margin-bottom: 5px;
+}
+
+.password-rule,
+.confirm-password-label {
+  color: #555;
+  font-size: 0.9rem;
+  margin-top: 5px;
+  margin-bottom: 15px;
+}
+
+.confirm-password-label {
+  margin-top: 15px;
+}
+
+.changepassword {
+  max-width: 80%;
+}
+
+/* =========================================
+ * 按鈕樣式
+ * ========================================= */
+.button-flex {
+  display: flex;
+  gap: 9px;
+  margin: 12px 0px;
+}
+
+.popup-form button,
+.btnApply {
+  padding: 10px;
+  width: 100%;
+  background-color: #999999;
+  color: white;
+  border: none;
+  cursor: pointer;
+  border-radius: 2px;
+}
+
+.popup-form button:hover,
+.btn-secondly:hover {
+  background-color: #fcd13f;
+  color: rgb(94, 92, 92);
+}
+
+.btnApply {
+  background-color: #bcbcbc;
+}
+
+button.btn-secondly {
+  background-color: #859fbc;
+  color: white;
+  border: none;
+  padding: 5px 10px;
+  cursor: pointer;
+  flex-shrink: 1;
+  width: 50%;
+}
+
+.submit_button:disabled {
+  background-color: #ddd !important;
+  cursor: not-allowed !important;
+}
+
+/* =========================================
+ * 頁籤樣式
+ * ========================================= */
+.tabs {
+  display: flex;
+  margin-bottom: 20px;
+}
+
+.tabs button {
+  flex: 1;
+  padding: 10px;
+  background-color: #f0f0f0;
+  border: none;
+  font-size: 12px;
+}
+
+.tabs button.active {
+  background-color: #44839e;
+  color: white;
+  font-size: 15px;
+}
+
+/* =========================================
+ * 表格樣式
+ * ========================================= */
+table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+table,
+th,
+td {
+  border: 1px solid #ddd;
+}
+
+th,
+td {
+  padding: 10px;
+  text-align: left;
+}
+
+th {
+  background-color: #44839e;
+  color: white;
+}
+
+/* =========================================
+ * 驗證碼樣式
+ * ========================================= */
+#captcha {
+  width: 100%;
+  margin: 0;
+}
+
+.button-gcode {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  gap: 15px;
+}
+
+.gcode {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  width: 150px;
+  padding: 0 10px;
+}
+
+::ng-deep .mat-dialog-container {
+  width: 100vw !important;
+  max-width: 100vw !important;
+  padding: 0 !important;  /* 若需要 */
+  box-sizing: border-box;
+}
