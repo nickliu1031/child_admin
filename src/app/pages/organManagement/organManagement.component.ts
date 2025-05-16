@@ -114,6 +114,10 @@ export class OrganManagementComponent implements OnInit {
     if (this.user_obj.role_type === '3') {
       this.Form.controls['city_area_a'].setValue(user.userCitycode);
     }
+
+    if (this.user_obj.role_type === '5') {
+      this.Form.controls['OrganName'].setValue(user.userHospsName);
+    }
   }
 
   form_item_init() {
@@ -124,6 +128,18 @@ export class OrganManagementComponent implements OnInit {
       this.Form.controls['city_area_a'].disable();
       this.Form.controls['city_area_a'].setValue(user.userCitycode);
       this.city_area_b_list = this.cityAreaB.filter((option1: any) => option1.areaCode.slice(0, 2) === user.userCitycode);
+    }
+
+    // 單位名稱控制
+    if (user.role_type === '5') {
+      this.Form.controls['OrganType'].disable();
+      this.Form.controls['OrganName'].disable();
+      this.Form.controls['city_area_a'].disable();
+      this.Form.controls['city_area_b'].disable();
+      this.Form.controls['OrganCode'].disable();
+      this.Form.controls['ContactName'].disable();
+      this.Form.controls['OrganContactEmail'].disable();
+      this.Form.controls['OrganName'].setValue(user.userHospsName);
     }
   }
 
@@ -268,7 +284,18 @@ export class OrganManagementComponent implements OnInit {
 
   isRoleAllowAdded(): boolean {
     const role = this.user_obj?.role_type;
-    return role !== '1' && role !== '2';
+    return role === '3' && role === '4';
+  }
+
+  isRoleAllowButton(item: any): boolean {
+    const role = this.user_obj?.role_type;
+    if (item.OrganRole === '0') {
+      return role !== '1' && role !== '2';
+    } else if (item.OrganRole === '1') {
+      return role !== '3' && role !== '4';
+    } else {
+      return role !== '5';
+    }
   }
   //#endregion
 

@@ -198,24 +198,27 @@ export class SidebarPageComponent implements OnInit {
     const user = this.user_obj;
 
     // 帳號角色：1.醫事司 2.管理中心 3.衛生局主管 4.衛生局個管員 5.醫療院所 6.醫療院所醫師 7.醫師個管員
-    if (['1', '2', '3'].includes(user.role_type)) {
+    if (['1', '2', '3', '5'].includes(user.role_type)) {
       this.router.navigate(['/organManagement']);
-    } else if (['5'].includes(user.role_type)) {
-      const OrganName = user.username === null ? "" : user.username;
-      const OrganCode = user.userHospcode ?? '';
-      const OrganSno = user.unit_id === null ? "" : user.unit_id;
-      const OrganRole = user.role_type === null ? "" : user.role_type;
-
-      // 存入 sessionStorage，確保不會存入 "null"（字串）
-      this.organService.setOrganInfo({
-        OrganName: OrganName,
-        OrganCode: OrganCode,
-        OrganSno: OrganSno,
-        OrganRole: OrganRole
-      });
-
-      this.router.navigate(['/organContent/organModify'], { queryParams: { mode: 'edit' } });
     }
+    // if (['1', '2', '3'].includes(user.role_type)) {
+    //   this.router.navigate(['/organManagement']);
+    // } else if (['5'].includes(user.role_type)) {
+    //   const OrganName = user.username === null ? "" : user.username;
+    //   const OrganCode = user.userHospcode ?? '';
+    //   const OrganSno = user.unit_id === null ? "" : user.unit_id;
+    //   const OrganRole = user.role_type === null ? "" : user.role_type;
+
+    //   // 存入 sessionStorage，確保不會存入 "null"（字串）
+    //   this.organService.setOrganInfo({
+    //     OrganName: OrganName,
+    //     OrganCode: OrganCode,
+    //     OrganSno: OrganSno,
+    //     OrganRole: OrganRole
+    //   });
+
+    //   this.router.navigate(['/organContent/organModify'], { queryParams: { mode: 'edit' } });
+    // }
   }
 
   organIsRoleAllowed(): boolean {

@@ -14,7 +14,7 @@
               placeholder="選擇單位 或 輸入名稱搜尋" [clearable]="false">
             </ng-select>
           </div>
-          
+
           <div class="form_item">
             <div class="item-name required-field">＊使用者角色</div>
             <ng-select formControlName="role_type" [items]="filteredUserRoleList" bindLabel="name" bindValue="value"
@@ -37,7 +37,7 @@
             <div class="item-name required-field">＊電子信箱</div>
             <input type="text" formControlName="email" class="form-control" placeholder="輸入電子信箱">
           </div>
-          
+
           <div class="form_item" *ngIf="Form.get('role_type').value === '6'">
             <div class="item-name required-field">＊專科別</div>
             <ng-select formControlName="Specialty" [items]="SpecialtyType_list" bindLabel="name" bindValue="value"
@@ -54,7 +54,7 @@
 
           <div class="form_item" *ngIf="Form.get('role_type').value === '6'">
             <div class="item-name">次專科別</div>
-            <input type="text" formControlName="SubSpecialty" class="form-control" placeholder="">
+            <input type="text" formControlName="SubSpecialty" class="form-control" placeholder="輸入次專科別">
           </div>
 
           <!-- 狀態 -->

@@ -986,3 +986,41 @@ ng-select .ng-option {
     /* 允許背景滾動 */
   }
 }
+
+/* =========================================
+ * 選擇器與輸入框新增禁用符號
+ * ========================================= */
+input:disabled,
+select:disabled,
+textarea:disabled {
+  background-color: #f9f9f9;  /* 背景變亮灰 */
+  cursor: not-allowed !important;        /* 滑鼠游標顯示禁止符號 */
+}
+
+// mat-select 設定
+mat-select.mat-select-disabled .mat-select-trigger {
+  cursor: not-allowed !important;
+}
+
+.mat-form-field-disabled .mat-select-arrow-wrapper {
+  cursor: not-allowed !important;
+}
+
+.mat-form-field-disabled mat-select {
+  cursor: not-allowed !important;
+}
+
+// .mat-form-field-disabled {
+//   cursor: not-allowed !important;
+// }
+
+// ng-select 設定
+.ng-select.ng-select-disabled {
+  cursor: not-allowed !important;
+  background-color: #f9f9f9 !important;
+}
+
+/* 確保下拉箭頭和其他元素都顯示禁止符號 */
+.ng-select.ng-select-disabled .ng-select-container {
+  cursor: not-allowed !important;
+}

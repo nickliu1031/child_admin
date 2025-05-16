@@ -230,8 +230,8 @@ export class OrganModifyComponent implements OnInit {
       this.Form.get('OrganShortName')?.setValidators([Validators.required]);
       this.Form.get('OrganContactTel')?.setValidators([Validators.required]);
       this.Form.get('OrganTel')?.setValidators([Validators.required]);
-      this.Form.get('ContactEmail')?.setValidators([Validators.required]);
-      this.Form.get('OrganContactEmail')?.setValidators([Validators.required]);
+      this.Form.get('ContactEmail')?.setValidators([Validators.required, Validators.email]);
+      this.Form.get('OrganContactEmail')?.setValidators([Validators.required, Validators.email]);
       this.Form.get('OrganLevel')?.setValidators([Validators.required]);
       this.Form.get('OrganStatus')?.setValidators([Validators.required]);
       this.Form.get('HospType')?.setValidators([Validators.required]);

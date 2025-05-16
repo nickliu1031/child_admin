@@ -271,7 +271,8 @@
               formControlName="OwnershipCode" [searchable]="false" placeholder="選擇權屬別" class="form-control">
             </ng-select>
           </div>
-          <div class="form_item" *ngIf="Form.get('OrganRole').value === '2'">
+          <!-- 狀態 -->
+          <div class="form_item" *ngIf="Form.get('OrganRole').value === '2' && user_obj?.role_type !== '5'">
             <div class="item-name required-field">＊狀態</div>
             <button class="status-button"
               [ngClass]="{ 'on': OrganStatusControl?.value === 'Y', 'off': OrganStatusControl?.value === 'N'}"
