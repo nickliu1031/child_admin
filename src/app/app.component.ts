@@ -3,6 +3,8 @@ import { AuthService } from './pages/auth/auth.service';
 import { AppInitializationService } from './providers/services/app-initialization';
 import { Router, NavigationEnd } from '@angular/router';
 import { filter } from 'rxjs/operators';
+import { MatDialog } from '@angular/material/dialog';
+import { NgZone } from '@angular/core';
 
 @Component({
   selector: 'app-root',
@@ -16,11 +18,14 @@ export class AppComponent implements OnInit {
   idleTime = 30 * 60 * 1000; // 閒置時間設定為 30 分鐘
   activityEvents = ['mousemove', 'keydown', 'click', 'touchstart'];
   http: any;
+  dialog: any;
 
   constructor(
     private authService: AuthService,
     private appInitializationService: AppInitializationService,
     private router: Router,
+    private matDialog: MatDialog,
+    private ngZone: NgZone
   ) {
   }
 
@@ -46,7 +51,7 @@ export class AppComponent implements OnInit {
     if (this.router.url !== '/login') {
       this.startIdleWatcher();
     }
-    
+
   }
 
   // 當元件被銷毀時（例如離開頁面）清除監聽與計時器
@@ -85,22 +90,32 @@ export class AppComponent implements OnInit {
     }, this.idleTime);
   }
 
+  private isHandlingIdle = false;
+
   // 處理使用者閒置的情況
   async handleIdle() {
     if (this.router.url === '/login') return; // 避免在 login 頁面彈出
 
-    alert('您已閒置太久，系統將自動登出');
+    this.matDialog.closeAll();
 
-    try {
-      await this.authService.logout(true); // 傳 kick: true
-    } catch (error) {
-      console.error('更新 KICK 失敗:', error);
-    } finally {
-      localStorage.removeItem('user'); // 清除登入資料
-      this.router.navigate(['/login']); // 返回登入頁
-    }
+    await this.router.navigate(['/login']);
+
+    // 等待變更偵測週期，讓 UI 跳轉完成
+    this.ngZone.runOutsideAngular(() => {
+      setTimeout(() => {
+        this.ngZone.run(() => {
+          alert('您已閒置太久，系統將自動登出');
+          try {
+            this.authService.logout(true); // 傳 kick: true
+          } catch (error) {
+            console.error('更新 KICK 失敗:', error);
+          } finally {
+            localStorage.removeItem('user'); // 清除登入資料
+          }
+        });
+      }, 0); // 0ms 就夠讓畫面有機會更新
+    });
   }
-
 
   // 切換側邊欄狀態的方法
   toggleSidebar() {

@@ -10,6 +10,7 @@ import { LoadingService } from '../../providers/services/loading.service';
 import { finalize } from 'rxjs/operators';
 import { AppInitializationService } from '../../providers/services/app-initialization';
 import { SweetAlertService } from '../../providers/services/sweetalert.service';
+import { firstValueFrom } from 'rxjs';
 
 interface ProcessingUnit {
   value: string;
@@ -623,7 +624,8 @@ export class ParentsApplycontentAdminComponent implements OnInit {
 
       try {
         // 更新資料
-        await this.parentApplyService.hosp_update(requestData).toPromise();
+        // await this.parentApplyService.hosp_update(requestData).toPromise();
+        await firstValueFrom(this.parentApplyService.hosp_update(requestData));
 
         // 只有在用戶選擇"是"時才發送郵件
         if (result.isConfirmed) {

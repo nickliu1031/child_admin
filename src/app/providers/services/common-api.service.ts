@@ -6,6 +6,7 @@ import { CityArea } from '../../../models/city-area.model';
 import { HospitalOrgan } from '../../../models/hospital-organ.model';
 import { Account } from '../../pages/useraccount/useraccount.component';
 import { CommonService } from '../../providers/services/common.service';
+import { CaseManagerBinding } from '../../../models/case-manager-binding.model';
 
 
 @Injectable({
@@ -54,6 +55,10 @@ export class CommonApiService {
 
   get_binding_mgmt_Search_Hospital(data_import: any): Observable<any[]> {
     return this.http.post<Account[]>(`/admin/api/CaseManagerBinding/bindingMgmtSearchForHospital`, data_import);
+  }
+
+  get_binding_mgmt_Search_Doctor(data_import: any): Observable<any[]> {
+    return this.http.post<CaseManagerBinding[]>(`/admin/api/CaseManagerBinding/bindingMgmtSearchForDoctor`, data_import);
   }
 
   get_hosp_list(data_import: any): Observable<any[]> {
@@ -116,6 +121,25 @@ export class CommonApiService {
     return this.http.post(`/admin/api/CaseManagerBinding/changeBindingStatus`, searchParams).pipe(
       catchError((error) => this.handleHttpError(error))
     );
+  }
+
+  // 新增 Binding 方法
+  creatBinding(data_import: any): Observable<any> {
+    return this.http.post(`/admin/api/CaseManagerBinding/createBinding`, data_import).pipe(
+      catchError((error) => this.handleHttpError(error))
+    );
+  }
+
+  // 查詢個管員資料
+  getCaseManagerData(Account: string): Observable<any[]> {
+    const params = new HttpParams().set('Account', Account);
+    return this.http.get<any[]>(`/admin/api/CaseManagerBinding/findCaseManager`, { params });
+  }
+
+  // 查詢醫師資料
+  getDoctorData(account: string): Observable<any[]> {
+    const params = new HttpParams().set('account', account);
+    return this.http.get<any[]>(`/admin/api/hospitalorgan/getDoctorByAccount`, { params });
   }
 
   private handleHttpError(error: any): Observable<never> {

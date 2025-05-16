@@ -233,7 +233,7 @@ export class OrganManagementComponent implements OnInit {
         }
       }
 
-      const response = await this.commonApiService.get_organ_list_by(data_import).toPromise();
+      const response = await firstValueFrom(this.commonApiService.get_organ_list_by(data_import));
       this.data = response || [];
 
       this.getCityAndAreaName();

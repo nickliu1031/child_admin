@@ -69,7 +69,7 @@
           <div class="form_item">
             <div class="item-name">媒合狀態</div>
             <mat-form-field>
-              <mat-select formControlName="ccase_status" name="ccase_status" multiple placeholder="可複選">
+              <mat-select formControlName="ccase_status" name="ccase_status" multiple placeholder="選擇媒合狀態">
                 <mat-option *ngFor="let item of ccase_status_list" [value]="item.value">{{ item.name }}</mat-option>
               </mat-select>
             </mat-form-field>
@@ -78,7 +78,7 @@
           <div class="form_item">
             <div class="item-name">收案狀態</div>
             <mat-form-field>
-              <mat-select formControlName="reserve_status" name="reserve_status" multiple placeholder="可複選">
+              <mat-select formControlName="reserve_status" name="reserve_status" multiple placeholder="選擇收案狀態">
                 <mat-option *ngFor="let item of reserve_status_list" [value]="item.value">{{ item.name }}</mat-option>
               </mat-select>
             </mat-form-field>
@@ -92,7 +92,7 @@
           <div class="form_item">
             <div class="item-name">案件種類</div>
             <mat-form-field>
-              <mat-select formControlName="case_kind" name="case_kind" multiple placeholder="可複選">
+              <mat-select formControlName="case_kind" name="case_kind" multiple placeholder="選擇案件種類">
                 <mat-option *ngFor="let item of case_kind" [value]="item.value">{{ item.name }}</mat-option>
               </mat-select>
             </mat-form-field>

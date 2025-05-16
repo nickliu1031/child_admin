@@ -287,10 +287,9 @@ export class AccountManagementComponent implements OnInit {
         }
       }
 
-      const response = await this.commonApiService.get_account_mgmt_Search(data_import).toPromise();
+      const response = await firstValueFrom(this.commonApiService.get_account_mgmt_Search(data_import));
       this.data = response || [];
 
-      // this.getCityAndAreaName();
       this.getAccountStatusName();
       this.getRoleTypeName();
     } catch (error) {

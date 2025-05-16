@@ -8,6 +8,7 @@ import { HttpClient } from '@angular/common/http';
 import { ActivatedRoute, Router } from '@angular/router';
 import { AppInitializationService } from '../../providers/services/app-initialization';
 import { LoadingService } from '../../providers/services/loading.service';
+import { firstValueFrom } from 'rxjs';
 
 interface ProcessingUnit {
   value: string;
@@ -402,10 +403,16 @@ export class ParentsApplycontentComponent implements OnInit {
       const requestData = { ...form_values, application_status: '3' };
       try {
         // 重新查詢案件資料
-        const caseData: any = await this.parentApplyService.queryCase({
-          ContacCaseNO: form_values.ContacCaseNO,
-          caseAcceptListId: this.ori_data.CaseAcceptListId // 從ori_data傳入
-        }).toPromise();
+        const caseData: any = await firstValueFrom(
+          this.parentApplyService.queryCase({
+            ContacCaseNO: form_values.ContacCaseNO,
+            caseAcceptListId: this.ori_data.CaseAcceptListId
+          })
+        );
+        // const caseData: any = await this.parentApplyService.queryCase({
+        //   ContacCaseNO: form_values.ContacCaseNO,
+        //   caseAcceptListId: this.ori_data.CaseAcceptListId // 從ori_data傳入
+        // }).toPromise();
         const hospName = caseData.object[0]?.hosp_name;
 
         this.parentApplyService.hosp_update(requestData).subscribe({
@@ -445,12 +452,20 @@ export class ParentsApplycontentComponent implements OnInit {
                     KidsHopsName: string;
                   }>;
                 }
-                const oldCaseResponse = await this.http.post<OldCaseResponse>(
-                  '/admin/api/applyjoincontact/findOldCase',
-                  {
-                    OldCaseID: this.ori_data_save.OldCaseId
-                  }
-                ).toPromise();
+                const oldCaseResponse: OldCaseResponse = await firstValueFrom(
+                  this.http.post<OldCaseResponse>(
+                    '/admin/api/applyjoincontact/findOldCase',
+                    {
+                      OldCaseID: this.ori_data_save.OldCaseId
+                    }
+                  )
+                );
+                // const oldCaseResponse = await this.http.post<OldCaseResponse>(
+                //   '/admin/api/applyjoincontact/findOldCase',
+                //   {
+                //     OldCaseID: this.ori_data_save.OldCaseId
+                //   }
+                // ).toPromise();
 
                 const oldCaseHosp = oldCaseResponse?.object?.[0]?.KidsHopsName || '';
 

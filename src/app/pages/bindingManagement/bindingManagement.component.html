@@ -88,6 +88,7 @@
                 </div>
               </td>
               <td hidden>{{ item.account_id }}</td>
+              <td hidden>{{ item.BindingId }}</td>
             </tr>
           </tbody>
           <ng-template #noData1>
@@ -115,25 +116,21 @@
               <td>{{ item.username }}</td>
               <td>{{ item.c_name }}</td>
               <td>{{ item.organname }}</td>
-              <td>{{ item.doctor }}</td>
-              <td [ngClass]="getStatusClass(item.statusName)">
+              <td>{{ item.doctorname }}</td>
+              <td [ngClass]="getStatusClass(item.status)">
                 {{ item.statusName }}
               </td>
               <td>{{ item.BindingDT | date: 'yyyy-MM-dd HH:mm:ss' }}</td>
               <td>{{ item.UnbindingDT | date: 'yyyy-MM-dd HH:mm:ss' }}</td>
               <td>
                 <div class="action-buttons">
-                  <button class="btn btn-edit" (click)="onEdit(item)">
-                    <i class="fas fa-edit"></i> 編輯
-                  </button>
-                  <button class="btn btn-disable" (click)="openReasonModal(item, 'N')">
-                    <i class="fas fa-ban"></i> 停用
-                  </button>
-                  <button class="btn btn-enable" (click)="openReasonModal(item, 'Y')">
-                    <i class="fas fa-check"></i> 啟用
+                  <button class="btn btn-disable" *ngIf="item.status === '1'" (click)="openReasonModal(item, '0')">
+                    <i class="fas fa-ban"></i> 解除綁定
                   </button>
                 </div>
               </td>
+              <td hidden>{{ item.account_id }}</td>
+              <td hidden>{{ item.BindingId }}</td>
             </tr>
           </tbody>
           <ng-template #noData2>
@@ -142,57 +139,6 @@
         </table>
       </mat-card>
     </div>
-
-
-    <!-- <div>
-      <mat-card class="table-section">
-        <table class="table table-bordered">
-          <thead>
-            <tr>
-              <th>帳號</th>
-              <th>使用者角色</th>
-              <th>姓名</th>
-              <th>所屬單位</th>
-              <th>所屬醫師</th>
-              <th>狀態</th>
-              <th>最後登入時間</th>
-              <th>功能</th>
-            </tr>
-          </thead>
-          <tbody *ngIf="pagedData.length > 0; else noData">
-            <tr *ngFor="let item of pagedData">
-              <td>{{ item.username }}</td>
-              <td>{{ item.RoleTypeName }}</td>
-              <td>{{ item.c_name }}</td>
-              <td>{{ item.organname }}</td>
-              <td>{{ item.doctors }}</td>
-              <td [ngClass]="getStatusClass(item.statusName)">
-                {{ item.statusName }}
-              </td>
-              <td>{{ item.logintime | date: 'yyyy-MM-dd HH:mm:ss' }}</td>
-              <td>
-                <div class="action-buttons">
-                  <button class="btn btn-edit" (click)="onEdit(item)">
-                    <i class="fas fa-edit"></i> 編輯
-                  </button>
-                  <button class="btn btn-disable" (click)="openReasonModal(item, 'N')">
-                    <i class="fas fa-ban"></i> 停用
-                  </button>
-                  <button class="btn btn-enable" (click)="openReasonModal(item, 'Y')">
-                    <i class="fas fa-check"></i> 啟用
-                  </button>
-                </div>
-              </td>
-
-              <td hidden>{{ item.account_id }}</td>
-            </tr>
-          </tbody>
-          <ng-template #noData>
-            <string colspan="7" class="text-center">無資料</string>
-          </ng-template>
-        </table>
-      </mat-card>
-    </div> -->
 
     <div class="pagination" *ngIf="pagedData?.length > 0">
       <button (click)="prevPage()" [disabled]="currentPage === 1">上一頁</button>

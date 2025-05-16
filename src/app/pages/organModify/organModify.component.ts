@@ -404,7 +404,7 @@ export class OrganModifyComponent implements OnInit {
           };
         }
 
-        const response = await this.commonApiService.get_organ_list_by(data_import).toPromise();
+        const response = await firstValueFrom(this.commonApiService.get_organ_list_by(data_import));
         if (response && response.length > 0) {
           await this.sweetAlertService.showError(
             `系統已存在${this.OrganLabel}【${response[0].OrganCode}】，<br>請至編輯頁面更新資料`

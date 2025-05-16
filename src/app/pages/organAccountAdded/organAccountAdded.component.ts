@@ -10,6 +10,7 @@ import { AppInitializationService } from '../../providers/services/app-initializ
 import { SweetAlertService } from '../../providers/services/sweetalert.service';
 import { AccountService } from '../../providers/services/account.service';
 import { OrganService } from '../../providers/services/organ.service';
+import { firstValueFrom } from 'rxjs';
 
 interface CodeDtl {
   name: string;
@@ -344,7 +345,7 @@ export class OrganAccountAddedComponent implements OnInit {
           username: formValues.username,
         };
 
-        const response = await this.commonApiService.get_account_list_by(data_import).toPromise();
+        const response = await firstValueFrom(this.commonApiService.get_account_list_by(data_import));
         if (response && response.length > 0) {
           await this.sweetAlertService.showError(
             `系統已存在帳號【${response[0].username}】，請確認後再重新提交表單。`

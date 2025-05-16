@@ -23,17 +23,6 @@
               formControlName="city_area_b" name="city_area_b" [searchable]="false" placeholder="選擇居住區">
             </ng-select>
           </div>
-          <!-- <div class="form_item">
-            <div class="item-name">家長居住城市</div>
-            <select formControlName="city_area_a" name="city_area_a">
-              <option value="" selected>選擇居住市</option>
-              <option *ngFor="let area of cityAreaA" [value]="area.areaCode">{{ area.areaName }}</option>
-            </select>
-            <select formControlName="city_area_b" name="city_area_b">
-              <option value="" selected>選擇居住區</option>
-              <option *ngFor="let area of city_area_b_list" [value]="area.areaCode">{{ area.areaName }}</option>
-            </select>
-          </div> -->
 
           <div class="form_item">
             <div class="item-name">家長媒合幼兒專責<br>醫療院所名稱</div>
@@ -51,25 +40,6 @@
               </ng-select>
             </div>
           </div>
-          <!-- <div class="form_item">
-            <div class="item-name">家長媒合幼兒專責<br>醫療院所名稱</div>
-            <div class="item-content">
-              <select formControlName="match_hosp_city_area_a" name="match_hosp_city_area_a">
-                <option value="" selected>選擇居住市</option>
-                <option *ngFor="let area of cityAreaA" [value]="area.areaCode">{{ area.areaName }}</option>
-              </select>
-              <select formControlName="match_hosp_city_area_b" name="match_hosp_city_area_b">
-                <option value="" selected>選擇居住區</option>
-                <option *ngFor="let area of match_hosp_city_area_b_list" [value]="area.areaCode">{{ area.areaName }}
-                </option>
-              </select>
-              <select formControlName="match_hosp_code" name="match_hosp_code">
-                <option value="" selected>選擇院所</option>
-                <option *ngFor="let item of match_hosp_code_list" [value]="item.OrganCode">{{ item.OrganName }}
-                </option>
-              </select>
-            </div>
-          </div> -->
 
           <div class="form_item">
             <div class="item-name">幼兒出生日期</div>
@@ -100,7 +70,7 @@
           <div class="form_item">
             <div class="item-name">媒合狀態</div>
             <mat-form-field>
-              <mat-select formControlName="ccase_status" name="ccase_status" multiple placeholder="可複選">
+              <mat-select formControlName="ccase_status" name="ccase_status" multiple placeholder="選擇媒合狀態">
                 <mat-option *ngFor="let item of ccase_status_list" [value]="item.value">
                   {{ item.name }}
                 </mat-option>
@@ -113,7 +83,7 @@
           <div class="form_item">
             <div class="item-name">收案狀態</div>
             <mat-form-field>
-              <mat-select formControlName="reserve_status" name="reserve_status" multiple placeholder="可複選">
+              <mat-select formControlName="reserve_status" name="reserve_status" multiple placeholder="選擇收案狀態">
                 <mat-option *ngFor="let item of reserve_status_list" [value]="item.value">{{ item.name }}</mat-option>
               </mat-select>
             </mat-form-field>
@@ -127,7 +97,7 @@
           <div class="form_item">
             <div class="item-name">案件種類</div>
             <mat-form-field>
-              <mat-select formControlName="case_kind" name="case_kind" multiple placeholder="可複選">
+              <mat-select formControlName="case_kind" name="case_kind" multiple placeholder="選擇案件種類">
                 <mat-option *ngFor="let item of case_kind" [value]="item.value">{{ item.name }}</mat-option>
               </mat-select>
             </mat-form-field>

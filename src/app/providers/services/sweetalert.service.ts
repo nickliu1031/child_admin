@@ -1,3 +1,4 @@
+import { HttpErrorResponse } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import Swal from 'sweetalert2';
 
@@ -116,4 +117,20 @@ export class SweetAlertService {
       }
     });
   }
+
+  getHttpErrorMessage(error: any): string {
+  let errorMessage = '更新過程中發生未知錯誤';
+
+  if (error instanceof HttpErrorResponse) {
+    errorMessage = error.error?.message || `HTTP Error: ${error.status}`;
+  } else if (error instanceof Error) {
+    errorMessage = error.message;
+  } else if (typeof error === 'string') {
+    errorMessage = error;
+  } else {
+    errorMessage = JSON.stringify(error);
+  }
+
+  return errorMessage;
+}
 }

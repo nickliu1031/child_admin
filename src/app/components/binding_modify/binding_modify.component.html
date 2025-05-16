@@ -5,10 +5,18 @@
 
   <div class="popup-form">
     <form [formGroup]="Form">
-      <label for="email">*個管員電子信箱(帳號)</label>
-      <span *ngIf="Form.get('email')?.errors?.['email'] && Form.get('email')?.touched" class="error-message">格式錯誤</span>
+      <label for="username">*個管員電子信箱(帳號)</label>
+      <span *ngIf="Form.get('username')?.errors?.['email'] && Form.get('username')?.touched"
+        class="error-message">格式錯誤</span>
       <div class="form-row">
-        <input id="email" type="text" formControlName="email" placeholder="請輸入電子信箱" />
+        <input id="username" type="text" formControlName="username" placeholder="請輸入電子信箱" />
+      </div>
+
+      <label for="c_name">*單位</label>
+      <div class="form-row">
+        <ng-select formControlName="unit_id" name="unit_id" [items]="organ_list" bindLabel="name" bindValue="value"
+          placeholder="選擇單位 或 輸入名稱搜尋" [clearable]="false">
+        </ng-select>
       </div>
 
       <label for="c_name">*姓名</label>
@@ -17,7 +25,8 @@
       </div>
 
       <div class="button-flex">
-        <button class="submit_button" [disabled]="!check_submit()" (click)="submit()" *ngIf="mode !== 'view'">儲存</button>
+        <button class="submit_button" [disabled]="!check_submit()" (click)="submit()"
+          *ngIf="mode !== 'view'">儲存</button>
         <button class="btnApply" (click)="close()">關閉</button>
       </div>
     </form>

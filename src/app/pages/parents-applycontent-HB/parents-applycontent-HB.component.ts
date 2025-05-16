@@ -9,6 +9,7 @@ import { ActivatedRoute, Router } from '@angular/router';
 import { LoadingService } from '../../providers/services/loading.service';
 import { finalize } from 'rxjs/operators';
 import { AppInitializationService } from '../../providers/services/app-initialization';
+import { firstValueFrom } from 'rxjs';
 
 interface ProcessingUnit {
   value: string;
@@ -657,12 +658,20 @@ export class ParentsApplycontentHBComponent implements OnInit {
                   KidsHopsName: string;
                 }>;
               }
-              const oldCaseResponse = await this.http.post<OldCaseResponse>(
-                '/admin/api/applyjoincontact/findOldCase',
-                {
-                  OldCaseID: this.ori_data_save.OldCaseId
-                }
-              ).toPromise();
+              const oldCaseResponse: OldCaseResponse = await firstValueFrom(
+                this.http.post<OldCaseResponse>(
+                  '/admin/api/applyjoincontact/findOldCase',
+                  {
+                    OldCaseID: this.ori_data_save.OldCaseId
+                  }
+                )
+              );
+              // const oldCaseResponse = await this.http.post<OldCaseResponse>(
+              //   '/admin/api/applyjoincontact/findOldCase',
+              //   {
+              //     OldCaseID: this.ori_data_save.OldCaseId
+              //   }
+              // ).toPromise();
 
               const oldCaseHosp = oldCaseResponse?.object?.[0]?.KidsHopsName || '';
 

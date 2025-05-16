@@ -11,6 +11,7 @@ import { AppInitializationService } from '../../providers/services/app-initializ
 import { SweetAlertService } from '../../providers/services/sweetalert.service';
 import { AccountService } from '../../providers/services/account.service';
 import { OrganService } from '../../providers/services/organ.service';
+import { firstValueFrom } from 'rxjs';
 
 interface CodeDtl {
   name: string;
@@ -484,7 +485,7 @@ export class AccountAddedComponent implements OnInit {
           username: formValues.username,
         };
 
-        const response = await this.commonApiService.get_account_list_by(data_import).toPromise();
+        const response = await firstValueFrom(this.commonApiService.get_account_list_by(data_import));
         if (response && response.length > 0) {
           await this.sweetAlertService.showError(
             `系統已存在帳號【${response[0].username}】，請確認後再重新提交表單。`
@@ -525,7 +526,12 @@ export class AccountAddedComponent implements OnInit {
         this.commonApiService.addAccount(data_import).subscribe({
           next: async (response: any) => {
             this.loadingService.CloseLoading();
-            await this.sweetAlertService.showSuccess(`帳號【${response.user_name}】資料${modeName}成功`);
+
+            // 取得回傳的 user_name 和條件欄位
+            const { user_name, HospitalDoctorId, CaseManagerId } = response;
+
+            // 顯示成功訊息
+            await this.sweetAlertService.showSuccess(`帳號【${user_name}】資料${modeName}成功`);
             this.router.navigate(['/accountManagement']);
           },
           error: async (err) => {
@@ -546,7 +552,7 @@ export class AccountAddedComponent implements OnInit {
             this.router.navigate(['/accountManagement']);
           }
         });
-        // 呼叫 updateAccount 更新帳號
+      // 呼叫 updateAccount 更新帳號
       } else {
         this.commonApiService.updateAccount(data_import).subscribe({
           next: async (response: any) => {
