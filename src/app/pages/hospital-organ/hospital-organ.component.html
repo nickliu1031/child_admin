@@ -134,7 +134,7 @@
         <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
         <tr mat-row *matRowDef="let row; columns: displayedColumns;"></tr>
       </table> -->
-      <table mat-table [dataSource]="queryDataSource" class="table table-bordered">
+      <table mat-table [dataSource]="queryDataSource" class="table table-bordered table_container">
 
         <ng-container matColumnDef="organ_name">
           <th mat-header-cell *matHeaderCellDef>單位名稱</th>
