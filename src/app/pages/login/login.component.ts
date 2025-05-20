@@ -62,7 +62,6 @@ export class LoginComponent implements OnInit {
 
     // 清除後端 session
     this.http.get('/admin/api/auth/clear-session', { withCredentials: true }).subscribe({
-      next: () => console.log('Session cleared'),
       error: err => console.error('Session clear failed:', err),
     });
 

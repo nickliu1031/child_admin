@@ -12,17 +12,16 @@
 
       <label for="idno">身分證字號</label>
       <span *ngIf="Form.get('idno')?.hasError('invalidIdNumber') && Form.get('idno')?.touched"
-          class="error-message">格式錯誤</span>
+        class="error-message">格式錯誤</span>
       <div class="form-row">
-        <input id="idno" type="text" formControlName="idno" placeholder="請輸入身分證字號" />        
+        <input id="idno" type="text" formControlName="idno" placeholder="請輸入身分證字號" />
       </div>
-      
+
 
       <label for="email">*電子信箱</label>
-      <span *ngIf="Form.get('email')?.errors?.['email'] && Form.get('email')?.touched"
-          class="error-message">格式錯誤</span>
+      <span *ngIf="Form.get('email')?.errors?.['email'] && Form.get('email')?.touched" class="error-message">格式錯誤</span>
       <div class="form-row">
-        <input id="email" type="text" formControlName="email" placeholder="請輸入電子信箱" />        
+        <input id="email" type="text" formControlName="email" placeholder="請輸入電子信箱" />
       </div>
 
       <label for="jobtitle">職稱</label>
@@ -33,6 +32,14 @@
       <label for="cellphone">連絡電話</label>
       <div class="form-row">
         <input id="cellphone" type="text" formControlName="cellphone" placeholder="請輸入連絡電話">
+      </div>
+
+      <div class="form-label-row">
+        <label for="CardBindingStatus">醫師憑證卡綁定狀態</label>
+        <button class="bind-card-button" (click)="cardBinding()">綁定醫師卡</button>
+      </div>
+      <div class="form-row">
+        <input id="CardBindingStatus" type="text" formControlName="CardBindingStatus" placeholder="">
       </div>
 
       <label for="original_password">*原密碼</label>
@@ -52,10 +59,10 @@
       <div *ngIf="showPasswordFields">
         <label for="new_password">*新密碼</label>
         <span *ngIf="Form.get('new_password')?.hasError('pattern') && Form.get('new_password')?.touched"
-            class="error-message">密碼強度不足</span>
+          class="error-message">密碼強度不足</span>
         <div class="form-row">
           <input id="new_password" type="password" formControlName="new_password" placeholder="請輸入新密碼" />
-          
+
         </div>
 
         <label for="check_new_password">*確認新密碼</label>
@@ -64,7 +71,7 @@
         </span>
         <div class="form-row">
           <input id="check_new_password" type="password" formControlName="check_new_password" placeholder="請確認新密碼" />
-          
+
         </div>
       </div>
 

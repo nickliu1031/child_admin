@@ -199,3 +199,28 @@ th {
   padding: 0 !important;  /* 若需要 */
   box-sizing: border-box;
 }
+
+
+
+
+.form-label-row {
+  display: flex;
+  align-items: center;
+  gap: 8px; /* 控制 label 和按鈕的間距 */
+  margin-bottom: 4px; /* 與 input 欄位之間的距離 */
+}
+
+.bind-card-button {
+  background-color: #007bff; /* 藍色背景 */
+  color: white;
+  border: none;
+  padding: 6px 12px;
+  border-radius: 4px;
+  font-size: 14px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.bind-card-button:hover {
+  background-color: #0056b3;
+}

@@ -1,4 +1,3 @@
-
 import { Injectable } from '@angular/core';
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { catchError, map, Observable, of, tap, throwError } from 'rxjs';
@@ -44,6 +43,8 @@ export class CommonApiService {
   get_account_list_by(data_import: any): Observable<any[]> {
     return this.http.get<Account[]>(`/admin/api/account/searchby`, { params: data_import });
   }
+
+
 
   get_account_mgmt_Search(data_import: any): Observable<any[]> {
     return this.http.post<Account[]>(`/admin/api/account/accountMgmtSearch`, data_import);

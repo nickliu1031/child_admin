@@ -328,8 +328,7 @@ export class AccountManagementComponent implements OnInit {
   }
 
   isRoleAllowAdded(): boolean {
-    const role = this.user_obj?.role_type;
-    return role !== '1' && role !== '2';
+    return ['3', '4', '5'].includes(this.user_obj.role_type);
   }
   //#endregion
 

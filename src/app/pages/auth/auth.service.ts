@@ -1,10 +1,11 @@
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { EMPTY, firstValueFrom, Observable, of, throwError } from 'rxjs';
-import { tap, catchError } from 'rxjs/operators';
+import { tap, catchError, map } from 'rxjs/operators';
 import { Router } from '@angular/router';  // 引入 Router
 import { StorageService } from '../auth/storage.service';
 import { SweetAlertService } from '../../providers/services/sweetalert.service';
+import { PageAccess } from '../../../models/PageAccess.model';
 
 interface UpdateUserInfoDto {
   username: string;
@@ -193,4 +194,23 @@ export class AuthService {
       this.user_obj.ProcessUnit = '0';
     }
   }
+
+  // getAllowedRoles(data_import: any): Observable<any[]> {
+  //   return this.http.post<PageAccess[]>(`/admin/api/PageAccess/getAllowedRoles`, data_import);
+  // }
+
+  getAllowedRoles(data_import: any): Promise<boolean> {
+  return firstValueFrom(
+    this.http.post<{ allowLogin: boolean }>(
+      '/admin/api/PageAccess/getAllowedRoles',
+      data_import
+    ).pipe(
+      map(response => response?.allowLogin === true),
+      catchError(error => {
+        console.error('權限檢查失敗:', error);
+        return of(false);
+      })
+    )
+  );
+}
 }
