@@ -87,6 +87,7 @@ import { BindingManagementComponent } from './pages/bindingManagement/bindingMan
 import { ChildCaseInquiryComponent } from './pages/child-case-inquiry/child-case-inquiry.component';
 import { CaseViewListComponent } from './pages/case-view-list/case-view-list.component';
 import { CaseReferralComponent } from './pages/case-referral/case-referral.component';
+import { ProphylaxisRecordComponent } from './pages/prophylaxis-record/prophylaxis-record.component';
 import { MAT_DIALOG_DEFAULT_OPTIONS } from '@angular/material/dialog';
 
 
@@ -167,6 +168,7 @@ export const CUSTOM_DATE_FORMATS = {
     ChildCaseInquiryComponent,
     CaseViewListComponent,
     CaseReferralComponent,
+    ProphylaxisRecordComponent,
 
   ],
   imports: [

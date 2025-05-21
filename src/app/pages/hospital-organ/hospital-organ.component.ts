@@ -181,7 +181,7 @@ export class HospitalOrganComponent implements OnInit {
     this.allData = [];  //到時候替換資料
     this.totalItems = this.allData.length;
 
-    this.setPageData(0, this.currentPage);
+    this.setPageData(3, this.currentPage);
   }
 
   onPageChange(event: PageEvent) {
@@ -197,7 +197,5 @@ export class HospitalOrganComponent implements OnInit {
     const pageData = this.allData.slice(startIndex, endIndex);
     this.dataSource.data = pageData;
   }
-
-
 
 }
