@@ -162,6 +162,11 @@ export class HospitalOrganComponent implements OnInit {
     this.router.navigate(['/addhospitalorgan']);
   }
 
+  url_to_page(path: string) {
+    this.router.navigate([path]);
+    console.log('Add_new');
+  }
+
   //分頁
   goToPage(page: number) {
     if (page >= 1 && page <= this.totalPages) {

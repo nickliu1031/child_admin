@@ -1,7 +1,25 @@
 <ng-container *ngIf="start">
     <mat-card-header>
-      <mat-card-title>單位申請 / 權限管理</mat-card-title>
+      <mat-card-title>居家訪視紀錄單</mat-card-title>
     </mat-card-header>
+
+    <div class="table_pagination">
+        <button class="page_button" (click)="url_to_page('/hospitalorgan')">
+            基本資料管理
+        </button>
+        <button class="page_button" (click)="url_to_page('/case-view-list')">
+            個案評估單
+        </button>
+        <button class="page_button" (click)="url_to_page('/hospitalorgan')">
+            居家訪視紀錄表
+        </button>
+        <button class="page_button" (click)="url_to_page('/prophylaxis-record')">
+            預防保健紀錄
+        </button>
+        <button class="page_button" (click)="url_to_page('/case-referral')">
+            個案通報轉介單
+        </button>
+    </div>
   
     <div class="table-header">
       <mat-icon class="icon_style">search</mat-icon>
