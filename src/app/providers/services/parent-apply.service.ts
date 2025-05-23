@@ -68,6 +68,28 @@ export class ParentApplyService {
     );
   }
 
+    findbureauAdmin(data_import: any): Observable<any> {
+    const user: any = this.authService.get_usr_obj();
+    return this.http.get('/admin/api/applyjoincontact/findbureauAdmin', {
+      params: {
+        hospCode: user.userHospcode,
+        ProcessUnit: user.ProcessUnit,
+        caseNumber: data_import.ContacCaseNO,
+      },
+    }).pipe(
+      catchError((error) => {
+        // this.commonService.timeout_alert()
+        // return throwError(() => new Error('Failed to fetch case information.'));
+        if (error.status === 401) {
+          this.commonService.timeout_alert()
+        } else {
+          alert(error.statusText || error.message);
+        }
+        return throwError(() => new Error('Failed to fetch case information.'));
+      })
+    );
+  }
+
   search(searchParams: any): Observable<any> {
     return this.http.post(`/admin/api/applyjoincontact/search`, searchParams).pipe(
       catchError((error) => {
@@ -88,6 +110,22 @@ export class ParentApplyService {
 
     searchParams['useraccount'] = user.useraccount;
     return this.http.post(`/admin/api/applyjoincontact/updateApplyJoinContactCaseAcceptList`, searchParams).pipe(
+      catchError((error) => {
+        if (error.status === 401) {
+          this.commonService.timeout_alert()
+        } else {
+          alert(error.statusText);
+        }
+        return throwError(() => new Error('Failed to fetch search results. Please try again later.'));
+      })
+    );
+  }
+
+  hosp_update_admin(searchParams: any): Observable<any> {
+    const user: any = this.authService.get_usr_obj();
+
+    searchParams['useraccount'] = user.useraccount;
+    return this.http.post(`/admin/api/applyjoincontact/updateApplyJoinContactCaseAcceptListAdmin`, searchParams).pipe(
       catchError((error) => {
         if (error.status === 401) {
           this.commonService.timeout_alert()

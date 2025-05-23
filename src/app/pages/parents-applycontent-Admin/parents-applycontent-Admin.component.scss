@@ -113,3 +113,49 @@ form {
   border-radius: 6px;
   padding: 7px;
 }
+
+/* 變更資料按鈕 */
+.d-flex {
+  display: flex;
+}
+.justify-between {
+  justify-content: space-between;
+}
+.align-center {
+  align-items: center;
+}
+.icon_style {
+  vertical-align: middle;
+  // font-size: 20px; /* 視情況可調整 */
+  margin-right: 4px; /* 讓 icon 和文字有間距 */
+}
+.custom-edit-btn {
+  background-color: #1976d2;  /* Material Blue 700 */
+  // color: white;
+  padding: 4px 12px;
+  border-radius: 4px;
+  font-size: 14px;
+  transition: background-color 0.2s ease;
+}
+
+.custom-edit-btn:hover {
+  background-color: #115293;  /* 深一點的藍色 */
+}
+.custom-edit-btn.mat-mdc-button:not(:disabled) {
+  color: white !important;
+}
+
+/* 禁止狀態樣式 */
+.custom-edit-btn:disabled,
+.custom-edit-btn.mat-mdc-button:disabled {
+  background-color: #b0b0b0;  /* 灰色 */
+  color: #ffffff !important;  /* 文字顏色也變灰 */
+  cursor: not-allowed;
+  pointer-events: auto; /* 確保禁用時可以看到禁止符號 */
+}
+
+.custom-edit-btn:disabled:hover,
+.custom-edit-btn.mat-mdc-button:disabled:hover {
+  background-color: #b0b0b0; /* 禁用時滑鼠移動不變色 */
+  cursor: not-allowed;
+}
