@@ -185,12 +185,22 @@ export class LoginComponent implements OnInit {
                   window.dispatchEvent(new CustomEvent('sidebar-page:updatemenu'));
 
                   // 登入頁面導向
-                  if (res.ProcessUnit === '1') {
-                    this.router.navigate(['/parentsapplyHB']); // 1:衛生局
-                  } else if (res.ProcessUnit === '2') {
-                    this.router.navigate(['/parentsapply']);   // 2:醫療院所
-                  } else if (res.ProcessUnit === '0') {
-                    this.router.navigate(['/parentsapplyAdmin']); // 0:系統管理員
+                  if (res.role_type) {
+                    if (res.role_type === '1' || res.role_type === '2') {
+                      this.router.navigate(['/parentsapplyAdmin']); // 1.醫事司 2.管理中心
+                    } else if  (res.role_type === '3' || res.role_type === '4') {
+                      this.router.navigate(['/parentsapplyHB']); // 3.衛生局主管 4.衛生局個管員
+                    } else if  (res.role_type === '5' || res.role_type === '6' || res.role_type === '7') {
+                      this.router.navigate(['/parentsapply']);   // 5.醫療院所 6.醫療院所醫師
+                    }
+                  } else {
+                    if (res.ProcessUnit === '0') {
+                      this.router.navigate(['/parentsapplyAdmin']); // 0:系統管理員
+                    } else if (res.ProcessUnit === '1') {
+                      this.router.navigate(['/parentsapplyHB']); // 1:衛生局
+                    } else if (res.ProcessUnit === '2') {
+                      this.router.navigate(['/parentsapply']);   // 2:醫療院所
+                    }
                   }
                 },
                 complete: () => {

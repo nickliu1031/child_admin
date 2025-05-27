@@ -265,8 +265,15 @@ export class BindingManagementComponent implements OnInit {
             return
           }
 
-          // 查詢醫師資料
-          const DoctorData: any = await firstValueFrom(this.commonApiService.getDoctorData(user.useraccount));
+          // 檢查醫師資料是否存在，不存在則建立
+          const doctorInfo = {
+            USERNAME: user.useraccount,
+            OrganCode: user.userHospcode,
+            C_NAME: user.username
+          };
+
+          const DoctorData = await firstValueFrom(this.commonApiService.addDoctorData(doctorInfo));
+
 
           // 檢查是否已經有相同綁定資料
           const isExist = caseMagdata.some(item =>
@@ -331,8 +338,14 @@ export class BindingManagementComponent implements OnInit {
             return;
           }
 
-          // 查詢醫師資料
-          const DoctorData: any = await firstValueFrom(this.commonApiService.getDoctorData(user.useraccount));
+          // 檢查醫師資料是否存在，不存在則建立
+          const doctorInfo = {
+            USERNAME: user.useraccount,
+            OrganCode: user.userHospcode,
+            C_NAME: user.username
+          };
+
+          const DoctorData = await firstValueFrom(this.commonApiService.addDoctorData(doctorInfo));
 
           // 創建綁定資料檔
           const binding_data = {

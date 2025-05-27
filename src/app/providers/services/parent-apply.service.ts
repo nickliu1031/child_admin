@@ -22,20 +22,10 @@ export class ParentApplyService {
   ) { }
 
   queryCase(data_import: any): Observable<any> {
-
-    const user: any = this.authService.get_usr_obj();
-
     return this.http.get('/admin/api/applyjoincontact/findhosp', {
-      params: {
-        hospCode: user.userHospcode,
-        ProcessUnit: user.ProcessUnit,
-        caseNumber: data_import.ContacCaseNO,
-        caseAcceptListId: data_import.caseAcceptListId
-      },
+      params: data_import
     }).pipe(
       catchError((error) => {
-        // this.commonService.timeout_alert()
-        // return throwError(() => new Error('Failed to fetch case information.'));
         if (error.status === 401) {
           this.commonService.timeout_alert()
         } else {
@@ -68,7 +58,7 @@ export class ParentApplyService {
     );
   }
 
-    findbureauAdmin(data_import: any): Observable<any> {
+  findbureauAdmin(data_import: any): Observable<any> {
     const user: any = this.authService.get_usr_obj();
     return this.http.get('/admin/api/applyjoincontact/findbureauAdmin', {
       params: {

@@ -147,7 +147,7 @@ export class OrganAccountAddedComponent implements OnInit {
       this.Form.patchValue(patchData, { emitEvent: false });
 
       // 欄位禁用
-      this.Form.get('username')?.disable({ emitEvent: false });
+      // this.Form.get('username')?.disable({ emitEvent: false });
       this.Form.get('role_type')?.disable({ emitEvent: false });
     }
   }
@@ -329,6 +329,7 @@ export class OrganAccountAddedComponent implements OnInit {
     const user = this.user_obj;
     const OrganCode = this.organData.OrganCode;
     const OrganSno = this.organData.OrganSno;
+    const accountID = this.accountData.AccountID;
 
     let modeName = '更新';
 
@@ -363,7 +364,7 @@ export class OrganAccountAddedComponent implements OnInit {
 
     try {
       const data_import = {
-        ACCOUNT_ID: '',
+        ACCOUNT_ID: accountID,
         CREATED_BY: user.account_id,
         LAST_UPDATED_BY: user.account_id,
         UNIT_ID: OrganSno,

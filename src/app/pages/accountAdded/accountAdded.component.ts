@@ -170,7 +170,7 @@ export class AccountAddedComponent implements OnInit {
       this.Form.patchValue(patchData);
 
       // 欄位禁用
-      this.Form.get('username')?.disable();
+      // this.Form.get('username')?.disable();
       // this.Form.get('role_type')?.disable();
       // this.Form.get('username')?.disable({ emitEvent: false });
       // this.Form.get('role_type')?.disable({ emitEvent: false });
@@ -436,6 +436,7 @@ export class AccountAddedComponent implements OnInit {
     const formValues = this.Form.getRawValue();
     const user = this.user_obj;
     const OrganSno = formValues.unit_id;
+    const accountID = this.accountData.AccountID
     const selectedOrgan = this.organ_list.find(organ => organ.value === OrganSno);
     const OrganCode = selectedOrgan?.code ?? null;
     let note = '';
@@ -503,7 +504,7 @@ export class AccountAddedComponent implements OnInit {
 
     try {
       const data_import = {
-        ACCOUNT_ID: '',
+        ACCOUNT_ID: accountID,
         CREATED_BY: user.account_id,
         LAST_UPDATED_BY: user.account_id,
         UNIT_ID: OrganSno,

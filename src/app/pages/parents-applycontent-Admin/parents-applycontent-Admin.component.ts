@@ -311,137 +311,183 @@ export class ParentsApplycontentAdminComponent implements OnInit {
   }
 
   form_change() {
+    //#region 家長幼兒基本資料
     this.parentApplyForm.get('livingCityCode').valueChanges.subscribe((option: any) => {
       this.livingAreaCode_list = this.cityAreaB.filter((option1: any) => option1.areaCode.slice(0, 2) === option);
     });
     this.parentApplyForm.get('regCityCode').valueChanges.subscribe((option: any) => {
       this.regAreaCode_list = this.cityAreaB.filter((option1: any) => option1.areaCode.slice(0, 2) === option);
     });
-
-    //#region 第一家預約院所資訊
-
-    //#region 觸發查詢 市、區內的院所
-    this.parentApplyForm.get('p1_hosp_city_area_a').valueChanges.subscribe(async (option: any) => {
-      const city = this.parentApplyForm.controls['p1_hosp_city_area_a'].value;
-      const area = this.parentApplyForm.controls['p1_hosp_city_area_b'].value;
-
-      if (city && area) {
-        this.p1_hosp_code_list = await this.search_match_hosp_code(city, area);
-      }
-    });
-
-    this.parentApplyForm.get('p1_hosp_city_area_b').valueChanges.subscribe(async (option: any) => {
-      const city = this.parentApplyForm.controls['p1_hosp_city_area_a'].value;
-      const area = this.parentApplyForm.controls['p1_hosp_city_area_b'].value;
-
-      if (city && area) {
-        this.p1_hosp_code_list = await this.search_match_hosp_code(city, area);
-      }
-    });
     //#endregion
 
-    this.parentApplyForm.get('p1_hosp_city_area_a').valueChanges.subscribe((option: any) => {
-      this.p1_hosp_city_area_b_list = this.cityAreaB.filter((option1: any) => option1.areaCode.slice(0, 2) === option);
-      this.parentApplyForm.controls['p1_hosp_city_area_b'].setValue('')
-      this.parentApplyForm.controls['p1_hosp_code'].setValue('')
-      this.parentApplyForm.controls['p1_childDoc'].setValue('')
-    });
-    this.parentApplyForm.get('p1_hosp_city_area_b').valueChanges.subscribe((option: any) => {
-      this.parentApplyForm.controls['p1_hosp_code'].setValue('')
-      this.parentApplyForm.controls['p1_childDoc'].setValue('')
-    });
-    this.parentApplyForm.get('p1_hosp_code').valueChanges.subscribe(async (option: any) => {
-      const hosp_code = this.parentApplyForm.controls['p1_hosp_code'].value;
-      if (hosp_code) {
-        this.p1_childDoc_list = await this.search_match_hosp_doc(hosp_code);
+    //#region 第一家預約院所資訊
+    // 1. 監聽城市變更
+    this.parentApplyForm.get('p1_hosp_city_area_a').valueChanges.subscribe(async (city: any) => {
+      // 更新區域清單
+      this.p1_hosp_city_area_b_list = this.cityAreaB.filter((option: any) => option.areaCode.slice(0, 2) === city);
+
+      // 清空下游欄位
+      this.parentApplyForm.controls['p1_hosp_city_area_b'].setValue('');
+      this.parentApplyForm.controls['p1_hosp_code'].setValue('');
+      this.parentApplyForm.controls['p1_childDoc'].setValue('');
+
+      // 若已有區域選擇，查詢醫院
+      const area = this.parentApplyForm.controls['p1_hosp_city_area_b'].value;
+      if (city && area) {
+        this.p1_hosp_code_list = await this.search_match_hosp_code(city, area);
       }
-      this.parentApplyForm.controls['p1_childDoc'].setValue('')
+    });
+
+    // 2. 監聽區域變更
+    this.parentApplyForm.get('p1_hosp_city_area_b').valueChanges.subscribe(async (area: any) => {
+      const city = this.parentApplyForm.controls['p1_hosp_city_area_a'].value;
+
+      // 清空下游欄位
+      this.parentApplyForm.controls['p1_hosp_code'].setValue('');
+      this.parentApplyForm.controls['p1_childDoc'].setValue('');
+
+      // 查詢醫院清單
+      if (city && area) {
+        this.p1_hosp_code_list = await this.search_match_hosp_code(city, area);
+      }
+    });
+
+    // 3. 監聽醫院代碼變更
+    this.parentApplyForm.get('p1_hosp_code')?.valueChanges.subscribe(async (code: string) => {
+      if (code) {
+        this.p1_childDoc_list = await this.search_match_hosp_doc(code);
+      } else {
+        this.p1_childDoc_list = [];
+      }
+
+      // 重設醫師欄位
+      this.parentApplyForm.controls['p1_childDoc'].setValue('');
+
+      // 設定醫院名稱
+      const hosp = this.p1_hosp_code_list.find((h: any) => h.OrganCode === code);
+      this.parentApplyForm.get('p1_hosp_Name')?.patchValue(hosp ? hosp.OrganName : '', { emitEvent: false });
+    });
+
+    // 4. 監聽醫師帳號變更
+    this.parentApplyForm.get('p1_childDoc')?.valueChanges.subscribe((account: string) => {
+      const doc = this.p1_childDoc_list.find((d: any) => d.account === account);
+      this.parentApplyForm.get('p1_childDocName')?.patchValue(doc ? doc.doctorName : '', { emitEvent: false });
     });
     //#endregion
 
     //#region 第二家預約院所資訊
+    // 1. 監聽城市變更
+    this.parentApplyForm.get('p2_hosp_city_area_a').valueChanges.subscribe(async (city: any) => {
+      // 更新區域清單
+      this.p2_hosp_city_area_b_list = this.cityAreaB.filter((option: any) => option.areaCode.slice(0, 2) === city);
 
-    //#region 觸發查詢 市、區內的院所
-    this.parentApplyForm.get('p2_hosp_city_area_a').valueChanges.subscribe(async (option: any) => {
-      const city = this.parentApplyForm.controls['p2_hosp_city_area_a'].value;
+      // 清空下游欄位
+      this.parentApplyForm.controls['p2_hosp_city_area_b'].setValue('');
+      this.parentApplyForm.controls['p2_hosp_code'].setValue('');
+      this.parentApplyForm.controls['p2_childDoc'].setValue('');
+
+      // 若已有區域選擇，查詢醫院
       const area = this.parentApplyForm.controls['p2_hosp_city_area_b'].value;
-
       if (city && area) {
         this.p2_hosp_code_list = await this.search_match_hosp_code(city, area);
       }
     });
 
-    this.parentApplyForm.get('p2_hosp_city_area_b').valueChanges.subscribe(async (option: any) => {
+    // 2. 監聽區域變更
+    this.parentApplyForm.get('p2_hosp_city_area_b').valueChanges.subscribe(async (area: any) => {
       const city = this.parentApplyForm.controls['p2_hosp_city_area_a'].value;
-      const area = this.parentApplyForm.controls['p2_hosp_city_area_b'].value;
 
+      // 清空下游欄位
+      this.parentApplyForm.controls['p2_hosp_code'].setValue('');
+      this.parentApplyForm.controls['p2_childDoc'].setValue('');
+
+      // 查詢醫院清單
       if (city && area) {
         this.p2_hosp_code_list = await this.search_match_hosp_code(city, area);
       }
     });
-    //#endregion
 
-    this.parentApplyForm.get('p2_hosp_city_area_a').valueChanges.subscribe((option: any) => {
-      this.p2_hosp_city_area_b_list = this.cityAreaB.filter((option1: any) => option1.areaCode.slice(0, 2) === option);
-      this.parentApplyForm.controls['p2_hosp_city_area_b'].setValue('')
-      this.parentApplyForm.controls['p2_hosp_code'].setValue('')
-      this.parentApplyForm.controls['p2_childDoc'].setValue('')
-    });
-    this.parentApplyForm.get('p2_hosp_city_area_b').valueChanges.subscribe((option: any) => {
-      this.parentApplyForm.controls['p2_hosp_code'].setValue('')
-      this.parentApplyForm.controls['p2_childDoc'].setValue('')
-    });
-    this.parentApplyForm.get('p2_hosp_code').valueChanges.subscribe(async (option: any) => {
-      const hosp_code = this.parentApplyForm.controls['p2_hosp_code'].value;
-      if (hosp_code) {
-        this.p2_childDoc_list = await this.search_match_hosp_doc(hosp_code);
+    // 3. 監聽醫院代碼變更
+    this.parentApplyForm.get('p2_hosp_code')?.valueChanges.subscribe(async (code: string) => {
+      if (code) {
+        this.p2_childDoc_list = await this.search_match_hosp_doc(code);
+      } else {
+        this.p2_childDoc_list = [];
       }
-      this.parentApplyForm.controls['p2_childDoc'].setValue('')
+
+      // 重設醫師欄位
+      this.parentApplyForm.controls['p2_childDoc'].setValue('');
+
+      // 設定醫院名稱
+      const hosp = this.p2_hosp_code_list.find((h: any) => h.OrganCode === code);
+      this.parentApplyForm.get('p2_hosp_Name')?.patchValue(hosp ? hosp.OrganName : '', { emitEvent: false });
+    });
+
+    // 4. 監聽醫師帳號變更
+    this.parentApplyForm.get('p2_childDoc')?.valueChanges.subscribe((account: string) => {
+      const doc = this.p2_childDoc_list.find((d: any) => d.account === account);
+      this.parentApplyForm.get('p2_childDocName')?.patchValue(doc ? doc.doctorName : '', { emitEvent: false });
     });
     //#endregion
 
     //#region 第三家預約院所資訊
+    // 1. 監聽城市變更
+    this.parentApplyForm.get('p3_hosp_city_area_a').valueChanges.subscribe(async (city: any) => {
+      // 更新區域清單
+      this.p3_hosp_city_area_b_list = this.cityAreaB.filter((option1: any) => option1.areaCode.slice(0, 2) === city);
 
-    //#region 觸發查詢 市、區內的院所
-    this.parentApplyForm.get('p3_hosp_city_area_a').valueChanges.subscribe(async (option: any) => {
-      const city = this.parentApplyForm.controls['p3_hosp_city_area_a'].value;
+      // 重設下游欄位
+      this.parentApplyForm.controls['p3_hosp_city_area_b'].setValue('');
+      this.parentApplyForm.controls['p3_hosp_code'].setValue('');
+      this.parentApplyForm.controls['p3_childDoc'].setValue('');
+
+      // 若已有區域，查詢醫院
       const area = this.parentApplyForm.controls['p3_hosp_city_area_b'].value;
-
       if (city && area) {
         this.p3_hosp_code_list = await this.search_match_hosp_code(city, area);
       }
     });
 
-    this.parentApplyForm.get('p3_hosp_city_area_b').valueChanges.subscribe(async (option: any) => {
+    // 2. 監聽區域變更
+    this.parentApplyForm.get('p3_hosp_city_area_b').valueChanges.subscribe(async (area: any) => {
       const city = this.parentApplyForm.controls['p3_hosp_city_area_a'].value;
-      const area = this.parentApplyForm.controls['p3_hosp_city_area_b'].value;
 
+      // 重設下游欄位
+      this.parentApplyForm.controls['p3_hosp_code'].setValue('');
+      this.parentApplyForm.controls['p3_childDoc'].setValue('');
+
+      // 查詢醫院
       if (city && area) {
         this.p3_hosp_code_list = await this.search_match_hosp_code(city, area);
       }
     });
-    //#endregion
 
-    this.parentApplyForm.get('p3_hosp_city_area_a').valueChanges.subscribe((option: any) => {
-      this.p3_hosp_city_area_b_list = this.cityAreaB.filter((option1: any) => option1.areaCode.slice(0, 2) === option);
-      this.parentApplyForm.controls['p3_hosp_city_area_b'].setValue('')
-      this.parentApplyForm.controls['p3_hosp_code'].setValue('')
-      this.parentApplyForm.controls['p3_childDoc'].setValue('')
-    });
-    this.parentApplyForm.get('p3_hosp_city_area_b').valueChanges.subscribe((option: any) => {
-      this.parentApplyForm.controls['p3_hosp_code'].setValue('')
-      this.parentApplyForm.controls['p3_childDoc'].setValue('')
-    });
-    this.parentApplyForm.get('p3_hosp_code').valueChanges.subscribe(async (option: any) => {
-      const hosp_code = this.parentApplyForm.controls['p3_hosp_code'].value;
-      if (hosp_code) {
-        this.p3_childDoc_list = await this.search_match_hosp_doc(hosp_code);
+    // 3. 監聽醫院代碼變更
+    this.parentApplyForm.get('p3_hosp_code')?.valueChanges.subscribe(async (code: string) => {
+      // 查詢對應醫生列表
+      if (code) {
+        this.p3_childDoc_list = await this.search_match_hosp_doc(code);
+      } else {
+        this.p3_childDoc_list = [];
       }
-      this.parentApplyForm.controls['p3_childDoc'].setValue('')
+
+      // 重設醫師欄位
+      this.parentApplyForm.controls['p3_childDoc'].setValue('');
+
+      // 設定醫院名稱
+      const hosp = this.p3_hosp_code_list.find((h: any) => h.OrganCode === code);
+      this.parentApplyForm.get('p3_hosp_Name')?.patchValue(hosp ? hosp.OrganName : '', { emitEvent: false });
+    });
+
+    // 4. 監聽醫師帳號變更
+    this.parentApplyForm.get('p3_childDoc')?.valueChanges.subscribe((account: string) => {
+      const doc = this.p3_childDoc_list.find((d: any) => d.account === account);
+      this.parentApplyForm.get('p3_childDocName')?.patchValue(doc ? doc.doctorName : '', { emitEvent: false });
     });
     //#endregion
 
-    // 市區連動
+    //#region 衛生局代媒合院所資訊
+    // 1. 監聽城市變更
     this.parentApplyForm.get('appli_hosp_city_area_a').valueChanges.subscribe(async (option: any) => {
       if (option) {
         // 更新區域選項
@@ -457,7 +503,7 @@ export class ParentsApplycontentAdminComponent implements OnInit {
       }
     });
 
-    // 區域變更時更新醫院
+    // 2. 監聽區域變更
     this.parentApplyForm.get('appli_hosp_city_area_b').valueChanges.subscribe(async (option: any) => {
       if (option) {
         const city = this.parentApplyForm.get('appli_hosp_city_area_a').value;
@@ -465,25 +511,26 @@ export class ParentsApplycontentAdminComponent implements OnInit {
       }
     });
 
-    // 醫院變更時更新醫師
-    // this.parentApplyForm.get('appli_hosp_code').valueChanges.subscribe(async (option: any) => {
-    //   if (option) {
-    //     this.appli_childDoc_list = await this.search_match_hosp_doc(option);
-    //   }
-    // });
-
-    // 醫院變更時更新醫師
-    this.parentApplyForm.get('appli_hosp_code').valueChanges.subscribe(async (option: any) => {
-      if (option) {
-        this.appli_childDoc_list = await this.search_match_hosp_doc(option);
+    // 3. 監聽醫院代碼變更
+    this.parentApplyForm.get('appli_hosp_code')?.valueChanges.subscribe(async (selectedCode: any) => {
+      if (selectedCode) {
+        // 取得子醫師
+        this.appli_childDoc_list = await this.search_match_hosp_doc(selectedCode);
       } else {
         this.appli_childDoc_list = [];
       }
+      // 清空子醫師欄位
       this.parentApplyForm.controls['appli_childDoc'].setValue('');
       this.parentApplyForm.controls['appli_childDocName'].setValue('');
+
+      // 設定醫院名稱
+      const selectedHosp = this.appli_hosp_code_list.find((h: any) => h.OrganCode === selectedCode);
+      this.parentApplyForm.get('appli_hosp_Name')?.patchValue(
+        selectedHosp ? selectedHosp.OrganName : '', { emitEvent: false }
+      );
     });
 
-    // 醫師變更時更新醫師姓名欄位
+    // 4. 監聽醫師帳號變更
     this.parentApplyForm.get('appli_childDoc').valueChanges.subscribe((selectedAccount: any) => {
       if (selectedAccount) {
         const selectedDoctor = this.appli_childDoc_list.find((doc: any) => doc.account === selectedAccount);
@@ -492,8 +539,7 @@ export class ParentsApplycontentAdminComponent implements OnInit {
         this.parentApplyForm.get('appli_childDocName')?.patchValue('', { emitEvent: false });
       }
     });
-
-
+    //#endregion
   }
 
   parentApplyForm: any = this.fb.group({
@@ -528,6 +574,8 @@ export class ParentsApplycontentAdminComponent implements OnInit {
     p1_childDoc: [{ value: '', disabled: true }], // 幼兒專責醫師
     p1_application_status: [{ value: '', disabled: true }], // 媒合狀態描述
     p1_rejectionReasonDesc: [{ value: '', disabled: true }, Validators.maxLength(4000)], // 未能同意收案原因
+    p1_childDocName: [{ value: '', disabled: true }], // 幼兒專責醫師名稱
+    p1_hosp_Name: [{ value: '', disabled: true }], // 幼兒專責院所名稱
 
     p2_hosp_city_area_a: [{ value: '', disabled: true }], // 幼兒專責院所 市
     p2_hosp_city_area_b: [{ value: '', disabled: true }], // 幼兒專責院所 區
@@ -535,6 +583,8 @@ export class ParentsApplycontentAdminComponent implements OnInit {
     p2_childDoc: [{ value: '', disabled: true }], // 幼兒專責醫師
     p2_application_status: [{ value: '', disabled: true }], // 媒合狀態描述
     p2_rejectionReasonDesc: [{ value: '', disabled: true }, Validators.maxLength(4000)], // 未能同意收案原因
+    p2_childDocName: [{ value: '', disabled: true }], // 幼兒專責醫師名稱
+    p2_hosp_Name: [{ value: '', disabled: true }], // 幼兒專責院所名稱
 
     p3_hosp_city_area_a: [{ value: '', disabled: true }], // 幼兒專責院所 市
     p3_hosp_city_area_b: [{ value: '', disabled: true }], // 幼兒專責院所 區
@@ -542,14 +592,15 @@ export class ParentsApplycontentAdminComponent implements OnInit {
     p3_childDoc: [{ value: '', disabled: true }], // 幼兒專責醫師
     p3_application_status: [{ value: '', disabled: true }], // 媒合狀態描述
     p3_rejectionReasonDesc: [{ value: '', disabled: true }, Validators.maxLength(4000)], // 未能同意收案原因
+    p3_childDocName: [{ value: '', disabled: true }], // 幼兒專責醫師名稱
+    p3_hosp_Name: [{ value: '', disabled: true }], // 幼兒專責院所名稱
 
     appli_hosp_city_area_a: [{ value: '', disabled: true }], // 幼兒專責院所 市
     appli_hosp_city_area_b: [{ value: '', disabled: true }], // 幼兒專責院所 區
     appli_hosp_code: [{ value: '', disabled: true }], // 幼兒專責院所
-    appli_hosp_Name: [{ value: '', disabled: true }], // 幼兒專責院所名稱
     appli_childDoc: [{ value: '', disabled: true }], // 幼兒專責醫師
     appli_childDocName: [{ value: '', disabled: true }], // 幼兒專責醫師名稱
-
+    appli_hosp_Name: [{ value: '', disabled: true }], // 幼兒專責院所名稱
     application_status: [{ value: '', disabled: true }], // 媒合狀態
   });
 
@@ -804,7 +855,7 @@ export class ParentsApplycontentAdminComponent implements OnInit {
     this.editContactData = true;
   }
 
-  // 變更志願序資料
+  // 變更衛生局媒合資料
   async enableMatchRelation() {
     const fields = [
       'appli_hosp_city_area_a', 'appli_hosp_city_area_b',
@@ -852,13 +903,13 @@ export class ParentsApplycontentAdminComponent implements OnInit {
       );
     }
 
-    // 設定監聽（仍保留之後選單變動可以更新）
-    this.parentApplyForm.get('appli_hosp_code')?.valueChanges.subscribe((selectedCode: any) => {
-      const selectedHosp = this.appli_hosp_code_list.find((h: any) => h.OrganCode === selectedCode);
-      this.parentApplyForm.get('appli_hosp_Name')?.patchValue(
-        selectedHosp ? selectedHosp.OrganName : '', { emitEvent: false }
-      );
-    });
+    // // 設定監聽（仍保留之後選單變動可以更新）
+    // this.parentApplyForm.get('appli_hosp_code')?.valueChanges.subscribe((selectedCode: any) => {
+    //   const selectedHosp = this.appli_hosp_code_list.find((h: any) => h.OrganCode === selectedCode);
+    //   this.parentApplyForm.get('appli_hosp_Name')?.patchValue(
+    //     selectedHosp ? selectedHosp.OrganName : '', { emitEvent: false }
+    //   );
+    // });
 
     // appli_childDoc 對應 appli_childDocName
     const selectedAccount = this.parentApplyForm.get('appli_childDoc')?.value;
@@ -872,7 +923,7 @@ export class ParentsApplycontentAdminComponent implements OnInit {
     }
   }
 
-  // 變更衛生局媒合資料
+  // 變更志願序資料
   async enableReserveRelation() {
     const fields = [
       'p1_application_status', 'p1_rejectionReasonDesc',
@@ -889,62 +940,88 @@ export class ParentsApplycontentAdminComponent implements OnInit {
 
     this.editReserveData = true;
 
-    // 初始化第一優先序選項
+    // 第1志願
     if (this.ori_data.p1_hosp_city_area_a) {
       this.p1_hosp_city_area_b_list = this.cityAreaB.filter((option1: any) =>
         option1.areaCode.slice(0, 2) === this.ori_data.p1_hosp_city_area_a
       );
 
       if (this.ori_data.p1_hosp_city_area_b) {
-        // 等待 Promise 完成
         this.p1_hosp_code_list = await this.search_match_hosp_code(
           this.ori_data.p1_hosp_city_area_a,
           this.ori_data.p1_hosp_city_area_b
         );
 
         if (this.ori_data.p1_hosp_code) {
-          // 等待 Promise 完成
           this.p1_childDoc_list = await this.search_match_hosp_doc(this.ori_data.p1_hosp_code);
+
+          // ✅ 帶入醫院名稱
+          const hosp = this.p1_hosp_code_list.find((h: any) => h.OrganCode === this.ori_data.p1_hosp_code);
+          if (hosp) {
+            this.parentApplyForm.get('p1_hosp_Name')?.patchValue(hosp.OrganName, { emitEvent: false });
+          }
+
+          // ✅ 帶入醫師名稱
+          const doc = this.p1_childDoc_list.find((d: any) => d.account === this.ori_data.p1_childDoc);
+          if (doc) {
+            this.parentApplyForm.get('p1_childDocName')?.patchValue(doc.doctorName, { emitEvent: false });
+          }
         }
       }
     }
 
-    // 初始化第二優先序選項
+    // 第2志願
     if (this.ori_data.p2_hosp_city_area_a) {
       this.p2_hosp_city_area_b_list = this.cityAreaB.filter((option1: any) =>
         option1.areaCode.slice(0, 2) === this.ori_data.p2_hosp_city_area_a
       );
 
       if (this.ori_data.p2_hosp_city_area_b) {
-        // 等待 Promise 完成
         this.p2_hosp_code_list = await this.search_match_hosp_code(
           this.ori_data.p2_hosp_city_area_a,
           this.ori_data.p2_hosp_city_area_b
         );
 
         if (this.ori_data.p2_hosp_code) {
-          // 等待 Promise 完成
           this.p2_childDoc_list = await this.search_match_hosp_doc(this.ori_data.p2_hosp_code);
+
+          const hosp = this.p2_hosp_code_list.find((h: any) => h.OrganCode === this.ori_data.p2_hosp_code);
+          if (hosp) {
+            this.parentApplyForm.get('p2_hosp_Name')?.patchValue(hosp.OrganName, { emitEvent: false });
+          }
+
+          const doc = this.p2_childDoc_list.find((d: any) => d.account === this.ori_data.p2_childDoc);
+          if (doc) {
+            this.parentApplyForm.get('p2_childDocName')?.patchValue(doc.doctorName, { emitEvent: false });
+          }
         }
       }
     }
 
-    // 初始化第三優先序選項
+    // 第3志願
     if (this.ori_data.p3_hosp_city_area_a) {
       this.p3_hosp_city_area_b_list = this.cityAreaB.filter((option1: any) =>
         option1.areaCode.slice(0, 2) === this.ori_data.p3_hosp_city_area_a
       );
 
       if (this.ori_data.p3_hosp_city_area_b) {
-        // 等待 Promise 完成
         this.p3_hosp_code_list = await this.search_match_hosp_code(
           this.ori_data.p3_hosp_city_area_a,
           this.ori_data.p3_hosp_city_area_b
         );
 
         if (this.ori_data.p3_hosp_code) {
-          // 等待 Promise 完成
           this.p3_childDoc_list = await this.search_match_hosp_doc(this.ori_data.p3_hosp_code);
+
+          const hosp = this.p3_hosp_code_list.find((h: any) => h.OrganCode === this.ori_data.p3_hosp_code);
+          if (hosp) {
+            this.parentApplyForm.get('p3_hosp_Name')?.patchValue(hosp.OrganName, { emitEvent: false });
+          }
+
+          const doc = this.p3_childDoc_list.find((d: any) => d.account === this.ori_data.p3_childDoc);
+          if (doc) {
+            this.parentApplyForm.get('p3_childDocName')?.patchValue(doc.doctorName, { emitEvent: false });
+          }
         }
       }
     }
@@ -952,7 +1029,7 @@ export class ParentsApplycontentAdminComponent implements OnInit {
     // 確保 DOM 更新完成
     await new Promise(resolve => setTimeout(resolve, 0));
 
-    // 只初始化需要的欄位
+    // 初始化原始欄位資料
     fields.forEach(fieldKey => {
       if (this.ori_data[fieldKey] && this.parentApplyForm.controls[fieldKey]) {
         this.parentApplyForm.controls[fieldKey].patchValue(this.ori_data[fieldKey], { emitEvent: false });

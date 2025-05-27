@@ -44,8 +44,6 @@ export class CommonApiService {
     return this.http.get<Account[]>(`/admin/api/account/searchby`, { params: data_import });
   }
 
-
-
   get_account_mgmt_Search(data_import: any): Observable<any[]> {
     return this.http.post<Account[]>(`/admin/api/account/accountMgmtSearch`, data_import);
   }
@@ -54,12 +52,19 @@ export class CommonApiService {
     return this.http.get<Account[]>(`/admin/api/account/accountMgmtOrganList`, { params: data_import });
   }
 
+  // 綁定管理平台(醫療院所登入)取得Binding資料
   get_binding_mgmt_Search_Hospital(data_import: any): Observable<any[]> {
     return this.http.post<Account[]>(`/admin/api/CaseManagerBinding/bindingMgmtSearchForHospital`, data_import);
   }
 
+  // 綁定管理平台(醫師登入)取得Binding資料
   get_binding_mgmt_Search_Doctor(data_import: any): Observable<any[]> {
     return this.http.post<CaseManagerBinding[]>(`/admin/api/CaseManagerBinding/bindingMgmtSearchForDoctor`, data_import);
+  }
+
+  // 綁定管理平台(個管員登入)取得Binding資料
+  get_binding_mgmt_Search_CaseManager(data_import: any): Observable<any[]> {
+    return this.http.post<CaseManagerBinding[]>(`/admin/api/CaseManagerBinding/bindingMgmtSearchForCaseManager`, data_import);
   }
 
   get_hosp_list(data_import: any): Observable<any[]> {
@@ -141,6 +146,11 @@ export class CommonApiService {
   getDoctorData(account: string): Observable<any[]> {
     const params = new HttpParams().set('account', account);
     return this.http.get<any[]>(`/admin/api/hospitalorgan/getDoctorByAccount`, { params });
+  }
+
+  // 新增醫師資料
+  addDoctorData(data_import: any): Observable<any> {
+    return this.http.post<any>(`/admin/api/account/addDoctorData`, data_import);
   }
 
   private handleHttpError(error: any): Observable<never> {
