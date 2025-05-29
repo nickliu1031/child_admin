@@ -29,94 +29,100 @@
 <div class="user-search-container">
     <div class="search-form">
         <form>
-            <div class="form_radio">
+            <div class="form_item">
                 <div class="form_item">
                     <input type="radio" name="care_schedule" value="today">
                     <div class="item-name">今年度照護期程(預設)</div>
-                </div>
-                <div class="form_item">
                     <input type="radio" name="care_schedule" value="today">
                     <div class="item-name">已滿三歲未結案(所有)</div>
-                </div>
-                <div class="form_item">
                     <input type="radio" name="care_schedule" value="today">
                     <div class="item-name">其他照護時程(自行設定)</div>
                 </div>
+                <mat-form-field appearance="fill">
+                    <input matInput [matDatepicker]="startPicker" [(ngModel)]="startDate">
+                    <mat-datepicker-toggle matSuffix [for]="startPicker"></mat-datepicker-toggle>
+                    <mat-datepicker #startPicker></mat-datepicker>
+
+                </mat-form-field>
+                <span> ~ </span>
+                <mat-form-field appearance="fill">
+                    <input matInput [matDatepicker]="endPicker" [(ngModel)]="endDate">
+                    <mat-datepicker-toggle matSuffix [for]="endPicker"></mat-datepicker-toggle>
+                    <mat-datepicker #endPicker></mat-datepicker>
+                </mat-form-field>
+
+
+
             </div>
 
-            <!-- <div class="form_item">
-                <div class="item-name">單位種類</div>
-                <select>
-                    <option value="" selected>--/管理中心/衛生局/醫療院所</option>
-                    <option *ngFor="let organ of hosp_organ" [value]="organ.organValue">{{getOrganHierarchy(organ)}}
-                    </option>
-                </select>
-            </div> -->
-
-            <!-- 單位名稱
             <div class="form_item">
-                <div class="item-name">單位名稱</div>
-                <input placeholder="輸入單位名稱">
-            </div> -->
-
-            <!-- 縣市區域 -->
-            <!-- <div class="form_item">
-                <div class="item-name">縣市區域</div>
-                <select>
-                    <option value="" selected>選擇縣市</option>
-                    <option *ngFor="let area of cityAreaA" [value]="area.areaCode">{{ area.areaName }}</option>
-                </select>
-                <select>
-                    <option value="" selected>選擇區域</option>
-                    <option *ngFor="let area of city_area_b_list" [value]="area.areaCode">{{ area.areaName }}</option>
-                </select>
-            </div> -->
-
-
-
-            <!-- 單位代碼 -->
-            <!-- <div class="form_item">
-                <div class="item-name">單位代碼</div>
-                <input placeholder="輸入單位代碼">
-            </div> -->
+            </div>
 
             <div class="form_item">
                 <div class="item-name">幼兒身分證：</div>
-                <input name="child_id" placeholder="輸入負責連絡人姓名">
-            </div>
-            
-            <div class="form_item">
-                <div class="item-name">幼兒生日：</div>
-                <input type="datetime" name="child_birthday"  placeholder="選擇幼兒生日">
+                <input type="text" name="child_id" placeholder="輸入幼兒身分證" id="child_id">
             </div>
 
             <div class="form_item">
-                <div class="item-name">個案狀態</div>
-                <select name="" id="">
-                    <option value="" selected>個案狀態</option>
-                    <option value="active"></option>
+                <div class="item-name">幼兒生日：</div>
+                <input type="datetime" id="child_birthday" placeholder="選擇幼兒生日">
+            </div>
+
+            <div class="form_item">
+                <div class="item-name">個案狀態：</div>
+                <select id="case_status" name="case_status">
+                    <option *ngFor="let i of case_status" [value]="i.value">
+                        {{ i.text }}
+                    </option>
                 </select>
             </div>
 
-            
+
+
             <div class="form_item">
                 <div class="item-name">醫師姓名：</div>
-                <input type="text" name="doctor_name">
+                <input type="text" id="doctor_name">
             </div>
 
-            
             <div class="form_item">
-                <div class="item-name">收案類型</div>
-                <input name="case_type">
+                <div class="item-name">收案類型：</div>
+                <select id="close_type" name="close_type">
+                    <option *ngFor="let i of case_close_type" [value]="i.value">
+                        {{i.text}}
+                    </option>
+                </select>
             </div>
 
+            <div class="form_item">
+                <div class="item-name">追蹤管理事項：</div>
+                <select id="tracking_type">
+                    <option *ngFor="let i of tracking_case_type" [value]="i.value">
+                        {{i.text}}
+                    </option>
+                </select>
+            </div>
+
+
+
+
+            <div class="form_item">
+                <div class="form_item">
+                    <div class="item-name">年齡：</div>
+                    <input type="radio" name="case_age" id="not_3y" value="not_3y">
+                    <div class="item-name">未滿三歲</div>
+                    <input type="radio" name="case_age" id="over_3y" value="over_3y">
+                    <div class="item-name">已滿3歲</div>
+                    <input type="radio" name="case_age" id="other_age" value="other_age">
+                    <div class="item-name">其他</div>
+                    <input type="text" name="case_age" id="other_age_input" placeholder="其他年齡">
+                </div>
+            </div>
 
         </form>
     </div>
     <div class="button-container">
         <button class="button-controller" (click)="onSearch()">查詢</button>
         <button class="button-controller" (click)="FromClear()">清除查詢條件</button>
-        <!-- <button class="button-controller" (click)="addOrgan()">新增</button> -->
     </div>
 </div>
 <div class="table-header">
@@ -127,70 +133,7 @@
 <!-- Table section -->
 <mat-card class="table-section">
 
-    <!-- <table mat-table [dataSource]="dataSource" class="table table-bordered table_container">
 
-        <ng-container matColumnDef="organ_name">
-            <th mat-header-cell *matHeaderCellDef>單位名稱</th>
-            <td mat-cell *matCellDef="let element">{{element.organ_name}}</td>
-        </ng-container>
-
-        <ng-container matColumnDef="organ_type">
-            <th mat-header-cell *matHeaderCellDef>單位種類</th>
-            <td mat-cell *matCellDef="let element">{{element.organ_type}}</td>
-        </ng-container>
-
-        <ng-container matColumnDef="organ_code">
-            <th mat-header-cell *matHeaderCellDef>單位代碼</th>
-            <td mat-cell *matCellDef="let element">{{element.organ_code}}</td>
-        </ng-container>
-
-        <ng-container matColumnDef="city">
-            <th mat-header-cell *matHeaderCellDef>縣市</th>
-            <td mat-cell *matCellDef="let element">{{element.city}}</td>
-        </ng-container>
-
-        <ng-container matColumnDef="area">
-            <th mat-header-cell *matHeaderCellDef>區域</th>
-            <td mat-cell *matCellDef="let element">{{element.area}}</td>
-        </ng-container>
-
-        <ng-container matColumnDef="address">
-            <th mat-header-cell *matHeaderCellDef>地址</th>
-            <td mat-cell *matCellDef="let element">{{element.address}}</td>
-        </ng-container>
-
-        <ng-container matColumnDef="contact_person">
-            <th mat-header-cell *matHeaderCellDef>聯絡人</th>
-            <td mat-cell *matCellDef="let element">{{element.contact_person}}</td>
-        </ng-container>
-
-        <ng-container matColumnDef="email">
-            <th mat-header-cell *matHeaderCellDef>單位電子信箱</th>
-            <td mat-cell *matCellDef="let element">{{element.email}}</td>
-        </ng-container>
-
-        <ng-container matColumnDef="manage">
-            <th mat-header-cell *matHeaderCellDef>上層單位</th>
-            <td mat-cell *matCellDef="let element">{{element.manage}}</td>
-        </ng-container>
-
-        <ng-container matColumnDef="status">
-            <th mat-header-cell *matHeaderCellDef>狀態</th>
-            <td mat-cell *matCellDef="let element">{{element.status}}</td>
-        </ng-container>
-
-        <ng-container matColumnDef="actions">
-            <th mat-header-cell *matHeaderCellDef>功能操作</th>
-            <td mat-cell *matCellDef="let element">
-                <button class="blue-button">檢視</button>
-                <button class="orange-button" (click)="editOrgan(element)">修改</button>
-                <button class="red-button">刪除</button>
-            </td>
-        </ng-container>
-
-        <tr mat-header-row></tr>
-        <tr mat-row></tr>
-    </table> -->
     <!-- 分頁區域 -->
     <div class="pagination">
         <span>共 {{totalItems}} 筆資料，第 {{currentPage}} / {{totalPages}} 頁</span>
