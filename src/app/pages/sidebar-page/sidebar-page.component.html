@@ -22,7 +22,7 @@
     </div>
   </div>
 
-  <div class="menu-container" *ngIf="organIsRoleAllowed() || accountIsRoleAllowed() || bindingIsRoleAllowed()">
+  <div class="menu-container" *ngIf="permissions['accountManagement'] || permissions['bindingManagement']">
     <div class="menu-item" (click)="toggleAccountMenu('1')">
       <mat-icon class="icon_style">account_circle</mat-icon>
       <span>帳號管理</span>
@@ -32,14 +32,11 @@
 
     <div class="sub-menu" *ngIf="isAccountMenuOpen1">
       <ul>
-        <li *ngIf="organIsRoleAllowed()">
-          <a href="javascript:void(0)" (click)="organNavigateToPage()">● 醫療院所管理</a>
+        <li *ngIf="permissions['accountManagement']">
+          <a [routerLink]="['/accountManagement']">● 帳號管理</a>
         </li>
-        <li *ngIf="accountIsRoleAllowed()">
-          <a href="javascript:void(0)" (click)="accountNavigateToPage()">● 帳號管理</a>
-        </li>
-        <li *ngIf="bindingIsRoleAllowed()">
-          <a href="javascript:void(0)" (click)="bindingNavigateToPage()">● 醫師個管員綁定管理</a>
+        <li *ngIf="permissions['bindingManagement']">
+          <a [routerLink]="['/bindingManagement']">● 醫師個管員綁定管理</a>
         </li>
         <!-- <li><a [routerLink]="['/case-view-list']">● 幼兒安全健康諮詢</a></li> -->
       </ul>
@@ -74,21 +71,27 @@
       <ng-container [ngSwitch]="ProcessUnit">
         <ng-container *ngSwitchCase="'0'">
           <ul>
-            <li><a [routerLink]="['/parentsapplyAdmin']">● 家長媒合工具申請管理</a></li> <!-- 系統管理員 -->
+            <li *ngIf="permissions['parentsapplyAdmin']">
+              <a [routerLink]="['/parentsapplyAdmin']">● 家長媒合工具申請管理</a>
+            </li>
             <!-- <li><a [routerLink]="['/kidCaseBase']">● 幼兒個案管理</a></li> -->
           </ul>
         </ng-container>
 
         <ng-container *ngSwitchCase="'1'">
           <ul>
-            <li><a [routerLink]="['/parentsapplyHB']">● 家長媒合工具申請管理</a></li> <!-- 衛生局 -->
+            <li *ngIf="permissions['parentsapplyHB']">
+              <a [routerLink]="['/parentsapplyHB']">● 家長媒合工具申請管理</a>
+            </li>
             <!-- <li><a [routerLink]="['/kidCaseBase']">● 幼兒個案管理</a></li> -->
           </ul>
         </ng-container>
 
         <ng-container *ngSwitchCase="'2'">
           <ul>
-            <li><a [routerLink]="['/parentsapply']">● 家長媒合工具申請管理</a></li> <!-- 醫療院所 -->
+            <li *ngIf="permissions['parentsapply']">
+              <a [routerLink]="['/parentsapply']">● 家長媒合工具申請管理</a>
+            </li>
             <!-- <li><a [routerLink]="['/kidCaseBase']">● 幼兒個案管理</a></li> -->
           </ul>
         </ng-container>
@@ -115,7 +118,7 @@
     </div>
   </div> -->
 
-  <!-- <div class="menu-container">
+  <div class="menu-container" *ngIf="permissions['organManagement']">
     <div class="menu-item" (click)="toggleAccountMenu('5')">
       <mat-icon class="icon_style">local_hospital</mat-icon>
       <span>醫療院所管理</span>
@@ -123,13 +126,14 @@
       <mat-icon class="icon_style"*ngIf="isAccountMenuOpen5">expand_less</mat-icon>
     </div>
 
-
     <div class="sub-menu" *ngIf="isAccountMenuOpen5">
       <ul>
-        <li><a [routerLink]="['/parentsapply']">● 醫療院所管理</a></li>
+        <li *ngIf="permissions['organManagement']">
+          <a [routerLink]="['/organManagement']">● 醫療院所管理</a>
+        </li>
       </ul>
     </div>
-  </div> -->
+  </div>
 
   <!-- <div class="menu-container">
     <div class="menu-item" (click)="toggleAccountMenu('6')">

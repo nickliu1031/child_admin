@@ -36,6 +36,9 @@ export class SidebarPageComponent implements OnInit {
   user_obj: any = {};
   ProcessUnit = '0';
 
+  canShowHospitalManagement: boolean = false;
+  permissions: { [key: string]: boolean } = {};
+
   constructor(private sidebarService: SidebarService,
     private authService: AuthService,
     private router: Router,
@@ -44,17 +47,75 @@ export class SidebarPageComponent implements OnInit {
   ) { }
 
   ngOnInit(): void {
+    // 🔔 訂閱使用者資訊，一旦變更就重新處理權限
+    this.authService.getUserObservable().subscribe(user => {
+      if (user) {
+        this.user_obj = user;
+        this.ProcessUnit = this.user_obj?.ProcessUnit || '0';
+
+        // 重新取得權限
+        this.loadPermissions('/organManagement', user.role_type, 'organManagement');
+        this.loadPermissions('/accountManagement', user.role_type, 'accountManagement');
+        this.loadPermissions('/bindingManagement', user.role_type, 'bindingManagement');
+        this.loadPermissions('/parentsapplyAdmin', user.role_type, 'parentsapplyAdmin');
+        this.loadPermissions('/parentsapplyHB', user.role_type, 'parentsapplyHB');
+        this.loadPermissions('/parentsapply', user.role_type, 'parentsapply');
+      }
+    });
+
     this.appInitializationService.onAppInitialized().subscribe(async () => {
       this.listenForLoginEvents();
 
-      // 頁面載入時就先嘗試取得 user_obj，避免 `ProcessUnit` 為空
       this.user_obj = this.authService.get_usr_obj();
       this.ProcessUnit = this.user_obj?.ProcessUnit || '0';
 
-      // 加入登入檢查
       await this.checkLoginStatus();
 
+      if (this.user_obj) {
+        await this.loadPermissions('/organManagement', this.user_obj.role_type, 'organManagement');
+        await this.loadPermissions('/accountManagement', this.user_obj.role_type, 'accountManagement');
+        await this.loadPermissions('/bindingManagement', this.user_obj.role_type, 'bindingManagement');
+        await this.loadPermissions('/parentsapplyAdmin', this.user_obj.role_type, 'parentsapplyAdmin');
+        await this.loadPermissions('/parentsapplyHB', this.user_obj.role_type, 'parentsapplyHB');
+        await this.loadPermissions('/parentsapply', this.user_obj.role_type, 'parentsapply');
+      }
     });
+  }
+
+
+  // ngOnInit(): void {
+  //   this.appInitializationService.onAppInitialized().subscribe(async () => {
+  //     this.listenForLoginEvents();
+
+  //     // 頁面載入時就先嘗試取得 user_obj，避免 `ProcessUnit` 為空
+  //     this.user_obj = this.authService.get_usr_obj();
+  //     this.ProcessUnit = this.user_obj?.ProcessUnit || '0';
+
+  //     // 加入登入檢查
+  //     await this.checkLoginStatus();
+
+  //     // 呼叫取得權限邏輯
+  //     if (this.user_obj) {
+  //       await this.loadPermissions('/organManagement', this.user_obj.role_type, 'organ');
+  //       await this.loadPermissions('/accountManagement', this.user_obj.role_type, 'account');
+  //       await this.loadPermissions('/bindingManagement', this.user_obj.role_type, 'binding');
+  //     }
+  //   });
+  // }
+
+  async loadPermissions(path: string, roletype: string, key: string): Promise<void> {
+    const data_import = {
+      basePath: path,
+      role_type: roletype
+    };
+
+    try {
+      const allowed = await this.authService.getAllowedRoles(data_import);
+      this.permissions[key] = allowed === true;
+    } catch (error) {
+      console.error(`取得 ${key} 權限失敗`, error);
+      this.permissions[key] = false;
+    }
   }
 
   listenForLoginEvents() {
@@ -195,35 +256,14 @@ export class SidebarPageComponent implements OnInit {
   }
 
   organNavigateToPage(): void {
-    // 帳號角色：1.醫事司 2.管理中心 3.衛生局主管 4.衛生局個管員 5.醫療院所 6.醫療院所醫師 7.醫師個管員
-    if (['1', '2', '3', '5'].includes(this.user_obj.role_type)) {
-      this.router.navigate(['/organManagement']);
-    }
-  }
-
-  organIsRoleAllowed(): boolean {
-    return ['1', '2', '3', '5'].includes(this.user_obj.role_type);
+    this.router.navigate(['/organManagement']);
   }
 
   accountNavigateToPage(): void {
-    // 帳號角色：1.醫事司 2.管理中心 3.衛生局主管 4.衛生局個管員 5.醫療院所 6.醫療院所醫師 7.醫師個管員
-    if (['1', '2', '3', '4', '5'].includes(this.user_obj.role_type)) {
-      this.router.navigate(['/accountManagement']);
-    }
-  }
-
-  accountIsRoleAllowed(): boolean {
-    return ['1', '2', '3', '4', '5'].includes(this.user_obj.role_type);
+    this.router.navigate(['/accountManagement']);
   }
 
   bindingNavigateToPage(): void {
-    // 帳號角色：1.醫事司 2.管理中心 3.衛生局主管 4.衛生局個管員 5.醫療院所 6.醫療院所醫師 7.醫師個管員
-    if (['5', '6'].includes(this.user_obj.role_type)) {
-      this.router.navigate(['/bindingManagement']);
-    }
-  }
-
-  bindingIsRoleAllowed(): boolean {
-    return ['5', '6'].includes(this.user_obj.role_type);
+    this.router.navigate(['/bindingManagement']);
   }
 }

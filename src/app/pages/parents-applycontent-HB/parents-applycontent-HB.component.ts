@@ -666,12 +666,6 @@ export class ParentsApplycontentHBComponent implements OnInit {
                   }
                 )
               );
-              // const oldCaseResponse = await this.http.post<OldCaseResponse>(
-              //   '/admin/api/applyjoincontact/findOldCase',
-              //   {
-              //     OldCaseID: this.ori_data_save.OldCaseId
-              //   }
-              // ).toPromise();
 
               const oldCaseHosp = oldCaseResponse?.object?.[0]?.KidsHopsName || '';
 

@@ -24,24 +24,7 @@ export class AuthGuard implements CanActivate {
     }
 
     const fullPath = state.url;
-    const [rawPath, queryParams] = fullPath.split('?');
-    const queryString = queryParams ? `?${queryParams}` : '';
-    const segments = rawPath.split('/').filter(Boolean);
-
-    let basePath = '';
-
-    // 判斷 segments 或 query string 是否包含 "mode="
-    const hasModeInSegments = segments.some(seg => seg.includes('mode='));
-    const hasModeInQuery = queryString.includes('mode=');
-
-    if (hasModeInSegments || hasModeInQuery) {
-      // 如果任何一段有 mode=，就保留整個 path + query string
-      basePath = rawPath + queryString;
-    } else {
-      // 否則只保留第一段
-      basePath = segments.length > 0 ? `/${segments[0]}` : '/';
-    }
-
+    const basePath = this.authService.extractBasePathFromUrl(fullPath);
     const currentUserRole = await this.authService.get_usr_obj();
 
     const data_import = {

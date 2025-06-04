@@ -22,26 +22,12 @@ export class CommonApiService {
     return this.http.get(`/admin/api/cityarea`);
   }
 
-  get_account_by_accountid(account_id: string): Observable<any> {
-    const params = new HttpParams().set('accountId', account_id);
-    return this.http.get(`/admin/api/account/find`, { params });
-  }
-
   get_account_list(data_import: any): Observable<any[]> {
-    let params = new HttpParams();
-
-    // 動態加入 data_import 內的所有 key-value
-    Object.entries(data_import).forEach(([key, value]) => {
-      if (value !== null && value !== undefined) {
-        params = params.set(key, value.toString());
-      }
-    });
-
-    return this.http.get<Account[]>(`/admin/api/account/search`, { params });
+    return this.http.post<Account[]>(`/admin/api/account/search`, data_import);
   }
 
   get_account_list_by(data_import: any): Observable<any[]> {
-    return this.http.get<Account[]>(`/admin/api/account/searchby`, { params: data_import });
+    return this.http.post<Account[]>(`/admin/api/account/searchby`, data_import);
   }
 
   get_account_mgmt_Search(data_import: any): Observable<any[]> {

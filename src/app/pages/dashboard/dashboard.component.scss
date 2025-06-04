@@ -1,190 +1,399 @@
-:host {
+/* =========================================
+ * 表格樣式
+ * ========================================= */
+.table {
   width: 100%;
-  display: flex;
-  flex-flow: column;
-  height: auto;
-  position: relative;
-}
-
-.dashboard {
-  padding: 20px;
-  background-color: #f7f8fc;
-  display: flex;
-  flex-wrap: wrap;
-  flex-direction: row;
-  gap: 10px;
-  justify-content: center;
-  flex-grow: 1;
-  
-
-
-
-  .info-cards {
-    display: flex;
-    flex-direction: row;
-    flex-wrap: wrap;
-    justify-content: space-between;
-    width: 100%; /* Full width */
-    padding: 0 20px;
-    gap: 20px; /* Space between cards */
-
- 
-
-    .card {
-      flex: 1;
-      background-color: white;
-      padding: 20px;
-      border-radius: 10px;
-      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
-      transition: box-shadow 0.3s;
-
-      &:hover {
-        box-shadow: 0 6px 15px rgba(0, 0, 0, 0.15);
-      }
-
-      .card-content {
-        h3 {
-          font-size: 18px;
-          margin-bottom: 15px;
-          color: #7a7d82;
-        }
-
-        .card-body {
-          display: flex;
-          align-items: center;
-
-          .icon1 {
-            font-size: 60px;
-            margin-right: 20px;
-            color: #5c67f2; 
-            background: #f6f6fe;
-            width: 80px;
-            height: 80px;
-            justify-content: center !important;
-            align-items: center !important;
-          }
-
-          .icon2 {
-            font-size: 50px;
-            margin-right: 20px;
-            color: #2eca6a;
-            background: #e0f8e9;
-            width: 80px;
-            height: 80px;
-            justify-content: center !important;
-            align-items: center !important;
-          }
-
-          .icon3 {
-            font-size: 50px;
-            margin-right: 20px;
-            color: #ff771d;
-            background: #ffecdf;
-            width: 80px;
-            height: 80px;
-            justify-content: center !important;
-            align-items: center !important;
-          }
-
-          .icon_style{
-            width: 50px;
-            height: 50px;
-            font-size: 50px;
-            margin: 15px auto auto 15px;
-          }
-
-          .rounded-circle {
-            border-radius: 50% !important;
-          }
-
-
-          .details {
-            .value {
-              font-size: 36px;
-              font-weight: bold;
-              margin-bottom: 5px;
-            }
-
-            .change {
-              font-size: 14px;
-
-              &.positive {
-                color: #28a745; /* 綠色表示增加 */
-              }
-
-              &.negative {
-                color: #dc3545; /* 紅色表示減少 */
-              }
-            }
-          }
-        }
-      }
-    }
-  }
-}
-
-
-.card_header_title {
-  font-size: 20px;
-}
-
-@media (max-width: 768px) {
-  .card {
-    flex: 1 1 100%; /* 1 card per row on medium screens */
-  }
-
-  .card h3 {
-    font-size: 1rem;
-  }
-
-  .details .value {
-    font-size: 1.5rem;
-  }
-}
-
-@media (max-width: 480px) {
-  .card {
-    flex: 1 1 100%; /* 1 card per row on small screens */
-  }
-
-  .card h3 {
-    font-size: 0.9rem;
-  }
-
-  .details .value {
-    font-size: 1.2rem;
-  }
-}
-
-/* Reports section styling */
-.reports {
-  width: 100%;
-  padding: 20px;
-  background: #f9f9f9;
-}
-
-.reports h3 {
   text-align: center;
-  font-size: 1.5rem;
-  margin-bottom: 20px;
+  // color: #070707;
+
+  color: dimgrey;
+  padding: 12px 20px 20px 20px;
+  border-radius: 10px;
+  overflow: hidden;
+  border-collapse: separate;
+  border-spacing: 1px;
 }
 
-/* Chart container */
-#reportsChart {
+th {
+  vertical-align: middle;
+
+  background-color: #f6f1e9;
+  font-size: bolder;
+  border: 1px;
+  padding: 8px;
+  box-shadow: 0 0 0 1px white;
+}
+
+td {
+  vertical-align: middle;
+  max-width: 250px;
+  border: 1px;
+  padding: 8px;
+  background-color: white;
+  box-shadow: 0 0 0 1px #ecf3f7;
+}
+
+th:first-child {
+  box-shadow: 1px 0px 0px 1px white;
+  /* 只保留右邊的間隙顏色 */
+}
+
+td:first-child {
+  box-shadow: 1px 0px 0px 1px #ecf3f7;
+  /* 只保留右邊的間隙顏色 */
+}
+
+th:last-child {
+  box-shadow: -1px 0px 0px 1px white;
+  /* 只保留左邊的間隙顏色 */
+}
+
+td:last-child {
+  box-shadow: -1px 0px 0px 1px #ecf3f7;
+  /* 只保留左邊的間隙顏色 */
+}
+
+.table-section {
+  //margin-top: 20px;
+  background-color: #ecf3f7;
+  height: 100%;
+  z-index: 10;
+  /* 降低 z-index，避免覆蓋彈窗 */
+}
+
+.table tbody tr:hover td {
+  background-color: #cceeff;
+  /* 滑鼠移過去時變色 */
+  transition: background-color 0.3s ease;
+}
+
+/* =========================================
+ * 搜索及輸入組件樣式
+ * ========================================= */
+
+.input-group {
+  display: flex;
+  align-items: center;
+}
+
+.link {
+  color: blue;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.input-group input {
+  width: calc(50% - 10px);
+  margin-right: 1px;
+  /* 控制兩個日期選擇器之間的間距 */
+  margin: 0.4rem 10;
+}
+
+
+.search-panel {
+  background-color: #f6f1e9;
+  border-radius: 8px !important;
+  margin-top: 10px;
+}
+
+label {
+  color: #3091a0;
+  font-weight: bolder;
+}
+
+.select-item {
+  background-color: #ffffff;
+
+}
+
+.d-flex {
+  display: flex;
+  gap: 10px;
+  /* 控制標籤和選項之間的間距 */
+}
+
+.long-label {
+  min-width: 120px;
+  /* 設定標籤的最小寬度以使其拉長 */
+  text-align: right;
+  /* 使標籤靠右對齊，與下拉選項對齊 */
+}
+
+.date-input {
+  width: 120px;
+  /* 設定日期選擇器的寬度，使其符合設計 */
+  margin-right: 5px;
+  /* 控制日期選擇器之間的間距 */
+}
+
+.left-margin {
+  margin-left: 100px;
+}
+
+.table-header {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+
+  font-size: 16px;
+  font-weight: bolder;
+  display: flex;
+  margin-bottom: 6px;
+}
+
+/* =========================================
+ * 導出功能樣式
+ * ========================================= */
+
+.export-container {
+  display: flex;
+  flex-direction: column;
+  gap: 0px;
+  /* 控制按鈕與表格之間的距離 */
+}
+
+.export-button {
+  align-self: flex-end;
+  /* 將按鈕靠右對齊 */
+  margin: 0;
+  /* 控制按鈕與表格的距離 */
+}
+
+
+
+/* =========================================
+ * Angular Material 樣式覆蓋
+ * ========================================= */
+
+::ng-deep .mat-mdc-form-field-subscript-wrapper {
+  display: none;
+}
+
+::ng-deep .mat-mdc-text-field-wrapper {
+  background-color: white !important;
+  height: 36px !important;
+
+  .mat-mdc-form-field-infix {
+    padding: 9px 0px;
+  }
+}
+
+.search-info {
   width: 100%;
-  height: 350px;
+  margin-left: 35px;
+  font-size: 16px;
+  color: #d55b65;
+  text-align: left;
 }
 
-/* Make the chart responsive */
+/* =========================================
+ * 表格狀態文字顏色顯示
+ * ========================================= */
+.text-green {
+  color: #1eaf1e;
+  font-weight: bold;
+}
+
+.text-red {
+  color: #ef0000;
+  font-weight: bold;
+}
+
+.text-orange {
+  color: orange;
+  font-weight: bold;
+}
+
+
+
+/* =========================================
+ * 表格標題樣式
+ * ========================================= */
+.table-title {
+  font-weight: bold;
+  font-size: 18px;
+  color: #209DA8;
+  padding: 2px 20px;
+  margin: 20px 0 10px;
+  border-bottom: 1px solid #cacaca;
+}
+
+/* =========================================
+ * 院所總表區塊外框（含 padding 與圓角）
+ * ========================================= */
+.case-summary-table {
+  padding: 16px;
+  margin-top: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+/* =========================================
+ * 通用資料區塊（醫師收案數、預防保健項目）
+ * 表格為 4 欄，依需求可調整 repeat(3, 1fr)
+ * ========================================= */
+.data-table {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  border: 1px solid #e0e0e0;
+  overflow: hidden;
+}
+
+.hospital-info .info-row {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  border: 1px solid #e0e0e0;
+  overflow: hidden;
+}
+
+/* =========================================
+ * 每格樣式
+ * ========================================= */
+.label,
+.value {
+  color: #209DA8;
+  font-weight: 500;
+  padding: 10px 12px;
+  display: flex;
+  align-items: center;
+  border-bottom: 1px solid #e0e0e0;
+  justify-content: flex-start;
+}
+
+.label {
+  background-color: #f2f2f2;
+  color: #5c5c5c;;
+}
+
+/* 移除最後一列底線（根據 4 欄設定） */
+.label:nth-last-child(-n+4),
+.value:nth-last-child(-n+4) {
+  border-bottom: none;
+}
+
+/* =========================================
+ * 即將滿額標籤（紅色）
+ * ========================================= */
+.full {
+  background-color: rgba(241, 65, 108, 1);
+  color: white;
+  margin-right: 6px;
+  padding: 2px 6px;
+  border-radius: 4px;
+  margin-left: auto;
+  font-size: 14px;
+}
+
+.danger {
+  color: rgba(241, 65, 108, 1);
+}
+
+/* =========================================
+ * 搜尋欄位樣式
+ * ========================================= */
+.search-conditions-wrapper {
+  background-color: #f6f1e9;
+  border-radius: 8px;
+  padding: 16px 25px;
+  margin-top: 16px;
+}
+
+.search-conditions-title {
+  font-size: 16px;
+  color: #5c5c5c;
+  margin-bottom: 12px;
+  font-weight: bold;
+}
+
+.search-inline-form {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  flex-wrap: wrap;
+}
+
+.inline-form-group {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.inline-form-label {
+  font-size: 16px;
+  color: #209DA8;
+  white-space: nowrap;
+  min-width: fit-content;
+  font-weight: normal;
+}
+
+.inline-form-input {
+  padding: 6px 12px;
+  border: 1px solid #ddd;
+  border-radius: 4px;
+  font-size: 14px;
+  min-width: 120px;
+  height: 39px;
+  box-sizing: border-box;
+}
+
+.inline-form-input:focus {
+  outline: none;
+  border-color: #007bff;
+  box-shadow: 0 0 0 2px rgba(0, 123, 255, 0.25);
+}
+
+.inline-form-select {
+  // padding: 6px 12px;
+  border: 1px solid #ddd;
+  border-radius: 4px;
+  font-size: 15px;
+  min-width: 120px;
+  width: 196px;
+  height: 39px;
+  background-color: white;
+  box-sizing: border-box;
+}
+
+.inline-form-select:focus {
+  outline: none;
+  border-color: #007bff;
+  box-shadow: 0 0 0 2px rgba(0, 123, 255, 0.25);
+}
+
+.inline-search-button {
+  background-color: #17a2b8;
+  color: white;
+  border: none;
+  padding: 8px 20px;
+  border-radius: 4px;
+  font-size: 15px;
+  cursor: pointer;
+  height: 39px;
+  margin-left: 12px;
+  width: 90px;
+}
+
+.inline-search-button:hover {
+  background-color: #138496;
+}
+
+/* 響應式設計 */
 @media (max-width: 768px) {
-  #reportsChart {
-    height: 300px;
+  .search-inline-form {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
+  }
+
+  .inline-form-group {
+    width: 100%;
+    justify-content: space-between;
+  }
+
+  .inline-form-input,
+  .inline-form-select {
+    flex: 1;
+    min-width: 200px;
   }
 }
-
-@media (max-width: 480px) {
-  #reportsChart {
-    height: 250px;
-  }
-}
-

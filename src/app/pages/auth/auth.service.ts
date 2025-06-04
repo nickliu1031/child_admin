@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-import { EMPTY, firstValueFrom, Observable, of, throwError } from 'rxjs';
+import { EMPTY, firstValueFrom, Observable, of, throwError, BehaviorSubject } from 'rxjs';
 import { tap, catchError, map } from 'rxjs/operators';
 import { Router } from '@angular/router';  // 引入 Router
 import { StorageService } from '../auth/storage.service';
@@ -21,7 +21,7 @@ interface UpdateUserInfoDto {
   providedIn: 'root'
 })
 export class AuthService {
-
+  private userSubject = new BehaviorSubject<any>(null); // BehaviorSubject 初始化為 null
   user_obj: any = {}
 
   constructor(
@@ -29,8 +29,50 @@ export class AuthService {
     private storageService: StorageService,
     private sweetAlertService: SweetAlertService,
     private router: Router
-  ) { }
+  ) {
+    // 嘗試從 localStorage 還原 user
+    const savedUser = this.storageService.get('user');
+    if (savedUser) {
+      this.user_obj = savedUser;
+      this.userSubject.next(this.user_obj);
+    }
+  }
 
+  getUserObservable(): Observable<any> {
+    return this.userSubject.asObservable(); // 提供給外部訂閱使用
+  }
+
+  login(username: string, password: string, ip: string): Observable<any> {
+    // Replace this with actual API call to your backend
+    return this.http.post<any>('/admin/api/auth/login', { username, password, ip }).pipe(
+      catchError(error => {
+        if (error.status === 401) {
+          // 取得來自後端的錯誤訊息
+          const errorMessage = error.error.message;
+
+          // 呼叫 sweetAlert 顯示複雜的錯誤訊息，並支持 HTML
+          this.sweetAlertService.showWarning(errorMessage);
+          // 返回空的 Observable，不會在 console 中顯示為錯誤
+          return EMPTY;
+        } else {
+          alert(error.statusText);
+
+          // 只有非 401 錯誤才拋出到 console
+          return throwError(() => new Error('Login failed. Please try again.'));
+        }
+      })
+    );
+  }
+
+  logout(kick: boolean): void {
+    // 清除使用者資訊
+    this.storageService.remove('user');
+
+    // 發送登出請求
+    this.http.post<any>('/admin/api/auth/logout', {
+      kick: kick
+    }).subscribe();  // 僅處理 HTTP 請求
+  }
 
   first_check(username: string): Observable<any> {
     return this.http.post<any>('/admin/api/account/check-first-login', { username }).pipe(
@@ -72,28 +114,6 @@ export class AuthService {
     return this.http.post<any>('/admin/api/account/set-password', { username, verificationCode, password }).pipe(
       catchError(error => {
         return throwError(() => new Error(error.statusText));
-      })
-    );
-  }
-
-  login(username: string, password: string, ip: string): Observable<any> {
-    // Replace this with actual API call to your backend
-    return this.http.post<any>('/admin/api/auth/login', { username, password, ip }).pipe(
-      catchError(error => {
-        if (error.status === 401) {
-          // 取得來自後端的錯誤訊息
-          const errorMessage = error.error.message;
-
-          // 呼叫 sweetAlert 顯示複雜的錯誤訊息，並支持 HTML
-          this.sweetAlertService.showWarning(errorMessage);
-          // 返回空的 Observable，不會在 console 中顯示為錯誤
-          return EMPTY;
-        } else {
-          alert(error.statusText);
-
-          // 只有非 401 錯誤才拋出到 console
-          return throwError(() => new Error('Login failed. Please try again.'));
-        }
       })
     );
   }
@@ -140,16 +160,6 @@ export class AuthService {
     );
   }
 
-  logout(kick: boolean): void {
-    // 清除使用者資訊
-    this.storageService.remove('user');
-
-    // 發送登出請求
-    this.http.post<any>('/admin/api/auth/logout', {
-      kick: kick
-    }).subscribe();  // 僅處理 HTTP 請求
-  }
-
   async isAuthenticated(): Promise<boolean> {
     const user = await this.storageService.get('user'); // 確保等待資料
     return !!user;
@@ -182,6 +192,7 @@ export class AuthService {
     }
 
     this.user_obj = usr;
+    this.userSubject.next(usr); // 🔔 通知訂閱者有新使用者資料
   }
 
   get_usr_obj() {
@@ -200,17 +211,32 @@ export class AuthService {
   // }
 
   getAllowedRoles(data_import: any): Promise<boolean> {
-  return firstValueFrom(
-    this.http.post<{ allowLogin: boolean }>(
-      '/admin/api/PageAccess/getAllowedRoles',
-      data_import
-    ).pipe(
-      map(response => response?.allowLogin === true),
-      catchError(error => {
-        console.error('權限檢查失敗:', error);
-        return of(false);
-      })
-    )
-  );
-}
+    return firstValueFrom(
+      this.http.post<{ allowLogin: boolean }>(
+        '/admin/api/PageAccess/getAllowedRoles',
+        data_import
+      ).pipe(
+        map(response => response?.allowLogin === true),
+        catchError(error => {
+          console.error('權限檢查失敗:', error);
+          return of(false);
+        })
+      )
+    );
+  }
+
+  extractBasePathFromUrl(url: string): string {
+    const [rawPath, queryParams] = url.split('?');
+    const queryString = queryParams ? `?${queryParams}` : '';
+    const segments = rawPath.split('/').filter(Boolean);
+
+    const hasModeInSegments = segments.some(seg => seg.includes('mode='));
+    const hasModeInQuery = queryString.includes('mode=');
+
+    if (hasModeInSegments || hasModeInQuery) {
+      return rawPath + queryString;
+    } else {
+      return segments.length > 0 ? `/${segments[0]}` : '/';
+    }
+  }
 }

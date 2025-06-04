@@ -393,29 +393,6 @@ export class AccountManagementComponent implements OnInit {
         return ''; // 預設無顏色
     }
   }
-
-  // 檢查Account清單是否存在[已啟用]的帳號
-  async checkOrganStatus(OrganSno: number): Promise<boolean> {
-    const data_import = { OrganSno };
-
-    try {
-      const accountList = await firstValueFrom(
-        this.commonApiService.get_account_list(data_import)
-      );
-
-      if (!Array.isArray(accountList)) {
-        console.warn('API 回傳的資料格式錯誤，預期應為陣列:', accountList);
-        return false;
-      }
-
-      return accountList.some(account => account.status === 'Y');
-    } catch (error) {
-      await this.commonService.handleError(error);
-      return false;
-    }
-  }
-
-
   //#endregion
 
   //#region 頁數切換功能

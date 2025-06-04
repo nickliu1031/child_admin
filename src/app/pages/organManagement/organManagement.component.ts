@@ -286,6 +286,7 @@ export class OrganManagementComponent implements OnInit {
     return ['3'].includes(this.user_obj.role_type);
   }
 
+  // 是否顯示啟動停用按鈕
   isRoleAllowButton(item: any): boolean {
     const role = this.user_obj?.role_type;
     if (item.OrganRole === '0') {

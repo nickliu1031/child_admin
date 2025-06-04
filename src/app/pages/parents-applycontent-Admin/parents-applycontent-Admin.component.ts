@@ -690,22 +690,22 @@ export class ParentsApplycontentAdminComponent implements OnInit {
     })
   }
 
-  search_appli_hosp_code(role: string = '2') {
-    const data_import = {
-      cityCode: this.parentApplyForm.controls['appli_hosp_city_area_a'].value,
-      areaCode: this.parentApplyForm.controls['appli_hosp_city_area_b'].value,
-      roleCode: role,
-    };
+  // search_appli_hosp_code(role: string = '2') {
+  //   const data_import = {
+  //     cityCode: this.parentApplyForm.controls['appli_hosp_city_area_a'].value,
+  //     areaCode: this.parentApplyForm.controls['appli_hosp_city_area_b'].value,
+  //     roleCode: role,
+  //   };
 
-    this.commonApiService.get_hosp_list(data_import).subscribe(
-      (response: any) => {
-        this.appli_hosp_code_list = response; // 將查詢結果賦值到 data 中，顯示在表格內
-      },
-      (error) => {
-        console.error('查詢失敗:', error);
-      }
-    );
-  }
+  //   this.commonApiService.get_hosp_list(data_import).subscribe(
+  //     (response: any) => {
+  //       this.appli_hosp_code_list = response; // 將查詢結果賦值到 data 中，顯示在表格內
+  //     },
+  //     (error) => {
+  //       console.error('查詢失敗:', error);
+  //     }
+  //   );
+  // }
 
   search_match_hosp_doc(hosp: string) {
     const data_import = {
@@ -725,23 +725,23 @@ export class ParentsApplycontentAdminComponent implements OnInit {
     })
   }
 
-  search_account_list(unit_id: number): Promise<any> {
-    const data_import = {
-      unit_id: unit_id,
-    };
+  // search_account_list(unit_id: number): Promise<any> {
+  //   const data_import = {
+  //     unit_id: unit_id,
+  //   };
 
-    return new Promise((resolve, reject) => {
-      this.commonApiService.get_account_list(data_import).subscribe(
-        (response: any) => {
-          resolve(response); // 將查詢結果返回給調用者
-        },
-        (error) => {
-          console.error('查詢失敗:', error);
-          reject(error); // 返回錯誤給調用者
-        }
-      );
-    });
-  }
+  //   return new Promise((resolve, reject) => {
+  //     this.commonApiService.get_account_list(data_import).subscribe(
+  //       (response: any) => {
+  //         resolve(response); // 將查詢結果返回給調用者
+  //       },
+  //       (error) => {
+  //         console.error('查詢失敗:', error);
+  //         reject(error); // 返回錯誤給調用者
+  //       }
+  //     );
+  //   });
+  // }
 
   async onAcceptCase() {
     const result = await this.sweetAlertService.showConfirm(

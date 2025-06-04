@@ -329,7 +329,7 @@ export class OrganAccountAddedComponent implements OnInit {
     const user = this.user_obj;
     const OrganCode = this.organData.OrganCode;
     const OrganSno = this.organData.OrganSno;
-    const accountID = this.accountData.AccountID;
+
 
     let modeName = '更新';
 
@@ -363,8 +363,8 @@ export class OrganAccountAddedComponent implements OnInit {
     this.loadingService.OpenLoading();
 
     try {
-      const data_import = {
-        ACCOUNT_ID: accountID,
+      const baseData = {
+        // ACCOUNT_ID: accountID,
         CREATED_BY: user.account_id,
         LAST_UPDATED_BY: user.account_id,
         UNIT_ID: OrganSno,
@@ -381,8 +381,12 @@ export class OrganAccountAddedComponent implements OnInit {
         OrganCode: OrganCode
       };
 
+      let data_import: any = {};
+
       // 呼叫 addAccount 新增帳號
       if (this.mode === 'add') {
+        data_import = baseData;
+
         this.commonApiService.addAccount(data_import).subscribe({
           next: (response: any) => {
             // 你可以根據需求顯示成功訊息或進行後續操作
@@ -405,6 +409,12 @@ export class OrganAccountAddedComponent implements OnInit {
         });
         // 呼叫 updateAccount 更新帳號
       } else {
+        // 僅在更新時才加入ACCOUNT_ID
+        data_import = {
+          ...baseData,
+          ACCOUNT_ID: this.accountData.AccountID
+        };
+
         this.commonApiService.updateAccount(data_import).subscribe({
           next: (response: any) => {
             // 你可以根據需求顯示成功訊息或進行後續操作

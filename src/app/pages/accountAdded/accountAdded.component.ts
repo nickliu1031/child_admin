@@ -436,7 +436,6 @@ export class AccountAddedComponent implements OnInit {
     const formValues = this.Form.getRawValue();
     const user = this.user_obj;
     const OrganSno = formValues.unit_id;
-    const accountID = this.accountData.AccountID
     const selectedOrgan = this.organ_list.find(organ => organ.value === OrganSno);
     const OrganCode = selectedOrgan?.code ?? null;
     let note = '';
@@ -503,8 +502,7 @@ export class AccountAddedComponent implements OnInit {
     this.loadingService.OpenLoading();
 
     try {
-      const data_import = {
-        ACCOUNT_ID: accountID,
+      const baseData = {
         CREATED_BY: user.account_id,
         LAST_UPDATED_BY: user.account_id,
         UNIT_ID: OrganSno,
@@ -522,8 +520,12 @@ export class AccountAddedComponent implements OnInit {
         ...(note && { NOTE: note }),
       };
 
+      let data_import: any = {};
+
       // 呼叫 addAccount 新增帳號
       if (this.mode === 'add') {
+        data_import = baseData;
+
         this.commonApiService.addAccount(data_import).subscribe({
           next: async (response: any) => {
             this.loadingService.CloseLoading();
@@ -553,8 +555,14 @@ export class AccountAddedComponent implements OnInit {
             this.router.navigate(['/accountManagement']);
           }
         });
-      // 呼叫 updateAccount 更新帳號
+        // 呼叫 updateAccount 更新帳號
       } else {
+        // 僅在更新時加入
+        const accountID = this.accountData.AccountID
+        data_import = {
+          ...baseData,
+          ACCOUNT_ID: accountID
+        };
         this.commonApiService.updateAccount(data_import).subscribe({
           next: async (response: any) => {
             this.loadingService.CloseLoading();

@@ -47,12 +47,18 @@ export class ParentsApplycontentComponent implements OnInit {
   contactRelation_list = [];
   Nationality_list = [];
 
-
   cities: cities[] = []; // 縣市資料
   districts: districts[] = []; // 區域資料
   hospitals: hospitals[] = []; // 醫院資料
   processingUnits: ProcessingUnit[] = []; // 處理單位選項
   showRejectionReason: boolean = false; // 控制拒絕原因表單顯示
+
+  livingAreaCode_list: any = [];
+  regAreaCode_list: any = [];
+
+  hosp_city_area_b_list: any = [];
+  hosp_code_list: any = [];
+  childDoc_list: any = [];
 
   // 定義下拉選單選項**
   rejectionReasonOptions = [
@@ -84,6 +90,7 @@ export class ParentsApplycontentComponent implements OnInit {
   start = false;
   ori_data_save: any;
 
+  //#region 初始化
   async ngOnInit(): Promise<void> {
     this.appInitializationService.onAppInitialized().subscribe(async () => {
       this.start = true;
@@ -110,7 +117,9 @@ export class ParentsApplycontentComponent implements OnInit {
       }
     });
   }
+  //#endregion
 
+  //#region 獲取資料
   async get_data() {
     const data_import: any = {
       ContacCaseNO: this.Page_Param.ContacCaseNO,
@@ -132,147 +141,6 @@ export class ParentsApplycontentComponent implements OnInit {
       );
     })
   }
-
-  async form_item_init() {
-    const formFieldOrder = Object.keys(this.parentApplyForm.controls);
-
-    const reorderedX: any = {};
-    formFieldOrder.forEach((field) => {
-      if (this.ori_data.hasOwnProperty(field)) {
-        reorderedX[field] = this.ori_data[field];
-      }
-    });
-
-    this.ori_data = reorderedX;
-
-    for (const key of Object.keys(this.ori_data) as (keyof any)[]) {
-      let item = this.ori_data[key];
-
-      if (this.parentApplyForm.controls[key]) {
-        this.parentApplyForm.controls[key].setValue(item);
-
-        if (!(['newRejectionReason', 'newRejectionReasonDesc'].includes(key.toString()))) {
-          this.parentApplyForm.controls[key].disable();
-        }
-      }
-
-      if (key === 'livingCityCode') {
-        this.livingAreaCode_list = this.cityAreaB.filter((option1: any) => option1.areaCode.slice(0, 2) === item);
-      }
-
-      if (key === 'regCityCode') {
-        this.regAreaCode_list = this.cityAreaB.filter((option1: any) => option1.areaCode.slice(0, 2) === item);
-      }
-
-      //#region 幼兒專責院所 項目初始
-      if (key === 'hosp_city_area_a') {
-        this.hosp_city_area_b_list = this.cityAreaB.filter((option1: any) => option1.areaCode.slice(0, 2) === item);
-      }
-      if (this.parentApplyForm.get('hosp_city_area_a').value && this.parentApplyForm.get('hosp_city_area_b').value) {
-        if (!this.hosp_code_list.length) {
-          this.hosp_code_list = await this.search_match_hosp_code(this.parentApplyForm.get('hosp_city_area_a').value, this.parentApplyForm.get('hosp_city_area_b').value);
-        }
-      }
-      if (this.parentApplyForm.get('hosp_city_area_a').value && this.parentApplyForm.get('hosp_city_area_b').value && this.parentApplyForm.get('hosp_code').value) {
-        if (!this.childDoc_list.length)
-          this.childDoc_list = await this.search_match_hosp_doc(this.parentApplyForm.get('hosp_code').value);
-      }
-      //#endregion
-    }
-  }
-
-  form_change() {
-    this.parentApplyForm.get('livingCityCode').valueChanges.subscribe((option: any) => {
-      this.livingAreaCode_list = this.cityAreaB.filter((option1: any) => option1.areaCode.slice(0, 2) === option);
-      this.parentApplyForm.controls['livingAreaCode'].setValue('')
-    });
-    this.parentApplyForm.get('regCityCode').valueChanges.subscribe((option: any) => {
-      this.regAreaCode_list = this.cityAreaB.filter((option1: any) => option1.areaCode.slice(0, 2) === option);
-      this.parentApplyForm.controls['regAreaCode'].setValue('')
-    });
-
-    //#region 幼兒專責院所
-    this.parentApplyForm.get('hosp_city_area_a').valueChanges.subscribe((option: any) => {
-      this.hosp_city_area_b_list = this.cityAreaB.filter((option1: any) => option1.areaCode.slice(0, 2) === option);
-      this.parentApplyForm.controls['hosp_city_area_b'].setValue('')
-      this.parentApplyForm.controls['hosp_code'].setValue('')
-      this.parentApplyForm.controls['childDoc'].setValue('')
-    });
-    this.parentApplyForm.get('hosp_city_area_b').valueChanges.subscribe((option: any) => {
-      this.parentApplyForm.controls['hosp_code'].setValue('')
-      this.parentApplyForm.controls['childDoc'].setValue('')
-    });
-
-    this.parentApplyForm.get('hosp_city_area_a').valueChanges.subscribe((option: any) => {
-      const hosp_city_area_a = this.parentApplyForm.controls['hosp_city_area_a'].value;
-      const hosp_city_area_b = this.parentApplyForm.controls['hosp_city_area_b'].value;
-
-      if (hosp_city_area_a && hosp_city_area_b) {
-        this.search_match_hosp_code(hosp_city_area_a, hosp_city_area_b);
-      }
-    });
-    this.parentApplyForm.get('hosp_city_area_b').valueChanges.subscribe((option: any) => {
-      const hosp_city_area_a = this.parentApplyForm.controls['hosp_city_area_a'].value;
-      const hosp_city_area_b = this.parentApplyForm.controls['hosp_city_area_b'].value;
-
-      if (hosp_city_area_a && hosp_city_area_b) {
-        this.search_match_hosp_code(hosp_city_area_a, hosp_city_area_b);
-      }
-    });
-
-    this.parentApplyForm.get('hosp_code').valueChanges.subscribe(async (option: any) => {
-      const hosp_code = this.parentApplyForm.controls['hosp_code'].value;
-      if (hosp_code) {
-        this.childDoc_list = await this.search_match_hosp_doc(hosp_code);
-      }
-    });
-    //#endregion
-  }
-
-  parentApplyForm: any = this.fb.group({
-    ContacCaseNO: ['', Validators.required], // 預設案件編號
-    CaseAcceptListId: [null], // 預設caseAcceptListId
-
-    contactRelation: ['', [Validators.required]], //聯絡人關係
-    contactName: ['', [Validators.required]], //聯絡人姓名
-    momNationality: ['0', [Validators.required]], //媽媽身分證國籍
-    momIdno: ['', [Validators.required]], //媽媽身分證字號
-    contactTel: ['', [Validators.required]], //聯絡人手機
-    contactEmail: ['', [Validators.required]], //聯絡人信箱
-    isborn: [true, [Validators.required]], //是否出生
-
-    childBornDate: ['', Validators.required], // 預產日期
-    childName: ['', Validators.required], // 預設幼兒姓名
-    childId: ['', Validators.required], // 預設幼兒身分證號碼
-    childBirthDate: ['', Validators.required], // 預設幼兒出生日期
-    parity: ['1', Validators.required], // 預設是否為多胞胎（否）
-    parity_num: [0, Validators.required], // 預設同胎次序
-    livingCityCode: [''], // 預設幼兒現居城市
-    livingAreaCode: [''], // 預設幼兒現居區域
-    livingAdress: ['', Validators.required], // 預設幼兒詳細地址
-    regCityCode: [''], // 預設幼兒戶籍城市
-    regAreaCode: [''], // 預設幼兒戶籍區域
-    regAddress: [''], // 預設幼兒戶籍地址
-
-    hosp_city_area_a: ['', Validators.required], // 幼兒專責院所 市
-    hosp_city_area_b: ['', Validators.required], // 幼兒專責院所 區
-    hosp_code: ['', Validators.required], // 幼兒專責院所
-    childDoc: ['', Validators.required], // 幼兒專責醫師
-    application_status: ['', Validators.required], // 媒合狀態
-    application_status_desc: ['', Validators.required], // 媒合狀態描述
-    rejectionReasonDesc: ['', Validators.maxLength(4000)], // 未能同意收案原因
-
-    newRejectionReason: [''], // 不收案原因，初始為空
-    newRejectionReasonDesc: ['', Validators.maxLength(4000)], // 未能同意收案原因
-  });
-
-  livingAreaCode_list: any = [];
-  regAreaCode_list: any = [];
-
-  hosp_city_area_b_list: any = [];
-  hosp_code_list: any = [];
-  childDoc_list: any = [];
-
 
   get_city_area_code() {
     return new Promise((resolve, reject) => {
@@ -317,7 +185,146 @@ export class ParentsApplycontentComponent implements OnInit {
       );
     });
   }
+  //#endregion
 
+  //#region 欄位初始化
+  async form_item_init() {
+    const formFieldOrder = Object.keys(this.parentApplyForm.controls);
+
+    const reorderedX: any = {};
+    formFieldOrder.forEach((field) => {
+      if (this.ori_data.hasOwnProperty(field)) {
+        reorderedX[field] = this.ori_data[field];
+      }
+    });
+
+    this.ori_data = reorderedX;
+
+    for (const key of Object.keys(this.ori_data) as (keyof any)[]) {
+      let item = this.ori_data[key];
+
+      if (this.parentApplyForm.controls[key]) {
+        this.parentApplyForm.controls[key].setValue(item);
+
+        if (!(['newRejectionReason', 'newRejectionReasonDesc'].includes(key.toString()))) {
+          this.parentApplyForm.controls[key].disable();
+        }
+      }
+
+      if (key === 'livingCityCode') {
+        this.livingAreaCode_list = this.cityAreaB.filter((option1: any) => option1.areaCode.slice(0, 2) === item);
+      }
+
+      if (key === 'regCityCode') {
+        this.regAreaCode_list = this.cityAreaB.filter((option1: any) => option1.areaCode.slice(0, 2) === item);
+      }
+
+
+      if (key === 'hosp_city_area_a') {
+        this.hosp_city_area_b_list = this.cityAreaB.filter((option1: any) => option1.areaCode.slice(0, 2) === item);
+      }
+      if (this.parentApplyForm.get('hosp_city_area_a').value && this.parentApplyForm.get('hosp_city_area_b').value) {
+        if (!this.hosp_code_list.length) {
+          this.hosp_code_list = await this.search_match_hosp_code(this.parentApplyForm.get('hosp_city_area_a').value, this.parentApplyForm.get('hosp_city_area_b').value);
+        }
+      }
+      if (this.parentApplyForm.get('hosp_city_area_a').value && this.parentApplyForm.get('hosp_city_area_b').value && this.parentApplyForm.get('hosp_code').value) {
+        if (!this.childDoc_list.length)
+          this.childDoc_list = await this.search_match_hosp_doc(this.parentApplyForm.get('hosp_code').value);
+      }
+    }
+  }
+  //#endregion
+
+  //#region 欄位訂閱
+  form_change() {
+    this.parentApplyForm.get('livingCityCode').valueChanges.subscribe((option: any) => {
+      this.livingAreaCode_list = this.cityAreaB.filter((option1: any) => option1.areaCode.slice(0, 2) === option);
+      this.parentApplyForm.controls['livingAreaCode'].setValue('')
+    });
+    this.parentApplyForm.get('regCityCode').valueChanges.subscribe((option: any) => {
+      this.regAreaCode_list = this.cityAreaB.filter((option1: any) => option1.areaCode.slice(0, 2) === option);
+      this.parentApplyForm.controls['regAreaCode'].setValue('')
+    });
+
+
+    this.parentApplyForm.get('hosp_city_area_a').valueChanges.subscribe((option: any) => {
+      this.hosp_city_area_b_list = this.cityAreaB.filter((option1: any) => option1.areaCode.slice(0, 2) === option);
+      this.parentApplyForm.controls['hosp_city_area_b'].setValue('')
+      this.parentApplyForm.controls['hosp_code'].setValue('')
+      this.parentApplyForm.controls['childDoc'].setValue('')
+    });
+    this.parentApplyForm.get('hosp_city_area_b').valueChanges.subscribe((option: any) => {
+      this.parentApplyForm.controls['hosp_code'].setValue('')
+      this.parentApplyForm.controls['childDoc'].setValue('')
+    });
+
+    this.parentApplyForm.get('hosp_city_area_a').valueChanges.subscribe((option: any) => {
+      const hosp_city_area_a = this.parentApplyForm.controls['hosp_city_area_a'].value;
+      const hosp_city_area_b = this.parentApplyForm.controls['hosp_city_area_b'].value;
+
+      if (hosp_city_area_a && hosp_city_area_b) {
+        this.search_match_hosp_code(hosp_city_area_a, hosp_city_area_b);
+      }
+    });
+    this.parentApplyForm.get('hosp_city_area_b').valueChanges.subscribe((option: any) => {
+      const hosp_city_area_a = this.parentApplyForm.controls['hosp_city_area_a'].value;
+      const hosp_city_area_b = this.parentApplyForm.controls['hosp_city_area_b'].value;
+
+      if (hosp_city_area_a && hosp_city_area_b) {
+        this.search_match_hosp_code(hosp_city_area_a, hosp_city_area_b);
+      }
+    });
+
+    this.parentApplyForm.get('hosp_code').valueChanges.subscribe(async (option: any) => {
+      const hosp_code = this.parentApplyForm.controls['hosp_code'].value;
+      if (hosp_code) {
+        this.childDoc_list = await this.search_match_hosp_doc(hosp_code);
+      }
+    });
+  }
+  //#endregion
+
+  //#region 欄位定義
+  parentApplyForm: any = this.fb.group({
+    ContacCaseNO: ['', Validators.required], // 預設案件編號
+    CaseAcceptListId: [null], // 預設caseAcceptListId
+
+    contactRelation: ['', [Validators.required]], //聯絡人關係
+    contactName: ['', [Validators.required]], //聯絡人姓名
+    momNationality: ['0', [Validators.required]], //媽媽身分證國籍
+    momIdno: ['', [Validators.required]], //媽媽身分證字號
+    contactTel: ['', [Validators.required]], //聯絡人手機
+    contactEmail: ['', [Validators.required]], //聯絡人信箱
+    isborn: [true, [Validators.required]], //是否出生
+
+    childBornDate: ['', Validators.required], // 預產日期
+    childName: ['', Validators.required], // 預設幼兒姓名
+    childId: ['', Validators.required], // 預設幼兒身分證號碼
+    childBirthDate: ['', Validators.required], // 預設幼兒出生日期
+    parity: ['1', Validators.required], // 預設是否為多胞胎（否）
+    parity_num: [0, Validators.required], // 預設同胎次序
+    livingCityCode: [''], // 預設幼兒現居城市
+    livingAreaCode: [''], // 預設幼兒現居區域
+    livingAdress: ['', Validators.required], // 預設幼兒詳細地址
+    regCityCode: [''], // 預設幼兒戶籍城市
+    regAreaCode: [''], // 預設幼兒戶籍區域
+    regAddress: [''], // 預設幼兒戶籍地址
+
+    hosp_city_area_a: ['', Validators.required], // 幼兒專責院所 市
+    hosp_city_area_b: ['', Validators.required], // 幼兒專責院所 區
+    hosp_code: ['', Validators.required], // 幼兒專責院所
+    childDoc: ['', Validators.required], // 幼兒專責醫師
+    application_status: ['', Validators.required], // 媒合狀態
+    application_status_desc: ['', Validators.required], // 媒合狀態描述
+    rejectionReasonDesc: ['', Validators.maxLength(4000)], // 未能同意收案原因
+
+    newRejectionReason: [''], // 不收案原因，初始為空
+    newRejectionReasonDesc: ['', Validators.maxLength(4000)], // 未能同意收案原因
+  });
+  //#endregion
+
+  //#region 查詢功能
   search_match_hosp_code(city: string, area: string, role: string = '2') {
     const data_import = {
       cityCode: city,
@@ -391,10 +398,9 @@ export class ParentsApplycontentComponent implements OnInit {
       );
     });
   }
+  //#endregion
 
-
-
-  //儲存按鈕事件
+  //#region 按鈕功能
   async onAcceptCase() {
     if (this.parentApplyForm.valid) {
       this.loadingService.OpenLoading();
@@ -409,10 +415,6 @@ export class ParentsApplycontentComponent implements OnInit {
             caseAcceptListId: this.ori_data.CaseAcceptListId
           })
         );
-        // const caseData: any = await this.parentApplyService.queryCase({
-        //   ContacCaseNO: form_values.ContacCaseNO,
-        //   caseAcceptListId: this.ori_data.CaseAcceptListId // 從ori_data傳入
-        // }).toPromise();
         const hospName = caseData.object[0]?.hosp_name;
 
         this.parentApplyService.hosp_update(requestData).subscribe({
@@ -460,12 +462,6 @@ export class ParentsApplycontentComponent implements OnInit {
                     }
                   )
                 );
-                // const oldCaseResponse = await this.http.post<OldCaseResponse>(
-                //   '/admin/api/applyjoincontact/findOldCase',
-                //   {
-                //     OldCaseID: this.ori_data_save.OldCaseId
-                //   }
-                // ).toPromise();
 
                 const oldCaseHosp = oldCaseResponse?.object?.[0]?.KidsHopsName || '';
 
@@ -528,7 +524,6 @@ export class ParentsApplycontentComponent implements OnInit {
       }
     }
   }
-
 
   onRejectCase() {
     // 顯示不收案原因表單
@@ -674,9 +669,17 @@ export class ParentsApplycontentComponent implements OnInit {
 
   close_RejectionReason() {
     this.showRejectionReason = false;
-    this.parentApplyForm.controls['newRejectionReason'].setValidators(null);
-    this.parentApplyForm.controls['newRejectionReason'].updateValueAndValidity();
-    this.parentApplyForm.controls['newRejectionReason'].setValue('');
-    this.parentApplyForm.controls['newRejectionReasonDesc'].setValue('')
+
+    const reasonCtrl = this.parentApplyForm.controls['newRejectionReason'];
+    const descCtrl = this.parentApplyForm.controls['newRejectionReasonDesc'];
+
+    reasonCtrl.clearValidators();  // ✅ 清除驗證器
+    reasonCtrl.setValue('');
+    reasonCtrl.updateValueAndValidity(); // ✅ 更新狀態
+
+    descCtrl.clearValidators();  // 同上
+    descCtrl.setValue('');
+    descCtrl.updateValueAndValidity();
   }
+  //#endregion
 }

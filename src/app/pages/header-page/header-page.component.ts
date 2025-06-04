@@ -116,4 +116,9 @@ export class HeaderPageComponent implements OnInit {
     const passwordRegex = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[!@#$%^&*+])[A-Za-z\d!@#$%^&*+]{8,}$/;
     return passwordRegex.test(password);
   }
+
+  // 網頁轉跳至儀錶板
+  navigateToDashboard() {
+    this.router.navigate(['/dashboard']);
+  }
 }
