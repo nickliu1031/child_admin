@@ -274,33 +274,50 @@ export class BindingManagementComponent implements OnInit {
 
           const DoctorData = await firstValueFrom(this.commonApiService.addDoctorData(doctorInfo));
 
+          const searchData = {
+            DoctorId: DoctorData.HospitalDoctorId,
+            CaseManagerId: CaseData.CaseManagerId,
+            status: ['1']
+          };
+          const bindingArray = await firstValueFrom(this.commonApiService.get_binding_mgmt_Search_Doctor(searchData));
 
-          // 檢查是否已經有相同綁定資料
-          const isExist = caseMagdata.some(item =>
-            item.DoctorId === DoctorData.HospitalDoctorId &&
-            item.CaseManagerId === CaseData.CaseManagerId
-          );
 
-          if (isExist) {
+          // 檢查是否有相同綁定資料
+          if (bindingArray && bindingArray.length > 0) {
             await this.sweetAlertService.showError(`綁定資料已存在`);
             this.loadingService.CloseLoading();
             return;
           }
 
-          const data_import = {
+          const binding_data = {
             HospitalDoctorId: DoctorData.HospitalDoctorId,
             CaseManagerId: CaseData.CaseManagerId
           };
 
           // 創建綁定資料
-          const bindingData = await this.CreateBinding(data_import);
+          const bindingInfo = await this.CreateBinding(binding_data);
 
-          if (!bindingData) {
+          if (bindingInfo && bindingInfo.success) {
+
+            const data_import = {
+              username: dialogData.username,
+            };
+
+            // 查詢醫師個管員帳號資料
+            const accountData = await firstValueFrom(this.commonApiService.get_account_list_by(data_import));
+            const AccountData = accountData[0];
+
+            // 修改帳號狀態
+            if (AccountData && AccountData.status === 'N') {
+              await this.ChangeAccountStatus(AccountData.account_id, 'Y', '');
+            }
+
+            this.sweetAlertService.showSuccess(`個管員${bindingInfo.message}`);
+            this.onSearch() //更新查詢結果(刷新頁面)
+          } else {
             this.loadingService.CloseLoading();
             return;
           }
-          this.router.navigate(['/bindingManagement']);
-
         } else {
           // 查詢個管員 OrganCode
           const organ_import = {
@@ -350,18 +367,35 @@ export class BindingManagementComponent implements OnInit {
           // 創建綁定資料檔
           const binding_data = {
             HospitalDoctorId: DoctorData.HospitalDoctorId,
-            CaseManagerId: caseData.CaseManagerId
+            CaseManagerId: caseData.CaseManagerId,
+            CaseManagerAccount: dialogData.username,
+            AccountStatus: 'Y'
           };
 
           // 儲存綁定資料檔，建立綁定
-          const bindingData = await this.CreateBinding(binding_data);
+          const bindingInfo = await this.CreateBinding(binding_data);
 
-          if (!bindingData) {
+          if (bindingInfo && bindingInfo.success) {
+
+            const data_import = {
+              username: dialogData.username,
+            };
+
+            // 查詢醫師個管員帳號資料
+            const accountData = await firstValueFrom(this.commonApiService.get_account_list_by(data_import));
+            const AccountData = accountData[0];
+
+            // 修改帳號狀態
+            if (AccountData && AccountData.status === 'N') {
+              this.ChangeAccountStatus(AccountData.account_id, 'Y', '');
+            }
+
+            this.sweetAlertService.showSuccess(`個管員${bindingInfo.message}`);
+            this.onSearch() //更新查詢結果(刷新頁面)
+          } else {
             this.loadingService.CloseLoading();
             return;
           }
-
-          this.router.navigate(['/bindingManagement']);
         }
       } catch (error) {
         const errorMessage = this.sweetAlertService.getHttpErrorMessage(error);
@@ -438,8 +472,7 @@ export class BindingManagementComponent implements OnInit {
     try {
       const response: any = await firstValueFrom(this.commonApiService.creatBinding(data));
 
-      if (response && response.success) {
-        await this.sweetAlertService.showSuccess(`個管員${response.message}`);
+      if (response) {
         return response;
       } else {
         await this.sweetAlertService.showError(`綁定失敗: ${response?.message || '請稍後再試'}`);
@@ -469,12 +502,12 @@ export class BindingManagementComponent implements OnInit {
     );
 
     if (result.isConfirmed) {
-      this.changeStatus(item, newStatus);
+      this.ChangeBindingStatus(item, newStatus);
     }
 
   }
 
-  async changeStatus(item: any, newStatus: '0' | '1') {
+  async ChangeBindingStatus(item: any, newStatus: '0' | '1') {
     const getDate = new Date()
 
     this.loadingService.OpenLoading();
@@ -501,6 +534,24 @@ export class BindingManagementComponent implements OnInit {
       await this.commonService.handleError(error);
     } finally {
       this.loadingService.CloseLoading();
+    }
+  }
+
+  async ChangeAccountStatus(account_id: number, newStatus: 'Y' | 'N', note: string) {
+    const user = this.user_obj;
+
+    try {
+      const updateData = {
+        account_id: account_id,
+        status: newStatus,
+        ModifyUser: user.account_id,
+        note: note  // 將原因一併送到後端
+      };
+
+      await firstValueFrom(this.commonApiService.changeStatus(updateData));
+
+    } catch (error) {
+      await this.commonService.handleError(error);
     }
   }
 

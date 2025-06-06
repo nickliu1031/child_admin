@@ -24,36 +24,8 @@ export class ParentsApplyComponent implements OnInit {
   data: any = [];
 
   match_hosp_code_list: any = [];
-
   reserve_status_list = [];
-
   ccase_status_list = [];
-
-
-  toggleSelectAll(event: any) {
-    const checked = event.target.checked;
-
-    this.data.forEach((item: any) => {
-      if (checked) {
-        // 只有 CaseAcceptStatus 為 '2' 或 '3' 的項目才可以被選取
-        if (item.STATUS_DESC === '待簽署通知函' || item.STATUS_DESC === '同意收案') {
-          item.selected = checked;
-        }
-      } else {
-        item.selected = checked;
-      }
-    });
-  }
-
-  toggleSelect(i: number, ev: any) {
-    if (ev.currentTarget.checked) {
-      if (this.data[i].STATUS === '01') {
-        this.data[i].selected = ev.currentTarget.checked;
-      }
-    } else {
-      this.data[i].selected = ev.currentTarget.checked;
-    }
-  }
 
   // 下拉選項綁定的變數
   selectedCity = '0';
@@ -251,6 +223,31 @@ export class ParentsApplyComponent implements OnInit {
       }
     );
   }
+
+  toggleSelectAll(event: any) {
+    const checked = event.target.checked;
+
+    this.data.forEach((item: any) => {
+      if (checked) {
+        // 只有 CaseAcceptStatus 為 '2' 或 '3' 的項目才可以被選取
+        if (item.STATUS_DESC === '待簽署通知函' || item.STATUS_DESC === '同意收案') {
+          item.selected = checked;
+        }
+      } else {
+        item.selected = checked;
+      }
+    });
+  }
+
+  // toggleSelect(i: number, ev: any) {
+  //   if (ev.currentTarget.checked) {
+  //     if (this.data[i].STATUS === '01') {
+  //       this.data[i].selected = ev.currentTarget.checked;
+  //     }
+  //   } else {
+  //     this.data[i].selected = ev.currentTarget.checked;
+  //   }
+  // }
 
   // 匯出excel表
   exportData() {

@@ -148,6 +148,7 @@
     <div class="table-header">
       <mat-icon class="icon_style">list</mat-icon>
       <span>查詢結果</span>
+      <button class="export-function" (click)="exportData()">批次匯出幼兒個案資料</button>
     </div>
 
     <div>
@@ -156,6 +157,9 @@
         <table class="table table-bordered">
           <thead>
             <tr>
+              <th>
+                <input type="checkbox" (change)="toggleSelectAll($event)"> 全選
+              </th>
               <th>#</th>
               <th>案件編號<br>申請日期</th>
               <th>志願序</th>
@@ -174,6 +178,9 @@
           </thead>
           <tbody *ngIf="pagedData.length > 0; else noData">
             <tr *ngFor="let item of pagedData; let i = index">
+              <td>
+                <input type="checkbox" [(ngModel)]="item.selected">
+              </td>
               <td>{{ i + 1 }}</td>
               <td>
                 <a (click)="nav(item)" class="link">

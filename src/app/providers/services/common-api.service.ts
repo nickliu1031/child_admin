@@ -102,15 +102,15 @@ export class CommonApiService {
   }
 
   // 變更 Account 狀態
-  changeStatus(searchParams: any): Observable<any> {
-    return this.http.post(`/admin/api/account/changeStatus`, searchParams).pipe(
+  changeStatus(data_import: any): Observable<any> {
+    return this.http.post(`/admin/api/account/changeStatus`, data_import).pipe(
       catchError((error) => this.handleHttpError(error))
     );
   }
 
   // 變更 Binding 狀態
-  changeBindingStatus(searchParams: any): Observable<any> {
-    return this.http.post(`/admin/api/CaseManagerBinding/changeBindingStatus`, searchParams).pipe(
+  changeBindingStatus(data_import: any): Observable<any> {
+    return this.http.post(`/admin/api/CaseManagerBinding/changeBindingStatus`, data_import).pipe(
       catchError((error) => this.handleHttpError(error))
     );
   }
@@ -123,9 +123,8 @@ export class CommonApiService {
   }
 
   // 查詢個管員資料
-  getCaseManagerData(Account: string): Observable<any[]> {
-    const params = new HttpParams().set('Account', Account);
-    return this.http.get<any[]>(`/admin/api/CaseManagerBinding/findCaseManager`, { params });
+  getCaseManagerData(Account: string): Observable<any> {
+    return this.http.post<any>(`/admin/api/CaseManagerBinding/findCaseManager`, { Account });
   }
 
   // 查詢醫師資料
