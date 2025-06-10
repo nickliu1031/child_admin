@@ -82,27 +82,6 @@ export class SidebarPageComponent implements OnInit {
     });
   }
 
-
-  // ngOnInit(): void {
-  //   this.appInitializationService.onAppInitialized().subscribe(async () => {
-  //     this.listenForLoginEvents();
-
-  //     // 頁面載入時就先嘗試取得 user_obj，避免 `ProcessUnit` 為空
-  //     this.user_obj = this.authService.get_usr_obj();
-  //     this.ProcessUnit = this.user_obj?.ProcessUnit || '0';
-
-  //     // 加入登入檢查
-  //     await this.checkLoginStatus();
-
-  //     // 呼叫取得權限邏輯
-  //     if (this.user_obj) {
-  //       await this.loadPermissions('/organManagement', this.user_obj.role_type, 'organ');
-  //       await this.loadPermissions('/accountManagement', this.user_obj.role_type, 'account');
-  //       await this.loadPermissions('/bindingManagement', this.user_obj.role_type, 'binding');
-  //     }
-  //   });
-  // }
-
   async loadPermissions(path: string, roletype: string, key: string): Promise<void> {
     const data_import = {
       basePath: path,

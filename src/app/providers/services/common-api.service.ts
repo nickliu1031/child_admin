@@ -35,7 +35,7 @@ export class CommonApiService {
   }
 
   get_account_mgmt_Organ_list(data_import: any): Observable<any[]> {
-    return this.http.get<Account[]>(`/admin/api/account/accountMgmtOrganList`, { params: data_import });
+    return this.http.post<Account[]>(`/admin/api/account/accountMgmtOrganList`, data_import);
   }
 
   // 綁定管理平台(醫療院所登入)取得Binding資料
@@ -54,11 +54,7 @@ export class CommonApiService {
   }
 
   get_hosp_list(data_import: any): Observable<any[]> {
-    let params = new HttpParams()
-      .set('cityCode', data_import.cityCode)
-      .set('areaCode', data_import.areaCode)
-      .set('roleCode', data_import.roleCode);
-    return this.http.get<HospitalOrgan[]>(`/admin/api/hospitalorgan/host_list`, { params });
+    return this.http.post<HospitalOrgan[]>(`/admin/api/hospitalorgan/host_list`, data_import);
   }
 
   get_organ_list_by(data_import: any): Observable<any[]> {
@@ -66,18 +62,12 @@ export class CommonApiService {
   }
 
   get_hosp_doc(data_import: any): Observable<any[]> {
-    let params = new HttpParams().set('hosp_code', data_import.hosp_code); // 設定查詢參數
-    return this.http.get<any[]>(`/admin/api/hospitalorgan/host_doc`, { params });
+    return this.http.post<any[]>(`/admin/api/hospitalorgan/host_doc`, { hosp_code: data_import.hosp_code });
   }
 
   get_code_id(data_import: any): Observable<any[]> {
     let params = new HttpParams().set('codeId', data_import.CODE_ID);
     return this.http.get<any[]>(`/admin/api/code-dtl/code_id`, { params });
-  }
-
-  getHospitalOrganByAreaCode(areaCode: string): Observable<HospitalOrgan[]> {
-    const params = new HttpParams().set('areaCode', areaCode); // 設定查詢參數
-    return this.http.get<HospitalOrgan[]>(`/admin/api/hospitalorgan/byareacode`, { params });
   }
 
   getQueryCase(caseNumber: string = '', caseVerificationCode: string = ''): Observable<any> {

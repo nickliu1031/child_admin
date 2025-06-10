@@ -5,7 +5,6 @@ import { tap, catchError, map } from 'rxjs/operators';
 import { Router } from '@angular/router';  // 引入 Router
 import { StorageService } from '../auth/storage.service';
 import { SweetAlertService } from '../../providers/services/sweetalert.service';
-import { PageAccess } from '../../../models/PageAccess.model';
 
 interface UpdateUserInfoDto {
   username: string;
@@ -42,9 +41,9 @@ export class AuthService {
     return this.userSubject.asObservable(); // 提供給外部訂閱使用
   }
 
-  login(username: string, password: string, ip: string): Observable<any> {
+  login(username: string, password: string, ip: string, captcha: string): Observable<any> {
     // Replace this with actual API call to your backend
-    return this.http.post<any>('/admin/api/auth/login', { username, password, ip }).pipe(
+    return this.http.post<any>('/admin/api/auth/login', { username, password, ip, captcha }).pipe(
       catchError(error => {
         if (error.status === 401) {
           // 取得來自後端的錯誤訊息
@@ -63,6 +62,7 @@ export class AuthService {
       })
     );
   }
+
 
   logout(kick: boolean): void {
     // 清除使用者資訊
@@ -205,10 +205,6 @@ export class AuthService {
       this.user_obj.ProcessUnit = '0';
     }
   }
-
-  // getAllowedRoles(data_import: any): Observable<any[]> {
-  //   return this.http.post<PageAccess[]>(`/admin/api/PageAccess/getAllowedRoles`, data_import);
-  // }
 
   getAllowedRoles(data_import: any): Promise<boolean> {
     return firstValueFrom(

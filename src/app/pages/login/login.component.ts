@@ -56,13 +56,20 @@ export class LoginComponent implements OnInit {
   }
 
   ngOnInit(): void {
+    // 清空欄位
+    this.loginForm.get('username')?.setValue('');
+    this.loginForm.get('password')?.setValue('');
+    this.loginForm.get('captcha')?.setValue('');
+
     // 清除 sessionStorage
     this.organService.clearOrganInfo();
     this.accountService.clearAccountInfo();
 
     // 清除後端 session
-    this.http.get('/admin/api/auth/clear-session', { withCredentials: true }).subscribe({
-      error: err => console.error('Session clear failed:', err),
+    this.http.post('/admin/api/auth/clear-session', {}, { withCredentials: true }).subscribe({
+      error: err => {
+        console.error('Session clear failed:', err);
+      }
     });
 
     this.announcement()
@@ -104,11 +111,9 @@ export class LoginComponent implements OnInit {
         const reset_pass_success = await this.set_password(change_pass);
 
         if (reset_pass_success.success) {
-          // alert('密碼更新成功，請重新登入');
           await this.sweetAlertService.showSuccess('密碼更新成功，請重新登入');
           window.location.reload();
         } else {
-          // alert(reset_pass_success.message);
           await this.sweetAlertService.showError(reset_pass_success.message);
         }
 
@@ -116,120 +121,104 @@ export class LoginComponent implements OnInit {
       }
 
       if (buttonType === 'login') {
-        // 使用 authService 中的 check_status 方法檢查帳號狀態
+        // 1. 檢查帳號是否允許登入
         const response = await firstValueFrom(this.authService.check_status(form_values.username));
-
-        // 設定 allowlogin 狀態
         const allowlogin = response.allowLogin;
 
-        // 如果 allowlogin 為 false，顯示錯誤訊息並直接返回，不繼續登入流程
         if (!allowlogin) {
-          // alert(response.message);
           await this.sweetAlertService.showError(response.message);
-
-          // 清空帳號驗證碼欄位
           this.loginForm.get('captcha')?.setValue('');
-
           this.loadCaptcha();
-          return; // 立即結束函數執行
+          return;
         }
 
-        // 檢查是否第一次登入
+        // 2. 檢查是否第一次登入或密碼已過期
         let first = await this.check_first();
         let expiration;
         if (first.success) {
           await this.sweetAlertService.showInfo(first.message);
         } else {
-          // 密碼超過90天，須立即變更
           expiration = await this.check_password_expiration();
           if (expiration.success) {
             await this.sweetAlertService.showWarning(expiration.message);
           }
         }
 
-        // 開啟修改密碼對話框（如果是第一次登入）
+        // 3. 強制修改密碼（如果需要）
         if (first.success || expiration.success) {
-
           const change_pass = await this.open_change_pass_dialog();
           if (!change_pass) return;
 
-          // 重設密碼
           const reset_pass_success = await this.set_password(change_pass);
 
           if (reset_pass_success.success) {
-            // alert('密碼更新成功，請重新登入');
             await this.sweetAlertService.showSuccess('密碼更新成功，請重新登入');
             window.location.reload();
           } else {
-            // alert(reset_pass_success.message);
             await this.sweetAlertService.showError(reset_pass_success.message);
           }
 
-          return; // 完成密碼修改流程後返回，不繼續登入
+          return;
         }
 
-        // 驗證碼檢查和登入流程
-        this.http.post('/admin/api/captcha/validate',
-          { token: this.captchaToken, input: form_values.captcha },
-          { withCredentials: true }
+        // 4. 一次性驗證 captcha + login
+        const ip = await this.getUserIP();
+
+        this.authService.login(
+          form_values.username,
+          form_values.password,
+          ip,
+          form_values.captcha
         ).subscribe({
-          next: async (validationResponse: any) => {
-            if (validationResponse.valid) {
-              // 先抓使用者 IP
-              const ip = await this.getUserIP();
+          next: async (res: any) => {
+            await this.authService.set_usr_obj(res);
+            window.dispatchEvent(new CustomEvent('sidebar-page:updatemenu'));
 
-              // 驗證碼正確，繼續登入
-              this.authService.login(form_values.username, form_values.password, ip).subscribe({
-                next: async (res: any) => {
-                  await this.authService.set_usr_obj(res);
-                  window.dispatchEvent(new CustomEvent('sidebar-page:updatemenu'));
-
-                  // 登入頁面導向
-                  if (res.role_type) {
-                    if (res.role_type === '1' || res.role_type === '2') {
-                      this.router.navigate(['/parentsapplyAdmin']); // 1.醫事司 2.管理中心
-                    } else if  (res.role_type === '3' || res.role_type === '4') {
-                      this.router.navigate(['/parentsapplyHB']); // 3.衛生局主管 4.衛生局個管員
-                    } else if  (res.role_type === '5' || res.role_type === '6' || res.role_type === '7') {
-                      this.router.navigate(['/parentsapply']);   // 5.醫療院所 6.醫療院所醫師
-                    }
-                  } else {
-                    if (res.ProcessUnit === '0') {
-                      this.router.navigate(['/parentsapplyAdmin']); // 0:系統管理員
-                    } else if (res.ProcessUnit === '1') {
-                      this.router.navigate(['/parentsapplyHB']); // 1:衛生局
-                    } else if (res.ProcessUnit === '2') {
-                      this.router.navigate(['/parentsapply']);   // 2:醫療院所
-                    }
-                  }
-                },
-                complete: () => {
-                  // 若 login() 返回 EMPTY，則會進入這裡
-                  this.loadCaptcha();
-                }
-              });
+            // 導頁邏輯
+            if (res.role_type) {
+              if (res.role_type === '1' || res.role_type === '2') {
+                this.router.navigate(['/parentsapplyAdmin']);
+              } else if (res.role_type === '3' || res.role_type === '4') {
+                this.router.navigate(['/parentsapplyHB']);
+              } else if (['5', '6'].includes(res.role_type)) {
+                this.router.navigate(['/parentsapply']);
+              } else if (['7'].includes(res.role_type)) {
+                this.router.navigate(['/bindingManagement']);
+              }
             } else {
-              this.sweetAlertService.showError('驗證碼錯誤，請重新輸入');
-
-              // 清空驗證碼欄位
-              this.loginForm.get('captcha')?.setValue('');
-
-              this.loadCaptcha();
+              if (res.ProcessUnit === '0') {
+                this.router.navigate(['/parentsapplyAdmin']);
+              } else if (res.ProcessUnit === '1') {
+                this.router.navigate(['/parentsapplyHB']);
+              } else if (res.ProcessUnit === '2') {
+                this.router.navigate(['/parentsapply']);
+              }
             }
           },
-          error: (error) => {
-            console.error('驗證碼驗證失敗:', error);
+          error: async (error) => {
+            // 錯誤處理（captcha 或帳密錯誤）
+            // this.loginForm.get('captcha')?.setValue('');
+            this.loadCaptcha();
+            console.error('登入錯誤:', error);
           },
+          complete: () => {
+            // 若 login() 返回 EMPTY，也會觸發這裡
+            this.loadCaptcha();
+          }
         });
       }
-    } catch (error: any) { // 明確指定 error 為 any 型別
-      console.error('登入檢查錯誤:', error);
+    } catch (error: any) {
+      console.error('登入流程錯誤:', error);
       alert(error.message || '發生錯誤，請稍後再試');
     } finally {
-      // 無論成功或失敗，結束時關閉 loading
       this.loadingService.CloseLoading();
+
+      // 清空欄位
+      this.loginForm.get('password')?.setValue('');
+      this.loginForm.get('captcha')?.setValue('');
     }
   }
+
 
   async check_first(): Promise<any> {
     return new Promise((resolve, reject) => {
@@ -327,16 +316,28 @@ export class LoginComponent implements OnInit {
 
   // 加載驗證碼圖片
   loadCaptcha() {
-    this.http.get('/admin/api/captcha', { withCredentials: true }).subscribe({
+    this.http.post('/admin/api/captcha', {}, { withCredentials: true }).subscribe({
       next: (response: any) => {
         this.captchaImageUrl = response.imageUrl;
-        this.captchaToken = response.token;
+        // this.captchaToken = response.token; //
       },
       error: (error) => {
         console.error('無法加載驗證碼:', error);
       },
     });
   }
+
+  // loadCaptcha() {
+  //   this.http.get('/admin/api/captcha', { withCredentials: true }).subscribe({
+  //     next: (response: any) => {
+  //       this.captchaImageUrl = response.imageUrl;
+  //       this.captchaToken = response.token;
+  //     },
+  //     error: (error) => {
+  //       console.error('無法加載驗證碼:', error);
+  //     },
+  //   });
+  // }
 
   announcement() {
     this.http.get<{ CONTENT: string }>('/admin/api/news/find', { params: { newsId: '1' } })

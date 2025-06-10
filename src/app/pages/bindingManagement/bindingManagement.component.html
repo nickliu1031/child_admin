@@ -13,20 +13,30 @@
     <div class="user-search-container">
       <div class="search-form">
         <form [formGroup]="Form">
-          <div class="form_item">
+          <div class="form_item" *ngIf="shouldShowField('username')">
             <div class="item-name">帳號</div>
-            <input placeholder="輸入帳號" formControlName="username" name="username">
+            <input placeholder="輸入帳號" formControlName="username" >
           </div>
 
-          <div class="form_item">
+          <div class="form_item" *ngIf="shouldShowField('c_name')">
             <div class="item-name">姓名</div>
-            <input placeholder="輸入姓名" formControlName="c_name" name="c_name">
+            <input placeholder="輸入姓名" formControlName="c_name" >
           </div>
 
-          <div class="form_item">
+          <div class="form_item" *ngIf="shouldShowField('organname')">
+            <div class="item-name">所屬單位</div>
+            <input placeholder="輸入所屬單位" formControlName="organname">
+          </div>
+
+          <div class="form_item" *ngIf="shouldShowField('doctorname')">
+            <div class="item-name">所屬醫師</div>
+            <input placeholder="輸入所屬醫師" formControlName="doctorname">
+          </div>
+
+          <div class="form_item" *ngIf="shouldShowField('status')">
             <div class="item-name">狀態</div>
             <mat-form-field>
-              <mat-select formControlName="status" name="status" multiple placeholder="選擇狀態">
+              <mat-select formControlName="status" multiple placeholder="選擇狀態">
                 <mat-option *ngFor="let item of status_list" [value]="item.value">
                   {{ item.name }}
                 </mat-option>
@@ -82,9 +92,9 @@
                   <button class="btn btn-disable" *ngIf="item.status === '1'" (click)="openReasonModal(item, '0')">
                     <i class="fas fa-ban"></i> 解除綁定
                   </button>
-                  <button class="btn btn-view" *ngIf="item.status === '0'" (click)="binding_Modify_dialog(item, 'view')">
+                  <!-- <button class="btn btn-view" *ngIf="item.status === '0'" (click)="binding_Modify_dialog(item, 'view')">
                     <i class="fas fa-eye"></i> 檢視
-                  </button>
+                  </button> -->
                 </div>
               </td>
               <td hidden>{{ item.account_id }}</td>
@@ -129,6 +139,42 @@
                   </button>
                 </div>
               </td>
+              <td hidden>{{ item.account_id }}</td>
+              <td hidden>{{ item.BindingId }}</td>
+            </tr>
+          </tbody>
+          <ng-template #noData2>
+            <string colspan="8" class="text-center">無資料</string>
+          </ng-template>
+        </table>
+      </mat-card>
+
+      <mat-card class="table-section" *ngIf="user_obj?.role_type === '7'">
+        <table class="table table-bordered">
+          <thead>
+            <tr>
+              <th>帳號</th>
+              <th>姓名</th>
+              <th>所屬單位</th>
+              <th>所屬醫師</th>
+              <th>狀態</th>
+              <th>綁定時間</th>
+              <th>解除綁定時間</th>
+              <th>功能</th>
+            </tr>
+          </thead>
+          <tbody *ngIf="pagedData.length > 0; else noData2">
+            <tr *ngFor="let item of pagedData">
+              <td>{{ item.username }}</td>
+              <td>{{ item.c_name }}</td>
+              <td>{{ item.organname }}</td>
+              <td>{{ item.doctorname }}</td>
+              <td [ngClass]="getStatusClass(item.status)">
+                {{ item.statusName }}
+              </td>
+              <td>{{ item.BindingDT | date: 'yyyy-MM-dd HH:mm:ss' }}</td>
+              <td>{{ item.UnbindingDT | date: 'yyyy-MM-dd HH:mm:ss' }}</td>
+              <td></td>
               <td hidden>{{ item.account_id }}</td>
               <td hidden>{{ item.BindingId }}</td>
             </tr>

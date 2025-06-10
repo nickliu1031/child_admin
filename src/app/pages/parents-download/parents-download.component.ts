@@ -45,7 +45,7 @@ export class ParentsDownloadComponent implements OnInit {
       this.currentPage--;
     }
   }
-  
+
   nextPage() {
     if (this.currentPage < this.totalPages) {
       this.currentPage++;
@@ -65,10 +65,17 @@ export class ParentsDownloadComponent implements OnInit {
     // 初始化用戶資料
     this.user_obj = this.authService.get_usr_obj();
     const ProcessUnit = this.user_obj['ProcessUnit'];
+    const user = this.authService.get_usr_obj();
 
 
-    // 初始化下載列表數據 (0:管理員 1:衛生局 2:醫療院所)
-    if (ProcessUnit === '0' || ProcessUnit === '1') {
+    // 初始化下載列表數據
+    if (
+      user.role_type === '0' ||
+      user.role_type === '1' ||
+      user.role_type === '2' ||
+      user.role_type === '3' ||
+      user.role_type === '4'
+    ) {
       this.data = [
         {
           id: 1,
@@ -86,7 +93,10 @@ export class ParentsDownloadComponent implements OnInit {
         },
         // ... 更多數據項目
       ];
-    } else if (ProcessUnit === '2') {
+    } else if (
+      user.role_type === '5' ||
+      user.role_type === '6'
+    ) {
       this.data = [
         {
           id: 1,
@@ -99,7 +109,7 @@ export class ParentsDownloadComponent implements OnInit {
       ];
     }
   }
-  
+
 
   onSearch() {
     // 實現搜尋邏輯
