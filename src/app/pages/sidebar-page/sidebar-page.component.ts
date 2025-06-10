@@ -82,27 +82,6 @@ export class SidebarPageComponent implements OnInit {
     });
   }
 
-
-  // ngOnInit(): void {
-  //   this.appInitializationService.onAppInitialized().subscribe(async () => {
-  //     this.listenForLoginEvents();
-
-  //     // 頁面載入時就先嘗試取得 user_obj，避免 `ProcessUnit` 為空
-  //     this.user_obj = this.authService.get_usr_obj();
-  //     this.ProcessUnit = this.user_obj?.ProcessUnit || '0';
-
-  //     // 加入登入檢查
-  //     await this.checkLoginStatus();
-
-  //     // 呼叫取得權限邏輯
-  //     if (this.user_obj) {
-  //       await this.loadPermissions('/organManagement', this.user_obj.role_type, 'organ');
-  //       await this.loadPermissions('/accountManagement', this.user_obj.role_type, 'account');
-  //       await this.loadPermissions('/bindingManagement', this.user_obj.role_type, 'binding');
-  //     }
-  //   });
-  // }
-
   async loadPermissions(path: string, roletype: string, key: string): Promise<void> {
     const data_import = {
       basePath: path,
@@ -167,6 +146,7 @@ export class SidebarPageComponent implements OnInit {
   isAccountMenuOpen8 = false;
   isAccountMenuOpen9 = false;
   isAccountMenuOpen10 = false;
+  isAccountMenuOpen11 = false;
 
   toggleSidebar() {
     if (this.isSidebarVisible) {
@@ -184,6 +164,7 @@ export class SidebarPageComponent implements OnInit {
       this.isAccountMenuOpen8 = false;
       this.isAccountMenuOpen9 = false;
       this.isAccountMenuOpen10 = false;
+      this.isAccountMenuOpen11 = false;
     } else {
       // 若側邊欄目前是縮起的，則展開
       this.isSidebarVisible = true;
@@ -216,6 +197,7 @@ export class SidebarPageComponent implements OnInit {
     this.isAccountMenuOpen8 = false;
     this.isAccountMenuOpen9 = false;
     this.isAccountMenuOpen10 = false;
+    this.isAccountMenuOpen11 = false;
   }
 
   openMenu(item: string) {
@@ -255,15 +237,20 @@ export class SidebarPageComponent implements OnInit {
     this.isMenuOpen[groupName] = true;
   }
 
-  organNavigateToPage(): void {
-    this.router.navigate(['/organManagement']);
+  isRoleAllow(): boolean {
+    const useraccount = this.user_obj?.useraccount;
+    return useraccount === 'devadmin';
   }
 
-  accountNavigateToPage(): void {
-    this.router.navigate(['/accountManagement']);
-  }
+  // organNavigateToPage(): void {
+  //   this.router.navigate(['/organManagement']);
+  // }
 
-  bindingNavigateToPage(): void {
-    this.router.navigate(['/bindingManagement']);
-  }
+  // accountNavigateToPage(): void {
+  //   this.router.navigate(['/accountManagement']);
+  // }
+
+  // bindingNavigateToPage(): void {
+  //   this.router.navigate(['/bindingManagement']);
+  // }
 }

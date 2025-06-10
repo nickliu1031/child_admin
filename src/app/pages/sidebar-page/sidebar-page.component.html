@@ -22,7 +22,7 @@
     </div>
   </div>
 
-  <div class="menu-container" *ngIf="permissions['accountManagement'] || permissions['bindingManagement']">
+  <!-- <div class="menu-container" *ngIf="permissions['accountManagement'] || permissions['bindingManagement']">
     <div class="menu-item" (click)="toggleAccountMenu('1')">
       <mat-icon class="icon_style">account_circle</mat-icon>
       <span>帳號管理</span>
@@ -38,10 +38,10 @@
         <li *ngIf="permissions['bindingManagement']">
           <a [routerLink]="['/bindingManagement']">● 醫師個管員綁定管理</a>
         </li>
-        <!-- <li><a [routerLink]="['/case-view-list']">● 幼兒安全健康諮詢</a></li> -->
+        <li><a [routerLink]="['/case-view-list']">● 幼兒安全健康諮詢</a></li>
       </ul>
     </div>
-  </div>
+  </div> -->
 
   <!-- <div class="menu-container">
     <div class="menu-item" (click)="toggleAccountMenu('2')">
@@ -118,7 +118,7 @@
     </div>
   </div> -->
 
-  <div class="menu-container" *ngIf="permissions['organManagement']">
+  <!-- <div class="menu-container" *ngIf="permissions['organManagement']">
     <div class="menu-item" (click)="toggleAccountMenu('5')">
       <mat-icon class="icon_style">local_hospital</mat-icon>
       <span>醫療院所管理</span>
@@ -133,7 +133,7 @@
         </li>
       </ul>
     </div>
-  </div>
+  </div> -->
 
   <!-- <div class="menu-container">
     <div class="menu-item" (click)="toggleAccountMenu('6')">
@@ -264,6 +264,30 @@
           沒有項目權限
         </p>
       </ng-container>
+    </div>
+  </div>
+
+  <div class="menu-container" *ngIf="isRoleAllow()">
+    <div class="menu-item" (click)="toggleAccountMenu('11')">
+      <mat-icon class="icon_style">build</mat-icon>
+      <span>測試功能</span>
+      <mat-icon class="icon_style" *ngIf="!isAccountMenuOpen11">expand_more</mat-icon>
+      <mat-icon class="icon_style" *ngIf="isAccountMenuOpen11">expand_less</mat-icon>
+    </div>
+
+    <div class="sub-menu" *ngIf="isAccountMenuOpen11">
+      <ul>
+        <li>
+          <a [routerLink]="['/accountManagement']">● 帳號管理</a>
+        </li>
+        <!-- <li>
+          <a [routerLink]="['/bindingManagement']">● 醫師個管員綁定管理</a>
+        </li> -->
+        <li>
+          <a [routerLink]="['/organManagement']">● 醫療院所管理</a>
+        </li>
+        <!-- <li><a [routerLink]="['/case-view-list']">● 幼兒安全健康諮詢</a></li> -->
+      </ul>
     </div>
   </div>
 </div>
