@@ -208,22 +208,6 @@ export class ParentsApplyComponent implements OnInit {
     );
   }
 
-  search_match_hosp_code() {
-    const data_import = {
-      cityCode: this.Form.controls['match_hosp_city_area_a'].value,
-      areaCode: this.Form.controls['match_hosp_city_area_b'].value,
-    };
-
-    this.commonApiService.get_hosp_list(data_import).subscribe(
-      (response: any) => {
-        this.match_hosp_code_list = response; // 將查詢結果賦值到 data 中，顯示在表格內
-      },
-      (error) => {
-        console.error('查詢失敗:', error);
-      }
-    );
-  }
-
   toggleSelectAll(event: any) {
     const checked = event.target.checked;
 
@@ -238,16 +222,6 @@ export class ParentsApplyComponent implements OnInit {
       }
     });
   }
-
-  // toggleSelect(i: number, ev: any) {
-  //   if (ev.currentTarget.checked) {
-  //     if (this.data[i].STATUS === '01') {
-  //       this.data[i].selected = ev.currentTarget.checked;
-  //     }
-  //   } else {
-  //     this.data[i].selected = ev.currentTarget.checked;
-  //   }
-  // }
 
   // 匯出excel表
   exportData() {

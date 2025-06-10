@@ -32,19 +32,6 @@ export class AccountService {
     sessionStorage.removeItem(this.accountStorageKey);
   }
 
-  // search(searchParams: any): Observable<any> {
-  //   const params = new HttpParams({ fromObject: searchParams });  // 確保參數格式正確
-  //   return this.http.get(`/admin/api/account/search`, { params: searchParams }).pipe(
-  //     catchError((error) => {
-  //       if (error.status === 401) {
-  //         this.commonService.timeout_alert()
-  //       } else {
-  //         alert(error.statusText || error.message);
-  //       }
-  //       return throwError(() => new Error('Failed to fetch search results. Please try again later.'));
-  //     })
-  //   );
-  // }
   search(searchParams: any): Observable<any> {
   return this.http.post(`/admin/api/account/search`, searchParams).pipe(
     catchError((error) => {

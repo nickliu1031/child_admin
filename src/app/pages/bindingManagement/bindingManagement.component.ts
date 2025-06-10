@@ -78,6 +78,8 @@ export class BindingManagementComponent implements OnInit {
   Form: any = this.fb.group({
     username: [{ value: '', disabled: false }], // 帳號
     c_name: [{ value: '', disabled: false }], // 姓名
+    organname: [{ value: '', disabled: false }], // 所屬單位
+    doctorname: [{ value: '', disabled: false }], // 所屬醫師
     status: [{ value: [], disabled: false }], // 狀態
   });
 
@@ -90,6 +92,8 @@ export class BindingManagementComponent implements OnInit {
     this.Form.patchValue({
       username: '',
       c_name: '',
+      organname: '',
+      doctorname: '',
       status: '',
     });
 
@@ -202,6 +206,10 @@ export class BindingManagementComponent implements OnInit {
         } else if (user.role_type === '6') {
           data_import.doctoraccount = user.useraccount;
           response = await firstValueFrom(this.commonApiService.get_binding_mgmt_Search_Doctor(data_import));
+          // 醫師個管員
+        } else if (user.role_type === '7') {
+          data_import.username = user.useraccount;
+          response = await firstValueFrom(this.commonApiService.get_binding_mgmt_Search_Doctor(data_import));
         }
       }
 
@@ -218,7 +226,7 @@ export class BindingManagementComponent implements OnInit {
 
   isRoleAllowAdded(): boolean {
     const role = this.user_obj?.role_type;
-    return role !== '5';
+    return role === '6';
   }
   //#endregion
 
@@ -243,6 +251,7 @@ export class BindingManagementComponent implements OnInit {
       return false;
     }
 
+    //#region 新增綁定
     if (mode === 'add') {
       try {
         this.loadingService.OpenLoading();
@@ -403,6 +412,7 @@ export class BindingManagementComponent implements OnInit {
       } finally {
         this.loadingService.CloseLoading();
       }
+    //#region 編輯綁定
     } else if (mode === 'edit') {
       const USERNAME = item.username;
 
@@ -597,6 +607,28 @@ export class BindingManagementComponent implements OnInit {
     const startIndex = (this.currentPage - 1) * this.pageSize;
     const endIndex = startIndex + this.pageSize;
     return this.data.slice(startIndex, endIndex);
+  }
+  //#endregion
+
+
+  //#region 欄位顯示邏輯
+  shouldShowField(field: string): boolean {
+    const role = this.user_obj.role_type;
+
+    switch (field) {
+      case 'username':
+        return ['5', '6'].includes(role);
+      case 'c_name':
+        return ['5', '6'].includes(role);
+      case 'organname':
+        return ['6'].includes(role);
+      case 'doctorname':
+        return ['5', '7'].includes(role);
+      case 'status':
+        return ['5', '6', '7'].includes(role);
+      default:
+        return false;
+    }
   }
   //#endregion
 }
