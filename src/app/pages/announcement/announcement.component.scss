@@ -1,36 +1,72 @@
 .announcement-container {
-    background: #fff;
-    padding: 20px;
-    border-radius: 10px;
-    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
-    text-align: center;
+  background: #fff;
+  padding: 16px;
+  border-radius: 10px;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+  text-align: left;
+  max-width: 400px;
+  margin: auto;
+  max-height: 90vh;
+  overflow-y: auto;
+  box-sizing: border-box;
+}
+
+/* 標題置中顯示 */
+.announcement-container h2 {
+  text-align: center;
+  font-size: 25px;
+  color: #333;
+  margin-top: 0;
+  margin-bottom: 15px;
+}
+
+/* 公告內容區 */
+.announcement-content {
+  white-space: normal;
+  word-wrap: break-word;
+  overflow-wrap: break-word;
+  font-size: 16px;
+  line-height: 1.6;
+  color: #666;
+  text-align: left;
+  margin-bottom: 20px;
+  word-break: break-word;
+}
+
+/* 關閉按鈕 */
+.close-button {
+  display: block;
+  margin: 16px auto 0;
+  background: #007bff;
+  color: white;
+  border: none;
+  padding: 10px 20px;
+  border-radius: 5px;
+  cursor: pointer;
+  font-size: 16px;
+  transition: background 0.3s ease;
+}
+
+.close-button:hover {
+  background: #0056b3;
+}
+
+/* 手機直式 */
+@media screen and (max-width: 480px) and (orientation: portrait) {
+  .announcement-container {
+    max-height: 80vh;
+    width: 90vw;
+    overflow-y: auto;
+    max-width: 280px;
+  }
+}
+
+/* 手機橫式 */
+@media screen and (max-width: 812px) and (orientation: landscape) {
+  .announcement-container {
+    max-height: 70vh;
+    width: 90vw;
+    overflow-y: auto;
     max-width: 400px;
-    margin: auto;
   }
-  
-  h2 {
-    font-size: 25px;
-    color: #333;
-    margin-bottom: 15px;
-  }
-  
-  p {
-    font-size: 18px;
-    color: #666;
-    margin-bottom: 20px;
-  }
-  
-  .close-button {
-    background: #007bff;
-    color: white;
-    border: none;
-    padding: 10px 20px;
-    border-radius: 5px;
-    cursor: pointer;
-    font-size: 16px;
-    transition: background 0.3s ease;
-  
-    &:hover {
-      background: #0056b3;
-    }
-  }
+}

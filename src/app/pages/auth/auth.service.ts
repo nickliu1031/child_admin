@@ -41,6 +41,20 @@ export class AuthService {
     return this.userSubject.asObservable(); // 提供給外部訂閱使用
   }
 
+  getCaptcha(): Observable<{ imageUrl: string }> {
+    return this.http.post<{ imageUrl: string }>(
+      '/admin/api/captcha',
+      {},
+      { withCredentials: true }
+    ).pipe(
+      catchError(error => {
+        console.error('無法加載驗證碼:', error);
+        return throwError(() => new Error('載入驗證碼失敗'));
+      })
+    );
+  }
+
+
   login(username: string, password: string, ip: string, captcha: string): Observable<any> {
     // Replace this with actual API call to your backend
     return this.http.post<any>('/admin/api/auth/login', { username, password, ip, captcha }).pipe(
@@ -73,6 +87,16 @@ export class AuthService {
       kick: kick
     }).subscribe();  // 僅處理 HTTP 請求
   }
+
+  // 清除 Session
+  clearSession(): void {
+    this.http.post('/admin/api/auth/clear-session', {}, { withCredentials: true }).subscribe({
+      error: err => {
+        console.error('Session clear failed:', err);
+      }
+    });
+  }
+
 
   first_check(username: string): Observable<any> {
     return this.http.post<any>('/admin/api/account/check-first-login', { username }).pipe(
@@ -206,6 +230,7 @@ export class AuthService {
     }
   }
 
+  // 網頁權限驗證
   getAllowedRoles(data_import: any): Promise<boolean> {
     return firstValueFrom(
       this.http.post<{ allowLogin: boolean }>(

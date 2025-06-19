@@ -38,7 +38,10 @@ export class AuthGuard implements CanActivate {
       return true;
     } else {
       alert('您沒有權限訪問此頁面');
-      this.router.navigate(['/login']);
+      this.authService.clearSession(); // 清除後端 session
+      this.router.navigate(['/login']).then(() => {
+        window.location.reload();
+      });
       return false;
     }
   }

@@ -1,0 +1,16 @@
+<div class="announcement-container">
+  <h2>公告內容管理</h2>
+  <textarea [(ngModel)]="content" placeholder="請輸入公告內容（可留空）"></textarea>
+  <button (click)="saveContent()">儲存</button>
+  <div class="message">{{ message }}</div>
+
+  <div class="instructions">
+    <h4>📌 使用說明：</h4>
+    <ul>
+      <li>若需<strong>換行</strong>，請輸入：<code>&lt;br/&gt;</code></li>
+      <li>若需<strong>段落間隔</strong>，請輸入：<code>&lt;br/&gt;&lt;br/&gt;</code></li>
+      <li>若欲<strong>取消公告</strong>，請將內容清空並點選「儲存」按鈕</li>
+    </ul>
+    <p>系統會將這些標籤套用為實際跳行效果。</p>
+  </div>
+</div>

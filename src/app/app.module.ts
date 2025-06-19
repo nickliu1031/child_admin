@@ -67,6 +67,9 @@ import { changePassWordComponent } from './components/change_pass_word/change_pa
 import { editUserInfoComponent } from './components/edit_user_info/edit_user_info.component';
 import { BindingModifyComponent } from './components/binding_modify/binding_modify.component';
 import { ParentsDownloadComponent } from './pages/parents-download/parents-download.component';
+import { AnnouncementManagementComponent } from './pages/announcement-management/announcement-management.component';
+import { OldCaseManagementComponent } from './pages/old_case_management/old_case_management.component';
+
 
 // import { GuardService } from './guard/guard.service';
 import { AuthGuard } from './pages/auth/auth.guard';
@@ -167,7 +170,8 @@ export const CUSTOM_DATE_FORMATS = {
     ChildCaseInquiryComponent,
     CaseViewListComponent,
     CaseReferralComponent,
-
+    AnnouncementManagementComponent,
+    OldCaseManagementComponent
   ],
   imports: [
     IonicStorageModule.forRoot(),

@@ -1,0 +1,182 @@
+<ng-container *ngIf="start">
+  <mat-card>
+    <mat-card-header>
+      <mat-card-title>舊個案管理平台案件查詢</mat-card-title>
+    </mat-card-header>
+
+    <div class="table-header">
+      <mat-icon class="icon_style">search</mat-icon>
+      <span>查詢條件</span>
+    </div>
+
+    <div class="user-search-container">
+      <div class="search-form">
+        <form [formGroup]="Form">
+
+          <!-- 案件編號 -->
+          <div class="form_item">
+            <div class="item-name">案件編號</div>
+            <input placeholder="輸入案件編號" formControlName="OldCaseID" name="OldCaseID">
+          </div>
+
+          <!-- 幼兒出生日期 -->
+          <div class="form_item">
+            <div class="item-name">幼兒出生日期</div>
+            <input matInput [matDatepicker]="child_born_datepicker" placeholder="年/月/日" formControlName="BirthDay">
+            <mat-datepicker-toggle matSuffix [for]="child_born_datepicker"></mat-datepicker-toggle>
+            <mat-datepicker #child_born_datepicker></mat-datepicker>
+          </div>
+
+          <!-- 聯絡人身分證 -->
+          <div class="form_item">
+            <div class="item-name">聯絡人身分證</div>
+            <input placeholder="輸入聯絡人身分證" formControlName="ContactIdno">
+          </div>
+
+          <!-- 聯絡人姓名 -->
+          <div class="form_item">
+            <div class="item-name">聯絡人姓名</div>
+            <input placeholder="輸入聯絡人姓名" formControlName="ContactName">
+          </div>
+
+          <!-- 母親身分證 -->
+          <div class="form_item">
+            <div class="item-name">母親身分證</div>
+            <input placeholder="輸入母親身分證" formControlName="Kidmontherid">
+          </div>
+
+          <!-- 幼兒姓名 -->
+          <div class="form_item">
+            <div class="item-name">幼兒姓名</div>
+            <input placeholder="輸入幼兒姓名" formControlName="KidName">
+          </div>
+
+          <!-- 幼兒身分證 -->
+          <div class="form_item">
+            <div class="item-name">幼兒身分證</div>
+            <input placeholder="輸入幼兒身分證" formControlName="KidId">
+          </div>
+
+          <!-- 聯絡人電話 -->
+          <div class="form_item">
+            <div class="item-name">聯絡人電話</div>
+            <input placeholder="輸入聯絡人電話" formControlName="contact_tel">
+          </div>
+
+          <!-- 是否為多胞胎 -->
+          <div class="form_item">
+            <div class="item-name">是否為多胞胎</div>
+            <mat-form-field>
+              <mat-select formControlName="Parity" placeholder="請選擇">
+                <mat-option [value]="'2'">是</mat-option>
+                <mat-option [value]="'1'">否</mat-option>
+              </mat-select>
+            </mat-form-field>
+          </div>
+
+          <!-- 胎次 -->
+          <div class="form_item">
+            <div class="item-name">胎次</div>
+            <input type="number" placeholder="輸入胎次（數字）" formControlName="ParityNum">
+          </div>
+
+          <!-- 醫療院所代碼 -->
+          <div class="form_item">
+            <div class="item-name">醫療院所代碼</div>
+            <input placeholder="輸入醫療院所代碼" formControlName="KidsHopsCode" name="KidsHopsCode">
+          </div>
+
+          <!-- 醫師代碼 -->
+          <div class="form_item">
+            <div class="item-name">醫師代碼</div>
+            <input placeholder="輸入醫師代碼" formControlName="KidsDoctorCode" name="KidsDoctorCode">
+          </div>
+
+          <!-- 申請日期 -->
+          <div class="form_item">
+            <div class="item-name">申請日期</div>
+            <input matInput [matDatepicker]="create_datepicker" placeholder="年/月/日" formControlName="CreateDT">
+            <mat-datepicker-toggle matSuffix [for]="create_datepicker"></mat-datepicker-toggle>
+            <mat-datepicker #create_datepicker></mat-datepicker>
+          </div>
+
+          <!-- 案件狀態選項 -->
+          <div class="form_item">
+            <div class="item-name">案件狀態</div>
+            <mat-checkbox formControlName="AcceptedCase">已收案</mat-checkbox>
+            <mat-checkbox formControlName="ClosedCase">已結案</mat-checkbox>
+          </div>
+
+        </form>
+      </div>
+
+      <div class="button-container">
+        <button mat-raised-button color="primary" (click)="onSearch()">查詢</button>
+        <button mat-raised-button color="primary" (click)="onSearch()" style="margin-left:5px;">關閉分頁</button>
+        <button mat-raised-button color="primary" (click)="FromClear()" style="margin-left:5px;">清除查詢條件</button>
+      </div>
+    </div>
+
+    <div class="table-header">
+      <mat-icon class="icon_style">list</mat-icon>
+      <span>查詢結果</span>
+      <button class="export-function" (click)="exportData()">批次匯出幼兒個案資料</button>
+    </div>
+
+    <div>
+      <mat-card class="table-section">
+        <table class="table table-bordered">
+          <thead>
+            <tr>
+              <th><input type="checkbox" (change)="toggleSelectAll($event)"> 全選</th>
+              <th>#</th>
+              <th>案件編號<br>申請日期</th>
+              <th>聯絡人姓名</th>
+              <th>聯絡人電話</th>
+              <th>聯絡人身分證</th>
+              <th>母親身分證</th>
+              <th>幼兒姓名</th>
+              <th>幼兒身分證</th>
+              <th>幼兒出生日期</th>
+              <th>媒合醫療院所</th>
+              <th>收案日</th>
+              <th>結案日</th>
+            </tr>
+          </thead>
+          <tbody *ngIf="pagedData.length > 0; else noData">
+            <tr *ngFor="let item of pagedData; let i = index">
+              <td><input type="checkbox" [(ngModel)]="item.selected"></td>
+              <td>{{ i + 1 }}</td>
+              <td>
+                <a (click)="nav(item)" class="link">
+                  {{ item.CreateDT | date: 'yyyy-MM-dd' }} <br>
+                  {{ item.ContacCaseNO }}
+                </a>
+              </td>
+              <td>{{ item.ContactName }}</td>
+              <td>{{ item.ContactTel }}</td>
+              <td>{{ item.ContactIdno }}</td>
+              <td>{{ item.Kidmontherid }}</td>
+              <td>{{ item.KidName }}</td>
+              <td>{{ item.KidId }}</td>
+              <td>{{ item.kidbirthdate | date: 'yyyy-MM-dd' }}</td>
+              <td>{{ item.KidsHopsName }}</td>
+              <td>{{ item.ModifyDT }}</td>
+              <td>{{ item.EndDT }}</td>
+            </tr>
+          </tbody>
+          <ng-template #noData>
+            <string colspan="10" class="text-center">無資料</string>
+          </ng-template>
+        </table>
+      </mat-card>
+    </div>
+
+    <div class="pagination" *ngIf="pagedData?.length > 0">
+      <button (click)="prevPage()" [disabled]="currentPage === 1">上一頁</button>
+      <span *ngIf="totalPages"> 第 {{ currentPage }} 頁 / {{ totalPages }} 頁 </span>
+      <button (click)="nextPage()" [disabled]="currentPage >= totalPages">下一頁</button>
+      <button (click)="goToFirstPage()" [disabled]="currentPage === 1">回第1頁</button>
+    </div>
+  </mat-card>
+</ng-container>

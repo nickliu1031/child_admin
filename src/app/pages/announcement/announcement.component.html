@@ -1,6 +1,5 @@
 <div class="announcement-container">
-    <h2>公告</h2>
-    <p>{{ data.content }}</p>
-    <button class="close-button" (click)="close()">關閉</button>
-  </div>
-  
+  <h2>公告</h2>
+  <div class="announcement-content" [innerHTML]="data.content"></div>
+  <button class="close-button" (click)="close()">關閉</button>
+</div>

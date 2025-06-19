@@ -553,6 +553,7 @@ export class ParentsApplycontentAdminComponent implements OnInit {
     contactTel: [{ value: '', disabled: true }, [Validators.required]], //聯絡人手機
     contactEmail: [{ value: '', disabled: true }, [Validators.required]], //聯絡人信箱
     isborn: [{ value: true, disabled: true }, [Validators.required]], //是否出生
+    KidNoCensus: [{ value: '', disabled: true }, [Validators.required]], //未完成戶籍登記
 
     childName: [{ value: '', disabled: true }, Validators.required], // 幼兒姓名
     ChildSex: [{ value: '1', disabled: true }, [Validators.required]], // 幼兒性別
@@ -725,24 +726,6 @@ export class ParentsApplycontentAdminComponent implements OnInit {
     })
   }
 
-  // search_account_list(unit_id: number): Promise<any> {
-  //   const data_import = {
-  //     unit_id: unit_id,
-  //   };
-
-  //   return new Promise((resolve, reject) => {
-  //     this.commonApiService.get_account_list(data_import).subscribe(
-  //       (response: any) => {
-  //         resolve(response); // 將查詢結果返回給調用者
-  //       },
-  //       (error) => {
-  //         console.error('查詢失敗:', error);
-  //         reject(error); // 返回錯誤給調用者
-  //       }
-  //     );
-  //   });
-  // }
-
   async onAcceptCase() {
     const result = await this.sweetAlertService.showConfirm(
       '發信確認',
@@ -841,7 +824,8 @@ export class ParentsApplycontentAdminComponent implements OnInit {
       'contactRelation', 'contactName', 'contactIdno', 'momNationality', 'momIdno',
       'contactTel', 'contactEmail', 'isborn', 'childName', 'ChildSex', 'childId',
       'childBornDate', 'childBirthDate', 'parity', 'parity_num', 'livingCityCode',
-      'livingAreaCode', 'livingAdress', 'regCityCode', 'regAreaCode', 'regAddress'
+      'livingAreaCode', 'livingAdress', 'regCityCode', 'regAreaCode', 'regAddress',
+      'KidNoCensus'
     ];
 
     fields.forEach(field => {

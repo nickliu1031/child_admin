@@ -4,6 +4,7 @@ import { AuthService } from '../auth/auth.service';
 import { Router } from '@angular/router';
 import { AppInitializationService } from '../../providers/services/app-initialization';
 import { OrganService } from '../../providers/services/organ.service';
+import { distinctUntilChanged, filter } from 'rxjs';
 
 // 介面定義
 interface GroupedPrograms {
@@ -47,46 +48,75 @@ export class SidebarPageComponent implements OnInit {
   ) { }
 
   ngOnInit(): void {
-    // 🔔 訂閱使用者資訊，一旦變更就重新處理權限
-    this.authService.getUserObservable().subscribe(user => {
-      if (user) {
+    // ✅ 動態監聽登入使用者變更（首次或切換帳號皆會觸發）
+    this.authService.getUserObservable()
+      .pipe(
+        filter(user => !!user), // 過濾 null
+        distinctUntilChanged()  // 避免同一個 user 重複觸發
+      )
+      .subscribe(user => {
         this.user_obj = user;
-        this.ProcessUnit = this.user_obj?.ProcessUnit || '0';
+        this.ProcessUnit = user.ProcessUnit || '0';
+        this.updatePermissions(user);
+      });
 
-        // 重新取得權限
-        this.loadPermissions('/organManagement', user.role_type, 'organManagement');
-        this.loadPermissions('/accountManagement', user.role_type, 'accountManagement');
-        this.loadPermissions('/bindingManagement', user.role_type, 'bindingManagement');
-        this.loadPermissions('/parentsapplyAdmin', user.role_type, 'parentsapplyAdmin');
-        this.loadPermissions('/parentsapplyHB', user.role_type, 'parentsapplyHB');
-        this.loadPermissions('/parentsapply', user.role_type, 'parentsapply');
-      }
-    });
-
+    // ✅ 系統初始化完成時額外處理（如首次登入、重新整理）
     this.appInitializationService.onAppInitialized().subscribe(async () => {
       this.listenForLoginEvents();
 
-      this.user_obj = this.authService.get_usr_obj();
-      this.ProcessUnit = this.user_obj?.ProcessUnit || '0';
-
-      await this.checkLoginStatus();
-
-      if (this.user_obj) {
-        await this.loadPermissions('/organManagement', this.user_obj.role_type, 'organManagement');
-        await this.loadPermissions('/accountManagement', this.user_obj.role_type, 'accountManagement');
-        await this.loadPermissions('/bindingManagement', this.user_obj.role_type, 'bindingManagement');
-        await this.loadPermissions('/parentsapplyAdmin', this.user_obj.role_type, 'parentsapplyAdmin');
-        await this.loadPermissions('/parentsapplyHB', this.user_obj.role_type, 'parentsapplyHB');
-        await this.loadPermissions('/parentsapply', this.user_obj.role_type, 'parentsapply');
+      const user = this.authService.get_usr_obj();
+      if (user) {
+        this.user_obj = user;
+        this.ProcessUnit = user.ProcessUnit || '0';
+        await this.checkLoginStatus();
+        this.updatePermissions(user);
       }
     });
   }
 
+  // ngOnInit(): void {
+  //   // 🔔 訂閱使用者資訊，一旦變更就重新處理權限
+  //   this.authService.getUserObservable().subscribe(user => {
+  //     if (user) {
+  //       this.user_obj = user;
+  //       this.ProcessUnit = this.user_obj?.ProcessUnit || '0';
+
+  //       // 重新取得權限
+  //       this.loadPermissions('/organManagement', user.role_type, 'organManagement');
+  //       this.loadPermissions('/accountManagement', user.role_type, 'accountManagement');
+  //       this.loadPermissions('/bindingManagement', user.role_type, 'bindingManagement');
+  //       this.loadPermissions('/parentsapplyAdmin', user.role_type, 'parentsapplyAdmin');
+  //       this.loadPermissions('/parentsapplyHB', user.role_type, 'parentsapplyHB');
+  //       this.loadPermissions('/parentsapply', user.role_type, 'parentsapply');
+  //     }
+  //   });
+
+  //   this.appInitializationService.onAppInitialized().subscribe(async () => {
+  //     this.listenForLoginEvents();
+
+  //     this.user_obj = this.authService.get_usr_obj();
+  //     this.ProcessUnit = this.user_obj?.ProcessUnit || '0';
+
+  //     await this.checkLoginStatus();
+
+  //     if (this.user_obj) {
+  //       await this.loadPermissions('/organManagement', this.user_obj.role_type, 'organManagement');
+  //       await this.loadPermissions('/accountManagement', this.user_obj.role_type, 'accountManagement');
+  //       await this.loadPermissions('/bindingManagement', this.user_obj.role_type, 'bindingManagement');
+  //       await this.loadPermissions('/parentsapplyAdmin', this.user_obj.role_type, 'parentsapplyAdmin');
+  //       await this.loadPermissions('/parentsapplyHB', this.user_obj.role_type, 'parentsapplyHB');
+  //       await this.loadPermissions('/parentsapply', this.user_obj.role_type, 'parentsapply');
+  //     }
+  //   });
+  // }
+
   async loadPermissions(path: string, roletype: string, key: string): Promise<void> {
-    const data_import = {
-      basePath: path,
-      role_type: roletype
-    };
+    if (!roletype) {
+      this.permissions[key] = false;
+      return;
+    }
+
+    const data_import = { basePath: path, role_type: roletype };
 
     try {
       const allowed = await this.authService.getAllowedRoles(data_import);
@@ -96,6 +126,40 @@ export class SidebarPageComponent implements OnInit {
       this.permissions[key] = false;
     }
   }
+
+  private async updatePermissions(user: any): Promise<void> {
+    const roleType = user?.role_type;
+    if (!roleType) return;
+
+    const permissionsToCheck = [
+      { path: '/organManagement', key: 'organManagement' },
+      { path: '/accountManagement', key: 'accountManagement' },
+      { path: '/bindingManagement', key: 'bindingManagement' },
+      { path: '/parentsapplyAdmin', key: 'parentsapplyAdmin' },
+      { path: '/parentsapplyHB', key: 'parentsapplyHB' },
+      { path: '/parentsapply', key: 'parentsapply' },
+    ];
+
+    for (const { path, key } of permissionsToCheck) {
+      await this.loadPermissions(path, roleType, key);
+    }
+  }
+
+
+  // async loadPermissions(path: string, roletype: string, key: string): Promise<void> {
+  //   const data_import = {
+  //     basePath: path,
+  //     role_type: roletype
+  //   };
+
+  //   try {
+  //     const allowed = await this.authService.getAllowedRoles(data_import);
+  //     this.permissions[key] = allowed === true;
+  //   } catch (error) {
+  //     console.error(`取得 ${key} 權限失敗`, error);
+  //     this.permissions[key] = false;
+  //   }
+  // }
 
   listenForLoginEvents() {
     if (typeof window !== 'undefined') {

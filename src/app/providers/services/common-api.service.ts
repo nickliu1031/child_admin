@@ -19,7 +19,7 @@ export class CommonApiService {
 
   // 獲取家長居住城市清單
   getCityArea(): Observable<any> {
-    return this.http.get(`/admin/api/cityarea`);
+    return this.http.post(`/admin/api/cityarea`, {}); // 傳空物件即可
   }
 
   get_account_list(data_import: any): Observable<any[]> {
@@ -66,8 +66,9 @@ export class CommonApiService {
   }
 
   get_code_id(data_import: any): Observable<any[]> {
-    let params = new HttpParams().set('codeId', data_import.CODE_ID);
-    return this.http.get<any[]>(`/admin/api/code-dtl/code_id`, { params });
+    return this.http.post<any[]>(`/admin/api/code-dtl/code_id`, {
+      codeId: data_import.CODE_ID,
+    });
   }
 
   getQueryCase(caseNumber: string = '', caseVerificationCode: string = ''): Observable<any> {
@@ -117,10 +118,10 @@ export class CommonApiService {
     return this.http.post<any>(`/admin/api/CaseManagerBinding/findCaseManager`, { Account });
   }
 
-  // 查詢醫師資料
   getDoctorData(account: string): Observable<any[]> {
-    const params = new HttpParams().set('account', account);
-    return this.http.get<any[]>(`/admin/api/hospitalorgan/getDoctorByAccount`, { params });
+    return this.http.post<any[]>(`/admin/api/hospitalorgan/getDoctorByAccount`, {
+      account,
+    });
   }
 
   // 新增醫師資料

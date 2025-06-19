@@ -127,7 +127,7 @@ export class ParentsApplycontentComponent implements OnInit {
     };
 
     return new Promise((resolve, reject) => {
-      this.parentApplyService.queryCase(data_import).subscribe(
+      this.parentApplyService.findhosp(data_import).subscribe(
         (response: any) => {
           if (response.object.length > 0) {
             resolve(response.object[0]);
@@ -410,7 +410,7 @@ export class ParentsApplycontentComponent implements OnInit {
       try {
         // 重新查詢案件資料
         const caseData: any = await firstValueFrom(
-          this.parentApplyService.queryCase({
+          this.parentApplyService.findhosp({
             ContacCaseNO: form_values.ContacCaseNO,
             caseAcceptListId: this.ori_data.CaseAcceptListId
           })

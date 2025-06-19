@@ -43,6 +43,8 @@ import { BindingManagementComponent } from './pages/bindingManagement/bindingMan
 import { ChildCaseInquiryComponent } from './pages/child-case-inquiry/child-case-inquiry.component';
 import { CaseViewListComponent } from './pages/case-view-list/case-view-list.component';
 import { CaseReferralComponent } from './pages/case-referral/case-referral.component';
+import { AnnouncementManagementComponent } from './pages/announcement-management/announcement-management.component';
+import { OldCaseManagementComponent } from './pages/old_case_management/old_case_management.component';
 
 
 const routes: Routes = [
@@ -84,6 +86,8 @@ const routes: Routes = [
   { path: 'child-case-inquiry', component: ChildCaseInquiryComponent },
   { path: 'case-view-list', component: CaseViewListComponent },
   { path: 'case-referral', component: CaseReferralComponent },
+  { path: 'announcementManagement', component: AnnouncementManagementComponent },
+  { path: 'oldCaseManagement', component: OldCaseManagementComponent },
   // { path: 'organDoctorCheck', component: OrganAccountCheckComponent, canActivate: [AuthGuard] },
   // { path: 'organAccountAdded', component: OrganAccountAddedComponent, canActivate: [AuthGuard] },
   {

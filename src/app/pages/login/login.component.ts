@@ -66,13 +66,12 @@ export class LoginComponent implements OnInit {
     this.accountService.clearAccountInfo();
 
     // 清除後端 session
-    this.http.post('/admin/api/auth/clear-session', {}, { withCredentials: true }).subscribe({
-      error: err => {
-        console.error('Session clear failed:', err);
-      }
-    });
+    this.authService.clearSession();
 
+    // 載入公告
     this.announcement()
+
+    // 登入事件監聽
     this.listenForLoginEvents()
 
     this.appInitializationService.onAppInitialized().subscribe(async () => {
@@ -316,31 +315,18 @@ export class LoginComponent implements OnInit {
 
   // 加載驗證碼圖片
   loadCaptcha() {
-    this.http.post('/admin/api/captcha', {}, { withCredentials: true }).subscribe({
-      next: (response: any) => {
+    this.authService.getCaptcha().subscribe({
+      next: (response) => {
         this.captchaImageUrl = response.imageUrl;
-        // this.captchaToken = response.token; //
       },
       error: (error) => {
         console.error('無法加載驗證碼:', error);
-      },
+      }
     });
   }
 
-  // loadCaptcha() {
-  //   this.http.get('/admin/api/captcha', { withCredentials: true }).subscribe({
-  //     next: (response: any) => {
-  //       this.captchaImageUrl = response.imageUrl;
-  //       this.captchaToken = response.token;
-  //     },
-  //     error: (error) => {
-  //       console.error('無法加載驗證碼:', error);
-  //     },
-  //   });
-  // }
-
   announcement() {
-    this.http.get<{ CONTENT: string }>('/admin/api/news/find', { params: { newsId: '1' } })
+    this.http.post<{ CONTENT: string }>('/admin/api/news/find', { newsId: 1 })
       .subscribe({
         next: (response) => {
           if (response && response.CONTENT) {
@@ -355,6 +341,22 @@ export class LoginComponent implements OnInit {
         }
       });
   }
+  // announcement() {
+  //   this.http.get<{ CONTENT: string }>('/admin/api/news/find', { params: { newsId: '1' } })
+  //     .subscribe({
+  //       next: (response) => {
+  //         if (response && response.CONTENT) {
+  //           this.matDialog.open(AnnouncementComponent, {
+  //             data: { content: response.CONTENT },
+  //             disableClose: true
+  //           });
+  //         }
+  //       },
+  //       error: (error) => {
+  //         console.error('取得公告失敗:', error);
+  //       }
+  //     });
+  // }
 
   async getUserIP(): Promise<string> {
     try {
