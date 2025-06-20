@@ -90,6 +90,7 @@ import { CaseReferralComponent } from './pages/case-referral/case-referral.compo
 import { ProphylaxisRecordComponent } from './pages/prophylaxis-record/prophylaxis-record.component';
 import { MAT_DIALOG_DEFAULT_OPTIONS } from '@angular/material/dialog';
 import { CaseQueryComponent } from './pages/case-query/case-query.component';
+import { CaseBaseComponent } from './pages/case-base/case-base.component';
 
 // 自定義日期轉接器
 @Injectable() // 在這裡加上裝飾器
@@ -170,6 +171,7 @@ export const CUSTOM_DATE_FORMATS = {
     CaseReferralComponent,
     ProphylaxisRecordComponent,
     CaseQueryComponent,
+    CaseBaseComponent,
 
   ],
   imports: [

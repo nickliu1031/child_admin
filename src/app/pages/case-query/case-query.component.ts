@@ -77,20 +77,19 @@ export class CaseQueryComponent implements OnInit {
     private formBuilder: FormBuilder,
   ) {
     this.casequeryForm = this.fb.group({
-
+      case_takecare_date: [''],  //1=今年照護期程 2=已滿三歲未結案 3=其他照護時程
+      case_id: [''], //幼兒身分證
+      case_birthday: [''], //幼兒生日
+      case_status: ['', ''], //個案狀態[text,value]
+      doctor_name: [''], //醫師姓名
+      case_type: [''], //收案類型
+      trace_case_type: [''], //追蹤管理事項
+      case_age: [''], //年齡
     });
-
-    
 
   }
 
-  Form: any = this.formBuilder.group({
-    city_area_a: [''],
-    city_area_b: [''],
-    now_city_area_a: [''],
-    now_city_area_b: [''],
-  });
-
+  
   user_obj: any = {};
   startDate: Date | null = null;
   endDate: Date | null = null;
@@ -113,29 +112,44 @@ export class CaseQueryComponent implements OnInit {
   ccase_status_list = [];
 
   ngOnInit() {
+    const today = new Date();
+    const matdate = this.date_change(today);
+    this.casequeryForm.get('case_takecare_date')?.setValue(matdate); // 設定預設值為今天日期
+    console.log('今天日期:', matdate);
     this.fetchData(); // 初始化時獲取數據
     this.user_obj = this.authService.get_usr_obj();
     // 呼叫 getCityAreaA 獲取家長居住城市清單
-      this.commonApiService.getCityArea().subscribe(
-        (data) => {
-          this.cityAreaA = data.filter((options: any) => options.areaType === 'A');
-          this.cityAreaB = data.filter((options: any) => options.areaType === 'B');
+    this.commonApiService.getCityArea().subscribe(
+      (data) => {
+        this.cityAreaA = data.filter((options: any) => options.areaType === 'A');
+        this.cityAreaB = data.filter((options: any) => options.areaType === 'B');
 
-          //初始先設定全部
-          this.city_area_b_list = [...this.cityAreaB];
-          this.now_city_area_b_list = [...this.cityAreaB];
-          //設定兩組監聽
-          this.form_change();
-          this.form_change_now();
-        },
-        (error) => {
-          console.error('Error fetching cityarea:', error);
-        }
-      );
+        //初始先設定全部
+        this.city_area_b_list = [...this.cityAreaB];
+        this.now_city_area_b_list = [...this.cityAreaB];
+      },
+      (error) => {
+        console.error('Error fetching cityarea:', error);
+      }
+    );
 
-      // 獲取選項清單
-      this.get_code_id('CONTACT_STATUS');
-      this.get_code_id('CASE_ACCEPT_LIST_STATUS');
+    // 獲取選項清單
+    this.get_code_id('CONTACT_STATUS');
+    this.get_code_id('CASE_ACCEPT_LIST_STATUS');
+  }
+
+
+  date_change(date : Date): string {
+    const year = date.getFullYear();
+    const month = this.padZero(date.getMonth() + 1); // 月份從 0 開始
+    const day = this.padZero(date.getDate());
+
+    return `${year}/${month}/${day}`;
+
+  }
+
+  padZero(n: number): string {
+    return n < 10 ? '0' + n : n.toString();
   }
 
 
@@ -180,9 +194,15 @@ export class CaseQueryComponent implements OnInit {
     this.dataSource.data = pageData;
   }
 
-  onSearch(): void {
+  onSearch() {
+
     // 實現搜尋邏輯
     console.log('執行搜尋');
+    const formdata = this.casequeryForm.value;
+    console.log(formdata);
+    //this.router.navigate([path]);
+    alert('搜尋');
+
   }
 
   FromClear(): void {
@@ -237,32 +257,6 @@ export class CaseQueryComponent implements OnInit {
     );
   }
   //#endregion
-
-  //#region 過濾區功能
-  //戶籍過濾區功能
-  form_change() {
-    this.Form.get('city_area_a').valueChanges.subscribe((selectedCityCode: any) => {
-      this.city_area_b_list = this.cityAreaB.filter((area: any) => area.areaCode.slice(0, 2) === selectedCityCode);  //用一個新的陣列儲存塞選過後的資料
-      this.Form.controls['city_area_b'].setValue('');
-    });
-  }
-
-  //過濾區功能 現居地
-  form_change_now() {
-    this.Form.get('now_city_area_a').valueChanges.subscribe((selectedCityCode: any) => {
-      if (selectedCityCode) {
-        this.now_city_area_b_list = this.cityAreaB.filter((area: any) =>
-          area.areaCode.slice(0, 2) === selectedCityCode.toString().slice(0, 2)
-        );
-      } else {
-        this.now_city_area_b_list = [];
-      }
-      // 清除現居住區域的選擇
-      this.Form.controls['now_city_area_b'].setValue('');
-    });
-  }
-  //#endregion
-
 
 
 }

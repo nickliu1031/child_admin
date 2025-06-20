@@ -45,6 +45,7 @@ import { CaseViewListComponent } from './pages/case-view-list/case-view-list.com
 import { CaseReferralComponent } from './pages/case-referral/case-referral.component';
 import { ProphylaxisRecordComponent } from './pages/prophylaxis-record/prophylaxis-record.component';
 import { CaseQueryComponent } from './pages/case-query/case-query.component';
+import { CaseBaseComponent } from './pages/case-base/case-base.component';
 
 
 const routes: Routes = [
@@ -88,6 +89,7 @@ const routes: Routes = [
   { path: 'case-referral', component: CaseReferralComponent },
   { path: 'prophylaxis-record', component: ProphylaxisRecordComponent },
   { path: 'case-query', component: CaseQueryComponent },
+  { path: 'case-base', component: CaseBaseComponent },
   // { path: 'organDoctorCheck', component: OrganAccountCheckComponent, canActivate: [AuthGuard] },
   // { path: 'organAccountAdded', component: OrganAccountAddedComponent, canActivate: [AuthGuard] },
   {

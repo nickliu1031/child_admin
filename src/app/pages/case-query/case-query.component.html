@@ -28,32 +28,42 @@
 
 <div class="user-search-container">
     <div class="search-form">
-        <form>
+        <form [formGroup]="casequeryForm" (ngSubmit)="onSearch()">
             <div class="form_item">
                 <div class="form_item">
-                    <input type="radio" name="care_schedule" value="today">
+                    <input type="radio" name="care_schedule" value="today" checked>
                     <div class="item-name">今年度照護期程(預設)</div>
+                    <mat-form-field appearance="fill">
+                        <input matInput [matDatepicker]="case_takecare_startPicker">
+                        <mat-datepicker-toggle matSuffix [for]="case_takecare_startPicker"></mat-datepicker-toggle>
+                        <mat-datepicker #case_takecare_startPicker></mat-datepicker>
+                    </mat-form-field>
+                </div>
+                <div class="form_item">
                     <input type="radio" name="care_schedule" value="today">
                     <div class="item-name">已滿三歲未結案(所有)</div>
+                </div>
+                <div class="form_item">
                     <input type="radio" name="care_schedule" value="today">
                     <div class="item-name">其他照護時程(自行設定)</div>
                 </div>
-                <mat-form-field appearance="fill">
-                    <input matInput [matDatepicker]="startPicker" [(ngModel)]="startDate">
-                    <mat-datepicker-toggle matSuffix [for]="startPicker"></mat-datepicker-toggle>
-                    <mat-datepicker #startPicker></mat-datepicker>
-
-                </mat-form-field>
-                <span> ~ </span>
-                <mat-form-field appearance="fill">
-                    <input matInput [matDatepicker]="endPicker" [(ngModel)]="endDate">
-                    <mat-datepicker-toggle matSuffix [for]="endPicker"></mat-datepicker-toggle>
-                    <mat-datepicker #endPicker></mat-datepicker>
-                </mat-form-field>
-
-
+                <div class="form_item">
+                    <mat-form-field appearance="fill">
+                        <input matInput [matDatepicker]="startPicker">
+                        <mat-datepicker-toggle matSuffix [for]="startPicker"></mat-datepicker-toggle>
+                        <mat-datepicker #startPicker></mat-datepicker>
+                    </mat-form-field>
+                    <span> ~ </span>
+                    <mat-form-field appearance="fill">
+                        <input matInput [matDatepicker]="endPicker">
+                        <mat-datepicker-toggle matSuffix [for]="endPicker"></mat-datepicker-toggle>
+                        <mat-datepicker #endPicker></mat-datepicker>
+                    </mat-form-field>
+                </div>
 
             </div>
+
+            <!-- 排序 -->
 
             <div class="form_item">
             </div>
@@ -121,7 +131,7 @@
         </form>
     </div>
     <div class="button-container">
-        <button class="button-controller" (click)="onSearch()">查詢</button>
+        <button class="button-controller" type="submit">查詢</button>
         <button class="button-controller" (click)="FromClear()">清除查詢條件</button>
     </div>
 </div>
