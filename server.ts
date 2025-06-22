@@ -9,6 +9,7 @@ import { createProxyMiddleware } from 'http-proxy-middleware'; // 加入 proxy m
 // The Express app is exported so that it can be used by serverless Functions.
 export function app(): express.Express {
   const server = express();
+  server.disable('x-powered-by');
   const serverDistFolder = dirname(fileURLToPath(import.meta.url));
   const browserDistFolder = resolve(serverDistFolder, '../browser');
   const indexHtml = join(serverDistFolder, 'index.server.html');
@@ -42,7 +43,7 @@ export function app(): express.Express {
   // Example Express Rest API endpoints
   // server.get('/api/**', (req, res) => { });
   // Serve static files from /browser
-  
+
   server.get('/admin', express.static(browserDistFolder, {
     maxAge: '1y', // 設定靜態資源的快取時間為 1 年
     index: false, // 禁止自動返回 index.html
