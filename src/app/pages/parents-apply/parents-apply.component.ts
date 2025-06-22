@@ -196,6 +196,7 @@ export class ParentsApplyComponent implements OnInit {
     form_values['ProcessUnit'] = this.user_obj['ProcessUnit'];
     form_values['useraccount'] = this.user_obj['useraccount'];
     form_values['role_type'] = this.user_obj['role_type'];
+    form_values['IsActive'] = ['1'];
 
     // 呼叫 API 進行查詢
     this.parentApplyService.search(form_values).subscribe(

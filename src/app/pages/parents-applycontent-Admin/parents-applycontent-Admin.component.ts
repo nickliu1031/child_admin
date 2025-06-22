@@ -11,6 +11,7 @@ import { finalize } from 'rxjs/operators';
 import { AppInitializationService } from '../../providers/services/app-initialization';
 import { SweetAlertService } from '../../providers/services/sweetalert.service';
 import { firstValueFrom } from 'rxjs';
+import { CommonService } from '../../providers/services/common.service';
 
 interface ProcessingUnit {
   value: string;
@@ -58,6 +59,8 @@ export class ParentsApplycontentAdminComponent implements OnInit {
   editReserveData = false;
   editMatchData = false;
 
+  user_obj: any = {};
+
 
   constructor(
     private fb: FormBuilder,
@@ -70,6 +73,7 @@ export class ParentsApplycontentAdminComponent implements OnInit {
     private loadingService: LoadingService,
     private appInitializationService: AppInitializationService,
     private sweetAlertService: SweetAlertService,
+    private commonService: CommonService,
   ) {
 
     let param: any = {};
@@ -86,6 +90,9 @@ export class ParentsApplycontentAdminComponent implements OnInit {
       try {
         this.start = true;
         this.loadingService.OpenLoading();
+
+        // 初始化用戶資料
+        this.user_obj = this.authService.get_usr_obj();
 
         // 先取得所有基礎資料
         await Promise.all([
@@ -500,6 +507,10 @@ export class ParentsApplycontentAdminComponent implements OnInit {
           // 更新醫院選項
           this.appli_hosp_code_list = await this.search_match_hosp_code(option, area);
         }
+
+        // 清空子醫師欄位
+        this.parentApplyForm.controls['appli_childDoc'].setValue('');
+        this.parentApplyForm.controls['appli_childDocName'].setValue('');
       }
     });
 
@@ -509,6 +520,10 @@ export class ParentsApplycontentAdminComponent implements OnInit {
         const city = this.parentApplyForm.get('appli_hosp_city_area_a').value;
         this.appli_hosp_code_list = await this.search_match_hosp_code(city, option);
       }
+
+      // 清空子醫師欄位
+      this.parentApplyForm.controls['appli_childDoc'].setValue('');
+      this.parentApplyForm.controls['appli_childDocName'].setValue('');
     });
 
     // 3. 監聽醫院代碼變更
@@ -544,6 +559,7 @@ export class ParentsApplycontentAdminComponent implements OnInit {
 
   parentApplyForm: any = this.fb.group({
     ContacCaseNO: [{ value: '', disabled: true }, Validators.required], // 案件編號
+    IsActive: [{ value: '', disabled: true }, Validators.required], // 案件狀態
 
     contactRelation: [{ value: '', disabled: true }, [Validators.required]], //聯絡人關係
     contactName: [{ value: '', disabled: true }, [Validators.required]], //聯絡人姓名
@@ -573,7 +589,7 @@ export class ParentsApplycontentAdminComponent implements OnInit {
     p1_hosp_city_area_b: [{ value: '', disabled: true }], // 幼兒專責院所 區
     p1_hosp_code: [{ value: '', disabled: true }], // 幼兒專責院所
     p1_childDoc: [{ value: '', disabled: true }], // 幼兒專責醫師
-    p1_application_status: [{ value: '', disabled: true }], // 媒合狀態描述
+    p1_application_status: [{ value: '', disabled: true }], // 媒合狀態
     p1_rejectionReasonDesc: [{ value: '', disabled: true }, Validators.maxLength(4000)], // 未能同意收案原因
     p1_childDocName: [{ value: '', disabled: true }], // 幼兒專責醫師名稱
     p1_hosp_Name: [{ value: '', disabled: true }], // 幼兒專責院所名稱
@@ -582,7 +598,7 @@ export class ParentsApplycontentAdminComponent implements OnInit {
     p2_hosp_city_area_b: [{ value: '', disabled: true }], // 幼兒專責院所 區
     p2_hosp_code: [{ value: '', disabled: true }], // 幼兒專責院所
     p2_childDoc: [{ value: '', disabled: true }], // 幼兒專責醫師
-    p2_application_status: [{ value: '', disabled: true }], // 媒合狀態描述
+    p2_application_status: [{ value: '', disabled: true }], // 媒合狀態
     p2_rejectionReasonDesc: [{ value: '', disabled: true }, Validators.maxLength(4000)], // 未能同意收案原因
     p2_childDocName: [{ value: '', disabled: true }], // 幼兒專責醫師名稱
     p2_hosp_Name: [{ value: '', disabled: true }], // 幼兒專責院所名稱
@@ -591,7 +607,7 @@ export class ParentsApplycontentAdminComponent implements OnInit {
     p3_hosp_city_area_b: [{ value: '', disabled: true }], // 幼兒專責院所 區
     p3_hosp_code: [{ value: '', disabled: true }], // 幼兒專責院所
     p3_childDoc: [{ value: '', disabled: true }], // 幼兒專責醫師
-    p3_application_status: [{ value: '', disabled: true }], // 媒合狀態描述
+    p3_application_status: [{ value: '', disabled: true }], // 媒合狀態
     p3_rejectionReasonDesc: [{ value: '', disabled: true }, Validators.maxLength(4000)], // 未能同意收案原因
     p3_childDocName: [{ value: '', disabled: true }], // 幼兒專責醫師名稱
     p3_hosp_Name: [{ value: '', disabled: true }], // 幼兒專責院所名稱
@@ -691,22 +707,23 @@ export class ParentsApplycontentAdminComponent implements OnInit {
     })
   }
 
-  // search_appli_hosp_code(role: string = '2') {
-  //   const data_import = {
-  //     cityCode: this.parentApplyForm.controls['appli_hosp_city_area_a'].value,
-  //     areaCode: this.parentApplyForm.controls['appli_hosp_city_area_b'].value,
-  //     roleCode: role,
-  //   };
+  search_account_list(unit_id: number): Promise<any> {
+    const data_import = {
+      unit_id: unit_id,
+    };
 
-  //   this.commonApiService.get_hosp_list(data_import).subscribe(
-  //     (response: any) => {
-  //       this.appli_hosp_code_list = response; // 將查詢結果賦值到 data 中，顯示在表格內
-  //     },
-  //     (error) => {
-  //       console.error('查詢失敗:', error);
-  //     }
-  //   );
-  // }
+    return new Promise((resolve, reject) => {
+      this.commonApiService.get_account_list(data_import).subscribe(
+        (response: any) => {
+          resolve(response); // 將查詢結果返回給調用者
+        },
+        (error) => {
+          console.error('查詢失敗:', error);
+          reject(error); // 返回錯誤給調用者
+        }
+      );
+    });
+  }
 
   search_match_hosp_doc(hosp: string) {
     const data_import = {
@@ -726,11 +743,63 @@ export class ParentsApplycontentAdminComponent implements OnInit {
     })
   }
 
+  async changeCaseStatus(newStatus: '0' | '1') {
+    const user = this.user_obj;
+    const data = this.ori_data_save;
+
+
+    // 如果當前狀態已經是目標狀態，直接返回，不繼續執行
+    if (data.IsActive === newStatus) {
+      return;
+    } else {
+      const result = await this.sweetAlertService.showConfirm(
+        '確定要變更案件狀態？',
+        newStatus === '1' ? '此操作將 <b>啟用</b> 案件，是否繼續？' : '此操作將 <b>關閉</b> 案件，是否繼續？'
+      );
+
+      if (!result.isConfirmed) {
+        return;
+      }
+    }
+
+    this.loadingService.OpenLoading();
+
+    try {
+      const updateData = {
+        Sno: data.Sno, // ⚠️ 用 ContacCaseNO，後端是用這個找資料
+        IsActive: newStatus,
+        ModifyUser: user.useraccount
+      };
+
+      const response = await firstValueFrom(
+        this.commonApiService.changeCaseStatus(updateData)
+      );
+
+      if (response?.success) {
+        // 成功提示
+        await this.sweetAlertService.showSuccess(response.message || '狀態更新成功');
+        this.back()
+      } else {
+        // 失敗提示
+        await this.sweetAlertService.showError(response.message || '狀態更新失敗');
+      }
+
+    } catch (error) {
+      await this.commonService.handleError(error);
+    } finally {
+      this.loadingService.CloseLoading();
+    }
+  }
+
   async onAcceptCase() {
-    const result = await this.sweetAlertService.showConfirm(
-      '發信確認',
-      '請問是否需要補發"申請成功"信件給家長?'
-    );
+    let confirmResult: any;
+
+    if (this.editContactData) {
+      confirmResult = await this.sweetAlertService.showConfirm(
+        '發信確認',
+        '請問是否需要補發"申請成功"信件給家長?'
+      );
+    }
 
     const form_values = this.parentApplyForm.getRawValue();
     const requestData = {
@@ -744,6 +813,8 @@ export class ParentsApplycontentAdminComponent implements OnInit {
     if (this.parentApplyForm.valid) {
       this.loadingService.OpenLoading();
 
+      const emailSuccessMessages: string[] = [];
+
       try {
         const response = await firstValueFrom(
           this.parentApplyService.hosp_update_admin(requestData)
@@ -751,13 +822,13 @@ export class ParentsApplycontentAdminComponent implements OnInit {
 
         const { success, results } = response;
 
-        // 先過濾失敗訊息
+        const contactResult = results.find((r: any) => r.target === 'editContactData');
+        const reserveResult = results.find((r: any) => r.target === 'editReserveData');
+        const matchResult = results.find((r: any) => r.target === 'editMatchData');
+
         const failedResults = results.filter((r: { success: boolean }) => !r.success);
-        // 過濾成功訊息
-        const successResults = results.filter((r: { success: boolean }) => r.success);
 
         if (failedResults.length > 0) {
-          // 有失敗就只顯示失敗訊息
           const failedMessagesHtml = failedResults
             .map((r: { message: any }) => r.message)
             .join('<br>');
@@ -765,21 +836,93 @@ export class ParentsApplycontentAdminComponent implements OnInit {
           return;
         }
 
-        // 全部成功才走到這裡
-        if (result.isConfirmed) {
+        // ✅ 家長資料變更後發信
+        if (this.editContactData && contactResult?.success && confirmResult?.isConfirmed) {
           try {
-            await this.sendEmail(requestData);
-            await this.sweetAlertService.showSuccess('郵件發送成功');
+            const mailinfo = {
+              contactEmail: form_values.contactEmail,
+              ContacCaseNO: form_values.ContacCaseNO,
+              usertype: 'FinishToParent'
+            };
+
+            await this.sendEmail(mailinfo);
+            emailSuccessMessages.push('已發送「申請成功通知信」給家長');
           } catch (err) {
-            const errorMessage =
-              err instanceof Error
-                ? err.message
-                : '發送過程中發生未知錯誤';
+            const errorMessage = err instanceof Error ? err.message : '發送過程中發生未知錯誤';
             await this.sweetAlertService.showError(`郵件發送失敗: ${errorMessage}`);
           }
         }
 
-        // 成功時顯示成功訊息，這裡只顯示一次簡短訊息就好
+        // ✅ 媒合後發信給家長
+        if (this.editMatchData && matchResult?.success) {
+          try {
+            const mailinfo = {
+              contactEmail: form_values.contactEmail,
+              ContacCaseNO: form_values.ContacCaseNO,
+              usertype: 'AgreeToParent',
+              HospName: form_values.appli_hosp_Name
+            };
+
+            await this.sendEmail(mailinfo);
+            emailSuccessMessages.push('已發送「媒合通知信」給家長');
+          } catch (err) {
+            const errorMessage = err instanceof Error ? err.message : '發送過程中發生未知錯誤';
+            await this.sweetAlertService.showError(`郵件發送失敗: ${errorMessage}`);
+          }
+
+          // ✅ 發信給衛生局（如為舊案）
+          try {
+            if (this.ori_data_save.OldCaseId) {
+              const oldCaseResponse = await firstValueFrom(
+                this.parentApplyService.findOldCase(this.ori_data_save.OldCaseId)
+              );
+
+              const oldCaseHosp = oldCaseResponse?.object?.[0]?.KidsHopsName || '';
+
+              if (oldCaseHosp && this.ori_data_save.CaseType === '2') {
+                const bureauCityCode = requestData.p1_hosp_city_area_a;
+                const hospbureauObj: any = await this.search_match_hosp_code(bureauCityCode, '', '1');
+                const bureau_name = hospbureauObj[0].OrganName;
+                const account_list: any = await this.search_account_list(hospbureauObj[0].OrganSno);
+                const bureauEmails = account_list.map((a: any) => a.email);
+
+                const listContent = [{
+                  ChildId: requestData.childId,
+                  ContactName: requestData.contactName,
+                  ContactTel: requestData.contactTel,
+                  hospname: oldCaseHosp
+                }];
+
+                if (bureauEmails?.length > 0) {
+                  const mailinfo = {
+                    contactEmail: bureauEmails,
+                    ContacCaseNO: form_values.ContacCaseNO,
+                    usertype: 'ChangeToBureau',
+                    HospName: bureau_name,
+                    ListContent: listContent
+                  };
+
+                  try {
+                    await this.sendEmail(mailinfo);
+                    emailSuccessMessages.push('已發送「媒合完成通知信」給衛生局');
+                  } catch (err) {
+                    const errorMessage = err instanceof Error ? err.message : '發送過程中發生未知錯誤';
+                    await this.sweetAlertService.showError(`郵件發送失敗: ${errorMessage}`);
+                  }
+                }
+              }
+            }
+          } catch (error) {
+            console.error('查詢舊案件資料失敗:', error);
+          }
+        }
+
+        // ✅ 彙整顯示發信成功訊息（若有）
+        if (emailSuccessMessages.length > 0) {
+          await this.sweetAlertService.showSuccess(emailSuccessMessages.join('<br>'));
+        }
+
+        // ✅ 全部完成提示
         await this.sweetAlertService.showSuccess(`資料變更完成`);
 
         this.router.navigateByUrl('/parentsapplyAdmin');
@@ -794,25 +937,33 @@ export class ParentsApplycontentAdminComponent implements OnInit {
     }
   }
 
+
   back() {
     this.router.navigateByUrl('/parentsapplyAdmin');
   }
 
-  async sendEmail(requestData: any): Promise<void> {
+  async sendEmail(Data: any): Promise<void> {
     return new Promise((resolve, reject) => {
-      this.http.post('/admin/api/verification/sendemail', {
-        email: requestData.contactEmail,      // 使用最新修改的值
-        ContacCaseNO: requestData.ContacCaseNO,
-        UserType: 'FinishToParent',
-        HospName: null,
-        ListContent: null,
+      this.http.post<any>('/admin/api/verification/sendemail', {
+        email: Data.contactEmail,
+        ContacCaseNO: Data.ContacCaseNO,
+        UserType: Data.usertype,
+        HospName: Data.HospName ?? null,
+        ListContent: Data.ListContent ?? null,
         StartDate: null,
         EndDate: null,
       }).subscribe({
-        next: () => resolve(),
+        next: (res) => {
+          if (res?.success) {
+            resolve();
+          } else {
+            console.error('Email API 回傳錯誤:', res?.message);
+            reject(res?.message || 'Email API 發送失敗');
+          }
+        },
         error: (error) => {
           console.error('Email寄送失敗 (To Parent)', error);
-          reject('Email寄送失敗，請確認聯絡人信箱是否正確');
+          reject('Email寄送失敗，請確認信箱是否正確');
         }
       });
     });
@@ -843,7 +994,8 @@ export class ParentsApplycontentAdminComponent implements OnInit {
   async enableMatchRelation() {
     const fields = [
       'appli_hosp_city_area_a', 'appli_hosp_city_area_b',
-      'appli_hosp_code', 'appli_childDoc'
+      'appli_hosp_code', 'appli_childDoc',
+      'application_status'
     ];
 
     fields.forEach(field => {

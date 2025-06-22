@@ -79,6 +79,21 @@ nbInput {
   cursor: not-allowed; /* 禁用狀態下的指標樣式 */
 }
 
+.active-button {
+  background-color: #3985bc;
+  color: white;
+  padding: 10px 20px;
+  border: none;
+  cursor: pointer;
+  font-size: 16px;
+  border-radius: 4px;
+}
+
+.active-button:disabled {
+  background-color: #ddd; /* 禁用狀態下的背景顏色 */
+  cursor: not-allowed; /* 禁用狀態下的指標樣式 */
+}
+
 .back-button {
   background-color: darkgray;
   color: white;
@@ -89,6 +104,7 @@ nbInput {
   border-radius: 4px;
 }
 
+.active-button:hover,
 .save-button:hover,
 .cancel-button:hover,
 .back-button:hover {
@@ -158,4 +174,14 @@ form {
 .custom-edit-btn.mat-mdc-button:disabled:hover {
   background-color: #b0b0b0; /* 禁用時滑鼠移動不變色 */
   cursor: not-allowed;
+}
+
+.text-success {
+  color: #4caf50;
+  font-weight: bold;
+}
+
+.text-danger {
+  color: red;
+  font-weight: bold;
 }

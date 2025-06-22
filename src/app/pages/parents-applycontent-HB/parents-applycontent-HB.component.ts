@@ -658,21 +658,24 @@ export class ParentsApplycontentHBComponent implements OnInit {
                   KidsHopsName: string;
                 }>;
               }
-              const oldCaseResponse: OldCaseResponse = await firstValueFrom(
-                this.http.post<OldCaseResponse>(
-                  '/admin/api/applyjoincontact/findOldCase',
-                  {
-                    OldCaseID: this.ori_data_save.OldCaseId
-                  }
-                )
+              const oldCaseResponse = await firstValueFrom(
+                this.parentApplyService.findOldCase(this.ori_data_save.OldCaseId)
               );
 
-              const oldCaseHosp = oldCaseResponse?.object?.[0]?.KidsHopsName || '';
+              const oldCaseInfo = oldCaseResponse?.object?.[0];
+              const oldCaseHosp = oldCaseInfo.KidsHopsName || '';
+
+              // CityName 轉 CityCode
+              const matchedArea = this.cityAreaA.find(
+                (item: CityArea) => item.areaName === oldCaseInfo.hosp_city_area_a
+              );
+
+              const oldCaseHospCityCode = matchedArea?.areaCode || '';
+
 
               if (oldCaseHosp && this.ori_data_save.CaseType === '2') {
                 // 取得所有衛生局 Code
-                const bureauCityCode = requestData.p1_hosp_city_area_a
-                const hospbureauObj: any = await this.search_match_hosp_code(bureauCityCode, '', '1');
+                const hospbureauObj: any = await this.search_match_hosp_code(oldCaseHospCityCode, '', '1');
                 const bureau_name = hospbureauObj[0].OrganName;
 
                 // 取得所有衛生局 email

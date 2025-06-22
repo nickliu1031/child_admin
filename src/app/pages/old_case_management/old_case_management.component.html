@@ -148,7 +148,11 @@
               <td><input type="checkbox" [(ngModel)]="item.selected"></td>
               <td>{{ i + 1 }}</td>
               <td>
-                <a (click)="nav(item)" class="link">
+                <!-- <a (click)="nav(item)" class="link">
+                  {{ item.CreateDT | date: 'yyyy-MM-dd' }} <br>
+                  {{ item.ContacCaseNO }}
+                </a> -->
+                <a>
                   {{ item.CreateDT | date: 'yyyy-MM-dd' }} <br>
                   {{ item.ContacCaseNO }}
                 </a>

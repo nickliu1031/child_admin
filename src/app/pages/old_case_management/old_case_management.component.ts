@@ -204,43 +204,11 @@ export class OldCaseManagementComponent implements OnInit {
     CreateDT: [''],           // 申請日期
   });
 
-
-  // city_area_b_list: any = [];
-  // match_hosp_city_area_b_list: any = [];
-
-  // get_code_id(code_id: string) {
-  //   const data_import = {
-  //     CODE_ID: code_id,
-  //   };
-
-  //   this.commonApiService.get_code_id(data_import).subscribe(
-  //     (response: any) => {
-  //       const list = response.map((option: any) => {
-  //         return {
-  //           'name': option.codeDtlDesc,
-  //           'value': option.codeNo,
-  //         }
-  //       });
-  //       if (code_id === 'CONTACT_STATUS') {
-  //         this.reserve_status_list = list;
-  //       } else if (code_id === 'CASE_ACCEPT_LIST_STATUS') {
-  //         this.ccase_status_list = list;
-  //       } else if (code_id === 'CASE_KIND') {
-  //         this.case_kind = list;
-  //       }
-  //     },
-  //     (error) => {
-  //       console.error('查詢失敗:', error);
-  //     }
-  //   );
-  // }
-
   onSearch(): void {
     const form_values = this.Form.getRawValue();
-    // form_values['ProcessUnit'] = this.user_obj['ProcessUnit'];
 
     this.loadingService.OpenLoading();
-    this.parentApplyService.findOldCase(form_values).pipe(
+    this.parentApplyService.findOldCaseAdmin(form_values).pipe(
       finalize(() => {
         this.loadingService.CloseLoading();
       })
@@ -259,23 +227,6 @@ export class OldCaseManagementComponent implements OnInit {
     );
   }
 
-  // search_match_hosp_code() {
-  //   const data_import = {
-  //     cityCode: this.Form.controls['match_hosp_city_area_a'].value,
-  //     areaCode: this.Form.controls['match_hosp_city_area_b'].value,
-  //     roleCode: this.Form.controls['match_hosp_role_code']?.value ?? '2'
-  //   };
-
-  //   this.commonApiService.get_hosp_list(data_import).subscribe(
-  //     (response: any) => {
-  //       this.match_hosp_code_list = response; // 將查詢結果賦值到 data 中，顯示在表格內
-  //     },
-  //     (error) => {
-  //       console.error('查詢失敗:', error);
-  //     }
-  //   );
-  // }
-
   toggleSelectAll(event: any) {
     const checked = event.target.checked;
 
@@ -287,129 +238,69 @@ export class OldCaseManagementComponent implements OnInit {
   exportData() {
     this.loadingService.OpenLoading();
 
-    // 定義前三列固定值
-    const fixedRows = [
-      {
-        '欄位名稱': '填寫注意事項\n(不可刪除)',
-        '幼兒姓名': '必填',
-        '幼兒暫無身分證字號': '選填；如果無身份證字號填1；如有身份證字號則空白',
-        '幼兒身分證字號': '必填',
-        '性別': '必填；男填1，女填2',
-        '是否為多胞胎': '必填；否填1，是填2',
-        '同胎次序': '是否為多胞胎填2者必填；多胞胎中第1胎填1，以此類推，最多為第3胎次',
-        '出生日期': '必填\n使用民國年，格式如範例YYY/MM/DD。\n月份與日期若為個位數須補0',
-        '收案日期': '必填\n使用民國年，格式如範例YYY/MM/DD。\n月份與日期若為個位數須補0',
-        '聯絡人姓名': '必填',
-        '聯絡人身分證字號': '必填',
-        '關係': '必填；母填1，父填2，(外)祖父母填3，其他監護人填4，主責社工填5，其他填6',
-        '關係說明': '關係填4、6者必填',
-        '聯絡電話': '必填，手機及市話擇一，格式請依範例',
-        '聯絡地址(縣市)': '必填，\n※ㄊㄞˊ 字眼應使用[臺]',
-        '聯絡地址(區域)': '必填，\n※ㄊㄞˊ 字眼應使用[臺]',
-        '聯絡地址(郵遞區號)': '必填',
-        '聯絡地址': '必填',
-        '父親資料': '可後補；同家長資料填1，另外填寫填2，因特殊原因無法取得填3',
-        '父親姓名': '父親資料填2者必填',
-        '父親身分證字號': '父親資料填2者必填',
-        '無法取得父親資料之原因': '父親資料填3者必填',
-        '母親資料': '可後補；同家長資料填1，另外填寫填2，因特殊原因無法取得填3',
-        '母親姓名': '母親資料填2者必填',
-        '母親身分證字號': '母親資料填2者必填',
-        '無法取得母親資料之原因': '母親資料填3者必填',
-        '轉介院所醫事機構代碼': '非必填',
-        '轉介院所醫師姓名': '非必填',
-        // '國籍': '必填；本國籍填1，非本國籍填2',
-        // '非本國籍之說明': '國籍填2者必填',
-        '幼兒醫療史或健康相關說明': '非必填'
-      },
-      {
-        '欄位名稱': '填寫範例\n(不可刪除)',
-        '幼兒姓名': '王小明',
-        '幼兒暫無身分證字號': '',
-        '幼兒身分證字號': 'L123456789',
-        '性別': '1',
-        '是否為多胞胎': '2',
-        '同胎次序': '1',
-        '出生日期': '109/01/01',
-        '收案日期': '',
-        '聯絡人姓名': '王大明',
-        '聯絡人身分證字號': 'M123456789',
-        '關係': '2',
-        '關係說明': '',
-        '聯絡電話': '0912345678或04-12345678',
-        '聯絡地址(縣市)': '臺中市',
-        '聯絡地址(區域)': '北屯區',
-        '聯絡地址(郵遞區號)': '40666',
-        '聯絡地址': '明德里進化路123巷13弄200號9樓',
-        '父親資料': '',
-        '父親姓名': '',
-        '父親身分證字號': '',
-        '無法取得父親資料之原因': '',
-        '母親資料': '2',
-        '母親姓名': '黃大美',
-        '母親身分證字號': 'O123456789',
-        '無法取得母親資料之原因': '',
-        '轉介院所醫事機構代碼': '',
-        '轉介院所醫師姓名': '',
-        '幼兒醫療史或健康相關說明': ''
-      }
-    ];
-
     const selectedData = this.data
       .filter((item: any) => item.selected)
-      .map((item: any) => {
-        // 找到對應的縣市名稱
-        const cityName = this.cityAreaA.find(
-          city => city.areaCode === item.LivingCityCode
-        )?.areaName || '';
-
-        // 找到對應的地區名稱
-        const areaName = this.cityAreaB.find(
-          area => area.areaCode === item.LivingAreaCode
-        )?.areaName || '';
-
-        return {
-          '幼兒姓名': item.ChildName,
-          '幼兒暫無身分證字號': item.ChildIdno === '' ? '1' : '',
-          '幼兒身分證字號': item.ChildIdno,
-          '性別': item.ChildSex,
-          '是否為多胞胎': item.Parity,
-          '同胎次序': item.Parity_num === 0 ? '' : item.Parity_num,
-          '出生日期': item.KidsBD ? this.formatToTWDate(item.KidsBD) : '',
-          '收案日期': '',
-          '聯絡人姓名': item.ContactName,
-          '聯絡人身分證字號': item.ContactIdno,
-          '關係': item.Relation,
-          '關係說明': '',
-          '聯絡電話': item.ContactTel,
-          '聯絡地址(縣市)': cityName,
-          '聯絡地址(區域)': areaName,
-          '聯絡地址(郵遞區號)': item.LivingAdressZip === null ? '' : item.LivingAdressZip,
-          '聯絡地址': item.LivingAdress,
-          '父親資料': item.Relation === '2' ? '1' : '2',
-          '父親姓名': item.Relation === '2' ? item.ContactName : '',
-          '父親身分證字號': item.Relation === '2' ? item.ContactIdno : '',
-          '無法取得父親資料之原因': '',
-          '母親資料': item.Relation === '1' ? '1' : '2',
-          '母親姓名': item.Relation === '1' ? item.ContactName : '',
-          '母親身分證字號': item.MomIdno,
-          '無法取得母親資料之原因': '',
-          '轉介院所醫事機構代碼': '',
-          '轉介院所醫師姓名': '',
-          '幼兒醫療史或健康相關說明': ''
-        };
-      });
+      .map((item: any) => ({
+        Sno: '',
+        ContacCaseNO: item.ContacCaseNO,
+        Contactrelation: item.Contactrelation,
+        ContactName: item.ContactName,
+        MomNationality: item.MomNationality,
+        Kidmontherid: item.Kidmontherid,
+        ContactTel: item.ContactTel,
+        ContactTelVerify: null,
+        ContacteMail: item.ContacteMail,
+        CaseVerifyCode: null,
+        IsBorn: item.IsBorn,
+        KidName: item.KidName,
+        KidId: item.KidId,
+        KidNoCensus: item.KidNoCensus,
+        kidbirthdate: item.kidbirthdate,
+        Parity: item.Parity,
+        ParityNum: item.ParityNum,
+        LivingCityCode: item.LivingCityCode,
+        LivingAreaCode: item.LivingAreaCode,
+        LivingAdress: item.LivingAdress,
+        RegCityCode: '',
+        RegAreaCode: '',
+        RegAddress: '',
+        CreateDT: item.CreateDT,
+        ContactStatus: '2',
+        CloseReason: null,
+        TransferHospsCode: item.TransferHospsCode,
+        TransferHospsName: null,
+        TransferHospsDT: null,
+        ProcessUnit: null,
+        ModifyDT: item.ModifyDT,
+        EndDT: item.EndDT,
+        ModifyUser: item.ModifyUser,
+        ChildSex: item.ChildSex,
+        OldCaseId: item.OldCaseId,
+        ContactIdno: item.ContactIdno,
+        ChildBrDt: '',
+        caseType: '0',
+        ContactStatusDesc: '2',
+        PriorityListId: '',
+        Seq: 1,
+        KidsHopsCode: item.KidsHopsCode,
+        KidsHopsName: item.KidsHopsName,
+        KidsDoctorCode: item.KidsDoctorCode,
+        KidsDoctorName: item.KidsDoctorName,
+        CaseAcceptStatus: '2',
+        StatusOther: null,
+        CreatedByHealth: '0',
+        CaseAcceptStatusDesc: '2',
+        ChildName: item.ChildName,
+        hosp_city_area_a: item.hosp_city_area_a,
+        hosp_city_area_b: item.hosp_city_area_b
+      }));
 
     if (selectedData.length <= 0) {
       this.loadingService.CloseLoading();
       return;
     }
 
-    // 合併固定值與動態資料
-    const exportData = [...fixedRows, ...selectedData];
-
-    this.esxportToExcelService.exportToExcel(exportData, this.commonService.getTodayDate('yyyy/mm/dd'));
-
+    this.esxportToExcelService.exportToExcel(selectedData, this.commonService.getTodayDate('yyyy/mm/dd'));
     this.loadingService.CloseLoading();
   }
 
@@ -417,41 +308,6 @@ export class OldCaseManagementComponent implements OnInit {
     this.Form.reset();
     this.data = [];
   }
-
-  // FromClear() {
-  //   // 重置整個表單
-  //   this.Form.reset();
-
-  //   // 重新設定 city_area_a 的值
-  //   this.Form.patchValue({
-  //     city_area_a: null,
-  //     city_area_b: null,
-  //     match_hosp_city_area_a: null,
-  //     match_hosp_city_area_b: null,
-  //     match_hosp_code: null,
-  //     child_born_sdate: '',
-  //     child_born_edate: '',
-  //     application_status: '',
-  //     application_sdate: '',
-  //     application_edate: '',
-  //     reserve_status: [],
-  //     ccase_status: [],
-  //     caseno: '',
-  //     case_kind: [],
-  //     contact_tel: '',
-  //     contact_email: '',
-  //     parents_idno: '',
-  //     mom_id: '',
-  //     child_id: '',
-  //     reason_query: ''
-  //   });
-
-  //   // 清空相關的列表
-  //   this.match_hosp_code_list = [];
-
-  //   // 清空搜尋結果
-  //   this.data = [];
-  // }
 
   nav(item: any) {
     const ContacCaseNO = item.ContacCaseNO;

@@ -7,6 +7,15 @@
       <div class="formcontent-form">
         <form [formGroup]="parentApplyForm">
 
+          <div class="form_item">
+            <div class="item-name">案件狀態：</div>
+            <div class="form-control status-text" [ngClass]="{
+             'text-success': parentApplyForm.get('IsActive')?.value === '1',
+              'text-danger': parentApplyForm.get('IsActive')?.value === '0'}">
+              {{ parentApplyForm.get('IsActive')?.value === '1' ? '開啟' : '關閉' }}
+            </div>
+          </div>
+
           <div class="area_title d-flex align-center justify-between">
             <div class="d-flex align-center">
               <mat-icon class="icon_style">list</mat-icon>
@@ -387,6 +396,16 @@
 
             <!-- 隱藏欄位 -->
             <input type="hidden" formControlName="appli_childDocName" />
+
+            <div class="form_item">
+              <div class="item-name">媒合狀態</div>
+              <select formControlName="application_status" class="form-control">
+                <option value=""></option>
+                <ng-container *ngFor="let item of application_status_list">
+                  <option [value]="item.value">{{item.name}}</option>
+                </ng-container>
+              </select>
+            </div>
           </div>
 
           <div class="form-group button-group">
@@ -394,6 +413,12 @@
             </button>
             <button size="medium" type="button" (click)="back()" class="back-button">
               回查詢列表
+            </button>
+            <button status="success" size="medium" type="button" (click)="changeCaseStatus('0')"
+              class="cancel-button">關閉案件
+            </button>
+            <button status="success" size="medium" type="button" (click)="changeCaseStatus('1')"
+              class="active-button">開啟案件
             </button>
           </div>
 
