@@ -5,6 +5,7 @@
     "ng": "ng",
     "start": "ng serve --port 4201",
     "build": "ng build && copy ecosystem.config.js dist\\server\\",
+    "build-ssr": "ng build --configuration production && ng run child_admin:server:production && copy ecosystem.config.js dist\\server\\",
     "build-dev": "ng build --configuration development && copy ecosystem.config.js dist\\server\\",
     "watch": "ng build --watch --configuration development",
     "test": "ng test",
