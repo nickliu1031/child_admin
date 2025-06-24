@@ -22,11 +22,20 @@ export class CaseBaseComponent {
 
   test_referral_case =
     {
-      child_name: '王平敏', child_id: 'W201120399', child_birthday: '', referral_date: '',
+      case_id: '11302110051', child_name: '王平敏', child_id: 'W201120399', child_birthday: '113/01/01', referral_date: '113/12/01',
       father_name: '王爸爸', father_id: 'W123666585', father_phone: '0988-666123',
       mother_name: '王媽媽', mother_id: 'H223666585', mother_phone: '0922-888168'
-    }
+    };
 
+  test_case_status = [
+    { case_text: '已收案待審查', case_value: '1' },
+    { case_text: '審查通過', case_value: '2' },
+    { case_text: '審查不通過', case_value: '3' },
+    { case_text: '重新送審', case_value: '4' },
+    { case_text: '已結案', case_value: '5' },
+    { case_text: '未結案', case_value: '6' },
+    { case_text: '待更新', case_value: '7' }
+  ]
   //endregion
 
   //各縣市
@@ -35,18 +44,28 @@ export class CaseBaseComponent {
 
   user_obj: any = {};
 
+  case_admitting_facility: string = '';
   match_hosp_code_list: any = [];
   city_area_b_list: any = [];
   now_city_area_b_list: any[] = [];
   reserve_status_list = [];
-  ccase_status_list = [];
+  case_status_list = [];
 
   Form: any = this.formBuilder.group({
-    city_area_a: [''],
-    city_area_b: [''],
-    now_city_area_a: [''],
-    now_city_area_b: [''],
+    born_city_area: this.formBuilder.group({
+      city_code: [''],
+      area_code: [''],
+      city_road: [''],
+    }),
+    now_live_city_area: this.formBuilder.group({
+      city_code: [''],
+      area_code: [''],
+      city_road: [''],
+    }),
+    Case_Admitting_Facility: [''],
+    same_address: [false],
     referral_case: this.formBuilder.group({
+      case_id: [''],
       child_name: [''],
       child_id: [''],
       child_birthday: [''],
@@ -56,7 +75,11 @@ export class CaseBaseComponent {
       father_phone: [''],
       mother_name: [''],
       mother_id: [''],
-      mother_phone: ['']
+      mother_phone: [''],
+    }),
+    case_status: this.formBuilder.group({
+      case_value: [''],
+      case_text: ['']
     })
   });
 
@@ -75,7 +98,9 @@ export class CaseBaseComponent {
     })
 
     this.Form.patchValue({
-      referral_case: this.test_referral_case
+      referral_case: this.test_referral_case,
+      Case_Admitting_Facility: '(0987654321)測試用機構院所',
+      //Case_Admitting_Facility: this.case_admitting_facility
     })
 
   }
@@ -91,6 +116,17 @@ export class CaseBaseComponent {
         OrganName: this.user_obj['userHospsName'],
       }]
 
+
+      this.Form.get('case_status.case_value')?.valueChanges.subscribe((val: string) => {
+        const match = this.test_case_status.find(i => i.case_value === val);
+        if (match) {
+          this.Form.get('case_status')?.patchValue(
+            { case_text: match.case_text },
+            { emitEvent: false }  // 防止 valueChanges 被無限觸發
+          );
+        }
+      });
+
       // 呼叫 getCityAreaA 獲取家長居住城市清單
       this.commonApiService.getCityArea().subscribe(
         (data) => {
@@ -103,6 +139,11 @@ export class CaseBaseComponent {
           //設定兩組監聽
           this.form_change();
           this.form_change_now();
+
+          //加入監聽：live_city = city_area_b + city_area_detail
+          const cityAreaGroup = this.Form.get('born_city_area') as FormGroup;
+          cityAreaGroup.get('city_area_b')?.valueChanges.subscribe(() => this.updateLiveCity());
+          cityAreaGroup.get('city_area_detail')?.valueChanges.subscribe(() => this.updateLiveCity());
         },
         (error) => {
           console.error('Error fetching cityarea:', error);
@@ -126,6 +167,33 @@ export class CaseBaseComponent {
     // console.log('Add_new');
     alert('新增');
   }
+
+  //#region 同戶籍地址
+  same_address(event: Event) {
+    const check = (event.target as HTMLInputElement).checked;
+    // const same = this.Form.get('same_address')?.value;
+    const born = this.Form.get('born_city_area')?.value;
+    const now = this.Form.get('now_live_city_area') as FormGroup;
+
+    if (check) {
+      now.patchValue({
+        city_code: born.city_code,
+        area_code: born.area_code,
+        city_road: born.city_road,
+      });
+
+      this.now_city_area_b_list = this.city_area_b_list;
+    } else {
+      now.patchValue({
+        city_code: '',
+        area_code: '',
+        city_road: '',
+      });
+      this.now_city_area_b_list = [];
+    }
+  }
+  //#endregion
+
 
   // #region api
   //抓市區資料
@@ -161,7 +229,7 @@ export class CaseBaseComponent {
         if (code_id === 'CONTACT_STATUS') {
           this.reserve_status_list = list;
         } else if (code_id === 'CASE_ACCEPT_LIST_STATUS') {
-          this.ccase_status_list = list;
+          this.case_status_list = list;
         }
       },
       (error) => {
@@ -171,18 +239,19 @@ export class CaseBaseComponent {
   }
   //#endregion
 
-  //#region 過濾區功能
-  //戶籍過濾區功能
+  //#region戶籍過濾區功能
   form_change() {
-    this.Form.get('city_area_a').valueChanges.subscribe((selectedCityCode: any) => {
+    const cityGroup = this.Form.get('born_city_area') as FormGroup;
+    cityGroup.get('city_code')?.valueChanges.subscribe((selectedCityCode: any) => {
       this.city_area_b_list = this.cityAreaB.filter((area: any) => area.areaCode.slice(0, 2) === selectedCityCode);  //用一個新的陣列儲存塞選過後的資料
-      this.Form.controls['city_area_b'].setValue('');
+      cityGroup.get('area_code')?.setValue('');
     });
   }
 
   //過濾區功能 現居地
   form_change_now() {
-    this.Form.get('now_city_area_a').valueChanges.subscribe((selectedCityCode: any) => {
+    const nowLiveGroup = this.Form.get('now_live_city_area') as FormGroup;
+    nowLiveGroup.get('city_code')?.valueChanges.subscribe((selectedCityCode: any) => {
       if (selectedCityCode) {
         this.now_city_area_b_list = this.cityAreaB.filter((area: any) =>
           area.areaCode.slice(0, 2) === selectedCityCode.toString().slice(0, 2)
@@ -191,15 +260,63 @@ export class CaseBaseComponent {
         this.now_city_area_b_list = [];
       }
       // 清除現居住區域的選擇
-      this.Form.controls['now_city_area_b'].setValue('');
+      nowLiveGroup.get('area_code')?.setValue('');
     });
   }
   //#endregion
 
+  //#region合併
+  updateLiveCity() {
+    const cityAreaGroup = this.Form.get('city_area') as FormGroup;
+    const areaB = cityAreaGroup.get('city_area_b')?.value || '';
+    const detail = cityAreaGroup.get('city_area_detail')?.value || '';
+    const liveCity = areaB + detail;
+
+    cityAreaGroup.get('live_city')?.setValue(liveCity, { emitEvent: false });
+  }
+  //#endregion
+
+  //#region表單提交
   onSubmit() {
-    // 提交表單
     console.log('提交表單', this.Form.value);
     alert('提交表單');
   }
 
+  //#region清除表單
+  onClear() {
+    this.Form.reset({
+      born_city_area: {
+        city_code: '',
+        area_code: '',
+        city_road: ''
+      },
+      now_live_city_area: {
+        city_code: '',
+        area_code: '',
+        city_road: ''
+      },
+      Case_Admitting_Facility: '',
+      same_address: false,
+      referral_case: {
+        case_id: '',
+        child_name: '',
+        child_id: '',
+        child_birthday: '',
+        referral_date: '',
+        father_name: '',
+        father_id: '',
+        father_phone: '',
+        mother_name: '',
+        mother_id: '',
+        mother_phone: ''
+      },
+      case_status: {
+        case_value: '',
+        case_text: ''
+      }
+    });
+    alert('清除表單');
+  }
+
+  //#endregion
 }
