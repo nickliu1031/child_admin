@@ -173,7 +173,7 @@ export const CUSTOM_DATE_FORMATS = {
     CaseViewListComponent,
     CaseReferralComponent,
     AnnouncementManagementComponent,
-    OldCaseManagementComponent
+    OldCaseManagementComponent,
     ProphylaxisRecordComponent,
     CaseQueryComponent,
     CaseBaseComponent,
