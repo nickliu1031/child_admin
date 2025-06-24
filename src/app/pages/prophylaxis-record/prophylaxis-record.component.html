@@ -1,0 +1,60 @@
+<mat-card-header>
+    <mat-card-title>個案查詢</mat-card-title>
+</mat-card-header>
+
+<div class="table_pagination">
+        <button class="page_button" (click)="url_to_page('/hospitalorgan')">
+            基本資料管理
+        </button>
+        <button class="page_button" (click)="url_to_page('/hospitalorgan')">
+            個案評估單
+        </button>
+        <button class="page_button" (click)="url_to_page('/case-view-list')">
+            居家訪視紀錄表
+        </button>
+        <button class="page_button" (click)="url_to_page('/prophylaxis-record')">
+            預防保健紀錄
+        </button>
+        <button class="page_button" (click)="url_to_page('/case-referral')">
+            個案通報轉介單
+        </button>
+    </div>
+
+<div class="title">
+    <h3>兒童預防健康檢查紀錄查詢</h3>
+</div>
+
+<mat-card class="table-section">
+    <div class="content">
+        <table class="form_table">
+            <thead>
+                <tr>
+                    <th>No</th>
+                    <th>幼兒姓名：</th>
+                    <th>幼兒身分證：</th>
+                    <th>幼兒年齡：</th>
+                    <th>0-2個月</th>
+                    <th>2-4個月</th>
+                    <th>4-10個月</th>
+                    <th>10個月-1.5歲</th>
+                    <th>1.5-2歲</th>
+                    <th>2-3歲</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr *ngFor="let i of test_data">
+                    <td>{{i.no}}</td>
+                    <td>{{i.name}}</td>
+                    <td>{{i.id}}</td>
+                    <td>{{i.age}}</td>
+                    <td *ngFor="let key of test_vKeys; let idx = index ">
+                        <span *ngIf="i[key]">
+                            第{{idx + 1}}次
+                        </span>
+                    </td>
+                </tr>
+            </tbody>
+
+        </table>
+    </div>
+</mat-card>

@@ -1,11 +1,28 @@
 <ng-container *ngIf="start">
     <mat-card-header>
-      <mat-card-title>單位申請 / 權限管理</mat-card-title>
+      <mat-card-title>基本資料管理</mat-card-title>
     </mat-card-header>
+
+    <div class="table_pagination">
+        <button class="page_button" (click)="url_to_page('/case-base')">
+            基本資料管理
+        </button>
+        <button class="page_button" (click)="url_to_page('/case-view-list')">
+            個案評估單
+        </button>
+        <button class="page_button" (click)="url_to_page('/case-query')">
+            居家訪視紀錄表
+        </button>
+        <button class="page_button" (click)="url_to_page('/prophylaxis-record')">
+            預防保健紀錄
+        </button>
+        <button class="page_button" (click)="url_to_page('/case-referral')">
+            個案通報轉介單
+        </button>
+    </div>
   
-    <div class="table-header">
-      <mat-icon class="icon_style">search</mat-icon>
-      <span>查詢條件</span>
+    <div class="title">
+      <h3><mat-icon class="icon_style">search</mat-icon>查詢條件</h3>
     </div>
   
     <div class="user-search-container">
@@ -134,7 +151,7 @@
         <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
         <tr mat-row *matRowDef="let row; columns: displayedColumns;"></tr>
       </table> -->
-      <table mat-table [dataSource]="queryDataSource" class="table table-bordered">
+      <table mat-table [dataSource]="queryDataSource" class="table table-bordered table_container">
 
         <ng-container matColumnDef="organ_name">
           <th mat-header-cell *matHeaderCellDef>單位名稱</th>
@@ -201,7 +218,7 @@
       <!-- 分頁區域 -->
       <div class="pagination">
         <span>共 {{totalItems}} 筆資料，第 {{currentPage}} / {{totalPages}} 頁</span>
-        <button [disabled]="currentPage === 1" (click)="goToPage(currentPage - 1)">上一頁</button>
+        <button [disabled]="currentPage === 1" (click)="goToPage(currentPage - 1)" class="">上一頁</button>
         <button [disabled]="currentPage === totalPages" (click)="goToPage(currentPage + 1)">下一頁</button>
         <span>到第</span>
         <input type="number" [(ngModel)]="goToPageNumber" min="1" [max]="totalPages">

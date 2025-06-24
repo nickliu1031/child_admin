@@ -43,6 +43,9 @@ import { BindingManagementComponent } from './pages/bindingManagement/bindingMan
 import { ChildCaseInquiryComponent } from './pages/child-case-inquiry/child-case-inquiry.component';
 import { CaseViewListComponent } from './pages/case-view-list/case-view-list.component';
 import { CaseReferralComponent } from './pages/case-referral/case-referral.component';
+import { ProphylaxisRecordComponent } from './pages/prophylaxis-record/prophylaxis-record.component';
+import { CaseQueryComponent } from './pages/case-query/case-query.component';
+import { CaseBaseComponent } from './pages/case-base/case-base.component';
 import { AnnouncementManagementComponent } from './pages/announcement-management/announcement-management.component';
 import { OldCaseManagementComponent } from './pages/old_case_management/old_case_management.component';
 
@@ -86,6 +89,9 @@ const routes: Routes = [
   { path: 'child-case-inquiry', component: ChildCaseInquiryComponent },
   { path: 'case-view-list', component: CaseViewListComponent },
   { path: 'case-referral', component: CaseReferralComponent },
+  { path: 'prophylaxis-record', component: ProphylaxisRecordComponent },
+  { path: 'case-query', component: CaseQueryComponent },
+  { path: 'case-base', component: CaseBaseComponent },
   { path: 'announcementManagement', component: AnnouncementManagementComponent },
   { path: 'oldCaseManagement', component: OldCaseManagementComponent },
   // { path: 'organDoctorCheck', component: OrganAccountCheckComponent, canActivate: [AuthGuard] },

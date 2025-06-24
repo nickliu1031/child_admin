@@ -1,7 +1,7 @@
 import { ParentsDownloadComponent } from './../parents-download/parents-download.component';
 import { Component, OnInit, ViewChild } from '@angular/core';
 import { MatTableDataSource } from '@angular/material/table';
-import { MatPaginator } from '@angular/material/paginator';
+import { MatPaginator, PageEvent } from '@angular/material/paginator';
 import { Router } from '@angular/router';
 import { FormBuilder, FormGroup } from '@angular/forms';
 
@@ -48,22 +48,24 @@ const QUERY_DATA: QueryData[] = [
   styleUrls: ['./hospital-organ.component.scss']
 })
 export class HospitalOrganComponent implements OnInit {
-  organForm : FormGroup;
+  organForm: FormGroup;
   constructor(
     private fb: FormBuilder,
     private router: Router,
-  ) { this.organForm = this.fb.group({
-    HOSPITAL_CODE: [''],
-    HOSPITAL_NAME: [''],
-    DOCTOR_NAME: [''],
-    EMAIL: [''],
-    DOCTOR_PHONE: [''],
-    HOSPITAL_ADDR: [''],
-    CNTCODE: [''],
-    TWNSPCODE: [''],
-    VILGCODE: [''],
-    STATUS: ['1'], // default為 "是"
-  });}
+  ) {
+    this.organForm = this.fb.group({
+      HOSPITAL_CODE: [''],
+      HOSPITAL_NAME: [''],
+      DOCTOR_NAME: [''],
+      EMAIL: [''],
+      DOCTOR_PHONE: [''],
+      HOSPITAL_ADDR: [''],
+      CNTCODE: [''],
+      TWNSPCODE: [''],
+      VILGCODE: [''],
+      STATUS: ['1'], // default為 "是"
+    });
+  }
 
   displayedColumns: string[] = ['no', 'hospitalCode', 'hospitalName', 'organType', 'doctorName', 'actions'];
   dataSource = new MatTableDataSource<Organ>(ORGAN_DATA);
@@ -80,6 +82,9 @@ export class HospitalOrganComponent implements OnInit {
     { ORGAN_ID: 'organ5', CODE_DESC: '角膜' },
   ];
 
+  // 分頁相關變數
+  allData: any[] = [];
+  pageSize = 10;
   totalPages = 40;
   totalItems = 397;
   goToPageNumber = 1;
@@ -93,6 +98,7 @@ export class HospitalOrganComponent implements OnInit {
   ngOnInit() {
     this.start = true;
     this.dataSource.paginator = this.paginator;
+    this.fetchData();
 
     //模擬醫事司
     this.hosp_organ = [
@@ -156,6 +162,11 @@ export class HospitalOrganComponent implements OnInit {
     this.router.navigate(['/addhospitalorgan']);
   }
 
+  url_to_page(path: string) {
+    this.router.navigate([path]);
+    console.log('Add_new');
+  }
+
   //分頁
   goToPage(page: number) {
     if (page >= 1 && page <= this.totalPages) {
@@ -164,11 +175,32 @@ export class HospitalOrganComponent implements OnInit {
   }
 
   //跳轉到指定頁面
-  goToSpecificPage(){
-    if(this.goToPageNumber >= 1 && this.goToPageNumber <= this.totalPages){
+  goToSpecificPage() {
+    if (this.goToPageNumber >= 1 && this.goToPageNumber <= this.totalPages) {
       this.currentPage = this.goToPageNumber;
     }
   }
 
+  //分頁
+  fetchData() {
+    this.allData = [];  //到時候替換資料
+    this.totalItems = this.allData.length;
+
+    this.setPageData(3, this.currentPage);
+  }
+
+  onPageChange(event: PageEvent) {
+    this.pageSize = event.pageSize;
+    this.currentPage = event.pageIndex;
+    this.setPageData(this.currentPage, this.pageSize);
+  }
+
+  //計算顯示的資料
+  setPageData(pageIndex: number, pageSize: number) {
+    const startIndex = pageIndex * pageSize;
+    const endIndex = startIndex + pageSize;
+    const pageData = this.allData.slice(startIndex, endIndex);
+    this.dataSource.data = pageData;
+  }
 
 }
