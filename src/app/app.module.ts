@@ -90,8 +90,10 @@ import { BindingManagementComponent } from './pages/bindingManagement/bindingMan
 import { ChildCaseInquiryComponent } from './pages/child-case-inquiry/child-case-inquiry.component';
 import { CaseViewListComponent } from './pages/case-view-list/case-view-list.component';
 import { CaseReferralComponent } from './pages/case-referral/case-referral.component';
+import { ProphylaxisRecordComponent } from './pages/prophylaxis-record/prophylaxis-record.component';
 import { MAT_DIALOG_DEFAULT_OPTIONS } from '@angular/material/dialog';
-
+import { CaseQueryComponent } from './pages/case-query/case-query.component';
+import { CaseBaseComponent } from './pages/case-base/case-base.component';
 
 // 自定義日期轉接器
 @Injectable() // 在這裡加上裝飾器

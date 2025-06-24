@@ -1,0 +1,158 @@
+<mat-card>
+    <mat-card-header>
+        <mat-card-title>居家訪視紀錄單</mat-card-title>
+    </mat-card-header>
+</mat-card>
+
+<div class="table_pagination">
+    <button class="page_button" (click)="url_to_page('/case-base')">
+        基本資料管理
+    </button>
+    <button class="page_button" (click)="url_to_page('/case-view-list')">
+        個案評估單
+    </button>
+    <button class="page_button" (click)="url_to_page('/case-query')">
+        居家訪視紀錄表
+    </button>
+    <button class="page_button" (click)="url_to_page('/prophylaxis-record')">
+        預防保健紀錄
+    </button>
+    <button class="page_button" (click)="url_to_page('/case-referral')">
+        個案通報轉介單
+    </button>
+</div>
+
+<div class="title">
+    <h3><mat-icon class="icon_style">search</mat-icon>查詢條件</h3>
+</div>
+
+<div class="user-search-container">
+    <div class="search-form">
+        <form [formGroup]="casequeryForm" (ngSubmit)="onSearch()">
+            <div class="form_item">
+                <div class="form_item">
+                    <input type="radio" name="care_schedule" value="today" checked>
+                    <div class="item-name">今年度照護期程(預設)</div>
+                    <mat-form-field appearance="fill">
+                        <input matInput [matDatepicker]="case_takecare_startPicker">
+                        <mat-datepicker-toggle matSuffix [for]="case_takecare_startPicker"></mat-datepicker-toggle>
+                        <mat-datepicker #case_takecare_startPicker></mat-datepicker>
+                    </mat-form-field>
+                </div>
+                <div class="form_item">
+                    <input type="radio" name="care_schedule" value="today">
+                    <div class="item-name">已滿三歲未結案(所有)</div>
+                </div>
+                <div class="form_item">
+                    <input type="radio" name="care_schedule" value="today">
+                    <div class="item-name">其他照護時程(自行設定)</div>
+                </div>
+                <div class="form_item">
+                    <mat-form-field appearance="fill">
+                        <input matInput [matDatepicker]="startPicker">
+                        <mat-datepicker-toggle matSuffix [for]="startPicker"></mat-datepicker-toggle>
+                        <mat-datepicker #startPicker></mat-datepicker>
+                    </mat-form-field>
+                    <span> ~ </span>
+                    <mat-form-field appearance="fill">
+                        <input matInput [matDatepicker]="endPicker">
+                        <mat-datepicker-toggle matSuffix [for]="endPicker"></mat-datepicker-toggle>
+                        <mat-datepicker #endPicker></mat-datepicker>
+                    </mat-form-field>
+                </div>
+
+            </div>
+
+            <!-- 排序 -->
+
+            <div class="form_item">
+            </div>
+
+            <div class="form_item">
+                <div class="item-name">幼兒身分證：</div>
+                <input type="text" name="child_id" placeholder="輸入幼兒身分證" id="child_id">
+            </div>
+
+            <div class="form_item">
+                <div class="item-name">幼兒生日：</div>
+                <input type="datetime" id="child_birthday" placeholder="選擇幼兒生日">
+            </div>
+
+            <div class="form_item">
+                <div class="item-name">個案狀態：</div>
+                <select id="case_status" name="case_status">
+                    <option *ngFor="let i of case_status" [value]="i.value">
+                        {{ i.text }}
+                    </option>
+                </select>
+            </div>
+
+
+
+            <div class="form_item">
+                <div class="item-name">醫師姓名：</div>
+                <input type="text" id="doctor_name">
+            </div>
+
+            <div class="form_item">
+                <div class="item-name">收案類型：</div>
+                <select id="close_type" name="close_type">
+                    <option *ngFor="let i of case_close_type" [value]="i.value">
+                        {{i.text}}
+                    </option>
+                </select>
+            </div>
+
+            <div class="form_item">
+                <div class="item-name">追蹤管理事項：</div>
+                <select id="tracking_type">
+                    <option *ngFor="let i of tracking_case_type" [value]="i.value">
+                        {{i.text}}
+                    </option>
+                </select>
+            </div>
+
+
+
+
+            <div class="form_item">
+                <div class="form_item">
+                    <div class="item-name">年齡：</div>
+                    <input type="radio" name="case_age" id="not_3y" value="not_3y">
+                    <div class="item-name">未滿三歲</div>
+                    <input type="radio" name="case_age" id="over_3y" value="over_3y">
+                    <div class="item-name">已滿3歲</div>
+                    <input type="radio" name="case_age" id="other_age" value="other_age">
+                    <div class="item-name">其他</div>
+                    <input type="text" name="case_age" id="other_age_input" placeholder="其他年齡">
+                </div>
+            </div>
+
+        </form>
+    </div>
+    <div class="button-container">
+        <button class="button-controller" type="submit">查詢</button>
+        <button class="button-controller" (click)="FromClear()">清除查詢條件</button>
+    </div>
+</div>
+<div class="table-header">
+    <span>查詢結果</span>
+    <div class="split"></div>
+</div>
+
+<!-- Table section -->
+<mat-card class="table-section">
+
+
+    <!-- 分頁區域 -->
+    <div class="pagination">
+        <span>共 {{totalItems}} 筆資料，第 {{currentPage}} / {{totalPages}} 頁</span>
+        <button [disabled]="currentPage === 1" (click)="goToPage(currentPage - 1)" class="">上一頁</button>
+        <button [disabled]="currentPage === totalPages" (click)="goToPage(currentPage + 1)">下一頁</button>
+        <span>到第</span>
+        <input type="number" [(ngModel)]="goToPageNumber" min="1" [max]="totalPages">
+        <span>頁</span>
+        <button (click)="goToSpecificPage()">送出</button>
+    </div>
+
+</mat-card>

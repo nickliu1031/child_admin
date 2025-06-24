@@ -2,12 +2,9 @@ import { ChangeDetectionStrategy, Component, OnInit } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { CommonApiService } from '../../providers/services/common-api.service';
 import { FormBuilder, FormGroup, FormControl } from '@angular/forms';
-import { CityArea } from '../../../models/city-area.model';
 import { AppInitializationService } from '../../providers/services/app-initialization';
 import { AuthService } from '../../pages/auth/auth.service';
-import { TaiwanIDValidators } from '../../providers/validators/taiwan-id.validator';
-import { request } from 'http';
-import { title } from 'process';
+
 
 
 @Component({
