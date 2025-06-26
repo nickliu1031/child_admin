@@ -90,3 +90,101 @@
     max-width: 80%;
 }
 // endregion
+
+//#region form
+.search-form {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 15px;
+  margin-bottom: 15px;
+}
+
+.form_item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.item-name {
+  min-width: 100px;
+  font-weight: 500;
+}
+
+.button-container {
+  display: flex;
+  margin-top: 10px;
+}
+
+.split {
+  flex-grow: 1;
+}
+
+.export-function {
+  background-color: #009688;
+  color: white;
+  border: none;
+  padding: 8px 16px;
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+.button-controller {
+  background-color: aqua;
+  color: white;
+  margin-left: 5px;
+  ;
+}
+
+.pagination {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 10px;
+}
+
+.pagination input {
+  width: 50px;
+  text-align: center;
+}
+
+.pagination button {
+  padding: 5px 10px;
+  background-color: #4ccc11;
+  border: 1px solid #ffffff;
+  border-radius: 5px;
+  cursor: pointer;
+  font-size: 14px;
+}
+
+.pagination button:disabled {
+  background-color: #4ccc11;
+  cursor: not-allowed;
+}
+
+.pagination button:hover:not(:disabled) {
+  background-color: #5ddd4c;
+}
+
+.table_container {
+  background-color: #ecf3f7 !important;
+}
+// endregion
+
+.form-row {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 15px;
+    flex-wrap: wrap;
+    gap: 1px;
+    min-width: 80%;
+    width: auto;
+}
+
+.form-column {
+    display: flex;
+    flex-direction: row;
+    grid-template-columns: repeat(4, 1fr);
+    width: 100%; /* 確保它不會超過父容器 */
+    gap: 10px;
+    flex: 1;
+}

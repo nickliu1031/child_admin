@@ -3,22 +3,22 @@
 </mat-card-header>
 
 <div class="table_pagination">
-        <button class="page_button" (click)="url_to_page('/hospitalorgan')">
-            基本資料管理
-        </button>
-        <button class="page_button" (click)="url_to_page('/hospitalorgan')">
-            個案評估單
-        </button>
-        <button class="page_button" (click)="url_to_page('/case-view-list')">
-            居家訪視紀錄表
-        </button>
-        <button class="page_button" (click)="url_to_page('/prophylaxis-record')">
-            預防保健紀錄
-        </button>
-        <button class="page_button" (click)="url_to_page('/case-referral')">
-            個案通報轉介單
-        </button>
-    </div>
+    <button class="page_button" (click)="url_to_page('/case-base')">
+        基本資料管理
+    </button>
+    <button class="page_button" (click)="url_to_page('/case-view-list')">
+        個案評估單
+    </button>
+    <button class="page_button" (click)="url_to_page('/case-query')">
+        居家訪視紀錄表
+    </button>
+    <button class="page_button" (click)="url_to_page('/prophylaxis-record')">
+        預防保健紀錄
+    </button>
+    <button class="page_button" (click)="url_to_page('/case-referral')">
+        個案通報轉介單
+    </button>
+</div>
 
 <div class="title">
     <h3>兒童預防健康檢查紀錄查詢</h3>
@@ -26,35 +26,62 @@
 
 <mat-card class="table-section">
     <div class="content">
-        <table class="form_table">
-            <thead>
-                <tr>
-                    <th>No</th>
-                    <th>幼兒姓名：</th>
-                    <th>幼兒身分證：</th>
-                    <th>幼兒年齡：</th>
-                    <th>0-2個月</th>
-                    <th>2-4個月</th>
-                    <th>4-10個月</th>
-                    <th>10個月-1.5歲</th>
-                    <th>1.5-2歲</th>
-                    <th>2-3歲</th>
-                </tr>
-            </thead>
-            <tbody>
-                <tr *ngFor="let i of test_data">
-                    <td>{{i.no}}</td>
-                    <td>{{i.name}}</td>
-                    <td>{{i.id}}</td>
-                    <td>{{i.age}}</td>
-                    <td *ngFor="let key of test_vKeys; let idx = index ">
-                        <span *ngIf="i[key]">
-                            第{{idx + 1}}次
-                        </span>
-                    </td>
-                </tr>
-            </tbody>
 
-        </table>
+        <form [formGroup]="Form" (ngSubmit)="onSubmit()">
+            <div class="form-row">
+                <div class="form-column">
+                    <div class="form_item">
+                        <div class="item-name">個案編號：</div>
+                        <input type="text" formControlName="case_number" placeholder="請輸入個案編號">
+                    </div>
+                    <div class="form_item">
+                        <div class="item-name">幼兒姓名：</div>
+                        <input type="text" formControlName="child_name" placeholder="請輸入幼兒姓名">
+                    </div>
+                    <div class="form_item">
+                        <div class="item-name">身分證字號：</div>
+                        <input type="text" formControlName="child_id" placeholder="請輸入幼兒身分證">
+                    </div>
+                    <div class="form_item">
+                        <div class="item-name">幼兒生日：</div>
+                        <input type="text" formControlName="child_birthday" placeholder="請輸入幼兒生日">
+                    </div>
+                </div>
+            </div>
+            <table class="form_table">
+                <thead>
+                    <tr>
+                        <th>No</th>
+                        <th>幼兒姓名：</th>
+                        <th>幼兒身分證：</th>
+                        <th>幼兒年齡：</th>
+                        <th>0-2個月</th>
+                        <th>2-4個月</th>
+                        <th>4-10個月</th>
+                        <th>10個月-1.5歲</th>
+                        <th>1.5-2歲</th>
+                        <th>2-3歲</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr *ngFor="let i of test_data">
+                        <td>{{i.no}}</td>
+                        <td>{{i.name}}</td>
+                        <td>{{i.id}}</td>
+                        <td>{{i.age}}</td>
+                        <td *ngFor="let key of test_vKeys; let idx = index ">
+                            <span *ngIf="i[key]">
+                                第{{idx + 1}}次
+                            </span>
+                        </td>
+                    </tr>
+                </tbody>
+
+            </table>
+        </form>
+        <div class="button_wrapper">
+            <input type="submit" class="add_button" value="查詢">
+            <input type="button" class="dele_button" value="清除" (click)="onClear()">
+        </div>
     </div>
 </mat-card>
