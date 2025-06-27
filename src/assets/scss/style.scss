@@ -896,7 +896,7 @@ ng-select .ng-option {
       border: 1px solid #9999a6;
     }
 
-    label + .error-message {
+    label+.error-message {
       display: inline-block;
       margin-left: 10px; // ✅ 與 label 之間距離
       color: red;
@@ -993,8 +993,10 @@ ng-select .ng-option {
 input:disabled,
 select:disabled,
 textarea:disabled {
-  background-color: #f9f9f9;  /* 背景變亮灰 */
-  cursor: not-allowed !important;        /* 滑鼠游標顯示禁止符號 */
+  background-color: #f9f9f9;
+  /* 背景變亮灰 */
+  cursor: not-allowed !important;
+  /* 滑鼠游標顯示禁止符號 */
 }
 
 // mat-select 設定
@@ -1023,4 +1025,53 @@ mat-select.mat-select-disabled .mat-select-trigger {
 /* 確保下拉箭頭和其他元素都顯示禁止符號 */
 .ng-select.ng-select-disabled .ng-select-container {
   cursor: not-allowed !important;
+}
+
+
+.credit_view_dialog {
+  width: 80%;
+  max-height: 90vh;
+
+  .mat-dialog-container {
+    padding: 8px;
+    overflow-y: auto;
+    overflow-x: hidden;
+    display: flex;
+    flex-direction: column;
+    max-height: 85vh;
+  }
+}
+
+/* ===== 手機直式 ===== */
+@media screen and (max-width: 480px) and (orientation: portrait) {
+  .credit_view_dialog {
+    width: 90vw;
+    height: auto;
+    max-height: 80vh;
+
+    .mat-dialog-container {
+      padding: 8px;
+      overflow-y: auto !important;
+      overflow-x: hidden;
+      -webkit-overflow-scrolling: touch;
+      display: flex;
+      flex-direction: column;
+    }
+  }
+}
+
+/* ===== 手機橫式 ===== */
+@media screen and (max-width: 915px) and (orientation: landscape) {
+  .credit_view_dialog {
+    width: 70vw;
+    max-height: 90vh;
+
+    .mat-dialog-container {
+      padding: 8px;
+      overflow-y: auto !important;
+      overflow-x: hidden;
+      -webkit-overflow-scrolling: touch;
+      max-height: 85vh;
+    }
+  }
 }

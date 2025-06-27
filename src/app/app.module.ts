@@ -92,6 +92,8 @@ import { CaseViewListComponent } from './pages/case-view-list/case-view-list.com
 import { CaseReferralComponent } from './pages/case-referral/case-referral.component';
 import { MAT_DIALOG_DEFAULT_OPTIONS } from '@angular/material/dialog';
 
+import { CreditSearchComponent } from './pages/credit_search/credit_search.component';
+import { CreditSearchViewComponent } from './pages/credit_search/credit_search_view/credit_search_view.component';
 
 // 自定義日期轉接器
 @Injectable() // 在這裡加上裝飾器
@@ -171,7 +173,9 @@ export const CUSTOM_DATE_FORMATS = {
     CaseViewListComponent,
     CaseReferralComponent,
     AnnouncementManagementComponent,
-    OldCaseManagementComponent
+    OldCaseManagementComponent,
+    CreditSearchComponent,
+    CreditSearchViewComponent
   ],
   imports: [
     IonicStorageModule.forRoot(),

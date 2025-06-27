@@ -1,0 +1,104 @@
+<ng-container *ngIf="start">
+
+  <mat-card>
+    <mat-card-header>
+      <mat-card-title>學分查詢</mat-card-title>
+    </mat-card-header>
+
+    <div class="table-header">
+      <mat-icon class="icon_style">search</mat-icon>
+      <span>查詢條件</span>
+    </div>
+
+    <div class="user-search-container">
+      <div class="search-form">
+        <form [formGroup]="Form">
+
+          <div class="form_item">
+            <div class="item-name">關鍵字(醫師證號/醫師名稱)</div>
+            <input placeholder="" formControlName="doc_name" name="doc_name">
+
+            <div class="item-name">院所資料</div>
+            <input placeholder="EX:醫事機構代碼/名稱" formControlName="OrganName" name="OrganName">
+          </div>
+
+          <div class="form_item">
+            <div class="item-name">專科別</div>
+            <ng-select formControlName="division" name="division" [items]="division_list" bindLabel="name"
+              bindValue="value" placeholder="專科別" [searchable]="false" [clearable]="true">
+            </ng-select>
+
+            <div class="item-name">教育訓練狀態</div>
+            <ng-select formControlName="credit_status" name="credit_status" [items]="credit_status" bindLabel="name"
+              bindValue="value" placeholder="教育訓練狀態" [searchable]="false" [clearable]="true">
+            </ng-select>
+          </div>
+        </form>
+      </div>
+      <div class="button-container">
+        <button mat-raised-button color="primary" (click)="onSearch()">查詢</button>
+        <button mat-raised-button color="primary" (click)="FromClear()" style="margin-left:5px;">清除條件</button>
+        <button mat-raised-button color="primary" (click)="onAdded()" style="margin-left:5px;"
+          *ngIf="isRoleAllowAdded()">新增</button>
+      </div>
+    </div>
+
+    <div class="table-header">
+      <mat-icon class="icon_style">list</mat-icon>
+      <span>{{credit_year}}年學分數查詢</span>
+      <button class="export-function">匯出學分</button>
+    </div>
+
+    <div>
+      <mat-card class="table-section">
+        <!-- 表格結果 -->
+        <table class="table table-bordered">
+          <thead>
+            <tr>
+              <th>No</th>
+              <th>醫師名稱</th>
+              <th>醫師證號</th>
+              <th>所屬醫療院所</th>
+              <th>所屬衛生局</th>
+              <th>核心訓練(已取得/總學分)</th>
+              <th>專業訓練(已取得/總學分)</th>
+              <th>系統操作(已取得/總學分)</th>
+              <th>複訓(已取得/總學分)</th>
+              <th>檢視學分</th>
+            </tr>
+          </thead>
+          <tbody *ngIf="credit_list.length > 0; else noData">
+            <tr *ngFor="let item of credit_list; let i = index">
+              <td>{{ item.no }}</td>
+              <td>{{ item.doctorName }}</td>
+              <td>{{ item.doctorId }}</td>
+              <td>{{ item.hospital }}</td>
+              <td>{{ item.healthBureau }}</td>
+              <td>{{ item.coreTraining.acquired }} / {{ item.coreTraining.total }}</td>
+              <td>{{ item.specialTraining.acquired }} / {{ item.specialTraining.total }}</td>
+              <td>{{ item.systemOperation.acquired }} / {{ item.systemOperation.total }}</td>
+              <td>{{ item.practice.acquired }} / {{ item.practice.total }}</td>
+              <td>
+                <div class="action-buttons">
+                  <button class="btn btn-edit" (click)="open_view_dialog(item)">
+                    <i class="fas fa-edit"></i> 檢視
+                  </button>
+                </div>
+              </td>
+            </tr>
+          </tbody>
+          <ng-template #noData>
+            <string colspan="10" class="text-center">無資料</string>
+          </ng-template>
+        </table>
+      </mat-card>
+    </div>
+
+    <div class="pagination" *ngIf="credit_list?.length > 0">
+      <button (click)="prevPage()" [disabled]="currentPage === 1">上一頁</button>
+      <span *ngIf="totalPages"> 第 {{ currentPage }} 頁 / {{ totalPages }} 頁 </span>
+      <button (click)="nextPage()" [disabled]="currentPage >= totalPages">下一頁</button>
+      <button (click)="goToFirstPage()" [disabled]="currentPage === 1">回第一頁</button>
+    </div>
+  </mat-card>
+</ng-container>

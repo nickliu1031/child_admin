@@ -45,6 +45,7 @@ import { CaseViewListComponent } from './pages/case-view-list/case-view-list.com
 import { CaseReferralComponent } from './pages/case-referral/case-referral.component';
 import { AnnouncementManagementComponent } from './pages/announcement-management/announcement-management.component';
 import { OldCaseManagementComponent } from './pages/old_case_management/old_case_management.component';
+import { CreditSearchComponent } from './pages/credit_search/credit_search.component';
 
 
 const routes: Routes = [
@@ -88,6 +89,7 @@ const routes: Routes = [
   { path: 'case-referral', component: CaseReferralComponent },
   { path: 'announcementManagement', component: AnnouncementManagementComponent },
   { path: 'oldCaseManagement', component: OldCaseManagementComponent },
+  { path: 'creditsearch', component: CreditSearchComponent },
   // { path: 'organDoctorCheck', component: OrganAccountCheckComponent, canActivate: [AuthGuard] },
   // { path: 'organAccountAdded', component: OrganAccountAddedComponent, canActivate: [AuthGuard] },
   {
