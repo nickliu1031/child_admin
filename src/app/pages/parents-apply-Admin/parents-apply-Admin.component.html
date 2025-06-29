@@ -78,7 +78,14 @@
             </mat-form-field>
           </div>
 
-
+          <div class="form_item">
+            <div class="item-name">案件狀態</div>
+            <mat-form-field>
+              <mat-select formControlName="IsActive" name="reserve_status" multiple placeholder="選擇案件狀態">
+                <mat-option *ngFor="let item of applyjoincontact_status_list" [value]="item.value">{{ item.name }}</mat-option>
+              </mat-select>
+            </mat-form-field>
+          </div>
 
           <div class="form_item">
             <div class="item-name">收案狀態</div>
@@ -128,8 +135,6 @@
             <input placeholder="輸入幼兒身分證" formControlName="child_id" name="child_id">
           </div>
 
-
-
           <!-- 暫時隱藏 -->
           <div class="form_item" [style.visibility]="'hidden'">
             <div class="item-name">跨縣市查詢<br>個案理由</div>
@@ -174,6 +179,7 @@
               <th>媒合狀態</th>
               <th>未能同意收案原因</th>
               <th>收案狀態</th>
+              <th>案件狀態</th>
             </tr>
           </thead>
           <tbody *ngIf="pagedData.length > 0; else noData">
@@ -200,6 +206,9 @@
               <td>{{ item.STATUS_DESC }}</td>
               <td>{{ item.STATUS_OTHER }}</td>
               <td>{{ item.ContactStatusDesc }}</td>
+              <td [ngStyle]="{ color: item.IsActive === '1' ? 'green' : 'red' }">
+                {{ item.IsActive === '1' ? '開啟' : '關閉' }}
+              </td>
             </tr>
           </tbody>
           <ng-template #noData>

@@ -25,6 +25,7 @@ export class ParentsApplyAdminComponent implements OnInit {
 
   match_hosp_code_list = [];
   reserve_status_list = [];
+  applyjoincontact_status_list = [];
   ccase_status_list = [];
   case_kind = [];
 
@@ -110,6 +111,7 @@ export class ParentsApplyAdminComponent implements OnInit {
       );
       this.get_code_id('CONTACT_STATUS');
       this.get_code_id('CASE_ACCEPT_LIST_STATUS');
+      this.get_code_id('APPLYJOINCONTACT_STATUS');
       this.get_code_id('CASE_KIND');
     });
   }
@@ -185,6 +187,7 @@ export class ParentsApplyAdminComponent implements OnInit {
     mom_id: [''],
     child_id: [''],
     reason_query: [''],
+    IsActive: [''],
   });
 
   city_area_b_list: any = [];
@@ -209,6 +212,8 @@ export class ParentsApplyAdminComponent implements OnInit {
           this.ccase_status_list = list;
         } else if (code_id === 'CASE_KIND') {
           this.case_kind = list;
+        } else if (code_id === 'APPLYJOINCONTACT_STATUS') {
+          this.applyjoincontact_status_list = list;
         }
       },
       (error) => {
@@ -415,7 +420,8 @@ export class ParentsApplyAdminComponent implements OnInit {
       parents_idno: '',
       mom_id: '',
       child_id: '',
-      reason_query: ''
+      reason_query: '',
+      IsActive: [],
     });
 
     // 清空相關的列表

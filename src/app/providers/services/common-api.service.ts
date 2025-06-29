@@ -1,7 +1,7 @@
 import { Injectable } from '@angular/core';
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { catchError, map, Observable, of, tap, throwError } from 'rxjs';
-import { CityArea } from '../../../models/city-area.model';
+// import { CityArea } from '../../../models/city-area.model';
 import { HospitalOrgan } from '../../../models/hospital-organ.model';
 import { Account } from '../../pages/useraccount/useraccount.component';
 import { CommonService } from '../../providers/services/common.service';
@@ -102,6 +102,13 @@ export class CommonApiService {
   // 變更 Binding 狀態
   changeBindingStatus(data_import: any): Observable<any> {
     return this.http.post(`/admin/api/CaseManagerBinding/changeBindingStatus`, data_import).pipe(
+      catchError((error) => this.handleHttpError(error))
+    );
+  }
+
+  // 變更 applyjoincontact 狀態
+  changeCaseStatus(data_import: any): Observable<any> {
+    return this.http.post(`/admin/api/applyjoincontact/updateApplyJoinContactStatus`, data_import).pipe(
       catchError((error) => this.handleHttpError(error))
     );
   }

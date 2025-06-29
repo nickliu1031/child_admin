@@ -92,7 +92,15 @@ export class ParentApplyService {
     );
   }
 
-  findOldCase(searchParams: any): Observable<any> {
+  findOldCase(oldCaseId: string): Observable<any> {
+    return this.http.post('/admin/api/applyjoincontact/findOldCase',
+      {
+        OldCaseID: oldCaseId
+      }
+    );
+  }
+
+  findOldCaseAdmin(searchParams: any): Observable<any> {
     return this.http.post(`/admin/api/applyjoincontact/findOldCaseAdmin`, searchParams).pipe(
       catchError((error) => {
         if (error.status === 401) {

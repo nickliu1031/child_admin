@@ -209,6 +209,7 @@ export class ParentsApplyHBComponent implements OnInit {
   onSearch(): void {
     const form_values = this.Form.getRawValue();
     form_values['ProcessUnit'] = this.user_obj['ProcessUnit'];
+    form_values['IsActive'] = ['1'];
 
     this.loadingService.OpenLoading();
     this.parentApplyService.search(form_values).pipe(
