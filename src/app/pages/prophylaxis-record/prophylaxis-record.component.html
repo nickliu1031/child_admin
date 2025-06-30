@@ -26,27 +26,28 @@
 
 <mat-card class="table-section">
     <div class="content">
-
         <form [formGroup]="Form" (ngSubmit)="onSubmit()">
-            <div class="form-row">
-                <div class="form-column">
+            <div class="form-column">
+                <div class="form-row">
                     <div class="form_item">
                         <div class="item-name">個案編號：</div>
-                        <input type="text" formControlName="case_number" placeholder="請輸入個案編號">
-                    </div>
-                    <div class="form_item">
-                        <div class="item-name">幼兒姓名：</div>
-                        <input type="text" formControlName="child_name" placeholder="請輸入幼兒姓名">
-                    </div>
-                    <div class="form_item">
-                        <div class="item-name">身分證字號：</div>
-                        <input type="text" formControlName="child_id" placeholder="請輸入幼兒身分證">
-                    </div>
-                    <div class="form_item">
-                        <div class="item-name">幼兒生日：</div>
-                        <input type="text" formControlName="child_birthday" placeholder="請輸入幼兒生日">
+                        <input type="text" class="form_input" formControlName="case_number" placeholder="請輸入個案編號">
                     </div>
                 </div>
+
+                <div class="form_item">
+                    <div class="item-name">幼兒姓名：</div>
+                    <input type="text" class="form_input" formControlName="child_name" placeholder="請輸入幼兒姓名">
+                </div>
+                <div class="form_item">
+                    <div class="item-name">身分證字號：</div>
+                    <input type="text" class="form_input" formControlName="child_id" placeholder="請輸入幼兒身分證">
+                </div>
+                <div class="form_item">
+                    <div class="item-name">幼兒生日：</div>
+                    <input type="text" class="form_input" formControlName="child_birthday" placeholder="請輸入幼兒生日">
+                </div>
+
             </div>
             <table class="form_table">
                 <thead>

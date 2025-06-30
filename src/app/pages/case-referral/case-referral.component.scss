@@ -199,3 +199,74 @@
     // width: 100%; /* 確保不會超出父容器 */
     // justify-content: space-between;
 }
+
+
+@media (max-width: 768px) {
+  /* 表單主容器垂直排列 */
+  .title,
+  .content,
+  .form-item,
+  .form-row,
+  .form-column,
+  .table_pagination,
+  .button_wrapper {
+    flex-direction: column !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 100% !important;
+    align-items: stretch;
+  }
+
+  /* 項目名稱與內容改為直排 */
+  .item-name,
+  .form_table_name {
+    font-size: 16px;
+    min-width: auto;
+    padding: 10px;
+    text-align: left;
+    width: 100%;
+  }
+
+  .item_lable,
+  .form_table_item {
+    flex-direction: column;
+    width: 100%;
+    font-size: 16px;
+    padding: 10px 0;
+  }
+
+  /* 表單欄位控制 */
+  .form-column {
+    min-width: 100%;
+    gap: 10px;
+  }
+
+  /* 表格可以橫向滑動 */
+  .form_table {
+    display: block;
+    width: 100%;
+    overflow-x: auto;
+    font-size: 14px;
+  }
+
+  .form_table th,
+  .form_table td {
+    white-space: nowrap;
+    padding: 6px;
+    font-size: 14px;
+  }
+
+  /* 分頁按鈕、操作按鈕寬度調整 */
+  .page_button,
+  .add_button {
+    width: 100% !important;
+    margin: 5px 0 !important;
+  }
+
+  /* input, select 滿版 */
+  .form_input,
+  .form_select {
+    width: 100%;
+    box-sizing: border-box;
+  }
+}
