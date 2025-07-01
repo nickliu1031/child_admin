@@ -14,6 +14,8 @@ import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { firstValueFrom, lastValueFrom } from 'rxjs';
 import { MatDialog } from '@angular/material/dialog';
 import { CreditSearchViewComponent } from './credit_search_view/credit_search_view.component';
+import { ExportToExcelService } from '../../providers/services/json-to-excel.service';
+import { CommonService } from '../../providers/services/common.service';
 
 interface CodeDtl {
   name: string;
@@ -33,10 +35,6 @@ export class CreditSearchComponent implements OnInit {
   data: HospitalOrgan[] = [];
   user_obj: any = {};
 
-  OrganType_list: CodeDtl[] = [];
-  OrganStatus_list: CodeDtl[] = [];
-  city_area_b_list: any = [];
-
   start = false;
   isDialogOpen = false; // 控制彈窗顯示
   selectedOrganType = ''; // 存儲選擇的類別
@@ -44,7 +42,7 @@ export class CreditSearchComponent implements OnInit {
 
   credit_list: any = []; // 學分清單
 
-  credit_year: string = '114';
+  credit_year: string = '';
 
   credit_status = [
     {
@@ -57,20 +55,7 @@ export class CreditSearchComponent implements OnInit {
     }
   ];
 
-  division_list = [
-    {
-      name: '兒科專科',
-      value: '0'
-    },
-    {
-      name: '家庭醫學科',
-      value: '1'
-    },
-    {
-      name: '其他',
-      value: '2'
-    }
-  ]
+  division_list = [];
 
   constructor(
     private fb: FormBuilder,
@@ -84,6 +69,8 @@ export class CreditSearchComponent implements OnInit {
     private sweetAlertService: SweetAlertService,
     private accountService: AccountService,
     private matDialog: MatDialog,
+    private exportToExcelService: ExportToExcelService,
+    private commonService: CommonService,
   ) { }
 
   //#region 初始化
@@ -91,12 +78,15 @@ export class CreditSearchComponent implements OnInit {
     this.appInitializationService.onAppInitialized().subscribe(async () => {
       this.start = true;
 
+      // 取得今年西元年並轉成民國年
+      const currentYear = new Date().getFullYear();
+      this.credit_year = (currentYear - 1911).toString();
+
       // 初始化登入用戶資料
       this.user_obj = this.authService.get_usr_obj();
 
       // 取得項目資料
-      this.get_code_id('ORGAN_TYPE');
-      this.get_code_id('ORGAN_STATUS');
+      this.get_code_id('SPECIALTY_TYPE');
 
       // 預設查詢條件
       this.form_item_init();
@@ -166,66 +156,14 @@ export class CreditSearchComponent implements OnInit {
             'value': option.codeNo,
           }
         });
-        if (code_id === 'ORGAN_TYPE') {
-          this.OrganType_list = list;
-        } else if (code_id === 'ORGAN_STATUS') {
-          this.OrganStatus_list = list;
-        }
-
-        // 限制衛生局不能搜尋到上層單位
-        if (this.OrganType_list) {
-          if (user.role_type === '3') {
-            this.OrganType_list = this.OrganType_list.filter(item => item.value !== "0");
-          }
+        if (code_id === 'SPECIALTY_TYPE') {
+          this.division_list = list;
         }
       },
       (error) => {
         console.error('查詢失敗:', error);
       }
     );
-  }
-
-  getCityAndAreaName(): void {
-    this.data = this.data.map((item) => {
-      // 找到對應的縣市名稱
-      const city = this.cityAreaA.find(city => city.areaCode === item.OrganCityCode);
-      const OrganCityName = city ? city.areaName : "-";
-
-      // 找到對應的區域名稱
-      const area = this.cityAreaB.find(area => area.areaCode === item.OrganAreaCode);
-      const OrganAreaName = area ? area.areaName : "-";
-
-      // 回傳新的物件，包含原始資料與新增的 cityName、areaName
-      return {
-        ...item,
-        OrganCityName,
-        OrganAreaName
-      };
-    });
-  }
-
-  getOrganStatusName(): void {
-    this.data = this.data.map((item) => {
-      const status = this.OrganStatus_list.find(status => status.value === item.OrganStatus);
-      const OrganStatusName = status ? status.name : '-';
-
-      return {
-        ...item,
-        OrganStatusName
-      }
-    });
-  }
-
-  getOrganTypeName(): void {
-    this.data = this.data.map((item) => {
-      const type = this.OrganType_list.find(type => type.value === item.OrganRole);
-      const OrganType = type ? type.name : '-';
-
-      return {
-        ...item,
-        OrganType
-      }
-    });
   }
   //#endregion
 
@@ -241,13 +179,7 @@ export class CreditSearchComponent implements OnInit {
 
     try {
       const data_import = this.Form.getRawValue();
-
-      if (!data_import.OrganType) {
-        if (user.role_type === '3') {
-          data_import.OrganType = this.OrganType_list.map(item => item.value);
-        }
-      }
-
+      data_import.credit_year = this.credit_year;
       const response = await firstValueFrom(this.commonApiService.get_credit(data_import));
       this.credit_list = response || [];
 
@@ -258,40 +190,15 @@ export class CreditSearchComponent implements OnInit {
     }
   }
 
-  onAdded() {
-    // 清除 sessionStorage
-    this.organService.clearOrganInfo();
-    this.accountService.clearAccountInfo();
-
-    this.router.navigate(['/organContent/organModify'], { queryParams: { mode: 'add' } });
-  }
-
-  onEdit(item: any) {
-    this.organService.setOrganInfo({
-      OrganName: item.OrganName,
-      OrganCode: item.OrganCode,
-      OrganSno: item.OrganSno,
-      OrganRole: item.OrganRole
-    });
-
-    // 直接導航，不傳 `state`
-    this.router.navigate(['/organContent/organModify'], { queryParams: { mode: 'edit' } });
-  }
-
-  isRoleAllowAdded(): boolean {
-    return ['3'].includes(this.user_obj.role_type);
-  }
-
-  // 是否顯示啟動停用按鈕
-  isRoleAllowButton(item: any): boolean {
-    const role = this.user_obj?.role_type;
-    if (item.OrganRole === '0') {
-      return role !== '1' && role !== '2';
-    } else if (item.OrganRole === '1') {
-      return role !== '3' && role !== '4';
-    } else {
-      return role !== '5';
+  exportData() {
+    const selectedData = this.credit_list;
+    if (selectedData.length <= 0) {
+      return;
     }
+
+    this.loadingService.OpenLoading();
+    this.exportToExcelService.exportToExcel(selectedData, this.commonService.getTodayDate('yyyy/mm/dd'));
+    this.loadingService.CloseLoading();
   }
   //#endregion
 
@@ -437,7 +344,7 @@ export class CreditSearchComponent implements OnInit {
   currentPage = 1;  // 目前頁碼
 
   get totalPages() {
-    return this.data.length > 0 ? Math.ceil(this.data.length / this.pageSize) : 1;
+    return this.credit_list.length > 0 ? Math.ceil(this.credit_list.length / this.pageSize) : 1;
   }
 
   prevPage() {
@@ -457,10 +364,10 @@ export class CreditSearchComponent implements OnInit {
   }
 
   get pagedData() {
-    if (!this.data || this.data.length === 0) return [];  // 如果 `data` 為空，返回空陣列
+    if (!this.credit_list || this.credit_list.length === 0) return [];  // 如果 `data` 為空，返回空陣列
     const startIndex = (this.currentPage - 1) * this.pageSize;
     const endIndex = startIndex + this.pageSize;
-    return this.data.slice(startIndex, endIndex);
+    return this.credit_list.slice(startIndex, endIndex);
   }
   //#endregion
 

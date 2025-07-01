@@ -29,7 +29,7 @@ export class CreditSearchViewComponent implements OnInit {
 
   year = '';
   credit: any = [];
-  credit_count:number = 0;
+  credit_count: number = 0;
   curses: any = [];
 
   //#region 初始化
@@ -54,9 +54,12 @@ export class CreditSearchViewComponent implements OnInit {
   //#endregion
 
   async get_data() {
-    const data_import = {};
+    const data_import = {
+      account: this.credit.doctorId
+    };
     const res = await firstValueFrom(this.commonApiService.get_courses(data_import));
     this.curses = res;
+    this.credit_count = this.curses.reduce((sum: number, item: any) => sum + item.credits, 0);
   }
 
   close() {

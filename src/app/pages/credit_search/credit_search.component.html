@@ -38,15 +38,13 @@
       <div class="button-container">
         <button mat-raised-button color="primary" (click)="onSearch()">查詢</button>
         <button mat-raised-button color="primary" (click)="FromClear()" style="margin-left:5px;">清除條件</button>
-        <button mat-raised-button color="primary" (click)="onAdded()" style="margin-left:5px;"
-          *ngIf="isRoleAllowAdded()">新增</button>
       </div>
     </div>
 
     <div class="table-header">
       <mat-icon class="icon_style">list</mat-icon>
       <span>{{credit_year}}年學分數查詢</span>
-      <button class="export-function">匯出學分</button>
+      <button class="export-function" (click)="exportData()">匯出學分</button>
     </div>
 
     <div>
@@ -67,8 +65,8 @@
               <th>檢視學分</th>
             </tr>
           </thead>
-          <tbody *ngIf="credit_list.length > 0; else noData">
-            <tr *ngFor="let item of credit_list; let i = index">
+          <tbody *ngIf="pagedData.length > 0; else noData">
+            <tr *ngFor="let item of pagedData; let i = index">
               <td>{{ item.no }}</td>
               <td>{{ item.doctorName }}</td>
               <td>{{ item.doctorId }}</td>
@@ -94,7 +92,7 @@
       </mat-card>
     </div>
 
-    <div class="pagination" *ngIf="credit_list?.length > 0">
+    <div class="pagination" *ngIf="pagedData?.length > 0">
       <button (click)="prevPage()" [disabled]="currentPage === 1">上一頁</button>
       <span *ngIf="totalPages"> 第 {{ currentPage }} 頁 / {{ totalPages }} 頁 </span>
       <button (click)="nextPage()" [disabled]="currentPage >= totalPages">下一頁</button>
