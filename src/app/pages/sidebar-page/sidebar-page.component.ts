@@ -303,7 +303,6 @@ export class SidebarPageComponent implements OnInit {
 
   isRoleAllow(): boolean {
     const useraccount = this.user_obj?.useraccount;
-    return true;
     return useraccount === 'devadmin';
   }
 
