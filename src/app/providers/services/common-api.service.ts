@@ -136,6 +136,15 @@ export class CommonApiService {
     return this.http.post<any>(`/admin/api/account/addDoctorData`, data_import);
   }
 
+  //#endregion 教育訓練
+  get_credit(data_import: any): Observable<any> {
+    return this.http.post<any>(`/admin/api/credit/get_credit`, data_import);
+  }
+  get_courses(data_import: any): Observable<any> {
+    return this.http.post<any>(`/admin/api/credit/get_courses`, data_import);
+  }
+  //#endregion
+
   private handleHttpError(error: any): Observable<never> {
     if (error.status === 401) {
       this.commonService.timeout_alert();

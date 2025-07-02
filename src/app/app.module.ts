@@ -95,6 +95,9 @@ import { MAT_DIALOG_DEFAULT_OPTIONS } from '@angular/material/dialog';
 import { CaseQueryComponent } from './pages/case-query/case-query.component';
 import { CaseBaseComponent } from './pages/case-base/case-base.component';
 
+import { CreditSearchComponent } from './pages/credit_search/credit_search.component';
+import { CreditSearchViewComponent } from './pages/credit_search/credit_search_view/credit_search_view.component';
+
 // 自定義日期轉接器
 @Injectable() // 在這裡加上裝飾器
 export class CustomDateAdapter extends NativeDateAdapter {
@@ -177,7 +180,8 @@ export const CUSTOM_DATE_FORMATS = {
     ProphylaxisRecordComponent,
     CaseQueryComponent,
     CaseBaseComponent,
-
+    CreditSearchComponent,
+    CreditSearchViewComponent
   ],
   imports: [
     IonicStorageModule.forRoot(),

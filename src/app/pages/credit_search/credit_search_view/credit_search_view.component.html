@@ -1,0 +1,65 @@
+<ng-container *ngIf="start">
+
+
+  <div class="left-section">
+    <div class="tabs">
+      <button class="active">
+        {{year}}年學分紀錄
+      </button>
+    </div>
+
+    <div class="popup-form">
+
+      <mat-card>
+        <div class="table-header">
+          <mat-icon class="icon_style">list</mat-icon>
+          <span>您於{{year}}年度核心訓練、專業訓練、系統操作共計達{{credit_count}}學分</span>
+        </div>
+
+        <div>
+          <mat-card class="table-section">
+            <!-- 表格結果 -->
+            <table class="table table-bordered">
+              <thead>
+                <tr>
+                  <!-- <th>課程領域類型</th> -->
+                  <th>領域名稱</th>
+                  <!-- <th>課程大綱</th> -->
+                  <th>課程名稱</th>
+                  <th>學分數</th>
+                  <th>獲得日期</th>
+                </tr>
+              </thead>
+              <tbody *ngIf="curses.length > 0; else noData">
+                <tr *ngFor="let item of curses; let i = index">
+                  <!-- <td>{{ item.courseType }}</td> -->
+                  <td>{{ item.domain }}</td>
+                  <!-- <td>{{ item.topic }}</td> -->
+                  <td>{{ item.courseName }}</td>
+                  <td>{{ item.credits }}</td>
+                  <td>{{ item.date }}</td>
+                </tr>
+              </tbody>
+              <ng-template #noData>
+                <string colspan="10" class="text-center">無資料</string>
+              </ng-template>
+            </table>
+          </mat-card>
+        </div>
+
+        <div class="pagination" *ngIf="curses?.length > 0">
+          <button (click)="prevPage()" [disabled]="currentPage === 1">上一頁</button>
+          <span *ngIf="totalPages"> 第 {{ currentPage }} 頁 / {{ totalPages }} 頁 </span>
+          <button (click)="nextPage()" [disabled]="currentPage >= totalPages">下一頁</button>
+          <button (click)="goToFirstPage()" [disabled]="currentPage === 1">回第一頁</button>
+        </div>
+      </mat-card>
+
+      <div class="button-container">
+        <button mat-raised-button color="primary" (click)="close()">關閉</button>
+      </div>
+    </div>
+  </div>
+
+
+</ng-container>
