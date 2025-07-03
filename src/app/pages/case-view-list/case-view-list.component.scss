@@ -163,3 +163,91 @@
     background-color: #fff;
 }
 
+
+//響應式調整手機排版
+@media (max-width: 768px) {
+  /* 表格樣式調整 */
+  .form_table, .table {
+    display: block;
+    width: 100%;
+    overflow-x: auto;
+    font-size: 14px;
+  }
+
+  .form_table th,
+  .form_table td,
+  .table th,
+  .table td {
+    padding: 6px;
+    white-space: nowrap;
+  }
+
+  /* 表單容器垂直堆疊 */
+  .form-item,
+  .form-row,
+  .form-column,
+  .title,
+  .table_pagination,
+  .content {
+    flex-direction: column !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 100% !important;
+  }
+
+  /* 按鈕全寬 */
+  .page_button,
+  .add_button {
+    width: 100% !important;
+    margin: 10px 0 !important;
+  }
+
+  /* label 與內容垂直排列 */
+  .item-name,
+  .item_lable {
+    text-align: left;
+    font-size: 16px;
+    padding: 10px;
+    width: 100%;
+  }
+
+  .form-column {
+    gap: 5px;
+  }
+
+  .table-header {
+    flex-direction: column;
+    font-size: 14px;
+  }
+
+  .export-container {
+    align-items: flex-start;
+  }
+
+  .export-button {
+    width: 100%;
+    margin-top: 10px;
+  }
+
+  .search-info {
+    margin-left: 0;
+    text-align: left;
+  }
+
+  .input-group {
+    flex-direction: column;
+    align-items: flex-start;
+    width: 100%;
+  }
+
+  .input-group input,
+  .date-input {
+    width: 100%;
+    margin-bottom: 10px;
+  }
+
+  .left-margin {
+    margin-left: 0 !important;
+  }
+}
+

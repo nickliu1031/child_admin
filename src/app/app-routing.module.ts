@@ -95,9 +95,9 @@ const routes: Routes = [
   { path: 'creditsearch', component: CreditSearchComponent },
   // { path: 'organDoctorCheck', component: OrganAccountCheckComponent, canActivate: [AuthGuard] },
   // { path: 'organAccountAdded', component: OrganAccountAddedComponent, canActivate: [AuthGuard] },
-  { path: 'caseBase', component: CaseBaseComponent, canActivate: [AuthGuard] },
-  { path: 'caseQuery', component: CaseQueryComponent, canActivate: [AuthGuard] },
-  { path: 'prophylaxisRecord', component: ProphylaxisRecordComponent, canActivate: [AuthGuard] },
+  { path: 'case-base', component: CaseBaseComponent, canActivate: [AuthGuard] },
+  { path: 'case-query', component: CaseQueryComponent, canActivate: [AuthGuard] },
+  { path: 'prophylaxis-record', component: ProphylaxisRecordComponent, canActivate: [AuthGuard] },
   {
     path: 'organContent',
     component: OrganContentComponent,
