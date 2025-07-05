@@ -15,6 +15,7 @@ import { OrganService } from '../../providers/services/organ.service';
 import { AccountService } from '../../providers/services/account.service';
 import { SweetAlertService } from '../../providers/services/sweetalert.service';
 import { LoadingService } from '../../providers/services/loading.service';
+import { HcaService } from '../../providers/services/hca.service';
 
 @Component({
   selector: 'app-login',
@@ -52,6 +53,7 @@ export class LoginComponent implements OnInit {
     private sweetAlertService: SweetAlertService,
     private accountService: AccountService,
     private loadingService: LoadingService,
+    private hcaService: HcaService,
   ) {
   }
 
@@ -368,4 +370,69 @@ export class LoginComponent implements OnInit {
       return 'unknown';
     }
   }
+
+  //#region hca登入
+  hcaForm: any = this.formBuilder.group({
+    pin: ['', Validators.required]
+  });
+
+  async hca_login() {
+    const form_values = this.hcaForm.getRawValue();
+    const pin = form_values.pin ?? '';
+
+    if (!pin) return;
+
+    this.loadingService.OpenLoading();
+    const res: any = await this.hcaService.get_card_info(pin)
+    this.loadingService.CloseLoading();
+
+    if (res.success === 'N') {
+      this.sweetAlertService.showAlert('error', '失敗', res.message);
+      return;
+    }
+
+    const sn = res.object.card_sn ?? '';
+
+    const ip = await this.getUserIP();
+
+    this.authService.hca_login(sn, ip).subscribe({
+      next: async (res: any) => {
+        await this.authService.set_usr_obj(res);
+        window.dispatchEvent(new CustomEvent('sidebar-page:updatemenu'));
+
+        // 導頁邏輯
+        if (res.role_type) {
+          if (res.role_type === '1' || res.role_type === '2') {
+            this.router.navigate(['/parentsapplyAdmin']);
+          } else if (res.role_type === '3' || res.role_type === '4') {
+            this.router.navigate(['/parentsapplyHB']);
+          } else if (['5', '6'].includes(res.role_type)) {
+            this.router.navigate(['/parentsapply']);
+          } else if (['7'].includes(res.role_type)) {
+            this.router.navigate(['/bindingManagement']);
+          }
+        } else {
+          if (res.ProcessUnit === '0') {
+            this.router.navigate(['/parentsapplyAdmin']);
+          } else if (res.ProcessUnit === '1') {
+            this.router.navigate(['/parentsapplyHB']);
+          } else if (res.ProcessUnit === '2') {
+            this.router.navigate(['/parentsapply']);
+          }
+        }
+      },
+      error: async (error) => {
+        // 錯誤處理（captcha 或帳密錯誤）
+        // this.loginForm.get('captcha')?.setValue('');
+        this.loadCaptcha();
+        console.error('登入錯誤:', error);
+      },
+      complete: () => {
+        // 若 login() 返回 EMPTY，也會觸發這裡
+        this.loadCaptcha();
+      }
+    });
+
+  }
+  //#endregion
 }

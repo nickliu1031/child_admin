@@ -85,6 +85,8 @@ export class CreditSearchComponent implements OnInit {
       // 初始化登入用戶資料
       this.user_obj = this.authService.get_usr_obj();
 
+      // role_type  6 只能查詢自己的資料 ??
+
       // 取得項目資料
       this.get_code_id('SPECIALTY_TYPE');
 
@@ -118,6 +120,7 @@ export class CreditSearchComponent implements OnInit {
     OrganName: [{ value: '', disabled: false }], // 院所資料
     division: [{ value: null, disabled: false }], // 專科別
     credit_status: [{ value: null, disabled: false }], // 教育訓練狀態
+    citycode: [null], // 縣市別
   });
 
   FromClear() {
@@ -136,6 +139,23 @@ export class CreditSearchComponent implements OnInit {
   }
 
   form_item_init() {
+    const user = this.user_obj;
+    const roleType = user.role_type;
+
+    // 根據角色設定表單
+    if (roleType === '3' || roleType === '4') {
+      // 衛生局：只能查詢自己轄區
+      this.Form.patchValue({ citycode: user.userCitycode });
+      this.Form.get('citycode')?.disable();
+    } else if (roleType === '5') {
+      // 院所：只能查詢自己院所
+      this.Form.patchValue({ OrganName: user.userHospcode });
+      this.Form.get('OrganName')?.disable();
+    } else if (roleType === '6' || roleType === '7') {
+      // 綁定醫師：只能查詢自己
+      this.Form.patchValue({ doc_name: user.useraccount });
+      this.Form.get('doc_name')?.disable();
+    }
   }
   //#endregion
 
@@ -173,13 +193,11 @@ export class CreditSearchComponent implements OnInit {
     this.credit_list = [];
     this.goToFirstPage();
 
-    const user = this.user_obj;
-
     this.loadingService.OpenLoading();
-
     try {
       const data_import = this.Form.getRawValue();
       data_import.credit_year = this.credit_year;
+
       const response = await firstValueFrom(this.commonApiService.get_credit(data_import));
       this.credit_list = response || [];
 
@@ -189,6 +207,8 @@ export class CreditSearchComponent implements OnInit {
       this.loadingService.CloseLoading();
     }
   }
+
+
 
   exportData() {
     const selectedData = this.credit_list;
