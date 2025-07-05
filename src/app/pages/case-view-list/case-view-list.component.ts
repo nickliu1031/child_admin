@@ -42,12 +42,12 @@ export class CaseViewListComponent {
 
   url_to_page(path: string) {
     this.router.navigate([path]);
-    console.log('Add_new');
+    //console.log('Add_new');
   }
 
   onAdd(path: string){
     this.router.navigate([path]);
-    console.log('Add_new');
+    //console.log('Add_new');
     alert('新增');
   }
 }

@@ -617,18 +617,33 @@ export class BindingManagementComponent implements OnInit {
 
     switch (field) {
       case 'username':
-        return ['5', '6'].includes(role);
+        return ['2','5', '6'].includes(role);
       case 'c_name':
-        return ['5', '6'].includes(role);
+        return ['2','5', '6'].includes(role);
       case 'organname':
-        return ['6'].includes(role);
+        return ['2','6'].includes(role);
       case 'doctorname':
-        return ['5', '7'].includes(role);
+        return ['2','5', '7'].includes(role);
       case 'status':
-        return ['5', '6', '7'].includes(role);
+        return ['2','5', '6', '7'].includes(role);
       default:
         return false;
     }
+
+    // switch (field) {
+    //   case 'username':
+    //     return ['5', '6'].includes(role);
+    //   case 'c_name':
+    //     return ['5', '6'].includes(role);
+    //   case 'organname':
+    //     return ['6'].includes(role);
+    //   case 'doctorname':
+    //     return ['5', '7'].includes(role);
+    //   case 'status':
+    //     return ['5', '6', '7'].includes(role);
+    //   default:
+    //     return false;
+    // }
   }
   //#endregion
 }

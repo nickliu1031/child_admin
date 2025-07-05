@@ -260,4 +260,31 @@ export class AuthService {
       return segments.length > 0 ? `/${segments[0]}` : '/';
     }
   }
+
+  // extractBasePathFromUrl(url: string): string {
+  //   const [rawPath, queryParams] = url.split('?');
+  //   const queryString = queryParams ? `?${queryParams}` : '';
+  //   const segments = rawPath.split('/').filter(Boolean);
+
+  //   const hasModeInSegments = segments.some(seg => seg.includes('mode='));
+  //   const hasModeInQuery = queryString.includes('mode=');
+
+  //   // 條件1：包含 mode= → 保留完整網址
+  //   if (hasModeInSegments || hasModeInQuery) {
+  //     return rawPath + queryString;
+  //   }
+
+  //   // 條件2：明確排除特定 path（如 /parentsApplyContentAdmin/xxx）→ 只保留第一層
+  //   if (segments[0] === 'parentsApplyContentAdmin') {
+  //     return '/parentsApplyContentAdmin';
+  //   }
+
+  //   // 條件3：沒有 query 且至少兩層 → 回傳完整 path
+  //   if (!queryParams && segments.length >= 2) {
+  //     return rawPath;
+  //   }
+
+  //   // 預設：回傳第一段
+  //   return segments.length > 0 ? `/${segments[0]}` : '/';
+  // }
 }

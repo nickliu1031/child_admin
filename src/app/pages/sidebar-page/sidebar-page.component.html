@@ -38,7 +38,7 @@
         <li *ngIf="permissions['bindingManagement']">
           <a [routerLink]="['/bindingManagement']">● 醫師個管員綁定管理</a>
         </li>
-        <li><a [routerLink]="['/case-view-list']">● 幼兒安全健康諮詢</a></li>
+        <!-- <li><a [routerLink]="['/case-view-list']">● 幼兒安全健康諮詢</a></li> -->
       </ul>
     </div>
   </div>
@@ -75,6 +75,7 @@
               <a [routerLink]="['/parentsapplyAdmin']">● 家長媒合工具申請管理</a>
             </li>
             <!-- <li><a [routerLink]="['/kidCaseBase']">● 幼兒個案管理</a></li> -->
+            <li><a [routerLink]="['/childCaseManagement']">● 幼兒個案查詢</a></li>
           </ul>
         </ng-container>
 
@@ -84,6 +85,7 @@
               <a [routerLink]="['/parentsapplyHB']">● 家長媒合工具申請管理</a>
             </li>
             <!-- <li><a [routerLink]="['/kidCaseBase']">● 幼兒個案管理</a></li> -->
+            <li><a [routerLink]="['/childCaseManagement']">● 幼兒個案查詢</a></li>
           </ul>
         </ng-container>
 
@@ -93,6 +95,7 @@
               <a [routerLink]="['/parentsapply']">● 家長媒合工具申請管理</a>
             </li>
             <!-- <li><a [routerLink]="['/kidCaseBase']">● 幼兒個案管理</a></li> -->
+            <li><a [routerLink]="['/childCaseManagement']">● 幼兒個案查詢</a></li>
           </ul>
         </ng-container>
 
@@ -222,7 +225,7 @@
       <mat-icon class="icon_style">chat</mat-icon>
       <span>教育訓練</span>
       <mat-icon class="icon_style" *ngIf="!isAccountMenuOpen9">expand_more</mat-icon>
-      <mat-icon class="icon_style"*ngIf="isAccountMenuOpen9">expand_less</mat-icon>
+      <mat-icon class="icon_style" *ngIf="isAccountMenuOpen9">expand_less</mat-icon>
     </div>
 
 
@@ -284,9 +287,9 @@
         <li>
           <a [routerLink]="['/organManagement']">● 醫療院所管理</a>
         </li>
-        <!-- <li>
+        <li>
           <a [routerLink]="['/bindingManagement']">● 醫師個管員綁定管理</a>
-        </li> -->
+        </li>
 
         <!-- <li><a [routerLink]="['/case-view-list']">● 幼兒安全健康諮詢</a></li> -->
         <li>

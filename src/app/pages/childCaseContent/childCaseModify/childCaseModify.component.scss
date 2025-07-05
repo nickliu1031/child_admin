@@ -1,0 +1,358 @@
+/* =========================================
+ * 頁面頭部樣式
+ * ========================================= */
+nb-card-header {
+  background-color: #44839e;
+  color: #ffffff;
+}
+
+/* =========================================
+ * 表單基本樣式
+ * ========================================= */
+.form_item .item-name {
+  width: 140px !important;
+}
+
+.form-container {
+  padding: 10px;
+  background-color: #ecf3f7;
+  /* 調整背景顏色，使其與圖片中的顏色類似 */
+  border-radius: 8px;
+}
+
+.formcontent-container {
+  margin: 0;
+}
+
+label {
+  display: block;
+  margin-bottom: 5px;
+  color: #209da8;
+  font-weight: bold;
+}
+
+nbInput {
+  --input-basic-background-color: white;
+}
+
+form {
+  flex-flow: column;
+}
+
+/* =========================================
+ * 區域相關樣式
+ * ========================================= */
+.area_title {
+  display: flex;
+  align-items: center;
+  font-weight: bold;
+  color: dimgray;
+  padding-bottom: 5px;
+}
+
+.change_data_title {
+  margin-top: 20px;
+  /* 只影響異動資料 */
+}
+
+.area_content {
+  display: flex;
+  flex-wrap: wrap;
+  background-color: rgb(247 247 247);
+  border-radius: 6px;
+  padding: 10px 20px 10px 20px;
+  border-top: 3px solid #a6a8a9;
+  box-shadow: 4px 4px 10px rgba(0, 0, 0, 0.2);
+}
+
+
+/* =========================================
+ * 按鈕樣式
+ * ========================================= */
+/* 按鈕置中顯示 */
+.button-group {
+  display: flex;
+  justify-content: flex-start;
+  gap: 6px;
+  padding-top: 12px;
+}
+
+.full-width {
+  width: 100%;
+}
+
+.upload-btn {
+  background-color: #4781bb;
+  ;
+  color: #fff;
+  border: none;
+  border-radius: 4px;
+  padding: 6px 18px;
+  font-size: 15px;
+  cursor: pointer;
+  transition: background 0.2s, box-shadow 0.2s;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.06);
+
+  &:hover,
+  &:focus {
+    background-color: #2669ac;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+    outline: none;
+  }
+}
+
+/* =========================================
+ * 頁籤樣式
+ * ========================================= */
+/* 頁籤按鈕樣式 */
+.buttons {
+  display: flex;
+  margin-bottom: 20px;
+}
+
+.tab-btn {
+  padding: 10px 20px;
+  // background-color: #f5f5f5;
+  cursor: pointer;
+  border-radius: 4px 4px 0 0;
+  transition: all 0.3s ease;
+  font-size: 16px;
+  border: 1px solid #ccc;
+  background-color: #fff;
+}
+
+.buttons .tab-btn.active {
+  // background-color: #fff;
+  background-color: #3fa4bf;
+  border-bottom-color: #fff;
+  color: white;
+  font-weight: bold;
+}
+
+.tab2 {
+  border-left: none;
+  /* 移除第二個按鈕的左邊框 */
+}
+
+.content {
+  border: 1px solid #ccc;
+  border-radius: 0 4px 4px 4px;
+  min-height: 300px;
+  position: relative;
+  top: -21px;
+  /* 內容區域向上移動1px */
+  z-index: 1;
+  /* 確保內容區在按鈕下方但可見 */
+}
+
+/* =========================================
+ * 表格與列表樣式
+ * ========================================= */
+.table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.table th {
+  background-color: #5088bf;
+  /* 標題行背景顏色 */
+  color: white;
+  /* 文字顏色 */
+  padding: 15px;
+  text-align: center;
+}
+
+/* 只讓第一個標題欄位 (最左邊) 左上角有圓角 */
+.table th:first-child {
+  border-top-left-radius: 3px;
+}
+
+/* 只讓第七個標題欄位 (最右邊) 右上角有圓角 */
+.table th:nth-child(7) {
+  border-top-right-radius: 3px;
+}
+
+.table tbody tr:nth-child(odd) {
+  background-color: #ffffff;
+  /* 奇數行顏色 */
+}
+
+.table tbody tr:nth-child(even) {
+  background-color: #e6f7ffc4;
+  /* 偶數行顏色 */
+}
+
+.table tbody tr:hover {
+  background-color: #cceeff;
+  /* 滑鼠移過去時變色 */
+  transition: background-color 0.3s ease;
+}
+
+.table td {
+  // padding: 10px;
+  padding: 10px;
+  text-align: center;
+}
+
+.status-active {
+  color: #1eaf1e;
+  font-weight: bold;
+}
+
+.status-inactive {
+  color: #ef0000;
+  font-weight: bold;
+}
+
+/* =========================================
+ * 搜索及輸入組件樣式
+ * ========================================= */
+.input-group {
+  display: flex;
+  align-items: center;
+}
+
+.input-group input {
+  width: calc(50% - 10px);
+  margin-right: 1px;
+  /* 控制兩個日期選擇器之間的間距 */
+  margin: 0.4rem 10;
+}
+
+.search-panel {
+  background-color: #f6f1e9;
+  border-radius: 8px !important;
+  margin-top: 10px;
+}
+
+// label {
+//   color: #3091a0;
+//   font-weight: bolder;
+// }
+
+.select-item {
+  background-color: #ffffff;
+}
+
+.d-flex {
+  display: flex;
+  gap: 10px;
+  /* 控制標籤和選項之間的間距 */
+}
+
+.long-label {
+  min-width: 120px;
+  /* 設定標籤的最小寬度以使其拉長 */
+  text-align: right;
+  /* 使標籤靠右對齊，與下拉選項對齊 */
+}
+
+.date-input {
+  width: 120px;
+  /* 設定日期選擇器的寬度，使其符合設計 */
+  margin-right: 5px;
+  /* 控制日期選擇器之間的間距 */
+}
+
+.left-margin {
+  margin-left: 100px;
+}
+
+.search-info {
+  width: 100%;
+  margin-left: 35px;
+  font-size: 16px;
+  color: #d55b65;
+  text-align: left;
+}
+
+/* =========================================
+ * 導出功能樣式
+ * ========================================= */
+.export-container {
+  display: flex;
+  flex-direction: column;
+  gap: 0px;
+  /* 控制按鈕與表格之間的距離 */
+}
+
+.export-button {
+  align-self: flex-end;
+  /* 將按鈕靠右對齊 */
+  margin: 0;
+  /* 控制按鈕與表格的距離 */
+}
+
+.table-section {
+  background-color: #ecf3f7;
+  height: 100%;
+}
+
+/* =========================================
+ * 區塊標題樣式（強化版）
+ * ========================================= */
+.form-section-title {
+  width: 100%;
+}
+
+.section-title {
+  font-weight: 500;
+  font-size: 18px;
+  margin-bottom: 10px;
+  margin-top: 10px;
+  color: #595959;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.section-icon {
+  font-size: 23px;
+  color: #595959;
+  line-height: 1; // 讓icon高度不受行高影響
+  vertical-align: middle; // 保險起見
+  display: flex; // 讓icon本身也用flex
+  align-items: center;
+}
+
+.notes {
+  color: #f14747;
+  font-size: 13px;
+  margin-top: -8px;
+}
+
+::ng-deep .mat-tooltip {
+  white-space: pre-line !important;
+}
+
+/* =========================================
+ * Angular Material 樣式覆蓋
+ * ========================================= */
+::ng-deep .mat-mdc-form-field-subscript-wrapper {
+  display: none;
+}
+
+::ng-deep .mat-mdc-text-field-wrapper {
+  background-color: white !important;
+  height: 36px !important;
+}
+
+::ng-deep .mat-mdc-text-field-wrapper .mat-mdc-form-field-infix {
+  padding: 9px 0px;
+}
+
+
+.simple-checkbox {
+  display: inline-flex;
+  gap: 6px;
+  font-size: 15px;
+  cursor: pointer;
+  padding-left: 38px;
+  color: #4781bb;
+  font-weight: 500;
+}
+
+.simple-checkbox input[type="checkbox"] {
+  width: 16px;
+  height: 16px;
+}

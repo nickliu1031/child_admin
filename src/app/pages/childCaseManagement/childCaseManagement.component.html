@@ -1,0 +1,228 @@
+<ng-container *ngIf="start">
+
+  <mat-card>
+    <mat-card-header>
+      <mat-card-title>幼兒個案查詢</mat-card-title>
+    </mat-card-header>
+
+    <div class="table-header">
+      <mat-icon class="icon_style">search</mat-icon>
+      <span>查詢條件</span>
+    </div>
+
+    <div class="user-search-container">
+      <div class="search-form">
+        <form [formGroup]="Form">
+          <div class="form_item_schedule">
+            <mat-radio-group formControlName="schedule">
+              <mat-radio-button value="pending">
+                <span class="schedule-label">
+                  今年度照護期程(預設)： {{ careStart }} ~
+                </span>
+                <mat-form-field class="schedule-select">
+                  <mat-select formControlName="careEnd">
+                    <mat-option [value]="today">目前系統時間</mat-option>
+                    <mat-option [value]="custom">{{ custom }}</mat-option>
+                  </mat-select>
+                </mat-form-field>
+              </mat-radio-button>
+
+              <mat-radio-button value="over3NotClosed">已滿三歲未結案(所有)</mat-radio-button>
+              <mat-radio-button value="customPeriod">其他照護期程(自行設定)：
+                <input matInput class="custom-date-input" [matDatepicker]="other_sdate_datepicker" placeholder="年/月/日"
+                  formControlName="other_sdate">
+                <mat-datepicker-toggle matSuffix [for]="other_sdate_datepicker"></mat-datepicker-toggle>
+                <mat-datepicker #other_sdate_datepicker></mat-datepicker>
+                <span style="padding: 0 10px;">～</span>
+                <input matInput class="custom-date-input" [matDatepicker]="other_edate_datepicker" placeholder="年/月/日"
+                  formControlName="other_edate">
+                <mat-datepicker-toggle matSuffix [for]="other_edate_datepicker"></mat-datepicker-toggle>
+                <mat-datepicker #other_edate_datepicker></mat-datepicker>
+                <span class="custom-period-note">(收案紀錄之區間設定)</span>
+              </mat-radio-button>
+
+            </mat-radio-group>
+          </div>
+
+          <div class="form_item">
+            <div class="item-name">身分證</div>
+            <input placeholder="(幼兒/父/母/監護人)" formControlName="child_id">
+          </div>
+
+          <div class="form_item">
+            <div class="item-name">幼兒生日</div>
+            <input matInput [matDatepicker]="child_born_datepicker" placeholder="年/月/日" formControlName="BirthDay">
+            <mat-datepicker-toggle matSuffix [for]="child_born_datepicker"></mat-datepicker-toggle>
+            <mat-datepicker #child_born_datepicker></mat-datepicker>
+          </div>
+
+          <div class="form_item">
+            <div class="item-name">醫師資料</div>
+            <input placeholder="EX:醫師證號/名稱" formControlName="doctorname">
+          </div>
+
+          <div class="form_item">
+            <div class="item-name">院所資料</div>
+            <input placeholder="EX:醫事機構代碼/名稱" formControlName="hospname">
+          </div>
+
+          <!-- 年齡 -->
+          <div class="form_item">
+            <div class="item-name">年齡</div>
+            <mat-radio-group formControlName="age">
+              <mat-radio-button value="0">未滿3歲</mat-radio-button>
+              <mat-radio-button value="1">已滿3歲</mat-radio-button>
+              <mat-radio-button value="">全部</mat-radio-button>
+            </mat-radio-group>
+          </div>
+
+          <!-- 結案狀態 -->
+          <div class="form_item">
+            <div class="item-name">結案狀態</div>
+            <mat-radio-group formControlName="caseEndStatus">
+              <mat-radio-button value="0">未結案</mat-radio-button>
+              <mat-radio-button value="1">已結案</mat-radio-button>
+              <mat-radio-button value="">全部</mat-radio-button>
+            </mat-radio-group>
+          </div>
+
+          <!-- 審查狀態 -->
+          <div class="form_item">
+            <div class="item-name">審查狀態</div>
+            <mat-radio-group formControlName="reviewStatus">
+              <mat-radio-button value="1">待審查</mat-radio-button>
+              <mat-radio-button value="2">審查通過</mat-radio-button>
+              <mat-radio-button value="3">審查不通過</mat-radio-button>
+              <mat-radio-button value="4">重新送審</mat-radio-button>
+              <mat-radio-button value="">全部</mat-radio-button>
+            </mat-radio-group>
+          </div>
+
+          <!-- 追蹤管理事項 -->
+          <div class="form_item">
+            <div class="item-name">追蹤管理事項</div>
+            <mat-radio-group formControlName="caseTracking">
+              <mat-radio-button value="1">滿三歲未結案</mat-radio-button>
+              <mat-radio-button value="2">收案滿月幼兒身分證仍為空白</mat-radio-button>
+              <mat-radio-button value="">全部</mat-radio-button>
+            </mat-radio-group>
+          </div>
+
+          <!-- 個案身分別 -->
+          <div class="form_item">
+            <div class="item-name">個案身分別</div>
+
+            <div style="display: flex; align-items: center; gap: 12px;">
+              <!-- Radio group 本體 -->
+              <mat-radio-group formControlName="caseType" style="display: flex; align-items: center; gap: 12px;">
+                <mat-radio-button value="1">自行收案</mat-radio-button>
+
+                <!-- 指定收案 + 下拉選單（並排顯示） -->
+                <div style="display: flex; align-items: center; gap: 8px;">
+                  <mat-radio-button value="0">指定收案</mat-radio-button>
+
+                  <!-- 緊貼在右側 -->
+                  <mat-form-field appearance="fill" style="width: 250px; margin: 0;">
+                    <mat-select formControlName="caseTypeRadio" multiple placeholder="選擇">
+                      <mat-option *ngFor="let item of CASE_SOURCE_list" [value]="item.value">
+                        {{ item.sub }}
+                      </mat-option>
+                    </mat-select>
+                  </mat-form-field>
+                </div>
+
+                <mat-radio-button value="">全部</mat-radio-button>
+              </mat-radio-group>
+            </div>
+          </div>
+        </form>
+      </div>
+      <div class="button-container">
+        <button mat-raised-button color="primary" (click)="onSearch()">查詢</button>
+        <button mat-raised-button color="primary" (click)="onSearch()" style="margin-left:5px;">關閉分頁</button>
+        <button mat-raised-button color="primary" (click)="FromClear()" style="margin-left:5px;">清除查詢條件</button>
+      </div>
+    </div>
+
+    <div class="table-header">
+      <mat-icon class="icon_style">list</mat-icon>
+      <span>查詢結果</span>
+      <!-- <div style="margin-left: auto; display: flex; gap: 8px;"> -->
+        <button class="export-function" (click)="exportData()">建立個案</button>
+        <button class="export-function" (click)="exportData()">跨縣市個案查詢</button>
+        <button class="export-function" (click)="exportData()">匯入個案</button>
+        <button class="export-function" (click)="exportData()">匯出個案清單</button>
+        <button class="export-function" (click)="exportData()">匯出個案清單(odf)</button>
+      <!-- </div> -->
+    </div>
+
+    <div>
+      <mat-card class="table-section">
+        <!-- 表格結果 -->
+        <table class="table table-bordered">
+          <thead>
+            <tr>
+              <th>
+                <input type="checkbox" (change)="toggleSelectAll($event)"> 全選
+              </th>
+              <th>No</th>
+              <th>審查狀態</th>
+              <th>幼兒姓名</th>
+              <th>幼兒身分證</th>
+              <th>幼兒年齡</th>
+              <th>個案來源</th>
+              <th>收案院所</th>
+              <th>收案醫師</th>
+              <th>結案時間</th>
+              <th>常用功能</th>
+            </tr>
+          </thead>
+          <tbody *ngIf="pagedData.length > 0; else noData">
+            <tr *ngFor="let item of pagedData; let i = index">
+              <td>
+                <input type="checkbox" [(ngModel)]="item.selected">
+              </td>
+              <td>{{ i + 1 }}</td>
+              <td>{{ getReviewStatusName(item.ReviewStatus) }}</td>
+              <td>{{ item.KidsName }}</td>
+              <td>{{ item.ChildIdno }}</td>
+              <td>{{ getAgeString(item.BirthDay) }}</td>
+              <td>{{ getCaseTypeName(item.CaseType) }}</td>
+              <td>{{ item.KidsHopsName }}</td>
+              <td>{{ item.KidsDoctorName }}</td>
+              <td>
+                <ng-container *ngIf="item.CaseEndDate; else showButton">
+                  {{ item.CaseEndDate }}
+                </ng-container>
+                <ng-template #showButton>
+                  <div class="case-end-wrapper">
+                    <button class="btn btn-enable" (click)="onCaseEndClick(item)">
+                      <i class="fas fa-check"></i> 結案
+                    </button>
+                  </div>
+                </ng-template>
+              </td>
+              <td>
+                <div class="action-buttons">
+                  <button class="btn btn-edit" (click)="router.navigate(['/childCaseContent/childCaseModify'])">
+                    <i class="fas fa-edit"></i> 編輯
+                  </button>
+                </div>
+              </td>
+            </tr>
+          </tbody>
+          <ng-template #noData>
+            <string colspan="10" class="text-center">無資料</string>
+          </ng-template>
+        </table>
+      </mat-card>
+    </div>
+
+    <div class="pagination" *ngIf="pagedData?.length > 0">
+      <button (click)="prevPage()" [disabled]="currentPage === 1">上一頁</button>
+      <span *ngIf="totalPages"> 第 {{ currentPage }} 頁 / {{ totalPages }} 頁 </span>
+      <button (click)="nextPage()" [disabled]="currentPage >= totalPages">下一頁</button>
+      <button (click)="goToFirstPage()" [disabled]="currentPage === 1">回第1頁</button>
+    </div>
+  </mat-card>
+</ng-container>

@@ -197,4 +197,30 @@ export class CommonService {
     // 顯示錯誤訊息
     await this.sweetAlertService.showError(`發生錯誤: ${errorMessage}`);
   }
+
+  //日期轉換成年齡
+  getAgeString(birthStr: string): string {
+    if (!birthStr) return '';
+
+    const birthDate = new Date(birthStr);
+    const today = new Date();
+
+    let years = today.getFullYear() - birthDate.getFullYear();
+    let months = today.getMonth() - birthDate.getMonth();
+    let days = today.getDate() - birthDate.getDate();
+
+    if (days < 0) {
+      months--;
+      const prevMonth = new Date(today.getFullYear(), today.getMonth(), 0);
+      days += prevMonth.getDate();
+    }
+
+    if (months < 0) {
+      years--;
+      months += 12;
+    }
+
+    return `${years}Y/${months}M/${days}D`;
+  }
+
 }

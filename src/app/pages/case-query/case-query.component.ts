@@ -89,7 +89,7 @@ export class CaseQueryComponent implements OnInit {
 
   }
 
-  
+
   user_obj: any = {};
   startDate: Date | null = null;
   endDate: Date | null = null;
@@ -155,7 +155,7 @@ export class CaseQueryComponent implements OnInit {
 
   url_to_page(path: string) {
     this.router.navigate([path]);
-    console.log('Add_new');
+    //console.log('Add_new');
   }
 
   //分頁
