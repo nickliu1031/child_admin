@@ -85,6 +85,8 @@ import { Injectable } from '@angular/core'; // 新增這行導入 Injectable
 import { AccountManagementComponent } from './pages/accountManagement/accountManagement.component';
 import { AccountContentComponent } from './pages/accountContent/accountContent.component';
 import { AccountAddedComponent } from './pages/accountAdded/accountAdded.component';
+import { AccountHCAComponent } from './pages/accountHCA/accountHCA.component';
+
 import { OrganManagementComponent } from './pages/organManagement/organManagement.component';
 import { OrganContentComponent } from './pages/organContent/organContent.component';
 import { OrganModifyComponent } from './pages/organModify/organModify.component'
@@ -170,6 +172,8 @@ export const CUSTOM_DATE_FORMATS = {
     AccountManagementComponent,
     AccountContentComponent,
     AccountAddedComponent,
+    AccountHCAComponent,
+
     OrganManagementComponent,
     OrganContentComponent,
     OrganModifyComponent,
