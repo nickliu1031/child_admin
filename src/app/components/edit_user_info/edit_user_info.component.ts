@@ -5,7 +5,9 @@ import { AuthService } from '../../pages/auth/auth.service';
 import { LoadingService } from '../../providers/services/loading.service';
 import { AppInitializationService } from '../../providers/services/app-initialization';
 import { CommonApiService } from '../../providers/services/common-api.service';
-import { IdNumberValidator } from '../../providers/services/verification.service'
+import { IdNumberValidator } from '../../providers/services/verification.service';
+import { SweetAlertService } from '../../providers/services/sweetalert.service';
+import { HcaService } from '../../providers/services/hca.service';
 
 @Component({
   selector: 'edit_user_info',
@@ -24,7 +26,9 @@ export class editUserInfoComponent implements OnInit {
     private authService: AuthService,
     private loadingService: LoadingService,
     private commonApiService: CommonApiService,
+    private sweetAlertService: SweetAlertService,
     private appInitializationService: AppInitializationService,
+    private hcaService: HcaService,
     private matDialogRef: MatDialogRef<editUserInfoComponent>,
     @Inject(MAT_DIALOG_DATA) public data: any
   ) {
@@ -73,6 +77,7 @@ export class editUserInfoComponent implements OnInit {
     original_password: [{ value: '', disabled: false }, Validators.required], // 原密碼
     new_password: [{ value: '', disabled: false }], // 新密碼 
     check_new_password: [{ value: '', disabled: false }], // 確認新密碼
+    pin: [{ value: '', disabled: false }], // pin
   });
 
   async form_item_init() {
@@ -184,8 +189,23 @@ export class editUserInfoComponent implements OnInit {
     newPasswordControl?.updateValueAndValidity();
     checkNewPasswordControl?.updateValueAndValidity();
   }
-  cardBinding() {
 
+  async docCardBinding() {
+    const pin = this.Form.controls['pin'].value;
+    if (!pin) return;
+
+    this.loadingService.OpenLoading();
+    const res: any = await this.hcaService.get_card_info(pin)
+    this.loadingService.CloseLoading();
+
+    if (res.success === 'N') {
+      this.sweetAlertService.showAlert('error', '失敗', res.message);
+      return;
+    }
+
+    const sn = res.object.card_sn ?? '';
+
+    this.Form.controls['CardBindingStatus'].setValue(sn);
   }
   //#endregion
 

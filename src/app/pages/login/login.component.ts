@@ -371,6 +371,66 @@ export class LoginComponent implements OnInit {
     }
   }
 
+  //#region 自然人憑證登入
+  cdcForm: any = this.formBuilder.group({
+    id: ['', Validators.required],
+    pin: ['', Validators.required],
+  });
+
+  async cdc_login() {
+    const form_values = this.cdcForm.getRawValue();
+    const id = form_values.id ?? '';
+    const pin = form_values.pin ?? '';
+
+    if (!pin) return;
+
+
+    
+
+
+    const ip = await this.getUserIP();
+
+    this.authService.hca_login('', ip).subscribe({
+      next: async (res: any) => {
+        await this.authService.set_usr_obj(res);
+        window.dispatchEvent(new CustomEvent('sidebar-page:updatemenu'));
+
+        // 導頁邏輯
+        if (res.role_type) {
+          if (res.role_type === '1' || res.role_type === '2') {
+            this.router.navigate(['/parentsapplyAdmin']);
+          } else if (res.role_type === '3' || res.role_type === '4') {
+            this.router.navigate(['/parentsapplyHB']);
+          } else if (['5', '6'].includes(res.role_type)) {
+            this.router.navigate(['/parentsapply']);
+          } else if (['7'].includes(res.role_type)) {
+            this.router.navigate(['/bindingManagement']);
+          }
+        } else {
+          if (res.ProcessUnit === '0') {
+            this.router.navigate(['/parentsapplyAdmin']);
+          } else if (res.ProcessUnit === '1') {
+            this.router.navigate(['/parentsapplyHB']);
+          } else if (res.ProcessUnit === '2') {
+            this.router.navigate(['/parentsapply']);
+          }
+        }
+      },
+      error: async (error) => {
+        // 錯誤處理（captcha 或帳密錯誤）
+        // this.loginForm.get('captcha')?.setValue('');
+        this.loadCaptcha();
+        console.error('登入錯誤:', error);
+      },
+      complete: () => {
+        // 若 login() 返回 EMPTY，也會觸發這裡
+        this.loadCaptcha();
+      }
+    });
+
+  }
+  //#endregion
+
   //#region hca登入
   hcaForm: any = this.formBuilder.group({
     pin: ['', Validators.required]

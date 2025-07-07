@@ -34,13 +34,14 @@
         <input id="cellphone" type="text" formControlName="cellphone" placeholder="請輸入連絡電話">
       </div>
 
-      <!-- <div class="form-label-row">
-        <label for="CardBindingStatus">醫師憑證卡綁定狀態</label>
-        <button class="bind-card-button" (click)="cardBinding()">綁定醫師卡</button>
+      <label for="CardBindingStatus">醫師憑證卡綁定</label>
+      <div class="form-label-row">
+        <input id="pin" type="text" formControlName="pin" placeholder="請輸入pin碼">
+        <button class="bind-card-button" (click)="docCardBinding()">綁定醫師卡</button>
       </div>
       <div class="form-row">
         <input id="CardBindingStatus" type="text" formControlName="CardBindingStatus" placeholder="">
-      </div> -->
+      </div>
 
       <label for="original_password">*原密碼</label>
       <div class="form-row">

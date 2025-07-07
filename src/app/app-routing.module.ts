@@ -32,7 +32,6 @@ import { ParentsDownloadComponent } from './pages/parents-download/parents-downl
 import { AccountManagementComponent } from './pages/accountManagement/accountManagement.component';
 import { AccountContentComponent } from './pages/accountContent/accountContent.component';
 import { AccountAddedComponent } from './pages/accountAdded/accountAdded.component';
-import { AccountHCAComponent } from './pages/accountHCA/accountHCA.component';
 
 import { OrganManagementComponent } from './pages/organManagement/organManagement.component';
 import { OrganContentComponent } from './pages/organContent/organContent.component';
@@ -100,8 +99,6 @@ const routes: Routes = [
   { path: 'case-base', component: CaseBaseComponent, canActivate: [AuthGuard] },
   { path: 'case-query', component: CaseQueryComponent, canActivate: [AuthGuard] },
   { path: 'prophylaxis-record', component: ProphylaxisRecordComponent, canActivate: [AuthGuard] },
-  
-  { path: 'accountHCA', component: AccountHCAComponent }, //綁定HCA
 
   {
     path: 'organContent',
