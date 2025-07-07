@@ -44,7 +44,9 @@ export class ChildCaseManagementComponent implements OnInit {
 
   match_hosp_code_list = [];
 
-  CASE_SOURCE_list: CodeDtl[] = [];
+  // CASE_SOURCE_list: CodeDtl[] = [];
+  CASE_SOURCE_Specify: CodeDtl[] = [];
+  CASE_SOURCE_All: CodeDtl[] = [];
   REVIEW_STATUS_list: CodeDtl[] = [];
 
   user_obj: any = {};
@@ -74,7 +76,7 @@ export class ChildCaseManagementComponent implements OnInit {
       CaseType: '1',
       KidsHopsName: '台北診所',
       KidsDoctorName: '劉醫師',
-      CaseEndDate: '2025/07/01'
+      CaseEndDate: '2025-07-01'
     },
     {
       ReviewStatus: '2',
@@ -94,7 +96,7 @@ export class ChildCaseManagementComponent implements OnInit {
       CaseType: '1',
       KidsHopsName: '台中診所',
       KidsDoctorName: '謝醫師',
-      CaseEndDate: '2025/06/01'
+      CaseEndDate: '2025-06-01'
     },
     {
       ReviewStatus: '4',
@@ -104,7 +106,7 @@ export class ChildCaseManagementComponent implements OnInit {
       CaseType: '2',
       KidsHopsName: '高雄診所',
       KidsDoctorName: '周醫師',
-      CaseEndDate: '2025/05/01'
+      CaseEndDate: '2025-05-01'
     },
     {
       ReviewStatus: '1',
@@ -157,6 +159,10 @@ export class ChildCaseManagementComponent implements OnInit {
 
   goToFirstPage() {
     this.currentPage = 1;  // 設定回到第1頁
+  }
+
+  goToLastPage() {
+    this.currentPage = this.totalPages;
   }
 
   get pagedData() {
@@ -292,7 +298,8 @@ export class ChildCaseManagementComponent implements OnInit {
           }
         });
         if (code_id === 'CASE_SOURCE') {
-          this.CASE_SOURCE_list = list.filter((item: any) => item.name === '指定收案');
+          this.CASE_SOURCE_All = list;
+          this.CASE_SOURCE_Specify = list.filter((item: any) => item.name === '指定收案');
         } else if (code_id === 'REVIEW_STATUS') {
           this.REVIEW_STATUS_list = list;
         }
@@ -565,7 +572,7 @@ export class ChildCaseManagementComponent implements OnInit {
 
 
   getCaseTypeName(value: string): string {
-    const match = this.CASE_SOURCE_list.find(opt => opt.value === value);
+    const match = this.CASE_SOURCE_All.find(opt => opt.value === value);
     return match ? match.name : '';
   }
 

@@ -38,8 +38,8 @@
           <div class="form_item">
             <div class="item-name required-field">＊是否為多胞胎</div>
             <mat-radio-group formControlName="parity" class="form-control">
-              <mat-radio-button value="2">是</mat-radio-button>
-              <mat-radio-button value="1">否</mat-radio-button>
+              <mat-radio-button value="1">是</mat-radio-button>
+              <mat-radio-button value="0">否</mat-radio-button>
             </mat-radio-group>
           </div>
           <!-- 出生日期 -->
@@ -49,6 +49,12 @@
             <mat-datepicker-toggle matSuffix [for]="BirthDay_datepicker"></mat-datepicker-toggle>
             <mat-datepicker #BirthDay_datepicker></mat-datepicker>
           </div>
+          <!-- 同胎次序 -->
+          <div class="form_item">
+            <div class="item-name parity-label required-field">＊同胎次序</div>
+            <input type="number" formControlName="parity_num" class="form-control"
+              [value]="Form.get('parity_num').value === '0' ? '' : Form.get('parity_num').value">
+          </div>
           <!-- 收案日期 -->
           <div class="form_item">
             <div class="item-name">收案日期</div>
@@ -56,12 +62,7 @@
             <mat-datepicker-toggle matSuffix [for]="getCaseDate_datepicker"></mat-datepicker-toggle>
             <mat-datepicker #getCaseDate_datepicker></mat-datepicker>
           </div>
-          <!-- 同胎次序 -->
-          <div class="form_item">
-            <div class="item-name parity-label required-field">＊同胎次序</div>
-            <input type="number" formControlName="parity_num" class="form-control"
-              [value]="Form.get('parity_num').value === '0' ? '' : Form.get('parity_num').value">
-          </div>
+
 
           <div class="form-section-title">
             <div class="section-title">
@@ -105,15 +106,15 @@
           </div>
           <!-- 地址 -->
           <div class="form_item">
-            <div class="item-name">聯絡地址</div>
+            <div class="item-name"  style="width: 15%;">聯絡地址</div>
             <ng-select [items]="cityAreaA" bindLabel="areaName" bindValue="areaCode" formControlName="LivingCityCode"
-              [searchable]="false" placeholder="選擇市" class="form-control">
+              [searchable]="false" placeholder="選擇市" class="form-control" style="width: 8%;">
             </ng-select>
             <ng-select [items]="LivingAreaCode_list" bindLabel="areaName" bindValue="areaCode"
-              formControlName="LivingAreaCode" [searchable]="false" placeholder="選擇區" class="form-control">
+              formControlName="LivingAreaCode" [searchable]="false" placeholder="選擇區" class="form-control" style="width: 8%;">
             </ng-select>
-            <input type="text" formControlName="LivingAdressZip" class="form-control long" placeholder="輸入郵遞區號">
-            <input type="text" formControlName="LivingAdress" class="form-control long" placeholder="輸入詳細地址">
+            <input type="text" formControlName="LivingAdressZip" class="form-control long" placeholder="輸入郵遞區號" style="width: 4%;">
+            <input type="text" formControlName="LivingAdress" class="form-control long" placeholder="輸入詳細地址" style="width: 15%;">
           </div>
 
           <div class="form-section-title">
@@ -235,7 +236,7 @@
           </div>
           <!-- 地方衛生局指定收案(請說明) -->
           <div class="form_item">
-            <div class="item-name">地方衛生局指定收案</div>
+            <div class="item-name">地方衛生局指定<br>收案</div>
             <input type="text" formControlName="CaseSouce4text" class="form-control" placeholder="請說明">
           </div>
           <!-- 社會安全網(請說明) -->
@@ -245,19 +246,19 @@
           </div>
           <!-- 幼兒醫療史或健康相關說明 -->
           <div class="form_item">
-            <div class="item-name">幼兒醫療史或健康相關說明</div>
+            <div class="item-name">幼兒醫療史或健康<br>相關說明</div>
             <input type="text" formControlName="Summary" class="form-control"
               placeholder="(填寫範例:領有重大傷病卡、特殊慢性病 ......等)">
           </div>
         </div>
 
         <!-- 行政審查 -->
-        <div class="area_title change_data_title">
+        <div class="area_title change_data_title"  *ngIf="mode === 'edit'">
           <mat-icon class="icon_style">assignment</mat-icon>
           行政審查
         </div>
 
-        <div class="area_content">
+        <div class="area_content"  *ngIf="mode === 'edit'">
           <!-- 行政審查通過/不通過 -->
           <div class="form_item">
             <div class="item-name required-field">＊行政審查結果</div>

@@ -115,7 +115,7 @@
             <div style="display: flex; align-items: center; gap: 12px;">
               <!-- Radio group 本體 -->
               <mat-radio-group formControlName="caseType" style="display: flex; align-items: center; gap: 12px;">
-                <mat-radio-button value="1">自行收案</mat-radio-button>
+                <mat-radio-button value="1">一般收案</mat-radio-button>
 
                 <!-- 指定收案 + 下拉選單（並排顯示） -->
                 <div style="display: flex; align-items: center; gap: 8px;">
@@ -124,7 +124,7 @@
                   <!-- 緊貼在右側 -->
                   <mat-form-field appearance="fill" style="width: 250px; margin: 0;">
                     <mat-select formControlName="caseTypeRadio" multiple placeholder="選擇">
-                      <mat-option *ngFor="let item of CASE_SOURCE_list" [value]="item.value">
+                      <mat-option *ngFor="let item of CASE_SOURCE_Specify" [value]="item.value">
                         {{ item.sub }}
                       </mat-option>
                     </mat-select>
@@ -189,21 +189,25 @@
               <td>{{ getCaseTypeName(item.CaseType) }}</td>
               <td>{{ item.KidsHopsName }}</td>
               <td>{{ item.KidsDoctorName }}</td>
-              <td>
-                <ng-container *ngIf="item.CaseEndDate; else showButton">
+                <td>
+                <ng-container *ngIf="item.CaseEndDate; else showCaseEndButton">
                   {{ item.CaseEndDate }}
-                </ng-container>
-                <ng-template #showButton>
-                  <div class="case-end-wrapper">
-                    <button class="btn btn-enable" (click)="onCaseEndClick(item)">
-                      <i class="fas fa-check"></i> 結案
+                  <div class="case-end-wrapper" style="margin-top: 4px;">
+                    <button class="btn btn-view" (click)="onCaseEndClick(item)">
+                      <i class="fas fa-times"></i> 取消結案
                     </button>
                   </div>
+                </ng-container>
+                <ng-template #showCaseEndButton>
+                  <div class="case-end-wrapper">
+                  <button class="btn btn-enable" (click)="onCaseEndClick(item)">
+                    <i class="fas fa-check"></i> 結案
+                  </button>
+                  </div>
                 </ng-template>
-              </td>
+                </td>
               <td>
                 <div class="action-buttons">
-                  <!-- <button class="btn btn-edit" (click)="router.navigate(['/childCaseContent/childCaseModify'])"> -->
                   <button class="btn btn-edit" (click)="onEdit(item)">
                     <i class="fas fa-edit"></i> 編輯
                   </button>
@@ -219,10 +223,11 @@
     </div>
 
     <div class="pagination" *ngIf="pagedData?.length > 0">
+      <button (click)="goToFirstPage()" [disabled]="currentPage === 1">回第一頁</button>
       <button (click)="prevPage()" [disabled]="currentPage === 1">上一頁</button>
       <span *ngIf="totalPages"> 第 {{ currentPage }} 頁 / {{ totalPages }} 頁 </span>
       <button (click)="nextPage()" [disabled]="currentPage >= totalPages">下一頁</button>
-      <button (click)="goToFirstPage()" [disabled]="currentPage === 1">回第1頁</button>
+      <button (click)="goToLastPage()" [disabled]="currentPage >= totalPages">最後一頁</button>
     </div>
   </mat-card>
 </ng-container>

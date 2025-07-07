@@ -32,23 +32,27 @@ export class ChildCaseContentComponent implements OnInit {
     return this.router.url.includes(route);
   }
 
-  // 各頁面顯示判斷
+  // 新增/編輯幼兒基本資料
   showTab1(): boolean {
     return this.router.url.includes('childCaseModify');
   }
 
+  // 預防保健紀錄
   showTab2(): boolean {
-    return this.router.url.includes('organAccountList');
+    return this.router.url.includes('preventiveCare');
   }
 
+  // 居家訪視紀錄單
   showTab3(): boolean {
     return this.router.url.includes('organDoctorCheck');
   }
 
+  // 個案通報轉介單
   showTab4(): boolean {
     return this.router.url.includes('organAccountAdded');
   }
 
+  // 個案管理紀錄
   showTab5(): boolean {
     return this.router.url.includes('organAccounttest');
   }

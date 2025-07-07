@@ -1,4 +1,5 @@
 import { ChildCaseService } from './../../../providers/services/child-case.service';
+import { AccountService } from '../../../providers/services/account.service'
 import { Component, OnInit, ViewEncapsulation } from '@angular/core';
 import { FormBuilder, FormGroup, Validators, FormControl, AbstractControl } from '@angular/forms';
 import { CommonApiService } from '../../../providers/services/common-api.service';
@@ -32,8 +33,8 @@ interface CaseItem {
 export class ChildCaseModifyComponent implements OnInit {
   Page_Param: any;
   ori_data: any;
-  user_obj: any;
   ori_data_save: any;
+  user_obj: any;
   organData: any;
   ChildCaseData: any;
 
@@ -67,14 +68,14 @@ export class ChildCaseModifyComponent implements OnInit {
       KidsName: '胡小明',
       ChildIdno: 'A123456789',
       ChildSex: '1',
+      parity:'0',
+      parity_num: 0,
       BirthDay: '2025-05-01',
       CaseType: '1',
       CaseTypeRadio: '',
       CaseSouce3text: '',
       CaseSouce4text: '',
       CaseSouce6text: '',
-      TransMedicalInstitutionCode: '139929863',
-      TransDoctorName: 'f醫師',
       getCaseDate: '2025-07-01',
       ContactName: '王媽媽',
       ContactIdno: 'A123456789',
@@ -101,14 +102,14 @@ export class ChildCaseModifyComponent implements OnInit {
       KidsName: '周小華',
       ChildIdno: 'B123456789',
       ChildSex: '1',
+      parity:'1',
+      parity_num: 1,
       BirthDay: '2024-01-01',
       CaseType: '0',
       CaseTypeRadio: ['2'],
       CaseSouce3text: '',
       CaseSouce4text: '',
       CaseSouce6text: '',
-      TransMedicalInstitutionCode: '',
-      TransDoctorName: '',
       getCaseDate: '',
       ContactName: '周爸爸',
       ContactIdno: 'G123456789',
@@ -140,14 +141,14 @@ export class ChildCaseModifyComponent implements OnInit {
       KidsName: '林小美',
       ChildIdno: 'C123456789',
       ChildSex: '2',
+      parity:'1',
+      parity_num: 2,
       BirthDay: '2025-04-10',
       CaseType: '0',
       CaseTypeRadio: ['3', '4'],
       CaseSouce3text: '中央機關指定收案',
       CaseSouce4text: '地方衛生局指定收案',
       CaseSouce6text: '',
-      TransMedicalInstitutionCode: '5555566666',
-      TransDoctorName: '林醫師',
       getCaseDate: '2025-06-01',
       ContactName: '林媽媽',
       ContactIdno: 'H123456789',
@@ -179,14 +180,14 @@ export class ChildCaseModifyComponent implements OnInit {
       KidsName: '劉小強',
       ChildIdno: 'D123456789',
       ChildSex: '1',
+      parity:'0',
+      parity_num: 0,
       BirthDay: '2025-01-01',
       CaseType: '0',
       CaseTypeRadio: ['5', '6'],
       CaseSouce3text: '',
       CaseSouce4text: '',
       CaseSouce6text: '社會安全網',
-      TransMedicalInstitutionCode: '8753321893',
-      TransDoctorName: '張醫師',
       getCaseDate: '2025-05-01',
       ContactName: '劉爸爸',
       ContactIdno: 'I123456789',
@@ -218,14 +219,14 @@ export class ChildCaseModifyComponent implements OnInit {
       KidsName: '何小安',
       ChildIdno: 'E123456789',
       ChildSex: '2',
+      parity:'0',
+      parity_num: 0,
       BirthDay: '2024-10-01',
       CaseType: '1',
       CaseTypeRadio: '',
       CaseSouce3text: '',
       CaseSouce4text: '',
       CaseSouce6text: '',
-      TransMedicalInstitutionCode: '',
-      TransDoctorName: '',
       getCaseDate: '',
       ContactName: '何社工',
       ContactIdno: 'J123456789',
@@ -260,7 +261,8 @@ export class ChildCaseModifyComponent implements OnInit {
     private appInitializationService: AppInitializationService,
     private sweetAlertService: SweetAlertService,
     private organService: OrganService,
-    private childCaseService: ChildCaseService
+    private childCaseService: ChildCaseService,
+    private accountService: AccountService
   ) { }
 
   //#region 初始化
@@ -293,8 +295,6 @@ export class ChildCaseModifyComponent implements OnInit {
           // 編輯模式才取得原始資料
           this.ori_data = await this.get_data();
           this.ori_data_save = { ...this.ori_data };
-          // this.ori_data = {};
-          // this.ori_data_save = {};
         } else {
           // 新增模式：ori_data 給空物件，init 會清空欄位
           this.ori_data = {};
@@ -780,6 +780,9 @@ export class ChildCaseModifyComponent implements OnInit {
     // 清空暫存資料
     this.ori_data = null;
     this.ori_data_save = null;
+
+    // 清除Storge資料
+    this.childCaseService.clearChildCaseInfo();
 
     // 導航回 /organManagement
     this.router.navigateByUrl('/childCaseManagement');
