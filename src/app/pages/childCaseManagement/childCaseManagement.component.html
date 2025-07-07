@@ -147,8 +147,7 @@
     <div class="table-header">
       <mat-icon class="icon_style">list</mat-icon>
       <span>查詢結果</span>
-      <!-- <div style="margin-left: auto; display: flex; gap: 8px;"> -->
-        <button class="export-function" (click)="exportData()">建立個案</button>
+        <button class="export-function" (click)="onAdded()">建立個案</button>
         <button class="export-function" (click)="exportData()">跨縣市個案查詢</button>
         <button class="export-function" (click)="exportData()">匯入個案</button>
         <button class="export-function" (click)="exportData()">匯出個案清單</button>
@@ -204,7 +203,8 @@
               </td>
               <td>
                 <div class="action-buttons">
-                  <button class="btn btn-edit" (click)="router.navigate(['/childCaseContent/childCaseModify'])">
+                  <!-- <button class="btn btn-edit" (click)="router.navigate(['/childCaseContent/childCaseModify'])"> -->
+                  <button class="btn btn-edit" (click)="onEdit(item)">
                     <i class="fas fa-edit"></i> 編輯
                   </button>
                 </div>

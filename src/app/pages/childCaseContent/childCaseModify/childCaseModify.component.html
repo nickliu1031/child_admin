@@ -19,7 +19,7 @@
           <!-- 幼兒姓名 -->
           <div class="form_item">
             <div class="item-name required-field">＊姓名</div>
-            <input type="text" formControlName="ChildName" class="form-control" placeholder="輸入幼兒姓名">
+            <input type="text" formControlName="KidsName" class="form-control" placeholder="輸入幼兒姓名">
           </div>
           <!-- 身分證字號 -->
           <div class="form_item">
@@ -41,6 +41,13 @@
               <mat-radio-button value="2">是</mat-radio-button>
               <mat-radio-button value="1">否</mat-radio-button>
             </mat-radio-group>
+          </div>
+          <!-- 出生日期 -->
+          <div class="form_item">
+            <div class="item-name required-field">＊出生日期</div>
+            <input matInput [matDatepicker]="BirthDay_datepicker" placeholder="年/月/日" formControlName="BirthDay">
+            <mat-datepicker-toggle matSuffix [for]="BirthDay_datepicker"></mat-datepicker-toggle>
+            <mat-datepicker #BirthDay_datepicker></mat-datepicker>
           </div>
           <!-- 收案日期 -->
           <div class="form_item">
@@ -205,13 +212,13 @@
 
           <div class="form_item">
             <div class="item-name">個案身分別</div>
-            <mat-radio-group formControlName="caseType" style="display: flex; align-items: center; gap: 12px;">
+            <mat-radio-group formControlName="CaseType" style="display: flex; align-items: center; gap: 12px;">
               <mat-radio-button value="1">自行收案</mat-radio-button>
               <div style="display: flex; align-items: center; gap: 8px;">
                 <mat-radio-button value="0">指定收案</mat-radio-button>
                 <mat-form-field appearance="fill" style="max-width: 300px; margin: 0;"
                   [matTooltip]="getCaseTypeTooltip()" matTooltipPosition="above">
-                  <mat-select formControlName="caseTypeRadio" multiple placeholder="選擇">
+                  <mat-select formControlName="CaseTypeRadio" multiple placeholder="選擇">
                     <mat-option *ngFor="let item of CASE_SOURCE_list" [value]="item.value">
                       {{ item.sub }}
                     </mat-option>
@@ -246,7 +253,7 @@
 
         <!-- 行政審查 -->
         <div class="area_title change_data_title">
-          <mat-icon class="icon_style">edit_note</mat-icon>
+          <mat-icon class="icon_style">assignment</mat-icon>
           行政審查
         </div>
 

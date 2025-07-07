@@ -107,7 +107,7 @@ const routes: Routes = [
   { path: 'case-base', component: CaseBaseComponent, canActivate: [AuthGuard] },
   { path: 'case-query', component: CaseQueryComponent, canActivate: [AuthGuard] },
   { path: 'prophylaxis-record', component: ProphylaxisRecordComponent, canActivate: [AuthGuard] },
-  
+
   { path: 'accountHCA', component: AccountHCAComponent }, //綁定HCA
 
   {
@@ -132,6 +132,7 @@ const routes: Routes = [
       { path: 'organAccountList', component: OrganAccountListComponent },  // 人員資料
       { path: 'organDoctorCheck', component: OrganAccountCheckComponent },  // 檢查醫師帳號
       { path: 'organAccountAdded', component: OrganAccountAddedComponent }, // 新增帳戶表單
+      { path: 'organAccounttest', component: OrganAccountAddedComponent }, // 新增帳戶表單
 
     ],
     canActivate: [AuthGuard]

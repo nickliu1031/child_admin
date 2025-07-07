@@ -12,6 +12,7 @@ import { AuthService } from '../../pages/auth/auth.service';
 import { ExportToExcelService } from '../../providers/services/json-to-excel.service';
 import { SweetAlertService } from '../../providers/services/sweetalert.service';
 import { ChildCaseService } from '../../providers/services/child-case.service';
+import { AccountService } from '../../providers/services/account.service'
 
 interface CaseItem {
   ReviewStatus: string;
@@ -67,51 +68,51 @@ export class ChildCaseManagementComponent implements OnInit {
   caseList: CaseItem[] = [
     {
       ReviewStatus: '1',
-      KidsName: '胡OO',
-      ChildIdno: 'F123456789',
+      KidsName: '胡小明',
+      ChildIdno: 'A123456789',
       BirthDay: '2025-05-01',
       CaseType: '1',
-      KidsHopsName: '診所1',
+      KidsHopsName: '台北診所',
       KidsDoctorName: '劉醫師',
       CaseEndDate: '2025/07/01'
     },
     {
       ReviewStatus: '2',
-      KidsName: '周OO',
-      ChildIdno: 'F123456789',
+      KidsName: '周小華',
+      ChildIdno: 'B123456789',
       BirthDay: '2024-01-01',
       CaseType: '2',
-      KidsHopsName: '診所2',
+      KidsHopsName: '新竹診所',
       KidsDoctorName: '林醫師',
       CaseEndDate: ''
     },
     {
       ReviewStatus: '3',
-      KidsName: '林OO',
-      ChildIdno: 'F123456789',
+      KidsName: '林小美',
+      ChildIdno: 'C123456789',
       BirthDay: '2025-04-10',
       CaseType: '1',
-      KidsHopsName: '診所3',
+      KidsHopsName: '台中診所',
       KidsDoctorName: '謝醫師',
       CaseEndDate: '2025/06/01'
     },
     {
       ReviewStatus: '4',
-      KidsName: '劉OO',
-      ChildIdno: 'F123456789',
+      KidsName: '劉小強',
+      ChildIdno: 'D123456789',
       BirthDay: '2025-01-01',
       CaseType: '2',
-      KidsHopsName: '診所4',
+      KidsHopsName: '高雄診所',
       KidsDoctorName: '周醫師',
       CaseEndDate: '2025/05/01'
     },
     {
       ReviewStatus: '1',
-      KidsName: '何OO',
-      ChildIdno: 'F123456789',
+      KidsName: '何小安',
+      ChildIdno: 'E123456789',
       BirthDay: '2024-10-01',
       CaseType: '1',
-      KidsHopsName: '診所5',
+      KidsHopsName: '台南診所',
       KidsDoctorName: '陳醫師',
       CaseEndDate: ''
     }
@@ -128,7 +129,8 @@ export class ChildCaseManagementComponent implements OnInit {
     private formBuilder: FormBuilder,
     private esxportToExcelService: ExportToExcelService,
     private sweetAlertService: SweetAlertService,
-    private childCaseService: ChildCaseService
+    private childCaseService: ChildCaseService,
+    private accountService: AccountService
   ) { }
 
   start = false;
@@ -507,14 +509,29 @@ export class ChildCaseManagementComponent implements OnInit {
     this.data = [];
   }
 
-  nav(item: any) {
-    const ContacCaseNO = item.ContacCaseNO;
-    const CaseVerifyCode = item.CaseVerifyCode;
-    const obj = {
-      ContacCaseNO: ContacCaseNO,
-      CaseVerifyCode: CaseVerifyCode
-    }
-    this.router.navigate(['/parentsApplyContentAdmin/' + ContacCaseNO], { state: obj });
+  onAdded() {
+    // 清除 sessionStorage
+    this.childCaseService.clearChildCaseInfo();
+
+    this.router.navigate(['/childCaseContent/childCaseModify'], { queryParams: { mode: 'add' } });
+  }
+
+  onEdit(item: any) {
+    const AccountID = item.account_id === null ? "" : item.account_id;
+
+    // 保存Accoount資料
+    this.accountService.setAccountInfo({
+      AccountID: AccountID
+    });
+
+    // 保存childCase資料
+    this.childCaseService.setChildCaseInfo({
+      ChildIdno: item.ChildIdno,
+      KidsName: item.KidsName
+    });
+
+    // 直接導航，不傳 `state`
+    this.router.navigate(['/childCaseContent/childCaseModify'], { queryParams: { mode: 'edit' } });
   }
 
   formatToTWDate(dateStr: string): string {

@@ -49,6 +49,10 @@ export class ChildCaseContentComponent implements OnInit {
     return this.router.url.includes('organAccountAdded');
   }
 
+  showTab5(): boolean {
+    return this.router.url.includes('organAccounttest');
+  }
+
   goModify(mode: string) {
     this.router.navigate(['/childCaseContent/childCaseModify'], { queryParams: { mode: mode } });
   }
