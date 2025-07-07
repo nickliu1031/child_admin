@@ -1,0 +1,28 @@
+<div class="buttons">
+    <button class="tab-btn tab1" [class.active]="isActive('childCaseModify') && mode === 'edit' && showTab1()" (click)="goModify('edit')">
+        幼兒基本資料
+    </button>
+
+    <button class="tab-btn tab2" [class.active]="isActive('organAccountList')" routerLink="organAccountList">
+        預防保健紀錄
+    </button>
+
+    <button class="tab-btn tab3" [class.active]="isActive('organDoctorCheck')" routerLink="organDoctorCheck">
+        居家訪視紀錄單
+    </button>
+
+    <button class="tab-btn tab4" [class.active]="isActive('organAccountAdded')">
+        個案通報轉介單
+    </button>
+
+    <button class="tab-btn tab5" [class.active]="isActive('organModify')">
+        個案管理紀錄
+    </button>
+</div>
+<div class="content">
+    <mat-card *ngIf="start">
+        <div class="formcontent-container">
+            <router-outlet></router-outlet>
+        </div>
+    </mat-card>
+</div>

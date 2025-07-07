@@ -9,6 +9,7 @@ import { MatTableModule } from '@angular/material/table';
 import { MatInputModule } from '@angular/material/input';
 import { MatSelectModule } from '@angular/material/select';
 import { MatButtonModule } from '@angular/material/button';
+import { MatTooltipModule } from '@angular/material/tooltip';
 import { MatPaginatorModule } from '@angular/material/paginator';
 import { MatDatepickerModule } from '@angular/material/datepicker';
 import { MatNativeDateModule } from '@angular/material/core';
@@ -19,6 +20,7 @@ import { MatRadioModule } from '@angular/material/radio';
 import { MatProgressBarModule } from '@angular/material/progress-bar';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { DatePipe } from '@angular/common';
+
 
 
 import { ReactiveFormsModule } from '@angular/forms';
@@ -39,7 +41,6 @@ import { DashboardComponent } from './pages/dashboard/dashboard.component';
 
 import { UseracCountComponent } from './pages/useraccount/useraccount.component';
 import { UseraccountcontentComponent } from './pages/useraccountcontent/useraccountcontent.component';
-
 
 import { HospitalOrganComponent } from './pages/hospital-organ/hospital-organ.component';
 
@@ -69,6 +70,10 @@ import { BindingModifyComponent } from './components/binding_modify/binding_modi
 import { ParentsDownloadComponent } from './pages/parents-download/parents-download.component';
 import { AnnouncementManagementComponent } from './pages/announcement-management/announcement-management.component';
 import { OldCaseManagementComponent } from './pages/old_case_management/old_case_management.component';
+
+import { ChildCaseManagementComponent } from './pages/childCaseManagement/childCaseManagement.component';
+import { ChildCaseContentComponent } from './pages/childCaseContent/childCaseContent.component';
+import { ChildCaseModifyComponent } from './pages/childCaseContent/childCaseModify/childCaseModify.component';
 
 
 // import { GuardService } from './guard/guard.service';
@@ -183,7 +188,11 @@ export const CUSTOM_DATE_FORMATS = {
     CaseQueryComponent,
     CaseBaseComponent,
     CreditSearchComponent,
-    CreditSearchViewComponent
+    CreditSearchViewComponent,
+
+    ChildCaseManagementComponent,
+    ChildCaseContentComponent,
+    ChildCaseModifyComponent,
   ],
   imports: [
     IonicStorageModule.forRoot(),
@@ -202,6 +211,7 @@ export const CUSTOM_DATE_FORMATS = {
     MatInputModule,
     MatSelectModule,
     MatButtonModule,
+    MatTooltipModule,
     MatPaginatorModule,
     MatDatepickerModule,
     MatNativeDateModule,

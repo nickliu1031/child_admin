@@ -55,7 +55,7 @@ export class ProphylaxisRecordComponent {
 
   url_to_page(path: string) {
     this.router.navigate([path]);
-    console.log('Add_new');
+    //console.log('Add_new');
   }
 
   onSubmit(){

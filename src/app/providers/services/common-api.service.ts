@@ -71,6 +71,12 @@ export class CommonApiService {
     });
   }
 
+  get_code_id_vaule(data_import: any): Observable<any[]> {
+    return this.http.post<any[]>(`/admin/api/code-dtl/code_id_vaule`, {
+      codeId: data_import.CODE_ID,
+    });
+  }
+
   getQueryCase(caseNumber: string = '', caseVerificationCode: string = ''): Observable<any> {
     if (!caseNumber) {
       throw new Error('案件編號為必填項');
@@ -94,30 +100,22 @@ export class CommonApiService {
 
   // 變更 Account 狀態
   changeStatus(data_import: any): Observable<any> {
-    return this.http.post(`/admin/api/account/changeStatus`, data_import).pipe(
-      catchError((error) => this.handleHttpError(error))
-    );
+    return this.http.post(`/admin/api/account/changeStatus`, data_import);
   }
 
   // 變更 Binding 狀態
   changeBindingStatus(data_import: any): Observable<any> {
-    return this.http.post(`/admin/api/CaseManagerBinding/changeBindingStatus`, data_import).pipe(
-      catchError((error) => this.handleHttpError(error))
-    );
+    return this.http.post(`/admin/api/CaseManagerBinding/changeBindingStatus`, data_import);
   }
 
   // 變更 applyjoincontact 狀態
   changeCaseStatus(data_import: any): Observable<any> {
-    return this.http.post(`/admin/api/applyjoincontact/updateApplyJoinContactStatus`, data_import).pipe(
-      catchError((error) => this.handleHttpError(error))
-    );
+    return this.http.post(`/admin/api/applyjoincontact/updateApplyJoinContactStatus`, data_import);
   }
 
   // 新增 Binding 方法
   creatBinding(data_import: any): Observable<any> {
-    return this.http.post(`/admin/api/CaseManagerBinding/createBinding`, data_import).pipe(
-      catchError((error) => this.handleHttpError(error))
-    );
+    return this.http.post(`/admin/api/CaseManagerBinding/createBinding`, data_import);
   }
 
   // 查詢個管員資料

@@ -12,6 +12,7 @@ import { ParentsApplyAdminComponent } from './pages/parents-apply-Admin/parents-
 import { ParentsApplycontentComponent } from './pages/parents-applycontent/parents-applycontent.component';
 import { ParentsApplycontentHBComponent } from './pages/parents-applycontent-HB/parents-applycontent-HB.component';
 import { ParentsApplycontentAdminComponent } from './pages/parents-applycontent-Admin/parents-applycontent-Admin.component';
+
 import { KidCaseBaseComponent } from './pages/kidCaseBase/kidCaseBase.component';
 import { KidCaseBaseContentComponent } from './pages/kidCaseBaseContent/kidCaseBaseContent.component';
 import { NavbarComponent } from './pages/navbar/navbar.component';
@@ -51,6 +52,11 @@ import { CaseQueryComponent } from './pages/case-query/case-query.component';
 import { ProphylaxisRecordComponent } from './pages/prophylaxis-record/prophylaxis-record.component';
 import { CreditSearchComponent } from './pages/credit_search/credit_search.component';
 
+import { ChildCaseManagementComponent } from './pages/childCaseManagement/childCaseManagement.component';
+import { ChildCaseContentComponent } from './pages/childCaseContent/childCaseContent.component';
+import { ChildCaseModifyComponent } from './pages/childCaseContent/childCaseModify/childCaseModify.component';
+
+
 
 const routes: Routes = [
   { path: 'login', component: LoginComponent },
@@ -65,6 +71,7 @@ const routes: Routes = [
   { path: 'parentsapplycontent/:ContacCaseNO', component: ParentsApplycontentComponent, canActivate: [AuthGuard] },
   { path: 'parentsApplyContentHB/:ContacCaseNO', component: ParentsApplycontentHBComponent, canActivate: [AuthGuard] },
   { path: 'parentsApplyContentAdmin/:ContacCaseNO', component: ParentsApplycontentAdminComponent, canActivate: [AuthGuard] },
+  { path: 'childCaseManagement', component: ChildCaseManagementComponent, canActivate: [AuthGuard] },
   { path: 'kidCaseBase', component: KidCaseBaseComponent, canActivate: [AuthGuard] },
   { path: 'kidCaseBaseContent/:id', component: KidCaseBaseContentComponent, canActivate: [AuthGuard] },
   { path: 'addkidCaseBaseContent', component: KidCaseBaseContentComponent, canActivate: [AuthGuard] },
@@ -106,6 +113,19 @@ const routes: Routes = [
     children: [
       { path: '', redirectTo: 'organModify', pathMatch: 'full' }, // 添加默認重定向
       { path: 'organModify', component: OrganModifyComponent },  // 醫療院所資料編輯/新增
+      { path: 'organAccountList', component: OrganAccountListComponent },  // 人員資料
+      { path: 'organDoctorCheck', component: OrganAccountCheckComponent },  // 檢查醫師帳號
+      { path: 'organAccountAdded', component: OrganAccountAddedComponent }, // 新增帳戶表單
+
+    ],
+    canActivate: [AuthGuard]
+  },
+  {
+    path: 'childCaseContent',
+    component: ChildCaseContentComponent,
+    children: [
+      { path: '', redirectTo: 'childCaseModify', pathMatch: 'full' }, // 添加默認重定向
+      { path: 'childCaseModify', component: ChildCaseModifyComponent },  // 幼兒資料編輯/新增
       { path: 'organAccountList', component: OrganAccountListComponent },  // 人員資料
       { path: 'organDoctorCheck', component: OrganAccountCheckComponent },  // 檢查醫師帳號
       { path: 'organAccountAdded', component: OrganAccountAddedComponent }, // 新增帳戶表單
