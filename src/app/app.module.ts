@@ -20,6 +20,7 @@ import { MatRadioModule } from '@angular/material/radio';
 import { MatProgressBarModule } from '@angular/material/progress-bar';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { DatePipe } from '@angular/common';
+import { MatDialogModule } from '@angular/material/dialog';
 
 
 
@@ -227,6 +228,7 @@ export const CUSTOM_DATE_FORMATS = {
     MatProgressSpinnerModule,
     ReactiveFormsModule,
     NgSelectModule,
+    MatDialogModule
   ],
   providers: [
     // provideClientHydration(),

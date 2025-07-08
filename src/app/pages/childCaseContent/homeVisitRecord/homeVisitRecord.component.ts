@@ -11,6 +11,8 @@ import { firstValueFrom } from 'rxjs';
 import { HttpErrorResponse } from '@angular/common/http';
 import { SweetAlertService } from '../../../providers/services/sweetalert.service';
 import { ChildCaseService } from './../../../providers/services/child-case.service';
+import { MatDialog } from '@angular/material/dialog';
+import { ChildCaseInquiryComponent } from '../../child-case-inquiry/child-case-inquiry.component'; // 請依實際路徑調整
 
 interface CodeDtl {
   name: string;
@@ -94,7 +96,8 @@ export class HomeVisitRecordComponent implements OnInit {
     private loadingService: LoadingService,
     private sweetAlertService: SweetAlertService,
     private commonService: CommonService,
-    private childCaseService: ChildCaseService
+    private childCaseService: ChildCaseService,
+    private dialog: MatDialog
   ) {
   }
 
@@ -251,15 +254,12 @@ export class HomeVisitRecordComponent implements OnInit {
   }
 
   onEdit(item: any) {
-    const AccountID = item.account_id === null ? "" : item.account_id;
-
-    // 保存Accoount資料
-    this.accountService.setAccountInfo({
-      AccountID: AccountID
+    this.dialog.open(ChildCaseInquiryComponent, {
+      width: '90vw',
+      maxHeight: '90vh',
+      panelClass: 'custom-dialog',
+      data: { /* 傳入資料 */ }
     });
-
-    // 直接導航，不傳 `state`
-    this.router.navigate(['/organContent/organAccountAdded'], { queryParams: { mode: 'edit' } });
   }
 
   isRoleAllowAdded(): boolean {
@@ -362,7 +362,4 @@ export class HomeVisitRecordComponent implements OnInit {
     return this.data.slice(startIndex, endIndex);
   }
   //#endregion
-
-
-
 }
