@@ -73,7 +73,7 @@ export class editUserInfoComponent implements OnInit {
     email: [{ value: '', disabled: false }, [Validators.required, Validators.email]], // 電子信箱
     jobtitle: [{ value: '', disabled: false }], // 職稱
     cellphone: [{ value: '', disabled: false }], // 連絡電話
-    CardBindingStatus: [{ value: '尚未綁定', disabled: true }], // 醫師憑證卡綁定狀態
+    CardBindingStatus: [{ value: '', disabled: true }], // 醫師憑證卡綁定狀態
     original_password: [{ value: '', disabled: false }, Validators.required], // 原密碼
     new_password: [{ value: '', disabled: false }], // 新密碼 
     check_new_password: [{ value: '', disabled: false }], // 確認新密碼

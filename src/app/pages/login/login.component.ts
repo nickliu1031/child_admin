@@ -16,6 +16,7 @@ import { AccountService } from '../../providers/services/account.service';
 import { SweetAlertService } from '../../providers/services/sweetalert.service';
 import { LoadingService } from '../../providers/services/loading.service';
 import { HcaService } from '../../providers/services/hca.service';
+import { MoicaService } from '../../providers/services/moica.service';
 
 @Component({
   selector: 'app-login',
@@ -54,6 +55,7 @@ export class LoginComponent implements OnInit {
     private accountService: AccountService,
     private loadingService: LoadingService,
     private hcaService: HcaService,
+    private moicaService: MoicaService,
   ) {
   }
 
@@ -373,24 +375,34 @@ export class LoginComponent implements OnInit {
 
   //#region 自然人憑證登入
   cdcForm: any = this.formBuilder.group({
-    id: ['', Validators.required],
     pin: ['', Validators.required],
   });
 
   async cdc_login() {
     const form_values = this.cdcForm.getRawValue();
-    const id = form_values.id ?? '';
     const pin = form_values.pin ?? '';
 
     if (!pin) return;
 
+    //取得卡片資訊
+    const card_info = await this.moicaService.getUserCert();
+    if (card_info.success === 'N') {
+      this.sweetAlertService.showAlert('error', '失敗', card_info.message);
+      return;
+    }
 
-    
+    // 驗證 pin 碼（數位簽章）
+    const sign_result = await this.moicaService.MakeSignature(pin);
+    if (sign_result.success === 'N') {
+      this.sweetAlertService.showAlert('error', 'PIN 驗證失敗', sign_result.message);
+      return;
+    }
 
-
+    // 登入
     const ip = await this.getUserIP();
+    const certSerialNumber = card_info.object.certSerialNumber ?? '';
 
-    this.authService.hca_login('', ip).subscribe({
+    this.authService.cdc_login(certSerialNumber, ip).subscribe({
       next: async (res: any) => {
         await this.authService.set_usr_obj(res);
         window.dispatchEvent(new CustomEvent('sidebar-page:updatemenu'));
@@ -417,18 +429,13 @@ export class LoginComponent implements OnInit {
         }
       },
       error: async (error) => {
-        // 錯誤處理（captcha 或帳密錯誤）
-        // this.loginForm.get('captcha')?.setValue('');
-        this.loadCaptcha();
         console.error('登入錯誤:', error);
-      },
-      complete: () => {
-        // 若 login() 返回 EMPTY，也會觸發這裡
-        this.loadCaptcha();
       }
     });
-
   }
+
+  // 取得自然人憑證資訊
+
   //#endregion
 
   //#region hca登入
@@ -482,14 +489,7 @@ export class LoginComponent implements OnInit {
         }
       },
       error: async (error) => {
-        // 錯誤處理（captcha 或帳密錯誤）
-        // this.loginForm.get('captcha')?.setValue('');
-        this.loadCaptcha();
         console.error('登入錯誤:', error);
-      },
-      complete: () => {
-        // 若 login() 返回 EMPTY，也會觸發這裡
-        this.loadCaptcha();
       }
     });
 
