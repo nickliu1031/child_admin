@@ -99,6 +99,28 @@ export class AuthService {
     );
   }
 
+  cdc_login(sn: string, ip: string): Observable<any> {
+    // Replace this with actual API call to your backend
+    return this.http.post<any>('/admin/api/auth/cdc_login', { sn, ip }).pipe(
+      catchError(error => {
+        if (error.status === 401) {
+          // 取得來自後端的錯誤訊息
+          const errorMessage = error.error.message;
+
+          // 呼叫 sweetAlert 顯示複雜的錯誤訊息，並支持 HTML
+          this.sweetAlertService.showWarning(errorMessage);
+          // 返回空的 Observable，不會在 console 中顯示為錯誤
+          return EMPTY;
+        } else {
+          alert(error.statusText);
+
+          // 只有非 401 錯誤才拋出到 console
+          return throwError(() => new Error('Login failed. Please try again.'));
+        }
+      })
+    );
+  }
+
   logout(kick: boolean): void {
     // 清除使用者資訊
     this.storageService.remove('user');
