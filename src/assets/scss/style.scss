@@ -163,10 +163,8 @@ mat-card-header {
 }
 
 label {
-  // color: #3091a0;
-  // font-weight: bolder;
   color: #696969;
-  font-weight: bolder;
+  font-weight: 500;
 }
 
 .search-container {
@@ -724,6 +722,12 @@ label {
   color: white;
 }
 
+/* 刪除按鈕 */
+.btn-delete {
+  background-color: #e74c3c;
+  color: white;
+}
+
 /* 檢視按鈕 */
 .btn-view {
   background-color: #838383;
@@ -736,6 +740,7 @@ label {
 }
 
 // 滑鼠懸停透明度
+.btn-delete:hover,
 .btn-enable:hover,
 .btn-edit:hover,
 .btn-disable:hover,

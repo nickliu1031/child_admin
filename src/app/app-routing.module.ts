@@ -56,6 +56,7 @@ import { ChildCaseManagementComponent } from './pages/childCaseManagement/childC
 import { ChildCaseContentComponent } from './pages/childCaseContent/childCaseContent.component';
 import { ChildCaseModifyComponent } from './pages/childCaseContent/childCaseModify/childCaseModify.component';
 import { PreventiveCareComponent } from './pages/childCaseContent/preventiveCare/preventiveCare.component'
+import { HomeVisitRecordComponent } from './pages/childCaseContent/homeVisitRecord/homeVisitRecord.component'
 
 
 
@@ -128,7 +129,7 @@ const routes: Routes = [
       { path: '', redirectTo: 'childCaseModify', pathMatch: 'full' }, // 添加默認重定向
       { path: 'childCaseModify', component: ChildCaseModifyComponent },  // 幼兒基本資料
       { path: 'preventiveCare', component: PreventiveCareComponent },  // 預防保健紀錄
-      { path: 'organDoctorCheck', component: OrganAccountCheckComponent },  // 檢查醫師帳號
+      { path: 'homeVisitRecord', component: HomeVisitRecordComponent },  // 居家訪視紀錄單
       { path: 'organAccountAdded', component: OrganAccountAddedComponent }, // 新增帳戶表單
       { path: 'organAccounttest', component: OrganAccountAddedComponent }, // 新增帳戶表單
 
