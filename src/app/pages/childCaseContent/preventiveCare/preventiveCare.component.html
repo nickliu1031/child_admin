@@ -1,0 +1,82 @@
+<div class="formcontent-form">
+  <mat-card class="table-section">
+    <table class="table table-bordered">
+      <thead>
+        <tr>
+          <th>No</th>
+          <th>幼兒姓名</th>
+          <th>幼兒身分證</th>
+          <th>幼兒年齡</th>
+          <th>0-2個月</th>
+          <th>2-4個月</th>
+          <th>4-10個月</th>
+          <th>10-1.5歲</th>
+          <th>1.5-2歲</th>
+          <th>2-3歲</th>
+        </tr>
+      </thead>
+      <tbody *ngIf="pagedData.length > 0; else noData">
+        <tr *ngFor="let item of pagedData">
+          <td>{{ pagedData.indexOf(item) + 1 }}</td>
+          <td>{{ item.KidsName }}</td>
+          <td>{{ item.ChildIdno }}</td>
+          <td>
+            <ng-container *ngIf="item.age">
+              {{ item.age.years }}Y/{{ item.age.months }}M/{{ item.age.days }}D
+            </ng-container>
+          </td>
+          <td>
+            <div class="action-buttons">
+              <button class="btn btn-view" (click)="onHealthRecords('第一次')">第一次</button>
+            </div>
+          </td>
+          <td>
+            <div class="action-buttons">
+              <button class="btn btn-view" (click)="onHealthRecords('第二次')">第二次</button>
+            </div>
+          </td>
+          <td>
+            <div class="action-buttons">
+              <button class="btn btn-view" (click)="onHealthRecords('第三次')">第三次</button>
+            </div>
+          </td>
+          <td>
+            <div class="action-buttons">
+              <button class="btn btn-view" (click)="onHealthRecords('第四次')">第四次</button>
+            </div>
+          </td>
+          <td>
+            <div class="action-buttons">
+              <button class="btn btn-view" (click)="onHealthRecords('第五次')">第五次</button>
+            </div>
+          </td>
+          <td>
+            <div class="action-buttons">
+              <button class="btn btn-view" (click)="onHealthRecords('第六次')">第六次</button>
+            </div>
+          </td>
+          <!-- 僅存值不顯示 -->
+          <td hidden>{{ item.account_id }}</td>
+        </tr>
+      </tbody>
+      <ng-template #noData>
+        <string colspan="7" class="text-center">無資料</string>
+      </ng-template>
+    </table>
+  </mat-card>
+
+  <!-- <div class="pagination">
+    <button (click)="prevPage()" [disabled]="currentPage === 1">上一頁</button>
+    <span *ngIf="totalPages"> 第 {{ currentPage }} 頁 / {{ totalPages }} 頁 </span>
+    <button (click)="nextPage()" [disabled]="currentPage >= totalPages">下一頁</button>
+  </div> -->
+
+  <div class="form-group button-group">
+    <button (click)="addAccount()" class="accept-button" *ngIf="isRoleAllowAdded()">
+      新增
+    </button>
+    <button (click)="back()" class="back-button" type="button" size="medium">
+      關閉分頁
+    </button>
+  </div>
+</div>

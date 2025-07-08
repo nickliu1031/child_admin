@@ -119,6 +119,6 @@ export class HeaderPageComponent implements OnInit {
 
   // 網頁轉跳至儀錶板
   navigateToDashboard() {
-    this.router.navigate(['/dashboard']);
+    // this.router.navigate(['/dashboard']);
   }
 }

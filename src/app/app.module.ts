@@ -74,6 +74,7 @@ import { OldCaseManagementComponent } from './pages/old_case_management/old_case
 import { ChildCaseManagementComponent } from './pages/childCaseManagement/childCaseManagement.component';
 import { ChildCaseContentComponent } from './pages/childCaseContent/childCaseContent.component';
 import { ChildCaseModifyComponent } from './pages/childCaseContent/childCaseModify/childCaseModify.component';
+import { PreventiveCareComponent } from './pages/childCaseContent/preventiveCare/preventiveCare.component';
 
 
 // import { GuardService } from './guard/guard.service';
@@ -193,6 +194,7 @@ export const CUSTOM_DATE_FORMATS = {
     ChildCaseManagementComponent,
     ChildCaseContentComponent,
     ChildCaseModifyComponent,
+    PreventiveCareComponent,
   ],
   imports: [
     IonicStorageModule.forRoot(),

@@ -419,6 +419,10 @@ export class AccountManagementComponent implements OnInit {
     this.currentPage = 1;  // 設定回到第1頁
   }
 
+  goToLastPage() {
+    this.currentPage = this.totalPages;
+  }
+
   get pagedData() {
     if (!this.data || this.data.length === 0) return [];  // 如果 `data` 為空，返回空陣列
     const startIndex = (this.currentPage - 1) * this.pageSize;
