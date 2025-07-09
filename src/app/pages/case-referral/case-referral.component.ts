@@ -4,6 +4,7 @@ import { CommonApiService } from '../../providers/services/common-api.service';
 import { FormBuilder, FormGroup, FormControl } from '@angular/forms';
 import { AppInitializationService } from '../../providers/services/app-initialization';
 import { AuthService } from '../../pages/auth/auth.service';
+import { MatDialogRef } from '@angular/material/dialog';
 
 
 
@@ -26,8 +27,8 @@ export class CaseReferralComponent {
   test_referral_case =
     {
       child_name: '王平敏', child_id: 'W201120399', child_birthday: '', referral_date: '',
-      father_name: '王爸爸', father_id: 'W123666585', father_phone : '0988-666123' ,
-      mother_name : '王媽媽' , mother_id : 'H223666585' , mother_phone : '0922-888168'
+      father_name: '王爸爸', father_id: 'W123666585', father_phone: '0988-666123',
+      mother_name: '王媽媽', mother_id: 'H223666585', mother_phone: '0922-888168'
     }
 
   //endregion
@@ -60,7 +61,7 @@ export class CaseReferralComponent {
       mother_name: [''],
       mother_id: [''],
       mother_phone: ['']
-  })
+    })
   });
 
 
@@ -71,6 +72,12 @@ export class CaseReferralComponent {
       request: '牙齒塗氟',
       contain: [
         { text: '轉介至牙科院所，診所/醫院名稱:', input: true }
+      ],
+      date: [
+        { text: '2025/01/11', input: true }
+      ],
+      remark: [
+        { text: '', input: true }
       ]
     },
     {
@@ -83,6 +90,12 @@ export class CaseReferralComponent {
         { text: '檢測之醫事檢驗所，名稱：', checkbox: true, input: true },
         { text: '檢測之醫療院所或兒童胃腸肝膽科門診，院所/院所名稱：', checkbox: true, input: true },
         { text: '自行檢測', checkbox: true, input: true }
+      ],
+      date: [
+        { text: '2025/03/12', input: true }
+      ],
+      remark: [
+        { text: '', input: true }
       ]
     },
     {
@@ -90,6 +103,12 @@ export class CaseReferralComponent {
       request: '疑似發展遲緩',
       contain: [
         { text: '通報至 <a href="https://system.sfaa.gov.tw/cecm/" target="_blank">【發展遲緩兒童通報暨個案管理服務網】</a>', input: false }
+      ],
+      date: [
+        { text: '2025/06/20', input: true }
+      ],
+      remark: [
+        { text: '', input: true }
       ]
     },
     {
@@ -106,6 +125,12 @@ export class CaseReferralComponent {
       ],
       contain: [
         { text: '通報至 <a href="https://ecare.mohw.gov.tw/" target="_blank">【社會安全網-關懷e起來】</a>', input: false }
+      ],
+      date: [
+        { text: '2024/12/20', input: true }
+      ],
+      remark: [
+        { text: '', input: true }
       ]
     },
   ];
@@ -116,7 +141,8 @@ export class CaseReferralComponent {
     private commonApiService: CommonApiService,
     private authService: AuthService,
     private formBuilder: FormBuilder,
-    private route: ActivatedRoute
+    private route: ActivatedRoute,
+    private dialogRef: MatDialogRef<CaseReferralComponent>
   ) {
 
     //改名字的後兩字
@@ -125,7 +151,7 @@ export class CaseReferralComponent {
     })
 
     this.Form.patchValue({
-      referral_case : this.test_referral_case
+      referral_case: this.test_referral_case
     })
 
   }
@@ -175,6 +201,10 @@ export class CaseReferralComponent {
     this.router.navigate([path]);
     // console.log('Add_new');
     alert('新增');
+  }
+
+  onClose(): void {
+    this.dialogRef.close();
   }
 
   // #region api

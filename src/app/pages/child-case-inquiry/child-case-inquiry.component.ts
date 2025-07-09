@@ -39,7 +39,20 @@ export class ChildCaseInquiryComponent {
     { number: '9', category: '行', question: '會背或抱著嬰兒騎乘機車或自行車', answer: '' },
     { number: '10', category: '育', question: '嬰兒有使用學步車', answer: '' },
     { number: '11', category: '育', question: '幫嬰兒洗澡之前都會準備好所有的用品及調好水溫，過程中不會離開浴室', answer: '' },
-    { number: '12', category: '樂', question: '購買玩具及嬰幼兒用品時會選擇適齡並有檢驗合格的安全標誌的玩具與用品', answer: '' },
+    {
+      number: '12',
+      category: '樂',
+      question: '購買玩具及嬰幼兒用品時會選擇適齡並有檢驗合格的安全標誌的玩具與用品',
+      answer: '',
+      images: [
+        './assets/images/QualifiedMark/1052790.jpg',
+        './assets/images/QualifiedMark/SaveToy.jpg',
+        './assets/images/QualifiedMark/ST.jpg',
+        './assets/images/QualifiedMark/CE.jpg',
+        './assets/images/QualifiedMark/INTER.jpg'
+        // 可根據實際圖片檔名增加或調整
+      ]
+    },
     { number: '13', category: '通則', question: '會將嬰兒單獨放在沒有大人在場的空間(房間、車內等)', answer: '' },
   ]
 
@@ -49,8 +62,7 @@ export class ChildCaseInquiryComponent {
     { key: 'behavior', isInput: true, lable: '行為發展' },
     { key: 'parenting', isInput: true, lable: '親子關係' },
     { key: 'safety', isInput: true, lable: '環境安全' },
-    { key: 'other', isInput: false, lable: '其他說明/注意事項:' },
-
+    // { key: 'other', isInput: true, lable: '其他說明' }
   ]
 
   items = [
@@ -58,7 +70,8 @@ export class ChildCaseInquiryComponent {
     { label: '攝食營養:', checked: false, content: '' },
     { label: '行為發展:', checked: false, content: '' },
     { label: '親子關係:', checked: false, content: '' },
-    { label: '環境安全:', checked: false, content: '' }
+    { label: '環境安全:', checked: false, content: '' },
+    // { label: '其他說明:', checked: false, content: '' }
   ];
 
 
@@ -95,7 +108,8 @@ export class ChildCaseInquiryComponent {
       distance: [''],
       remarks: [''],
       view_object: this.fb.group(viewObjControl),
-      questionAnswers: this.fb.group(questionAnswersControls)
+      questionAnswers: this.fb.group(questionAnswersControls),
+      note: ['']
     });
   }
 
@@ -168,9 +182,9 @@ export class ChildCaseInquiryComponent {
   }
 
   onsubmit(path: string) {
-    const formdata = this.myForm.value;
-    console.log(formdata);
-    this.router.navigate([path]);
+    // const formdata = this.myForm.value;
+    // console.log(formdata);
+    // this.router.navigate([path]);
     alert('送出');
 
   }
@@ -178,9 +192,9 @@ export class ChildCaseInquiryComponent {
 
   //#region 影印按鈕  改成儲存按鈕
   onAdd(path: string) {
-    const formdata = this.myForm.value;
-    console.log(formdata);
-    this.router.navigate([path]);
+    // const formdata = this.myForm.value;
+    // console.log(formdata);
+    // this.router.navigate([path]);
     alert('儲存');
   }
   //#endregion

@@ -1,4 +1,5 @@
 import { Component, OnInit } from '@angular/core';
+import { FormBuilder, FormControl } from '@angular/forms';
 import { CommonService } from '../../../providers/services/common.service';
 import { CommonApiService } from '../../../providers/services/common-api.service';
 import { AuthService } from '../../auth/auth.service';
@@ -97,7 +98,8 @@ export class HomeVisitRecordComponent implements OnInit {
     private sweetAlertService: SweetAlertService,
     private commonService: CommonService,
     private childCaseService: ChildCaseService,
-    private dialog: MatDialog
+    private dialog: MatDialog,
+    private formBuilder: FormBuilder,
   ) {
   }
 
@@ -123,6 +125,9 @@ export class HomeVisitRecordComponent implements OnInit {
         this.getUserTypeName();
         this.getAccountTypeName();
 
+        // 更新表單資料
+        this.form_item_init()
+
         this.loadingService.CloseLoading();
       } catch (error) {
         console.error('初始化過程中發生錯誤:', error);
@@ -131,6 +136,12 @@ export class HomeVisitRecordComponent implements OnInit {
       }
     });
   }
+
+  Form: any = this.formBuilder.group({
+    KidsName: '',
+    ChildIdno: '',
+    BirthDay: '',
+  });
   //#endregion
 
   //#region 獲取資料功能
@@ -180,6 +191,17 @@ export class HomeVisitRecordComponent implements OnInit {
     return [];
   }
 
+  async form_item_init() {
+    const data = this.data[0];
+    const patchData = {
+      KidsName: data.KidsName,
+      ChildIdno: data.ChildIdno,
+      BirthDay: data.BirthDay
+    };
+
+    // 先使用 patchValue 來更新整個表單
+    this.Form.patchValue(patchData, { emitEvent: false });
+  }
 
   get_code_id(code_id: string) {
     const data_import = {

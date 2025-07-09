@@ -1,0 +1,55 @@
+<div class="formcontent-form">
+  <mat-card class="table-section">
+    <table class="visit-info-table mb-3">
+      <tr>
+        <th>幼兒姓名</th>
+        <td>{{ Form.get('KidsName')?.value }}</td>
+
+        <th>身分證字號</th>
+        <td>{{ Form.get('ChildIdno')?.value }}</td>
+
+        <th>出生日期</th>
+        <td>{{ Form.get('BirthDay')?.value }}</td>
+      </tr>
+    </table>
+    <table class="table table-bordered">
+      <thead>
+        <tr>
+          <th>醫療或社福需求項目</th>
+          <th>轉介日期</th>
+          <th>檢閱</th>
+        </tr>
+      </thead>
+      <tbody *ngIf="pagedData.length > 0; else noData">
+        <tr *ngFor="let item of pagedData">
+          <td>{{ item.TrackingName }}</td>
+          <td>{{ item.TrackingDate }}</td>
+          <td>
+            <div class="action-buttons">
+              <button class="btn btn-edit" (click)="onEdit(item)">
+                <i class="fas fa-edit"></i> 編輯
+              </button>
+              <button class="btn btn-delete" (click)="onDelete(item)">
+                <i class="fas fa-ban"></i> 刪除
+              </button>
+            </div>
+          </td>
+          <!-- 僅存值不顯示 -->
+          <td hidden>{{ item.account_id }}</td>
+        </tr>
+      </tbody>
+      <ng-template #noData>
+        <string colspan="7" class="text-center">無資料</string>
+      </ng-template>
+    </table>
+  </mat-card>
+
+  <div class="form-group button-group">
+    <button (click)="onEdit('')" class="accept-button">
+      新增
+    </button>
+    <button (click)="back()" class="back-button" type="button" size="medium">
+      關閉分頁
+    </button>
+  </div>
+</div>

@@ -3,11 +3,13 @@
     <table class="visit-info-table mb-3">
       <tr>
         <th>幼兒姓名</th>
-        <td>{{ '劉OO' }}</td>
+        <td>{{ Form.get('KidsName')?.value }}</td>
+
         <th>身分證字號</th>
-        <td>{{ 'A123456789' }}</td>
+        <td>{{ Form.get('ChildIdno')?.value }}</td>
+
         <th>出生日期</th>
-        <td>{{ '2025/07/01' }}</td>
+        <td>{{ Form.get('BirthDay')?.value }}</td>
       </tr>
     </table>
     <table class="table table-bordered">
@@ -43,7 +45,7 @@
   </mat-card>
 
   <div class="form-group button-group">
-    <button (click)="addAccount()" class="accept-button" *ngIf="isRoleAllowAdded()">
+    <button (click)="onEdit('')" class="accept-button">
       新增
     </button>
     <button (click)="back()" class="back-button" type="button" size="medium">

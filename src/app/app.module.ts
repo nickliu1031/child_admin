@@ -77,6 +77,8 @@ import { ChildCaseContentComponent } from './pages/childCaseContent/childCaseCon
 import { ChildCaseModifyComponent } from './pages/childCaseContent/childCaseModify/childCaseModify.component';
 import { PreventiveCareComponent } from './pages/childCaseContent/preventiveCare/preventiveCare.component';
 import { HomeVisitRecordComponent } from './pages/childCaseContent/homeVisitRecord/homeVisitRecord.component';
+import { CaseReportComponent } from './pages/childCaseContent/caseReport/caseReport.component';
+import { CaseMgmtRecordComponent } from './pages/childCaseContent/caseMgmtRecord/caseMgmtRecord.component'
 
 
 // import { GuardService } from './guard/guard.service';
@@ -103,6 +105,7 @@ import { ProphylaxisRecordComponent } from './pages/prophylaxis-record/prophylax
 import { MAT_DIALOG_DEFAULT_OPTIONS } from '@angular/material/dialog';
 import { CaseQueryComponent } from './pages/case-query/case-query.component';
 import { CaseBaseComponent } from './pages/case-base/case-base.component';
+import { CaseMgmtComponent } from './pages/case-mgmt/case-mgmt.component'
 
 import { CreditSearchComponent } from './pages/credit_search/credit_search.component';
 import { CreditSearchViewComponent } from './pages/credit_search/credit_search_view/credit_search_view.component';
@@ -190,6 +193,7 @@ export const CUSTOM_DATE_FORMATS = {
     ProphylaxisRecordComponent,
     CaseQueryComponent,
     CaseBaseComponent,
+    CaseMgmtComponent,
     CreditSearchComponent,
     CreditSearchViewComponent,
 
@@ -197,7 +201,9 @@ export const CUSTOM_DATE_FORMATS = {
     ChildCaseContentComponent,
     ChildCaseModifyComponent,
     PreventiveCareComponent,
-    HomeVisitRecordComponent
+    HomeVisitRecordComponent,
+    CaseReportComponent,
+    CaseMgmtRecordComponent
   ],
   imports: [
     IonicStorageModule.forRoot(),

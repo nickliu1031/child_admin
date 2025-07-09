@@ -37,6 +37,9 @@ interface CodeDtl {
 
 })
 export class ChildCaseManagementComponent implements OnInit {
+  searchMode: string = '1'; // 預設完整查詢
+  roleType: string ='';
+
   cityAreaA: CityArea[] = [];
   cityAreaB: CityArea[] = [];
 
@@ -44,10 +47,11 @@ export class ChildCaseManagementComponent implements OnInit {
 
   match_hosp_code_list = [];
 
-  // CASE_SOURCE_list: CodeDtl[] = [];
   CASE_SOURCE_Specify: CodeDtl[] = [];
   CASE_SOURCE_All: CodeDtl[] = [];
+  CASE_SOURCE_list: CodeDtl[] = [];
   REVIEW_STATUS_list: CodeDtl[] = [];
+  TRACKING_LIST_list: CodeDtl[] = [];
 
   user_obj: any = {};
 
@@ -178,6 +182,11 @@ export class ChildCaseManagementComponent implements OnInit {
 
       // 初始化用戶資料
       this.user_obj = this.authService.get_usr_obj();
+      this.roleType = this.user_obj.role_type;
+
+      // 根據角色決定查詢模式
+      this.tabSwitch();
+
 
       // 呼叫 getCityAreaA 獲取家長居住城市清單
       // this.commonApiService.getCityArea().subscribe(
@@ -198,7 +207,19 @@ export class ChildCaseManagementComponent implements OnInit {
 
       this.get_code_id('CASE_SOURCE');
       this.get_code_id('REVIEW_STATUS');
+      this.get_code_id('TRACKING_LIST');
+
     });
+  }
+
+  tabSwitch() {
+    if (this.roleType === '1' || this.roleType === '2') {
+      this.searchMode = 'A'; // 管理中心(醫事司、管理中心)
+    } else if (this.roleType === '3' || this.roleType === '4') {
+      this.searchMode = 'A'; // 衛生局(衛生局主管、衛生局個管)
+    } else if (this.roleType === '5' || this.roleType === '6' || this.roleType === '7') {
+      this.searchMode = 'B'; // 醫療院所(醫師、醫師個管)
+    }
   }
 
   form_item_init() {
@@ -277,7 +298,7 @@ export class ChildCaseManagementComponent implements OnInit {
     caseType: '',
     reviewStatus: '',
     caseTracking: '',
-    caseTypeRadio: new FormControl({ value: [], disabled: true }) // 初始為 disabled
+    caseTypeRadio: new FormControl({ value: [], disabled: true }), // 初始為 disabled
   });
 
   city_area_b_list: any = [];
@@ -300,8 +321,13 @@ export class ChildCaseManagementComponent implements OnInit {
         if (code_id === 'CASE_SOURCE') {
           this.CASE_SOURCE_All = list;
           this.CASE_SOURCE_Specify = list.filter((item: any) => item.name === '指定收案');
+          this.CASE_SOURCE_list = list.filter((item:any , index:any , self:any ) =>
+            index === self.findIndex((t: { name: any; }) => t.name === item.name)
+          );
         } else if (code_id === 'REVIEW_STATUS') {
           this.REVIEW_STATUS_list = list;
+        } else if (code_id === 'TRACKING_LIST') {
+          this.TRACKING_LIST_list = list;
         }
       },
       (error) => {

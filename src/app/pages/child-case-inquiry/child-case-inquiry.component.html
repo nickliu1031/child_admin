@@ -45,18 +45,23 @@
             <div class="form-row">
               <div class="form-column">
                 <div class="form-item">
-                  <div class="item-name">個案編號:</div>
-                  <!-- <p class="item-pname">{{child[0].name}}</p> -->
-                  <input class="input_noborder" type="text" [readOnly]="true" formControlName="child_number">
-                </div>
-                <div class="form-item">
                   <div class="item-name">兒童姓名:</div>
-                  <!-- <p class="item-pname">{{child[0].name}}</p> -->
                   <input class="input_noborder" type="text" [readOnly]="true" formControlName="name">
                 </div>
                 <div class="form-item">
+                  <div class="item-name">身分證字號:</div>
+                  <input class="input_noborder" type="text" [readOnly]="true" formControlName="child_id">
+                </div>
+                <div class="form-item">
+                  <div class="item-name">出生日期:</div>
+                  <input class="input_noborder" type="text" [readOnly]="true" formControlName="child_birthday">
+                </div>
+              </div>
+            </div>
+            <div class="form-row">
+              <div class="form-column">
+                <div class="form-item">
                   <div class="item-name">訪視日期:</div>
-                  <!-- <p class="item-pname">{{child[0].view_date}}</p> -->
                   <input class="input_noborder" type="text" [readOnly]="true" formControlName="view_date">
                 </div>
                 <div class="form-item">
@@ -67,29 +72,9 @@
                       {{i.distance}}</option>
                   </select>
                 </div>
-              </div>
-            </div>
-            <div class="form-row">
-              <div class="form-column">
                 <div class="form-item">
-                  <div class="item-name">身分證字號:</div>
-                  <!-- <p class="item-pname">{{child[0].child_id}}</p> -->
-                  <input class="input_noborder" type="text" [readOnly]="true" formControlName="child_id">
-                </div>
-                <div class="form-item">
-                  <div class="item-name">出生日期:</div>
-                  <!-- <p class="item-pname">{{child[0].child_birthday}}</p> -->
-                  <input class="input_noborder" type="text" [readOnly]="true" formControlName="child_birthday">
-                </div>
-                <div class="form-item">
-                  <div class="item-name">下次訪視日期:</div>
-                  <!-- <p class="item-pname">{{child[0].view_date}}</p> -->
-                  <input class="input_noborder" type="text" [readOnly]="false" formControlName="next_view_date">
-                </div>
-                <div class="form-item">
-                  <div class="item-name">機構院所:</div>
-                  <!-- <p class="item-pname">{{child[0].view_date}}</p> -->
-                  <input class="input_noborder" type="text" [readOnly]="true" formControlName="institution">
+                  <div class="item-name">備註:</div>
+                  <textarea class="input_noborder" formControlName="note" rows="3"></textarea>
                 </div>
               </div>
             </div>
@@ -116,18 +101,24 @@
                   <tr *ngFor="let q of questions; let i = index">
                     <td>{{ q.number }}</td>
                     <td>{{ q.category }}</td>
-                    <td>{{ q.question }}</td>
-                    <td>
-                      <label><input type="radio" [formControlName]="'question_' + i" value="y">是</label>
+                    <td style="text-align: left;">
+                      {{ q.question }}
+                      <div *ngIf="q.images && q.images.length > 0" class="question-images" style="text-align: left;">
+                        <img *ngFor="let img of q.images" [src]="img" alt="安全標章"
+                          style="height: 80px; margin-right: 6px;" />
+                      </div>
                     </td>
                     <td>
-                      <label><input type="radio" [formControlName]="'question_' + i" value="n">否</label>
+                      <label><input type="radio" [formControlName]="'question_' + i" value="y"></label>
                     </td>
                     <td>
-                      <label><input type="radio" [formControlName]="'question_' + i" value="notsure">不確定</label>
+                      <label><input type="radio" [formControlName]="'question_' + i" value="n"></label>
                     </td>
                     <td>
-                      <label><input type="radio" [formControlName]="'question_' + i" value="deny">不適用</label>
+                      <label><input type="radio" [formControlName]="'question_' + i" value="notsure"></label>
+                    </td>
+                    <td>
+                      <label><input type="radio" [formControlName]="'question_' + i" value="deny"></label>
                     </td>
                   </tr>
                   <tr>
@@ -158,12 +149,15 @@
                     <td>
                       <div *ngIf="c_q.isInput; else div">
                         <input type="checkbox" formControlName="checked">
+                        {{c_q.lable}}
                       </div>
-                      <ng-template #noCheckbox></ng-template>
-                      {{c_q.lable}}
+                      <!-- <ng-template #noCheckbox></ng-template>
+                      {{c_q.lable}} -->
                     </td>
                     <td>
-                      <textarea class="" formControlName="remarks"></textarea>
+                      <div class="form-item">
+                        <textarea class="Remarks_Visit" formControlName="remarks"></textarea>
+                      </div>
                     </td>
                   </tr>
                 </tbody>
