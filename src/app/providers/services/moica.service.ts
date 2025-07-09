@@ -49,7 +49,7 @@ export class MoicaService {
             this.postTarget = null;
             const sn = this.setUserCert(ret);
             resolve(sn); // 成功
-            
+
           } else {
             reject({ success: 'N', message: ret.func });
           }
@@ -165,12 +165,16 @@ export class MoicaService {
   setSignInfo(data: any) {
     const res = {
       success: 'N',
-      message: ''
+      message: '',
+      object: {
+        certb64: ''
+      }
     }
 
     if (data && data.ret_code === 0) { // 簽章成功
       res.success = 'Y';
       res.message = 'success';
+      res.object.certb64 = data.certb64
     } else {
       res.message = data.message + ': ' + data.message2;
     }

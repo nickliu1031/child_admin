@@ -8,6 +8,7 @@ import { CommonApiService } from '../../providers/services/common-api.service';
 import { IdNumberValidator } from '../../providers/services/verification.service';
 import { SweetAlertService } from '../../providers/services/sweetalert.service';
 import { HcaService } from '../../providers/services/hca.service';
+import { MoicaService } from '../../providers/services/moica.service';
 
 @Component({
   selector: 'edit_user_info',
@@ -29,6 +30,7 @@ export class editUserInfoComponent implements OnInit {
     private sweetAlertService: SweetAlertService,
     private appInitializationService: AppInitializationService,
     private hcaService: HcaService,
+    private moicaService: MoicaService,
     private matDialogRef: MatDialogRef<editUserInfoComponent>,
     @Inject(MAT_DIALOG_DATA) public data: any
   ) {
@@ -73,11 +75,15 @@ export class editUserInfoComponent implements OnInit {
     email: [{ value: '', disabled: false }, [Validators.required, Validators.email]], // 電子信箱
     jobtitle: [{ value: '', disabled: false }], // 職稱
     cellphone: [{ value: '', disabled: false }], // 連絡電話
-    CardBindingStatus: [{ value: '', disabled: true }], // 醫師憑證卡綁定狀態
     original_password: [{ value: '', disabled: false }, Validators.required], // 原密碼
     new_password: [{ value: '', disabled: false }], // 新密碼 
     check_new_password: [{ value: '', disabled: false }], // 確認新密碼
+
+    CardBindingStatus: [{ value: '', disabled: true }], // 醫師憑證卡綁定狀態
     pin: [{ value: '', disabled: false }], // pin
+
+    CdcCardBindingStatus: [{ value: '', disabled: true }], // 自然人憑證卡綁定狀態
+    cdc_pin: [{ value: '', disabled: false }], // pin
   });
 
   async form_item_init() {
@@ -88,7 +94,9 @@ export class editUserInfoComponent implements OnInit {
       idno: this.ori_data.idno || '',
       email: this.ori_data.email || '',
       jobtitle: this.ori_data.jobtitle || '',
-      cellphone: this.ori_data.cellphone || ''
+      cellphone: this.ori_data.cellphone || '',
+      CardBindingStatus: this.ori_data.DoctorCard || '',
+      CdcCardBindingStatus: this.ori_data.ChcCard || ''
     };
 
     // 先使用 patchValue 來更新整個表單
@@ -206,6 +214,23 @@ export class editUserInfoComponent implements OnInit {
     const sn = res.object.card_sn ?? '';
 
     this.Form.controls['CardBindingStatus'].setValue(sn);
+  }
+  async cdcCardBinding() {
+    const pin = this.Form.controls['cdc_pin'].value;
+    if (!pin) return;
+
+    this.loadingService.OpenLoading();
+    const res: any = await this.moicaService.MakeSignature(pin);
+    this.loadingService.CloseLoading();
+
+    if (res.success === 'N') {
+      this.sweetAlertService.showAlert('error', '失敗', res.message);
+      return;
+    }
+
+    const sn = res.object.certb64 ?? '';
+
+    this.Form.controls['CdcCardBindingStatus'].setValue(sn);
   }
   //#endregion
 

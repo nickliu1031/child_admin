@@ -385,11 +385,11 @@ export class LoginComponent implements OnInit {
     if (!pin) return;
 
     //取得卡片資訊
-    const card_info = await this.moicaService.getUserCert();
-    if (card_info.success === 'N') {
-      this.sweetAlertService.showAlert('error', '失敗', card_info.message);
-      return;
-    }
+    // const card_info = await this.moicaService.getUserCert();
+    // if (card_info.success === 'N') {
+    //   this.sweetAlertService.showAlert('error', '失敗', card_info.message);
+    //   return;
+    // }
 
     // 驗證 pin 碼（數位簽章）
     const sign_result = await this.moicaService.MakeSignature(pin);
@@ -400,7 +400,7 @@ export class LoginComponent implements OnInit {
 
     // 登入
     const ip = await this.getUserIP();
-    const certSerialNumber = card_info.object.certSerialNumber ?? '';
+    const certSerialNumber = sign_result.object.certb64 ?? '';
 
     this.authService.cdc_login(certSerialNumber, ip).subscribe({
       next: async (res: any) => {

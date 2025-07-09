@@ -43,6 +43,15 @@
         <input id="CardBindingStatus" type="text" formControlName="CardBindingStatus" placeholder="尚未綁定">
       </div>
 
+      <label for="CardBindingStatus">自然人憑證卡綁定</label>
+      <div class="form-label-row">
+        <input id="pin" type="text" formControlName="cdc_pin" placeholder="請輸入pin碼">
+        <button class="bind-card-button" (click)="cdcCardBinding()">綁定自然人憑證卡</button>
+      </div>
+      <div class="form-row">
+        <input id="CdcCardBindingStatus" type="text" formControlName="CdcCardBindingStatus" placeholder="尚未綁定">
+      </div>
+
       <label for="original_password">*原密碼</label>
       <div class="form-row">
         <input id="original_password" type="password" formControlName="original_password" placeholder="請輸入原密碼">
