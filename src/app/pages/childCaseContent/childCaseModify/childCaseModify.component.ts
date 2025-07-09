@@ -1,7 +1,7 @@
 import { ChildCaseService } from './../../../providers/services/child-case.service';
 import { AccountService } from '../../../providers/services/account.service'
-import { Component, OnInit, ViewEncapsulation } from '@angular/core';
-import { FormBuilder, FormGroup, Validators, FormControl, AbstractControl } from '@angular/forms';
+import { Component, OnInit } from '@angular/core';
+import { FormBuilder } from '@angular/forms';
 import { CommonApiService } from '../../../providers/services/common-api.service';
 import { CityArea } from '../../../../models/city-area.model';
 import { AuthService } from '../../auth/auth.service';
@@ -13,18 +13,6 @@ import { SweetAlertService } from '../../../providers/services/sweetalert.servic
 import { OrganService } from '../../../providers/services/organ.service';
 import { firstValueFrom } from 'rxjs';
 
-interface CaseItem {
-  ReviewStatus: string;
-  KidsName: string;
-  ChildIdno: string;
-  BirthDay: string;
-  CaseType: string;
-  KidsHopsName: string;
-  KidsDoctorName: string;
-  CaseEndDate: string;
-}
-
-
 @Component({
   selector: 'app-childCaseModify',
   templateUrl: './childCaseModify.component.html',
@@ -35,7 +23,6 @@ export class ChildCaseModifyComponent implements OnInit {
   ori_data: any;
   ori_data_save: any;
   user_obj: any;
-  organData: any;
   ChildCaseData: any;
 
   selectedTab: string = '';
@@ -49,17 +36,9 @@ export class ChildCaseModifyComponent implements OnInit {
   cityAreaA: CityArea[] = [];
   cityAreaB: CityArea[] = [];
 
-  OrganType_list = [];
-  OrganLevel_list = [];
-  OwnershipType_list = [];
-  OwnershipTypeHosp_list = [];
-  OwnershipTypeClinic_list = [];
-  filteredOwnershipList = [];
   LivingAreaCode_list: any = [];
 
-
   RelationType_list = [];
-  // CASE_SOURCE_list = [];
   CASE_SOURCE_list: { value: string; sub: string; name: string }[] = [];
 
   caseList: any[] = [
@@ -68,7 +47,7 @@ export class ChildCaseModifyComponent implements OnInit {
       KidsName: '胡小明',
       ChildIdno: 'A123456789',
       ChildSex: '1',
-      parity:'0',
+      parity: '0',
       parity_num: 0,
       BirthDay: '2025-05-01',
       CaseType: '1',
@@ -102,7 +81,7 @@ export class ChildCaseModifyComponent implements OnInit {
       KidsName: '周小華',
       ChildIdno: 'B123456789',
       ChildSex: '1',
-      parity:'1',
+      parity: '1',
       parity_num: 1,
       BirthDay: '2024-01-01',
       CaseType: '0',
@@ -141,7 +120,7 @@ export class ChildCaseModifyComponent implements OnInit {
       KidsName: '林小美',
       ChildIdno: 'C123456789',
       ChildSex: '2',
-      parity:'1',
+      parity: '1',
       parity_num: 2,
       BirthDay: '2025-04-10',
       CaseType: '0',
@@ -180,7 +159,7 @@ export class ChildCaseModifyComponent implements OnInit {
       KidsName: '劉小強',
       ChildIdno: 'D123456789',
       ChildSex: '1',
-      parity:'0',
+      parity: '0',
       parity_num: 0,
       BirthDay: '2025-01-01',
       CaseType: '0',
@@ -219,7 +198,7 @@ export class ChildCaseModifyComponent implements OnInit {
       KidsName: '何小安',
       ChildIdno: 'E123456789',
       ChildSex: '2',
-      parity:'0',
+      parity: '0',
       parity_num: 0,
       BirthDay: '2024-10-01',
       CaseType: '1',
@@ -282,11 +261,6 @@ export class ChildCaseModifyComponent implements OnInit {
         // 取得共用基礎資料
         await Promise.all([
           this.get_code_id('RELATION_TYPE'),
-          this.get_code_id('ORGAN_LEVEL'),
-          this.get_code_id('ORGAN_TYPE'),
-          this.get_code_id('OWNERSHIP_TYPE'),
-          this.get_code_id('OWNERSHIP_TYPE_HOSP'),
-          this.get_code_id('OWNERSHIP_TYPE_CLINIC'),
           this.get_code_id('CASE_SOURCE'),
           this.get_city_area_code()
         ]);
@@ -437,21 +411,12 @@ export class ChildCaseModifyComponent implements OnInit {
       OrganRole = this.ori_data?.OrganRole;
     }
 
-    // 更新基本資料標題
-    this.setOrganLabel(OrganRole);
-
     // 監聽 城市代碼 變化 → 決定 區域代碼選單
     this.Form.get('LivingCityCode').valueChanges.subscribe((option: any) => {
       this.LivingAreaCode_list = this.cityAreaB.filter((option1: any) =>
         option1.areaCode.slice(0, 2) === option
       );
       this.Form.get('LivingAreaCode').setValue(null);
-    });
-
-    // 監聽 HospType 改變時，更新 filteredOwnershipList 與 OwnershipCode
-    this.Form.get('HospType')?.valueChanges.subscribe((option: string) => {
-      this.onHospTypeChange(option);
-      this.Form.get('OwnershipCode')?.setValue(null);
     });
 
     // 個案身分別-指定收案選單監聽
@@ -512,71 +477,7 @@ export class ChildCaseModifyComponent implements OnInit {
       }
     });
 
-    // 設定欄位驗證規則
-    if (OrganRole === '0' || OrganRole === '1') {
-      this.Form.get('OrganRole')?.setValidators([Validators.required]);
-      this.Form.get('OrganName')?.setValidators([Validators.required]);
-      this.Form.get('UserName')?.setValidators([Validators.required]);
-      this.Form.get('ContactName')?.setValidators([Validators.required]);
-      this.Form.get('LivingCityCode')?.setValidators([Validators.required]);
-      this.Form.get('LivingAreaCode')?.setValidators([Validators.required]);
-      this.Form.get('OrganAddress')?.setValidators([Validators.required]);
-    } else if (OrganRole === '2') {
-      this.Form.get('OrganRole')?.setValidators([Validators.required]);
-      this.Form.get('OrganName')?.setValidators([Validators.required]);
-      this.Form.get('UserName')?.setValidators([Validators.required]);
-      this.Form.get('ContactName')?.setValidators([Validators.required]);
-      this.Form.get('LivingCityCode')?.setValidators([Validators.required]);
-      this.Form.get('LivingAreaCode')?.setValidators([Validators.required]);
-      this.Form.get('OrganAddress')?.setValidators([Validators.required]);
-      this.Form.get('OrganCode')?.setValidators([Validators.required]);
-      this.Form.get('ContactJobTitle')?.setValidators([Validators.required]);
-      this.Form.get('OrganShortName')?.setValidators([Validators.required]);
-      this.Form.get('OrganContactTel')?.setValidators([Validators.required]);
-      this.Form.get('OrganTel')?.setValidators([Validators.required]);
-      this.Form.get('ContactEmail')?.setValidators([Validators.required, Validators.email]);
-      this.Form.get('OrganContactEmail')?.setValidators([Validators.required, Validators.email]);
-      this.Form.get('OrganLevel')?.setValidators([Validators.required]);
-      this.Form.get('OrganStatus')?.setValidators([Validators.required]);
-      this.Form.get('HospType')?.setValidators([Validators.required]);
-      this.Form.get('OwnershipCode')?.setValidators([Validators.required]);
-
-      // ❗️新增條件：只有新增模式才要主動預設 hospType & ownershipCode
-      if (this.mode === 'add') {
-        const hospType = this.Form.get('HospType')?.value || null;
-        this.Form.get('HospType')?.setValue(hospType); // 觸發 valueChanges
-        // onHospTypeChange 已在 valueChanges 中觸發過
-        setTimeout(() => {
-          const ownershipCode = this.Form.get('OwnershipCode')?.value || null;
-          this.Form.get('OwnershipCode')?.setValue(ownershipCode);
-        });
-      }
-    }
-
     this.Form.updateValueAndValidity();
-  }
-
-
-  onHospTypeChange(hospType: string | null): void {
-    if (hospType === '1') {
-      this.filteredOwnershipList = this.OwnershipTypeHosp_list;
-    } else if (hospType === '2') {
-      this.filteredOwnershipList = this.OwnershipTypeClinic_list;
-    } else {
-      this.filteredOwnershipList = [];
-    }
-  }
-
-  private setOrganLabel(OrganRole: string): void {
-    if (OrganRole === '0') {
-      this.OrganLabel = '管理中心';
-    } else if (OrganRole === '1') {
-      this.OrganLabel = '衛生局';
-    } else if (OrganRole === '2') {
-      this.OrganLabel = '醫療院所';
-    } else {
-      this.OrganLabel = '單位';
-    }
   }
 
 
@@ -586,9 +487,6 @@ export class ChildCaseModifyComponent implements OnInit {
   async get_data() {
     const KidsName = this.ChildCaseData.KidsName;
     const ChildIdno = this.ChildCaseData.ChildIdno;
-
-    // const OrganName = this.organData.OrganName;
-    // const OrganCode = this.organData.OrganCode;
 
     // 檢查 OrganName 是否為空或 undefined
     if (!KidsName) {
@@ -653,16 +551,6 @@ export class ChildCaseModifyComponent implements OnInit {
           });
           if (code_id === 'RELATION_TYPE') {
             this.RelationType_list = list;
-          } else if (code_id === 'ORGAN_LEVEL') {
-            this.OrganLevel_list = list;
-          } else if (code_id === 'ORGAN_TYPE') {
-            this.OrganType_list = list;
-          } else if (code_id === 'OWNERSHIP_TYPE') {
-            this.OwnershipType_list = list;
-          } else if (code_id === 'OWNERSHIP_TYPE_HOSP') {
-            this.OwnershipTypeHosp_list = list;
-          } else if (code_id === 'OWNERSHIP_TYPE_CLINIC') {
-            this.OwnershipTypeClinic_list = list;
           } else if (code_id === 'CASE_SOURCE') {
             this.CASE_SOURCE_list = list.filter((item: any) => item.name === '指定收案');
           }
@@ -789,38 +677,7 @@ export class ChildCaseModifyComponent implements OnInit {
   }
   //#endregion
 
-  //#region 狀態相關功能
-  toggleOrganStatus() {
-    const currentStatus = this.Form.get('OrganStatus')?.value;
-
-    const user = this.user_obj;
-    const OrganRoleType = user.role_type === null ? "" : user.role_type;
-
-    // 限制[醫療院所]無法變更狀態
-    if (OrganRoleType !== '5') {
-      let newStatus = 'Y'; // 預設切換為 Y
-      if (currentStatus === 'Y') {
-        newStatus = 'N';
-      } else {
-        newStatus = 'Y';
-      }
-      this.Form.patchValue({ OrganStatus: newStatus });
-    }
-  }
-
-  getOrganStatusLabel(status: string): string {
-    switch (status) {
-      case 'Y': return '啟用';
-      case 'N': return '停用';
-      default: return '未知';
-    }
-  }
-
-  get OrganStatusControl() {
-    return this.Form.get('OrganStatus');
-  }
-  //#endregion
-
+  //#region 其他功能
   showRelationOther(): boolean {
     const value = this.Form.get('Relation')?.value;
     return value === '4' || value === '5' || value === '6';
@@ -876,4 +733,7 @@ export class ChildCaseModifyComponent implements OnInit {
   openMohwQuery(): void {
     window.open('https://ma.mohw.gov.tw/Accessibility');
   }
+  //#endregion
+
+
 }

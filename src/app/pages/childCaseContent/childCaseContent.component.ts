@@ -44,7 +44,7 @@ export class ChildCaseContentComponent implements OnInit {
 
   // 居家訪視紀錄單
   showTab3(): boolean {
-    return this.router.url.includes('organDoctorCheck');
+    return this.router.url.includes('homeVisitRecord');
   }
 
   // 個案通報轉介單

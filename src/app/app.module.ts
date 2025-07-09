@@ -20,6 +20,7 @@ import { MatRadioModule } from '@angular/material/radio';
 import { MatProgressBarModule } from '@angular/material/progress-bar';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { DatePipe } from '@angular/common';
+import { MatDialogModule } from '@angular/material/dialog';
 
 
 
@@ -75,6 +76,7 @@ import { ChildCaseManagementComponent } from './pages/childCaseManagement/childC
 import { ChildCaseContentComponent } from './pages/childCaseContent/childCaseContent.component';
 import { ChildCaseModifyComponent } from './pages/childCaseContent/childCaseModify/childCaseModify.component';
 import { PreventiveCareComponent } from './pages/childCaseContent/preventiveCare/preventiveCare.component';
+import { HomeVisitRecordComponent } from './pages/childCaseContent/homeVisitRecord/homeVisitRecord.component';
 
 
 // import { GuardService } from './guard/guard.service';
@@ -195,6 +197,7 @@ export const CUSTOM_DATE_FORMATS = {
     ChildCaseContentComponent,
     ChildCaseModifyComponent,
     PreventiveCareComponent,
+    HomeVisitRecordComponent
   ],
   imports: [
     IonicStorageModule.forRoot(),
@@ -225,6 +228,7 @@ export const CUSTOM_DATE_FORMATS = {
     MatProgressSpinnerModule,
     ReactiveFormsModule,
     NgSelectModule,
+    MatDialogModule
   ],
   providers: [
     // provideClientHydration(),

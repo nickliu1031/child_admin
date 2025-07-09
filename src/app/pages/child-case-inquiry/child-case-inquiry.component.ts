@@ -4,6 +4,7 @@ import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { CommonApiService } from '../../providers/services/common-api.service';
 import { FormBuilder, FormGroup, FormControl } from '@angular/forms';
+import { MatDialogRef } from '@angular/material/dialog';
 
 
 @Component({
@@ -67,6 +68,7 @@ export class ChildCaseInquiryComponent {
     private commonApiService: CommonApiService,
     private parentApplyService: ParentApplyService,
     private fb: FormBuilder,
+    private dialogRef: MatDialogRef<ChildCaseInquiryComponent>
   ) {
     // 動態設定勾選表單內容
     const viewObjControl: any = this.check_question.reduce((acc: { [key: string]: FormGroup }, item: { isInput: boolean; key: string }) => {
@@ -134,6 +136,10 @@ export class ChildCaseInquiryComponent {
 
   }
 
+  onClose(): void {
+    this.dialogRef.close();
+  }
+
   //#region get資料 命名暫定 api未完成、未測試
   // async get_child_data(){
   //   const data_import : any = {
@@ -166,11 +172,11 @@ export class ChildCaseInquiryComponent {
     console.log(formdata);
     this.router.navigate([path]);
     alert('送出');
-    
+
   }
   //#endregion
 
-  //#region 影印按鈕  改成儲存按鈕 
+  //#region 影印按鈕  改成儲存按鈕
   onAdd(path: string) {
     const formdata = this.myForm.value;
     console.log(formdata);

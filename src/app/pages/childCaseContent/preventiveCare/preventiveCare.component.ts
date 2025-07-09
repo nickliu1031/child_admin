@@ -40,7 +40,6 @@ export class PreventiveCareComponent implements OnInit {
   UserRoleType_list: CodeDtl[] = [];
   AccountStatus_list: CodeDtl[] = [];
 
-  organData: any
   ChildCaseData: any;
 
   caseList: CaseItem[] = [
@@ -164,33 +163,6 @@ export class PreventiveCareComponent implements OnInit {
     }
     return [];
   }
-
-  // 依據 Role_Type 給予適當的查詢權限 (3.衛生局主管 4.衛生局個管員 5.醫療院所 6.醫療院所醫師 7.醫療院所個管員)
-  // let roletypes: string[] = [];
-  // if (user.role_type === '3') {
-  //   roletypes = ['4', '5', '6', '7'];
-  // } else if (user.role_type === '4') {
-  //   roletypes = ['5', '6', '7'];
-  // } else if (user.role_type === '5') {
-  //   roletypes = ['6', '7'];
-  // }
-
-  // this.data_import = {
-  //   unit_id: unit_id,
-  //   role_type: roletypes
-  // };
-
-  // return new Promise((resolve, reject) => {
-  //   this.commonApiService.get_account_list(this.data_import).subscribe(
-  //     (response: any) => {
-  //       resolve(response); // 將查詢結果返回給調用者
-  //     },
-  //     (error) => {
-  //       console.error('查詢失敗:', error);
-  //       reject(error); // 返回錯誤給調用者
-  //     }
-  //   );
-  // });
 
 
   get_code_id(code_id: string) {
