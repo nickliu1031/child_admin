@@ -51,6 +51,7 @@ import { CaseBaseComponent } from './pages/case-base/case-base.component';
 import { CaseQueryComponent } from './pages/case-query/case-query.component';
 import { ProphylaxisRecordComponent } from './pages/prophylaxis-record/prophylaxis-record.component';
 import { CreditSearchComponent } from './pages/credit_search/credit_search.component';
+import { VideosComponent } from './pages/videos/videos.component';
 
 import { ChildCaseManagementComponent } from './pages/childCaseManagement/childCaseManagement.component';
 import { ChildCaseContentComponent } from './pages/childCaseContent/childCaseContent.component';
@@ -103,6 +104,7 @@ const routes: Routes = [
   { path: 'announcementManagement', component: AnnouncementManagementComponent },
   { path: 'oldCaseManagement', component: OldCaseManagementComponent },
   { path: 'creditsearch', component: CreditSearchComponent },
+  { path: 'videos', component: VideosComponent },
   // { path: 'organDoctorCheck', component: OrganAccountCheckComponent, canActivate: [AuthGuard] },
   // { path: 'organAccountAdded', component: OrganAccountAddedComponent, canActivate: [AuthGuard] },
   { path: 'case-base', component: CaseBaseComponent, canActivate: [AuthGuard] },

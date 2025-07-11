@@ -10,6 +10,10 @@ import { createProxyMiddleware } from 'http-proxy-middleware'; // 加入 proxy m
 export function app(): express.Express {
   const server = express();
   server.disable('x-powered-by');
+
+  // server.use(bodyParser.json({ limit: '200mb' }));
+  // server.use(bodyParser.urlencoded({ limit: '200mb', extended: true }));
+
   const serverDistFolder = dirname(fileURLToPath(import.meta.url));
   const browserDistFolder = resolve(serverDistFolder, '../browser');
   const indexHtml = join(serverDistFolder, 'index.server.html');
@@ -25,8 +29,18 @@ export function app(): express.Express {
     createProxyMiddleware({
       target: 'http://localhost:3000', // Backend API server
       changeOrigin: true,
+      pathRewrite: {'^/admin/api': ''}
+    })
+  );
+
+  // 新增：處理影片等靜態檔案代理
+  server.use(
+    '/admin/uploads',
+    createProxyMiddleware({
+      target: 'http://localhost:3000', // 指向你的 NestJS 伺服器
+      changeOrigin: true,
       pathRewrite: {
-        '^/admin/api': '', // Remove /api prefix when forwarding to target
+        '^/admin/uploads': '/uploads', // 轉發時去掉 /child
       },
     })
   );
@@ -83,6 +97,7 @@ export function app(): express.Express {
   // });
 
   // 最後處理 Angular SSR 路由
+
   server.get('/admin/*', (req, res, next) => {
     const { protocol, originalUrl, baseUrl, headers } = req;
 
@@ -119,7 +134,6 @@ export function app(): express.Express {
 
   // return server;
 }
-
 
 function run(): void {
   const port = process.env['PORT'] || 4201;

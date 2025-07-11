@@ -1,0 +1,100 @@
+<ng-container *ngIf="start">
+
+  <mat-card>
+    <mat-card-header>
+      <mat-card-title>影片列表</mat-card-title>
+    </mat-card-header>
+
+    <div class="table-header">
+      <mat-icon class="icon_style">search</mat-icon>
+      <span>查詢條件</span>
+    </div>
+
+    <div class="user-search-container">
+      <div class="search-form">
+        <form [formGroup]="Form">
+
+          <div class="form_item">
+            <div class="item-name">關鍵字(影片名稱)</div>
+            <input placeholder="" formControlName="video_name" name="video_name" placeholder="影片名稱">
+          </div>
+          <div class="form_item">
+            <div class="item-name">啟用</div>
+            <ng-select formControlName="selected" name="selected" [items]="selected_list" bindLabel="name"
+              bindValue="value" placeholder="是否啟用" [searchable]="false" [clearable]="true">
+            </ng-select>
+          </div>
+
+          <!-- <div class="form_item">
+            <div class="item-name">起訖日期</div>
+            <input matInput [matDatepicker]="child_born_datepicker1" placeholder="年/月/日" formControlName="start_date">
+            <mat-datepicker-toggle matSuffix [for]="child_born_datepicker1"></mat-datepicker-toggle>
+            <mat-datepicker #child_born_datepicker1></mat-datepicker>
+            <input matInput [matDatepicker]="child_born_datepicker2" placeholder="年/月/日" formControlName="end_date">
+            <mat-datepicker-toggle matSuffix [for]="child_born_datepicker2"></mat-datepicker-toggle>
+            <mat-datepicker #child_born_datepicker2></mat-datepicker>
+          </div> -->
+        </form>
+      </div>
+      <div class="button-container">
+        <button mat-raised-button color="primary" (click)="onSearch()">查詢</button>
+        <button mat-raised-button color="primary" (click)="FromClear()" style="margin-left:5px;">清除條件</button>
+      </div>
+    </div>
+
+    <div class="table-header">
+      <mat-icon class="icon_style">list</mat-icon>
+      <span>影片列表</span>
+      <button class="export-function" (click)="open_view_dialog()">上傳新影片</button>
+    </div>
+
+    <div>
+      <mat-card class="table-section">
+        <!-- 表格結果 -->
+        <table class="table table-bordered">
+          <thead>
+            <tr>
+              <th>預覽</th>
+              <th>影片名稱</th>
+              <th>影片路徑</th>
+              <th>啟用</th>
+              <th>編輯</th>
+            </tr>
+          </thead>
+          <tbody *ngIf="pagedData.length > 0; else noData">
+            <tr *ngFor="let item of pagedData; let i = index">
+              <td>
+                <video width="320" height="222" (mouseenter)="playVideo($event)" (mouseleave)="pauseVideo($event)"
+                  muted>
+                  <source [src]="this.baseUrl + item.video_url" type="video/mp4">
+                  您的瀏覽器不支援HTML5影片。
+                </video>
+              </td>
+              <td>{{ item.video_name }}</td>
+              <td>{{ item.video_url }}</td>
+              <td>{{ (item.selected) ? '是' : '否'}}</td>
+              <td>
+                <div class="action-buttons">
+                  <button class="btn btn-edit" (click)="open_view_dialog(item)">
+                    <i class="fas fa-edit"></i> 編輯
+                  </button>
+                </div>
+              </td>
+            </tr>
+          </tbody>
+          <ng-template #noData>
+            <string colspan="10" class="text-center">無資料</string>
+          </ng-template>
+        </table>
+      </mat-card>
+    </div>
+
+    <div class="pagination" *ngIf="pagedData?.length > 0">
+      <button (click)="goToFirstPage()" [disabled]="currentPage === 1">回第一頁</button>
+      <button (click)="prevPage()" [disabled]="currentPage === 1">上一頁</button>
+      <span *ngIf="totalPages"> 第 {{ currentPage }} 頁 / {{ totalPages }} 頁 </span>
+      <button (click)="nextPage()" [disabled]="currentPage >= totalPages">下一頁</button>
+      <button (click)="goToLastPage()" [disabled]="currentPage >= totalPages">最後一頁</button>
+    </div>
+  </mat-card>
+</ng-container>

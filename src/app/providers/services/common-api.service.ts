@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { HttpClient, HttpParams } from '@angular/common/http';
+import { HttpClient, HttpParams, HttpHeaders } from '@angular/common/http';
 import { catchError, map, Observable, of, tap, throwError } from 'rxjs';
 // import { CityArea } from '../../../models/city-area.model';
 import { HospitalOrgan } from '../../../models/hospital-organ.model';
@@ -140,6 +140,30 @@ export class CommonApiService {
   }
   get_courses(data_import: any): Observable<any> {
     return this.http.post<any>(`/admin/api/credit/get_courses`, data_import);
+  }
+  //#endregion
+
+  //#region 影片
+  videos_list(data_import: any): Observable<any> {
+    return this.http.post<any>(`/admin/api/videos/videos_list`, data_import);
+  }
+
+  video_upload(data_import: any): Observable<any> {
+    // const httpOptions: any = {};
+    // const headers: any = { 'Content-Type': 'application/json; charset=utf-8' };
+    // httpOptions.headers = new HttpHeaders(headers);
+
+    const formData = new FormData();
+
+    formData.append('file', data_import.file);
+
+    Object.keys(data_import).forEach(key => {
+      if (key !== 'file') {
+        formData.append(key, data_import[key]);
+      }
+    });
+
+    return this.http.post<any>(`/admin/api/videos/video_upload`, formData);
   }
   //#endregion
 
