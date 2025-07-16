@@ -1,0 +1,29 @@
+.canvas {
+  touch-action: none;
+  /* 阻止手機瀏覽器滾動 */
+  background-color: #fff;
+  border-radius: 4px;
+}
+
+.signature-canvas {
+  width: 500px;
+  height: 200px;
+  border: 1px solid #ccc;
+}
+
+// @media screen and (max-width: 480px) and (orientation: portrait) {
+//   .signature-canvas {
+//     width: 500px;
+//     height: 200px;
+//     border: 1px solid #ccc;
+//   }
+// }
+
+// footer page 手機橫式
+// @media screen and (max-width: 812px) and (orientation: landscape) {
+//   .signature-canvas {
+//     width: 90%;
+//     height: 90%;
+//     border: 1px solid #ccc;
+//   }
+// }

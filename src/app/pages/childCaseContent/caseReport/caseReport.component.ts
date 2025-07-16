@@ -128,11 +128,8 @@ export class CaseReportComponent implements OnInit {
         await this.get_code_id('USER_ROLE_TYPE');
         await this.get_code_id('ACCOUNT_STATUS');
 
-        // 比對資料取中文名稱
-        this.getUserTypeName();
-        this.getAccountTypeName();
-
         // 更新表單資料
+        this.getChildInfo();
         this.form_item_init()
 
         this.loadingService.CloseLoading();
@@ -144,7 +141,10 @@ export class CaseReportComponent implements OnInit {
     });
   }
 
-  Form: any = this.formBuilder.group({
+  //#endregion
+
+  //#region Form
+  childInfoForm: any = this.formBuilder.group({
     KidsName: '',
     ChildIdno: '',
     BirthDay: '',
@@ -153,39 +153,30 @@ export class CaseReportComponent implements OnInit {
 
   //#region 獲取資料功能
   async get_data() {
-    const KidsName = this.ChildCaseData.KidsName;
-    const ChildIdno = this.ChildCaseData.ChildIdno;
 
-    // 檢查 KidsName 是否為空或 undefined
-    if (!KidsName) {
-      return Promise.resolve([]); // 直接回傳空陣列
-    }
+  }
 
-    const data_import: any = { KidsName, ChildIdno };
+  getChildInfo(): void {
+    if (!this.ChildCaseData) return;
 
-    // 到測試陣列查找資料
-    const foundCase = this.caseList.find(
-      item => item.KidsName === data_import.KidsName && item.ChildIdno === data_import.ChildIdno
+    const { KidsName, ChildIdno, BirthDay: rawBirthDay } = this.ChildCaseData;
+
+    if (!rawBirthDay) return;
+
+    const date = new Date(rawBirthDay);
+    const yyyy = date.getFullYear();
+    const mm = String(date.getMonth() + 1).padStart(2, '0');
+    const dd = String(date.getDate()).padStart(2, '0');
+    const BirthDay = `${yyyy}/${mm}/${dd}`;
+
+    this.childInfoForm.patchValue(
+      { KidsName, ChildIdno, BirthDay },
+      { emitEvent: false }
     );
-    if (foundCase) {
-
-      return [{
-        ...foundCase,
-      }];
-    }
-    return [];
   }
 
   async form_item_init() {
-    const data = this.data[0];
-    const patchData = {
-        KidsName: data.KidsName,
-        ChildIdno: data.ChildIdno,
-        BirthDay: data.BirthDay
-      };
 
-    // 先使用 patchValue 來更新整個表單
-    this.Form.patchValue(patchData, { emitEvent: false });
   }
 
   get_code_id(code_id: string) {
@@ -214,30 +205,6 @@ export class CaseReportComponent implements OnInit {
           console.error('查詢失敗:', error);
         }
       );
-    });
-  }
-
-  getUserTypeName(): void {
-    this.data = this.data.map((item) => {
-      const status = this.AccountStatus_list.find(status => status.value === item.status);
-      const statusName = status ? status.name : '-';
-
-      return {
-        ...item,
-        statusName
-      }
-    });
-  }
-
-  getAccountTypeName(): void {
-    this.data = this.data.map((item) => {
-      const role_type = this.UserRoleType_list.find(type => type.value === item.role_type);
-      const role_typeName = role_type ? role_type.name : '-';
-
-      return {
-        ...item,
-        role_typeName
-      }
     });
   }
   //#endregion

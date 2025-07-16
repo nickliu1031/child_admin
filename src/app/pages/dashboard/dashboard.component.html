@@ -5,100 +5,332 @@
       <mat-card-title>幼兒個案服務狀況</mat-card-title>
     </mat-card-header>
 
-    <!-- <div class="table-header">
-      <mat-icon class="icon_style">search</mat-icon>
-      <span>查詢條件</span>
-    </div> -->
+    <div class="page-switch" [ngSwitch]="searchMode">
+      <ng-container *ngSwitchCase="'A'">
+        <!-- 院所收案數清單 -->
+        <!-- 🚩外層容器：橫向排列用 -->
+        <div class="case-summary-wrapper">
 
-    <!-- 查詢條件 -->
-    <div class="search-conditions-wrapper">
-      <div class="search-conditions-title">查詢條件</div>
-      <form [formGroup]="Form">
-        <div class="search-inline-form">
-          <div class="inline-form-group">
-            <label class="inline-form-label">機構代碼：</label>
-            <input class="inline-form-input" placeholder="輸入帳號" formControlName="OrganCode">
-          </div>
-
-          <div class="inline-form-group">
-            <label class="inline-form-label">院所所在縣市別：</label>
-            <ng-select class="inline-form-select" formControlName="city_area_a" [items]="cityAreaA" bindLabel="areaName"
-              bindValue="areaCode" placeholder="選擇縣市" [searchable]="false" [clearable]="true">
-            </ng-select>
-          </div>
-
-          <button class="inline-search-button" type="button" (click)="onSearch()">
-            查詢
-          </button>
-        </div>
-      </form>
-    </div>
-    <!-- <div class="user-search-container">
-      <div class="search-form">
-        <form [formGroup]="Form">
-          <div class="form_item">
-            <div class="item-name">機構代碼</div>
-            <input placeholder="輸入帳號" formControlName="OrganCode">
-          </div>
-
-          <div class="form_item">
-            <div class="item-name">院所所在縣市別</div>
-            <ng-select formControlName="city_area_a" [items]="cityAreaA" bindLabel="areaName" bindValue="areaCode"
-              placeholder="選擇縣市" [searchable]="false" [clearable]="true">
-            </ng-select>
-          </div>
-        </form>
-      </div>
-      <div class="button-container">
-        <button mat-raised-button color="primary" (click)="onSearch()">查詢</button>
-        <button mat-raised-button color="primary" (click)="FromClear()" style="margin-left:5px;">清除條件</button>
-      </div>
-    </div> -->
-
-    <!-- 院所收案數清單 -->
-    <div class="case-summary-table">
-      <div class="table-title">機構內幼兒專責醫師收案數</div>
-
-      <div class="hospital-info">
-        <div class="info-row">
-          <ng-container *ngFor="let info of hospitalInfoList">
-            <div class="label">{{ info.label }}</div>
-            <div class="value">
-              <ng-container *ngIf="info.total !== undefined; else normalValue">
-                {{ info.value }}人 / {{ info.total }}人
+          <!-- 每個區塊 -->
+          <div class="case-summary-table expiring-case-table">
+            <div class="table-title">預防保健於兩周後將逾期個案</div>
+            <div class="data-table">
+              <ng-container *ngFor="let item of expiringCases">
+                <div class="label">{{ item.label }}：</div>
+                <div class="value">{{ item.value }}人</div>
               </ng-container>
-              <ng-template #normalValue>
-                {{ info.value }}
-              </ng-template>
             </div>
-          </ng-container>
+          </div>
+
+          <div class="case-summary-table">
+            <div class="table-title">牙齒塗氟</div>
+            <div class="data-table">
+              <ng-container *ngFor="let item of teethCases">
+                <div class="label">{{ item.label }}：</div>
+                <div class="value">{{ item.value }}人</div>
+              </ng-container>
+            </div>
+          </div>
+
+          <div class="case-summary-table">
+            <div class="table-title">個案管理紀錄</div>
+            <div class="data-table">
+              <ng-container *ngFor="let item of casesMgmt">
+                <div class="label">{{ item.label }}：</div>
+                <div class="value">{{ item.value }}人</div>
+              </ng-container>
+            </div>
+          </div>
+
+          <div class="case-summary-table">
+            <div class="table-title">其他</div>
+            <div class="data-table">
+              <ng-container *ngFor="let item of other">
+                <div class="label">{{ item.label }}：</div>
+                <div class="value">{{ item.value }}人</div>
+              </ng-container>
+            </div>
+          </div>
+
         </div>
-      </div>
 
-      <!-- 醫師收案數清單 -->
-      <div class="data-table">
-        <ng-container *ngFor="let doctor of doctorList">
-          <div class="label">{{ doctor.name }}：
-            <span *ngIf="doctor.value >= (doctor.total - 30)" class="full">即將滿額</span>
+
+        <!-- 查詢條件 + 醫師功能區塊 -->
+        <div class="search-doctor-container">
+          <div class="search-conditions-wrapper">
+            <div class="step-layout">
+              <!-- Step1 區塊 -->
+              <div class="step-block step1">
+                <div class="search-conditions-title">Step1 重複收案與否查詢</div>
+                <form [formGroup]="Form">
+                  <div class="search-inline-form">
+                    <div class="inline-form-group">
+                      <div class="inline-form-label">幼兒身分證：</div>
+                      <input class="inline-form-input" placeholder="輸入幼兒身分證" formControlName="ChildIdno">
+                    </div>
+
+                    <div class="inline-form-group">
+                      <div class="inline-form-label">幼兒生日：</div>
+                      <input class="inline-form-input" matInput [matDatepicker]="BirthDay_datepicker"
+                        placeholder="年/月/日" formControlName="BirthDay">
+                      <mat-datepicker-toggle matSuffix [for]="BirthDay_datepicker"></mat-datepicker-toggle>
+                      <mat-datepicker #BirthDay_datepicker></mat-datepicker>
+                    </div>
+                    <button class="inline-search-button" type="button" (click)="onSearch()">
+                      查詢
+                    </button>
+                  </div>
+                </form>
+              </div>
+
+              <!-- Step2 區塊 -->
+              <div class="step-block step2">
+                <div class="search-conditions-title">Step2 幼兒個案收案</div>
+                <div class="search-sub-title">指定收案、自行收案</div>
+                <button class="step-button" type="button" (click)="onAdd()">幼兒單筆收案</button>
+                <button class="step-button" type="button" (click)="onAdd()">幼兒批次匯入</button>
+                <button class="step-button" type="button" (click)="onAdd()">衛生局指定收案(待收案)</button>
+              </div>
+
+              <!-- Step3 區塊 -->
+              <div class="step-block step3">
+                <div class="search-conditions-title">Step3 幼兒個案管理</div>
+                <div class="search-sub-title">個案資料變更、個案轉介、家訪記錄填寫、個案結案</div>
+                <button class="step-button" type="button" [routerLink]="'/childCaseManagement'">前往幼兒個案管理</button>
+              </div>
+            </div>
           </div>
-          <div class="value" [ngClass]="{ 'danger': doctor.value >= (doctor.total - 30) }">
-            {{ doctor.value }}人 / {{ doctor.total }}人
+
+          <!-- 醫師其他功能 -->
+          <div class="doctor-function-wrapper">
+            <div class="doctor-block">
+              <div class="doctor-function-title">醫師其他功能</div>
+              <button class="func-button" type="button">團體衛教紀錄表</button>
+              <button class="func-button" type="button" [routerLink]="'/creditsearch'">專責醫師教育訓練</button>
+            </div>
+
           </div>
-        </ng-container>
-      </div>
+        </div>
 
-      <div class="table-title">兩週後將過期個案</div>
+      </ng-container>
 
-      <!-- 預防保健人數統計 -->
-      <div class="data-table">
-        <ng-container *ngFor="let item of expiringCases">
-          <div class="label">{{ item.label }}：</div>
-          <div class="value">{{ item.value }}人</div>
-        </ng-container>
-      </div>
+      <ng-container *ngSwitchCase="'B'">
+        <!-- 院所收案數清單 -->
+        <!-- 🚩外層容器：橫向排列用 -->
+        <div class="case-summary-wrapper">
+
+          <!-- 每個區塊 -->
+          <div class="case-summary-table expiring-case-table">
+            <div class="table-title">預防保健於兩周後將逾期個案</div>
+            <div class="data-table">
+              <ng-container *ngFor="let item of expiringCases">
+                <div class="label">{{ item.label }}：</div>
+                <div class="value">{{ item.value }}人</div>
+              </ng-container>
+            </div>
+          </div>
+
+          <div class="case-summary-table">
+            <div class="table-title">牙齒塗氟</div>
+            <div class="data-table">
+              <ng-container *ngFor="let item of teethCases">
+                <div class="label">{{ item.label }}：</div>
+                <div class="value">{{ item.value }}人</div>
+              </ng-container>
+            </div>
+          </div>
+
+          <div class="case-summary-table">
+            <div class="table-title">個案管理紀錄</div>
+            <div class="data-table">
+              <ng-container *ngFor="let item of casesMgmt">
+                <div class="label">{{ item.label }}：</div>
+                <div class="value">{{ item.value }}人</div>
+              </ng-container>
+            </div>
+          </div>
+
+          <div class="case-summary-table">
+            <div class="table-title">其他</div>
+            <div class="data-table">
+              <ng-container *ngFor="let item of other">
+                <div class="label">{{ item.label }}：</div>
+                <div class="value">{{ item.value }}人</div>
+              </ng-container>
+            </div>
+          </div>
+
+        </div>
+
+
+        <!-- 查詢條件 + 醫師功能區塊 -->
+        <div class="search-doctor-container">
+          <div class="search-conditions-wrapper">
+            <div class="step-layout">
+              <!-- Step1 區塊 -->
+              <div class="step-block step1">
+                <div class="search-conditions-title">Step1 重複收案與否查詢</div>
+                <form [formGroup]="Form">
+                  <div class="search-inline-form">
+                    <div class="inline-form-group">
+                      <div class="inline-form-label">幼兒身分證：</div>
+                      <input class="inline-form-input" placeholder="輸入幼兒身分證" formControlName="ChildIdno">
+                    </div>
+
+                    <div class="inline-form-group">
+                      <div class="inline-form-label">幼兒生日：</div>
+                      <input class="inline-form-input" matInput [matDatepicker]="BirthDay_datepicker"
+                        placeholder="年/月/日" formControlName="BirthDay">
+                      <mat-datepicker-toggle matSuffix [for]="BirthDay_datepicker"></mat-datepicker-toggle>
+                      <mat-datepicker #BirthDay_datepicker></mat-datepicker>
+                    </div>
+                    <button class="inline-search-button" type="button" (click)="onSearch()">
+                      查詢
+                    </button>
+                  </div>
+                </form>
+              </div>
+
+              <!-- Step2 區塊 -->
+              <div class="step-block step2">
+                <div class="search-conditions-title">Step2 幼兒個案收案</div>
+                <div class="search-sub-title">指定收案、自行收案</div>
+                <button class="step-button" type="button" (click)="onAdd()">幼兒單筆收案</button>
+                <button class="step-button" type="button" (click)="onAdd()">幼兒批次匯入</button>
+                <button class="step-button" type="button" (click)="onAdd()">衛生局指定收案(待收案)</button>
+              </div>
+
+              <!-- Step3 區塊 -->
+              <div class="step-block step3">
+                <div class="search-conditions-title">Step3 幼兒個案管理</div>
+                <div class="search-sub-title">個案資料變更、個案轉介、家訪記錄填寫、個案結案</div>
+                <button class="step-button" type="button" [routerLink]="'/childCaseManagement'">前往幼兒個案管理</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- 醫師其他功能 -->
+          <div class="doctor-function-wrapper">
+            <div class="doctor-block">
+              <div class="doctor-function-title">醫師其他功能</div>
+              <button class="func-button" type="button">團體衛教紀錄表</button>
+              <button class="func-button" type="button" [routerLink]="'/creditsearch'">專責醫師教育訓練</button>
+            </div>
+
+          </div>
+        </div>
+
+      </ng-container>
+
+      <ng-container *ngSwitchCase="'C'">
+        <!-- 院所收案數清單 -->
+        <!-- 🚩外層容器：橫向排列用 -->
+        <div class="case-summary-wrapper">
+
+          <!-- 每個區塊 -->
+          <div class="case-summary-table expiring-case-table">
+            <div class="table-title">預防保健於兩周後將逾期個案</div>
+            <div class="data-table">
+              <ng-container *ngFor="let item of expiringCases">
+                <div class="label">{{ item.label }}：</div>
+                <div class="value">{{ item.value }}人</div>
+              </ng-container>
+            </div>
+          </div>
+
+          <div class="case-summary-table">
+            <div class="table-title">牙齒塗氟</div>
+            <div class="data-table">
+              <ng-container *ngFor="let item of teethCases">
+                <div class="label">{{ item.label }}：</div>
+                <div class="value">{{ item.value }}人</div>
+              </ng-container>
+            </div>
+          </div>
+
+          <div class="case-summary-table">
+            <div class="table-title">個案管理紀錄</div>
+            <div class="data-table">
+              <ng-container *ngFor="let item of casesMgmt">
+                <div class="label">{{ item.label }}：</div>
+                <div class="value">{{ item.value }}人</div>
+              </ng-container>
+            </div>
+          </div>
+
+          <div class="case-summary-table">
+            <div class="table-title">其他</div>
+            <div class="data-table">
+              <ng-container *ngFor="let item of other">
+                <div class="label">{{ item.label }}：</div>
+                <div class="value">{{ item.value }}人</div>
+              </ng-container>
+            </div>
+          </div>
+
+        </div>
+
+
+        <!-- 查詢條件 + 醫師功能區塊 -->
+        <div class="search-doctor-container">
+          <div class="search-conditions-wrapper">
+            <div class="step-layout">
+              <!-- Step1 區塊 -->
+              <div class="step-block step1">
+                <div class="search-conditions-title">Step1 重複收案與否查詢</div>
+                <form [formGroup]="Form">
+                  <div class="search-inline-form">
+                    <div class="inline-form-group">
+                      <div class="inline-form-label">幼兒身分證：</div>
+                      <input class="inline-form-input" placeholder="輸入幼兒身分證" formControlName="ChildIdno">
+                    </div>
+
+                    <div class="inline-form-group">
+                      <div class="inline-form-label">幼兒生日：</div>
+                      <input class="inline-form-input" matInput [matDatepicker]="BirthDay_datepicker"
+                        placeholder="年/月/日" formControlName="BirthDay">
+                      <mat-datepicker-toggle matSuffix [for]="BirthDay_datepicker"></mat-datepicker-toggle>
+                      <mat-datepicker #BirthDay_datepicker></mat-datepicker>
+                    </div>
+                    <button class="inline-search-button" type="button" (click)="onSearch()">
+                      查詢
+                    </button>
+                  </div>
+                </form>
+              </div>
+
+              <!-- Step2 區塊 -->
+              <div class="step-block step2">
+                <div class="search-conditions-title">Step2 幼兒個案收案</div>
+                <div class="search-sub-title">指定收案、自行收案</div>
+                <button class="step-button" type="button" (click)="onAdd()">幼兒單筆收案</button>
+                <button class="step-button" type="button" (click)="onAdd()">幼兒批次匯入</button>
+                <button class="step-button" type="button" (click)="onAdd()">衛生局指定收案(待收案)</button>
+              </div>
+
+              <!-- Step3 區塊 -->
+              <div class="step-block step3">
+                <div class="search-conditions-title">Step3 幼兒個案管理</div>
+                <div class="search-sub-title">個案資料變更、個案轉介、家訪記錄填寫、個案結案</div>
+                <button class="step-button" type="button" [routerLink]="'/childCaseManagement'">前往幼兒個案管理</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- 醫師其他功能 -->
+          <div class="doctor-function-wrapper">
+            <div class="doctor-block">
+              <div class="doctor-function-title">醫師其他功能</div>
+              <button class="func-button" type="button">團體衛教紀錄表</button>
+              <button class="func-button" type="button" [routerLink]="'/creditsearch'">專責醫師教育訓練</button>
+            </div>
+
+          </div>
+        </div>
+
+      </ng-container>
+
     </div>
-
-
 
   </mat-card>
 </ng-container>

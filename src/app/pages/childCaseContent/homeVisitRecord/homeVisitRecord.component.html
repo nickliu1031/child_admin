@@ -3,13 +3,13 @@
     <table class="visit-info-table mb-3">
       <tr>
         <th>幼兒姓名</th>
-        <td>{{ Form.get('KidsName')?.value }}</td>
+        <td>{{ childInfoForm.get('KidsName')?.value }}</td>
 
         <th>身分證字號</th>
-        <td>{{ Form.get('ChildIdno')?.value }}</td>
+        <td>{{ childInfoForm.get('ChildIdno')?.value }}</td>
 
         <th>出生日期</th>
-        <td>{{ Form.get('BirthDay')?.value }}</td>
+        <td>{{ childInfoForm.get('BirthDay')?.value }}</td>
       </tr>
     </table>
     <table class="table table-bordered">
@@ -26,7 +26,7 @@
           <td>{{ item.VisitFormName }}</td>
           <td>
             <div class="action-buttons">
-              <button class="btn btn-edit" (click)="onEdit(item)">
+              <button class="btn btn-edit" (click)="onEdit('edit', item)">
                 <i class="fas fa-edit"></i> 編輯
               </button>
               <button class="btn btn-delete" (click)="onDelete(item)">
@@ -45,7 +45,7 @@
   </mat-card>
 
   <div class="form-group button-group">
-    <button (click)="onEdit('')" class="accept-button">
+    <button (click)="onEdit('add', '')" class="accept-button">
       新增
     </button>
     <button (click)="back()" class="back-button" type="button" size="medium">

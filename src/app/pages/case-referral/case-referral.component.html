@@ -5,7 +5,7 @@
 </mat-card> -->
 
 <div class="title">
-  <h3>幼兒個案管理/幼兒個案查詢/管理</h3>
+  <h3>個案通報轉介單</h3>
   <div class="title-buttons">
     <button mat-icon-button (click)="onClose()" class="close-button" aria-label="關閉">
       <mat-icon>close</mat-icon>
@@ -188,52 +188,62 @@
             <tbody>
               <tr *ngFor="let item of table_contain">
                 <!-- 如果是單個 request -->
-                <td *ngIf="!item.title" style="text-align:left">
-                  <input type="checkbox" [(ngModel)]="item.checkbox" [ngModelOptions]="{standalone: true}"> {{
-                  item.request }}
+                 <!-- <td *ngIf="item.request" style="text-align:left">
+                  {{ item.request }}
                 </td>
 
+                <td *ngIf="item.checkbox" style="text-align:left">
+                  <input type="checkbox" [(ngModel)]="item.checkbox" [ngModelOptions]="{standalone: true}">
+                  {{ subItem.checkboxtitle }}
+                </td> -->
+
                 <!-- 如果是多個 request（title 陣列）-->
-                <td *ngIf="item.title" style="text-align:left">
-                  <div *ngFor="let subItem of item.title">
-                    <input type="checkbox" [(ngModel)]="subItem.checkbox" [ngModelOptions]="{standalone: true}"> {{
-                    subItem.request }}
+                 <td style="text-align:left">
+                  <div *ngFor="let sub of item.title">
+                    <input *ngIf="sub.checkbox" type="checkbox">
+                    <span [innerHTML]="sub.text"></span>
+                    <input class="table-input" *ngIf="sub.input" type="text">
                   </div>
                 </td>
+                <!-- <td *ngIf="item.title" style="text-align:left">
+                  <div *ngFor="let subItem of item.title">
+                    <input type="checkbox" [(ngModel)]="subItem.checkbox" [ngModelOptions]="{standalone: true}"> {{
+                    subItem.text }}
+                  </div>
+                </td> -->
 
                 <!-- 第二列：通報/轉介方式 -->
                 <td style="text-align:left">
                   <div *ngFor="let sub of item.contain">
                     <input *ngIf="sub.checkbox" type="checkbox">
                     <span [innerHTML]="sub.text"></span>
-                    <input *ngIf="sub.input" type="text">
+                    <input class="table-input" *ngIf="sub.input" type="text">
                   </div>
                 </td>
 
                 <!-- 通報/轉介日期 -->
                 <td style="text-align:left">
                   <div *ngFor="let sub of item.date" class="date-input-group">
-                    <input *ngIf="sub.input" type="text" [(ngModel)]="sub.text" [ngModelOptions]="{standalone: true}"
+                    <!-- <input class="table-date" *ngIf="sub.date" type="text" [(ngModel)]="sub.text" [ngModelOptions]="{standalone: true}"
                       [matDatepicker]="picker">
-                    <mat-datepicker-toggle *ngIf="sub.input" [for]="picker" matSuffix></mat-datepicker-toggle>
-                    <mat-datepicker #picker></mat-datepicker>
-                    <span *ngIf="!sub.input">{{ sub.text }}</span>
+                    <mat-datepicker-toggle *ngIf="sub.date" [for]="picker" matSuffix></mat-datepicker-toggle>
+                    <mat-datepicker #picker></mat-datepicker> -->
+                    <input class="table-date" *ngIf="sub.date" type="date">
                   </div>
                 </td>
 
                 <!-- 備註 -->
                 <td style="text-align:left">
                   <div *ngFor="let sub of item.remark">
-                    <input *ngIf="sub.input" type="text" [(ngModel)]="sub.text" [ngModelOptions]="{standalone: true}">
-                    <span *ngIf="!sub.input">{{ sub.text }}</span>
+                    <textarea class="table-remark" *ngIf="sub.remark" rows="1"></textarea>
                   </div>
                 </td>
               </tr>
             </tbody>
           </table>
           <div class="button-container">
-            <button class="button-controller submit" type="submit">儲存</button>
-            <button class="button-controller cancel" type="button" (click)="onClose()">取消</button>
+            <button class="accept-button" (click)="onSave()">儲存</button>
+            <button class="back-button" (click)="onClose()" style="margin-left:5px;">取消</button>
           </div>
         </ng-container>
       </div>

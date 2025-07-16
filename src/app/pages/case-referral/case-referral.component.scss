@@ -221,45 +221,45 @@
   width: fit-content;
 }
 
-.button-controller {
+// .button-controller {
 
-  color: white;
-  margin-left: 5px;
-  border: none;
-  border-radius: 5px;
-  padding: 10px 20px;
-  font-size: 18px;
-  cursor: pointer;
-  transition: background-color 0.3s;
+//   color: white;
+//   margin-left: 5px;
+//   border: none;
+//   border-radius: 5px;
+//   padding: 10px 20px;
+//   font-size: 18px;
+//   cursor: pointer;
+//   transition: background-color 0.3s;
 
-  &:hover {
-    background-color: #69bcff;
-  }
+//   &:hover {
+//     background-color: #69bcff;
+//   }
 
-  .cancel {
-    background-color: #f1416c;
-  }
+//   .cancel {
+//     background-color: #f1416c;
+//   }
 
-  .submit {
-    background-color: rgb(160, 236, 255);
-  }
-}
+//   .submit {
+//     background-color: rgb(160, 236, 255);
+//   }
+// }
 
-.button-controller.cancel {
-  background-color: #fc5c84;
+// .button-controller.cancel {
+//   background-color: #fc5c84;
 
-  &:hover {
-    background-color: #ff0303;
-  }
-}
+//   &:hover {
+//     background-color: #ff0303;
+//   }
+// }
 
-.button-controller.submit {
-  background-color: rgb(75, 219, 255);
+// .button-controller.submit {
+//   background-color: rgb(75, 219, 255);
 
-  &:hover {
-    background-color: #45aafd;
-  }
-}
+//   &:hover {
+//     background-color: #45aafd;
+//   }
+// }
 
 //#endregion
 
@@ -273,6 +273,26 @@
 .date-input-group input[type="text"] {
   min-width: 120px;
   max-width: 180px;
-  height: 36px;
+  height: 21px;
   box-sizing: border-box;
+}
+
+.table-date {
+  width: 100%;
+  height: 30px;
+  font-size: 16px;
+  border: 1px solid #ddd;
+}
+
+.table-remark {
+  width: 100%;
+  height: 50px;
+  font-size: 16px;
+  border: 1px solid #ddd;
+}
+
+.table-input {
+  // height: 25px;
+  font-size: 16px;
+  border: 1px solid #ddd;
 }

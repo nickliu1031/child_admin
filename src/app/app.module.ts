@@ -68,6 +68,7 @@ import { ThLoaderComponent } from './components/th-loader/th-loader.component';
 import { changePassWordComponent } from './components/change_pass_word/change_pass_wordcomponent';
 import { editUserInfoComponent } from './components/edit_user_info/edit_user_info.component';
 import { BindingModifyComponent } from './components/binding_modify/binding_modify.component';
+import { SignaturePadDialogComponent } from './components/signature_pad/signature-pad-dialog.component';
 import { ParentsDownloadComponent } from './pages/parents-download/parents-download.component';
 import { AnnouncementManagementComponent } from './pages/announcement-management/announcement-management.component';
 import { OldCaseManagementComponent } from './pages/old_case_management/old_case_management.component';
@@ -173,6 +174,7 @@ export const CUSTOM_DATE_FORMATS = {
     changePassWordComponent,
     editUserInfoComponent,
     BindingModifyComponent,
+    SignaturePadDialogComponent,
     ParentsDownloadComponent,
     AccountManagementComponent,
     AccountContentComponent,

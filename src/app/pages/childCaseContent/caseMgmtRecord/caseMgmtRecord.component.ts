@@ -127,11 +127,8 @@ export class CaseMgmtRecordComponent implements OnInit {
         await this.get_code_id('USER_ROLE_TYPE');
         await this.get_code_id('ACCOUNT_STATUS');
 
-        // 比對資料取中文名稱
-        this.getUserTypeName();
-        this.getAccountTypeName();
-
         // 更新表單資料
+        this.getChildInfo();
         this.form_item_init()
 
         this.loadingService.CloseLoading();
@@ -142,8 +139,10 @@ export class CaseMgmtRecordComponent implements OnInit {
       }
     });
   }
+  //#endregion
 
-  Form: any = this.formBuilder.group({
+  //#region Form
+  childInfoForm: any = this.formBuilder.group({
     KidsName: '',
     ChildIdno: '',
     BirthDay: '',
@@ -152,61 +151,30 @@ export class CaseMgmtRecordComponent implements OnInit {
 
   //#region 獲取資料功能
   async get_data() {
-    const KidsName = this.ChildCaseData.KidsName;
-    const ChildIdno = this.ChildCaseData.ChildIdno;
 
-    // 檢查 KidsName 是否為空或 undefined
-    if (!KidsName) {
-      return Promise.resolve([]); // 直接回傳空陣列
-    }
+  }
 
-    const data_import: any = { KidsName, ChildIdno };
+  getChildInfo(): void {
+    if (!this.ChildCaseData) return;
 
-    // 到測試陣列查找資料
-    const foundCase = this.caseList.find(
-      item => item.KidsName === data_import.KidsName && item.ChildIdno === data_import.ChildIdno
+    const { KidsName, ChildIdno, BirthDay: rawBirthDay } = this.ChildCaseData;
+
+    if (!rawBirthDay) return;
+
+    const date = new Date(rawBirthDay);
+    const yyyy = date.getFullYear();
+    const mm = String(date.getMonth() + 1).padStart(2, '0');
+    const dd = String(date.getDate()).padStart(2, '0');
+    const BirthDay = `${yyyy}/${mm}/${dd}`;
+
+    this.childInfoForm.patchValue(
+      { KidsName, ChildIdno, BirthDay },
+      { emitEvent: false }
     );
-    if (foundCase) {
-      const birthDate = new Date(foundCase.BirthDay);
-      const now = new Date();
-
-      let years = now.getFullYear() - birthDate.getFullYear();
-      let months = now.getMonth() - birthDate.getMonth();
-      let days = now.getDate() - birthDate.getDate();
-
-      if (days < 0) {
-        months--;
-        // 計算上個月的天數
-        const prevMonth = new Date(now.getFullYear(), now.getMonth(), 0);
-        days += prevMonth.getDate();
-      }
-      if (months < 0) {
-        years--;
-        months += 12;
-      }
-
-      return [{
-        ...foundCase,
-        age: {
-          years,
-          months,
-          days
-        }
-      }];
-    }
-    return [];
   }
 
   async form_item_init() {
-    const data = this.data[0];
-    const patchData = {
-      KidsName: data.KidsName,
-      ChildIdno: data.ChildIdno,
-      BirthDay: data.BirthDay
-    };
 
-    // 先使用 patchValue 來更新整個表單
-    this.Form.patchValue(patchData, { emitEvent: false });
   }
 
   get_code_id(code_id: string) {

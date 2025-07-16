@@ -13,6 +13,8 @@ import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { firstValueFrom, lastValueFrom } from 'rxjs';
 import { BindingModifyComponent } from '../../components/binding_modify/binding_modify.component';
 import { MatDialog } from '@angular/material/dialog';
+import { ChildCaseService } from './../../providers/services/child-case.service';
+import { IdNumberValidator } from '../../providers/services/verification.service';
 
 interface CodeDtl {
   name: string;
@@ -32,6 +34,9 @@ interface OrganDtl {
 
 })
 export class DashboardComponent implements OnInit {
+  searchMode: string = 'A'; // 預設完整查詢
+  roleType: string = '';
+
   data: any[] = [];
   user_obj: any = {};
 
@@ -46,29 +51,39 @@ export class DashboardComponent implements OnInit {
 
   // 測試資料
   doctorList = [
-    { name: '胡國全', value: 39 , total: 300},
-    { name: '張育希', value: 21 , total: 300 },
-    { name: '莊意秀', value: 281, total: 300  },
-    { name: '林婉韻', value: 22 , total: 300  },
-    { name: '傅思瑋', value: 299 , total: 300  }
+    { name: '胡國全', value: 39, total: 300 },
+    { name: '張育希', value: 21, total: 300 },
+    { name: '莊意秀', value: 281, total: 300 },
+    { name: '林婉韻', value: 22, total: 300 },
+    { name: '傅思瑋', value: 299, total: 300 }
   ];
 
   expiringCases = [
-    { label: '第一次兒童預防保健', value: 13 },
-    { label: '第二次兒童預防保健', value: 11 },
-    { label: '第三次兒童預防保健', value: 10 },
-    { label: '第四次兒童預防保健', value: 13 },
-    { label: '第四次兒童預防保健', value: 8 },
-    { label: '第五次兒童預防保健', value: 9 },
-    { label: '第六次兒童預防保健', value: 11 },
-    { label: '第七次兒童預防保健', value: 9 },
-    { label: '距離七歲齒介牙齒塗氟已滿6個月', value: 9 },
-    { label: '未滿三歲未結案個案數', value: 1 }
+    { label: '第一次', value: 1 },
+    { label: '第二次', value: 2 },
+    { label: '第三次', value: 0 },
+    { label: '第四次', value: 0 },
+    { label: '第五次', value: 0 },
+    { label: '第六次', value: 0 },
+  ];
+
+  teethCases = [
+    { label: '年齡已滿6個月尚未轉介', value: 5 },
+    { label: '距離上次轉介已滿6個月', value: 0 },
+  ];
+
+  casesMgmt = [
+    { label: '收案滿3個月尚未新增紀錄', value: 5 },
+    { label: '距離上次紀錄已超過3個月', value: 0 },
+  ];
+
+  other = [
+    { label: '滿三歲未結案(請自行結案)', value: 0 },
   ];
 
   hospitalInfoList = [
     { label: '醫療機構名稱：', value: '範例聯合親子診所' },
-    { label: '目前院內總收案人數：', value: 386, total: 1500   },
+    { label: '目前院內總收案人數：', value: 386, total: 1500 },
     // 如果還有更多，就繼續加...
   ];
 
@@ -85,6 +100,7 @@ export class DashboardComponent implements OnInit {
     private accountService: AccountService,
     private commonService: CommonService,
     private matDialog: MatDialog,
+    private childCaseService: ChildCaseService,
   ) { }
 
   //#region 初始化
@@ -92,18 +108,37 @@ export class DashboardComponent implements OnInit {
     this.appInitializationService.onAppInitialized().subscribe(async () => {
       this.start = true;
 
+
+
       // 初始化登入用戶資料
       this.user_obj = this.authService.get_usr_obj();
+      this.roleType = this.user_obj.role_type;
       const user = this.user_obj
+
+      // 選擇頁面
+      this.tabSwitch()
 
       this.get_code_id('BINDING_STATUS');
       this.get_code_id('USER_ROLE_TYPE');
     });
   }
+
+  tabSwitch() {
+    if (this.roleType === '1' || this.roleType === '2') {
+      this.searchMode = 'A'; // 管理中心(醫事司、管理中心)
+    } else if (this.roleType === '3' || this.roleType === '4') {
+      this.searchMode = 'A'; // 衛生局(衛生局主管、衛生局個管)
+    } else if (this.roleType === '5' || this.roleType === '6' || this.roleType === '7') {
+      this.searchMode = 'B'; // 醫療院所(醫師、醫師個管)
+    }
+  }
   //#endregion
 
   //#region 表單功能
   Form: any = this.fb.group({
+    ChildIdno: [{ value: '', disabled: false }, [Validators.required, IdNumberValidator()]], // 幼兒身分證
+    BirthDay: [{ value: '', disabled: false }, Validators.required], // 幼兒生日
+
     username: [{ value: '', disabled: false }], // 帳號
     c_name: [{ value: '', disabled: false }], // 姓名
     status: [{ value: [], disabled: false }], // 狀態
@@ -116,9 +151,11 @@ export class DashboardComponent implements OnInit {
 
     // 重新設定 city_area_a 的值
     this.Form.patchValue({
+      ChildIdno: '',
+      BirthDay: '',
       username: '',
       c_name: '',
-      status: '',
+      status: ''
     });
 
     // 清空搜尋結果
@@ -207,41 +244,61 @@ export class DashboardComponent implements OnInit {
 
   //#region 按鈕相關功能
   async onSearch(): Promise<void> {
-    let response: any;
+    this.Form.markAllAsTouched(); // 顯示所有欄位錯誤
 
-    //清除舊資料
-    this.data = [];
-    this.goToFirstPage();
+    const childIdnoControl = this.Form.get('ChildIdno');
+    const birthDay = this.Form.get('BirthDay')?.value;
+    const childIdno = childIdnoControl?.value;
 
-    const user = this.user_obj;
+    // 空值檢查（只檢查生日）
+    if (!birthDay) {
+      await this.sweetAlertService.showWarning('請填寫幼兒的出生日期');
+      return;
+    }
 
-    this.loadingService.OpenLoading();
+    let noChildIdno = false;
+
+    // 先檢查是否有填寫身分證
+    if (!childIdno) {
+      await this.sweetAlertService.showWarning('請填寫幼兒身分證字號');
+      return;
+    }
+
+    if (!childIdno) {
+      // 身分證為空 → 不檢查格式
+      noChildIdno = true;
+    } else {
+      // 身分證有值 → 檢查格式
+      noChildIdno = false;
+      if (childIdnoControl?.hasError('invalidIdNumber')) {
+      await this.sweetAlertService.showWarning('身分證格式錯誤，請重新輸入');
+      return;
+      }
+    }
+
+    const data_import = {
+      noChildIdno: noChildIdno,
+      childIdno: childIdno,
+      birthDay: birthDay
+    };
 
     try {
-      const data_import = this.Form.getRawValue();
+      const isReceived = await lastValueFrom(this.childCaseService.checkCaseReceived(data_import));
 
-      if (user) {
-        // 醫療院所
-        if (user.role_type === '5') {
-          data_import.unit_id = user.unit_id;
-          data_import.role_type = '7';
-          response = await firstValueFrom(this.commonApiService.get_binding_mgmt_Search_Hospital(data_import));
-          // 醫療院所醫師
-        } else if (user.role_type === '6') {
-          data_import.doctoraccount = user.useraccount;
-          response = await firstValueFrom(this.commonApiService.get_binding_mgmt_Search_Doctor(data_import));
-        }
+      if (isReceived) {
+        await this.sweetAlertService.showWarning('此幼兒已有收案紀錄');
+      } else {
+        this.childCaseService.clearChildCaseInfo();
+        this.router.navigate(['/childCaseContent/childCaseModify'], { queryParams: { mode: 'add' } });
       }
-
-      this.data = response || [];
-
-      this.getBindingStatusName();
-      this.getRoleTypeName();
     } catch (error) {
-      await this.commonService.handleError(error);
-    } finally {
-      this.loadingService.CloseLoading();
+      await this.sweetAlertService.showError('查詢時發生錯誤，請稍後再試');
     }
+  }
+
+
+  onAdd() {
+    this.router.navigate(['/childCaseContent/childCaseModify'], { queryParams: { mode: 'add' } });
   }
 
   isRoleAllowAdded(): boolean {

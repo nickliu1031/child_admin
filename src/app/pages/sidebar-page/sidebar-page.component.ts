@@ -110,6 +110,25 @@ export class SidebarPageComponent implements OnInit {
   //   });
   // }
 
+  getRolePrefix(): string {
+    const roleType = this.user_obj.role_type;
+    switch (roleType) {
+      case '1':
+      case '2':
+        return '管理中心';
+      case '3':
+      case '4':
+        return '衛生局';
+      case '5':
+      case '6':
+      case '7':
+        return '醫師';
+      default:
+        return '';
+    }
+  }
+
+
   async loadPermissions(path: string, roletype: string, key: string): Promise<void> {
     if (!roletype) {
       this.permissions[key] = false;
@@ -211,6 +230,7 @@ export class SidebarPageComponent implements OnInit {
   isAccountMenuOpen9 = false;
   isAccountMenuOpen10 = false;
   isAccountMenuOpen11 = false;
+  isAccountMenuOpen12 = false;
 
   toggleSidebar() {
     if (this.isSidebarVisible) {
@@ -229,6 +249,7 @@ export class SidebarPageComponent implements OnInit {
       this.isAccountMenuOpen9 = false;
       this.isAccountMenuOpen10 = false;
       this.isAccountMenuOpen11 = false;
+      this.isAccountMenuOpen12 = false;
     } else {
       // 若側邊欄目前是縮起的，則展開
       this.isSidebarVisible = true;
@@ -262,6 +283,7 @@ export class SidebarPageComponent implements OnInit {
     this.isAccountMenuOpen9 = false;
     this.isAccountMenuOpen10 = false;
     this.isAccountMenuOpen11 = false;
+    this.isAccountMenuOpen12 = false;
   }
 
   openMenu(item: string) {

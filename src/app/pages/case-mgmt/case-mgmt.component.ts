@@ -154,8 +154,8 @@ export class CaseMgmtComponent {
     // alert('新增');
   }
 
-  onAdd(path: string) {
-    this.router.navigate([path]);
+  onSave() {
+    // this.router.navigate([path]);
     // console.log('Add_new');
     alert('新增');
   }

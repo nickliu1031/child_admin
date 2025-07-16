@@ -1,35 +1,9 @@
-<!-- <mat-card>
-  <mat-card-header>
-    <mat-card-title>幼兒個案管理/幼兒個案查詢/管理</mat-card-title>
-
-  </mat-card-header>
-</mat-card> -->
-<!-- <div class="table_pagination">
-  <button class="page_button" (click)="url_to_page('/case-base')">
-    基本資料管理
-  </button>
-  <button class="page_button" (click)="url_to_page('/case-view-list')">
-    個案評估單
-  </button>
-  <button class="page_button" (click)="url_to_page('/case-query')">
-    居家訪視紀錄表
-  </button>
-  <button class="page_button" (click)="url_to_page('/prophylaxis-record')">
-    預防保健紀錄
-  </button>
-  <button class="page_button" (click)="url_to_page('/case-referral')">
-    個案通報轉介單
-  </button>
-</div> -->
-<!-- <div class="title">
-  <h3>新增幼兒安全健康諮詢/訪視表(第2次:4~18個月)</h3>
-  <button class="print_button" (click)="onAdd('/case-view-list')" style="margin-left: auto;">
-    儲存
-  </button>
-</div> -->
 <div class="title">
-  <h3>新增幼兒安全健康諮詢/訪視表(第2次:4~18個月)</h3>
+  <h3>新增幼兒安全健康諮詢/訪視表</h3>
   <div class="title-buttons">
+    <button mat-raised-button (click)="printBlankForm()" class="print-button">
+      列印空白表單
+    </button>
     <button mat-icon-button (click)="onClose()" class="close-button" aria-label="關閉">
       <mat-icon>close</mat-icon>
     </button>
@@ -41,35 +15,39 @@
     <div *ngSwitchCase="'1'">
       <ng-container *ngIf="start">
         <div class="child-form">
-          <form #form="ngForm" [formGroup]="myForm" (ngSubmit)="onsubmit(form)">
+          <form *ngIf="myForm" #form="ngForm" [formGroup]="myForm">
             <div class="form-row">
               <div class="form-column">
                 <div class="form-item">
                   <div class="item-name">兒童姓名:</div>
-                  <input class="input_noborder" type="text" [readOnly]="true" formControlName="name">
+                  <input class="input_noborder" type="text" [readOnly]="true" formControlName="KidsName">
                 </div>
                 <div class="form-item">
                   <div class="item-name">身分證字號:</div>
-                  <input class="input_noborder" type="text" [readOnly]="true" formControlName="child_id">
+                  <input class="input_noborder" type="text" [readOnly]="true" formControlName="ChildIdno">
                 </div>
                 <div class="form-item">
                   <div class="item-name">出生日期:</div>
-                  <input class="input_noborder" type="text" [readOnly]="true" formControlName="child_birthday">
+                  <input class="input_noborder" type="text" [readOnly]="true" formControlName="BirthDay">
                 </div>
               </div>
             </div>
-            <div class="form-row">
+            <div class="form-row visit-date-row">
               <div class="form-column">
                 <div class="form-item">
                   <div class="item-name">訪視日期:</div>
-                  <input class="input_noborder" type="text" [readOnly]="true" formControlName="view_date">
+                  <input matInput [matDatepicker]="VisitDate_datepicker" placeholder="" formControlName="VisitDate"
+                    class="input_noborder">
+                  <mat-datepicker-toggle matSuffix [for]="VisitDate_datepicker"></mat-datepicker-toggle>
+                  <mat-datepicker #VisitDate_datepicker></mat-datepicker>
+
                 </div>
                 <div class="form-item">
-                  <div class="item-name">訪視距離</div>
-                  <select class="input_noborder" formControlName="distance">
-                    <option class="item_option" value="" selected>請選擇距離</option>
-                    <option class="item_option" *ngFor="let i of distance" [value]="i.value">
-                      {{i.distance}}</option>
+                  <div class="item-name">訪視距離:</div>
+                  <select class="input_noborder" formControlName="VisitDistance">
+                    <option class="item_option" value="" selected></option>
+                    <option class="item_option" *ngFor="let item of VISIT_DISTANCE_LIST" [value]="item.value">
+                      {{item.name}}</option>
                   </select>
                 </div>
                 <div class="form-item">
@@ -78,11 +56,9 @@
                 </div>
               </div>
             </div>
-            <div class="form-row">
 
-            </div>
-            <ng-container formGroupName="questionAnswers">
-              <table class="form_question">
+            <ng-container class="page-break" formGroupName="questionAnswers">
+              <table class="form_question page-break">
                 <thead class="thead_title">
                   <tr>
                     <th rowspan="2">編號</th>
@@ -122,12 +98,12 @@
                     </td>
                   </tr>
                   <tr>
-                    <td class="td_title">
+                    <td class="td_title" colspan="2">
                       <div class="form-item">
                         <div class="item-name">請填寫勾選不適用題項的原因</div>
                       </div>
                     </td>
-                    <td colspan="6">
+                    <td colspan="5">
                       <div class="form-item">
                         <textarea class="Remarks_Column" formControlName="remarks"></textarea>
                       </div>
@@ -136,7 +112,7 @@
                 </tbody>
               </table>
             </ng-container>
-            <div formGroupName="view_object">
+            <div class="page-break" formGroupName="view_object">
               <table class="form_question">
                 <thead>
                   <tr>
@@ -151,8 +127,6 @@
                         <input type="checkbox" formControlName="checked">
                         {{c_q.lable}}
                       </div>
-                      <!-- <ng-template #noCheckbox></ng-template>
-                      {{c_q.lable}} -->
                     </td>
                     <td>
                       <div class="form-item">
@@ -164,8 +138,8 @@
               </table>
             </div>
             <div class="button-container">
-              <button class="button-controller submit" type="submit">儲存</button>
-              <button class="button-controller cancel" type="button" (click)="onClose()">取消</button>
+              <button class="accept-button" (click)="onSave()">儲存</button>
+              <button class="back-button" (click)="onClose()" style="margin-left:5px;">取消</button>
             </div>
           </form>
         </div>

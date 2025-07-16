@@ -1,0 +1,10 @@
+<h2 mat-dialog-title>請簽名</h2>
+<mat-dialog-content>
+  <!-- <canvas #canvas class="signature-canvas" width="360" height="200" style="border: 1px solid #ccc;"></canvas> -->
+   <canvas #canvas class="signature-canvas"></canvas>
+</mat-dialog-content>
+<mat-dialog-actions align="end">
+  <button mat-button (click)="clear()">清除</button>
+  <button mat-button (click)="cancel()">取消</button>
+  <button mat-raised-button color="primary" (click)="save()">儲存</button>
+</mat-dialog-actions>

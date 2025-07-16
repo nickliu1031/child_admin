@@ -1,4 +1,5 @@
 import { Component, OnInit } from '@angular/core';
+import { FormBuilder, FormControl } from '@angular/forms';
 import { CommonService } from '../../../providers/services/common.service';
 import { CommonApiService } from '../../../providers/services/common-api.service';
 import { AuthService } from '../../auth/auth.service';
@@ -81,7 +82,8 @@ export class PreventiveCareComponent implements OnInit {
     private loadingService: LoadingService,
     private sweetAlertService: SweetAlertService,
     private commonService: CommonService,
-    private childCaseService: ChildCaseService
+    private childCaseService: ChildCaseService,
+    private formBuilder: FormBuilder,
   ) {
   }
 
@@ -103,9 +105,9 @@ export class PreventiveCareComponent implements OnInit {
         await this.get_code_id('USER_ROLE_TYPE');
         await this.get_code_id('ACCOUNT_STATUS');
 
-        // 比對資料取中文名稱
-        this.getUserTypeName();
-        this.getAccountTypeName();
+        // 更新表單資料
+
+
 
         this.loadingService.CloseLoading();
       } catch (error) {
@@ -119,49 +121,7 @@ export class PreventiveCareComponent implements OnInit {
 
   //#region 獲取資料功能
   async get_data() {
-    const KidsName = this.ChildCaseData.KidsName;
-    const ChildIdno = this.ChildCaseData.ChildIdno;
 
-    // 檢查 KidsName 是否為空或 undefined
-    if (!KidsName) {
-      return Promise.resolve([]); // 直接回傳空陣列
-    }
-
-    const data_import: any = { KidsName, ChildIdno };
-
-    // 到測試陣列查找資料
-    const foundCase = this.caseList.find(
-      item => item.KidsName === data_import.KidsName && item.ChildIdno === data_import.ChildIdno
-    );
-    if (foundCase) {
-      const birthDate = new Date(foundCase.BirthDay);
-      const now = new Date();
-
-      let years = now.getFullYear() - birthDate.getFullYear();
-      let months = now.getMonth() - birthDate.getMonth();
-      let days = now.getDate() - birthDate.getDate();
-
-      if (days < 0) {
-        months--;
-        // 計算上個月的天數
-        const prevMonth = new Date(now.getFullYear(), now.getMonth(), 0);
-        days += prevMonth.getDate();
-      }
-      if (months < 0) {
-        years--;
-        months += 12;
-      }
-
-      return [{
-        ...foundCase,
-        age: {
-          years,
-          months,
-          days
-        }
-      }];
-    }
-    return [];
   }
 
 
@@ -194,35 +154,12 @@ export class PreventiveCareComponent implements OnInit {
     });
   }
 
-  getUserTypeName(): void {
-    this.data = this.data.map((item) => {
-      const status = this.AccountStatus_list.find(status => status.value === item.status);
-      const statusName = status ? status.name : '-';
-
-      return {
-        ...item,
-        statusName
-      }
-    });
-  }
-
-  getAccountTypeName(): void {
-    this.data = this.data.map((item) => {
-      const role_type = this.UserRoleType_list.find(type => type.value === item.role_type);
-      const role_typeName = role_type ? role_type.name : '-';
-
-      return {
-        ...item,
-        role_typeName
-      }
-    });
-  }
   //#endregion
 
   //#region 按鈕相關功能
-  addAccount() {
+  onAdd() {
     // this.router.navigate(['/organContent/organDoctorCheck']);
-    this.router.navigate(['/organContent/organAccountAdded'], { queryParams: { mode: 'add' } });
+    //this.router.navigate(['/organContent/organAccountAdded'], { queryParams: { mode: 'add' } });
   }
 
   back() {

@@ -68,69 +68,67 @@ export class CaseReferralComponent {
   //表單醫療或社福需求項目
   table_contain = [
     {
-      checkbox: false,
-      request: '牙齒塗氟',
+      title: [
+        { text: '牙齒塗氟', checkbox: false },
+      ],
       contain: [
-        { text: '轉介至牙科院所，診所/醫院名稱:', input: true }
+        { text: '轉介至牙科院所，診所/醫院名稱：', input: true }
       ],
       date: [
-        { text: '2025/01/11', input: true }
+        { text: '2025/01/11', date: true }
       ],
       remark: [
-        { text: '', input: true }
+        { text: '', remark: true }
       ]
     },
     {
-      checkbox: false,
-      request: '新生兒延長性黃疸',
+      title: [
+        { text: '新生兒延長性黃疸', checkbox: false },
+        { text: '出生後6個月停止追蹤', checkbox: true },
+      ],
       contain: [
         { text: '直接膽紅素(D-bil)：', input: true },
         { text: '直接(D-bil)/總膽紅素(T-bil)比值：', input: true },
         { text: '轉介至：' },
         { text: '檢測之醫事檢驗所，名稱：', checkbox: true, input: true },
         { text: '檢測之醫療院所或兒童胃腸肝膽科門診，院所/院所名稱：', checkbox: true, input: true },
-        { text: '自行檢測', checkbox: true, input: true }
+        { text: '自行檢測：', checkbox: true, input: true }
       ],
       date: [
-        { text: '2025/03/12', input: true }
+        { text: '2025/03/12', date: true }
       ],
       remark: [
-        { text: '', input: true }
-      ]
-    },
-    {
-      checkbox: false,
-      request: '疑似發展遲緩',
-      contain: [
-        { text: '通報至 <a href="https://system.sfaa.gov.tw/cecm/" target="_blank">【發展遲緩兒童通報暨個案管理服務網】</a>', input: false }
-      ],
-      date: [
-        { text: '2025/06/20', input: true }
-      ],
-      remark: [
-        { text: '', input: true }
+        { text: '', remark: true }
       ]
     },
     {
       title: [
-        {
-          checkbox: false,
-          request: '疑似高風險家庭或無法聯繫',
-        },
-        {
-          checkbox: false,
-          request: '疑似不當對待、疏忽',
-        },
-
+        { text: '疑似發展遲緩', checkbox: false },
       ],
       contain: [
-        { text: '通報至 <a href="https://ecare.mohw.gov.tw/" target="_blank">【社會安全網-關懷e起來】</a>', input: false }
+        { text: '通報至 <a href="https://system.sfaa.gov.tw/cecm/" target="_blank">【發展遲緩兒童通報暨個案管理服務網】</a>', input: false }
       ],
       date: [
-        { text: '2024/12/20', input: true }
+        { text: '2025/06/20', date: true }
       ],
       remark: [
-        { text: '', input: true }
+        { text: '', remark: true }
+      ]
+    },
+    {
+      title: [
+        { text: '疑似脆弱家庭或無法聯繫', checkbox: true },
+        { text: '疑似不當對待、疏忽', checkbox: true },
+      ],
+      contain: [
+        { text: '通報至 <a href="https://ecare.mohw.gov.tw/" target="_blank">【社會安全網-關懷e起來】</a>', input: false },
+        { text: '案件編號：', checkbox: false, input: true }
+      ],
+      date: [
+        { text: '2024/12/20', date: true }
+      ],
+      remark: [
+        { text: '', remark: true }
       ]
     },
   ];
@@ -197,8 +195,8 @@ export class CaseReferralComponent {
     // alert('新增');
   }
 
-  onAdd(path: string) {
-    this.router.navigate([path]);
+  onSave() {
+    // this.router.navigate([path]);
     // console.log('Add_new');
     alert('新增');
   }

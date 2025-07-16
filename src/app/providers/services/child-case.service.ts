@@ -14,11 +14,28 @@ export class ChildCaseService {
   ) { }
   private childcaseStorageKey = 'ChildCaseInfo';
 
-  // 新增 updateChildCase
-  updateChildCase(data_import: any): Observable<string> {
-    return this.http.post<string>(`/admin/api/childCase/updateChildCase`, data_import);
+  // 查詢 checkCaseReceived
+  searchCaseData(data_import: any): Observable<string> {
+    return this.http.post<string>(`/admin/api/kids-case-base/searchCaseData`, data_import);
   }
 
+  // 檢查 checkCaseReceived
+  checkCaseReceived(data_import: any): Observable<string> {
+    return this.http.post<string>(`/admin/api/kids-case-base/checkCaseReceived`, data_import);
+  }
+
+  // 新增 updateChildCase
+  updateCaseInfo(data_import: any): Observable<string> {
+    return this.http.post<string>(`/admin/api/kids-case-base/updateCaseInfo`, data_import);
+  }
+
+  // 查詢 getVisitList
+  getVisitList(data_import: any): Observable<any[]> {
+    const data = this.http.post<any[]>(`/admin/api/kids-case-base/getVisitList`, data_import);
+    return  data
+  }
+
+  //#region sessionStorage 存字串
   setChildCaseInfo(data: any): void {
     sessionStorage.setItem(this.childcaseStorageKey, JSON.stringify(data));
   }
@@ -31,6 +48,23 @@ export class ChildCaseService {
   clearChildCaseInfo(): void {
     sessionStorage.removeItem(this.childcaseStorageKey);
   }
+  //#endregion
+
+
+  //#region sessionStorage 存陣列
+  setChildCaseArray(data: any[]): void {
+    sessionStorage.setItem(this.childcaseStorageKey, JSON.stringify(data));
+  }
+
+  getChildCaseArray(): any[] {
+    const data = sessionStorage.getItem(this.childcaseStorageKey);
+    return data ? JSON.parse(data) : [];
+  }
+
+  clearChildCaseArray(): void {
+    sessionStorage.removeItem(this.childcaseStorageKey);
+  }
+  //#endregion
 
   private handleHttpError(error: any): Observable<never> {
     if (error.status === 401) {
