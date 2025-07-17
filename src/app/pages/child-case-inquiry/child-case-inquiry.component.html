@@ -36,7 +36,7 @@
               <div class="form-column">
                 <div class="form-item">
                   <div class="item-name">訪視日期:</div>
-                  <input matInput [matDatepicker]="VisitDate_datepicker" placeholder="" formControlName="VisitDate"
+                  <input matInput [matDatepicker]="VisitDate_datepicker" placeholder="西元年/月/日" formControlName="VisitDate"
                     class="input_noborder">
                   <mat-datepicker-toggle matSuffix [for]="VisitDate_datepicker"></mat-datepicker-toggle>
                   <mat-datepicker #VisitDate_datepicker></mat-datepicker>
@@ -87,10 +87,10 @@
 
                     <!-- ✅ 如果不是文字題，顯示 radio 選項 -->
                     <ng-container *ngIf="q.type !== 'text'; else textAnswer">
-                      <td><label><input type="radio" [formControlName]="'question_' + i" value="y" /></label></td>
-                      <td><label><input type="radio" [formControlName]="'question_' + i" value="n" /></label></td>
-                      <td><label><input type="radio" [formControlName]="'question_' + i" value="notsure" /></label></td>
-                      <td><label><input type="radio" [formControlName]="'question_' + i" value="deny" /></label></td>
+                      <td><label><input type="radio" [formControlName]="'question_' + i" value="yes" /></label></td>
+                      <td><label><input type="radio" [formControlName]="'question_' + i" value="no" /></label></td>
+                      <td><label><input type="radio" [formControlName]="'question_' + i" value="tbd" /></label></td>
+                      <td><label><input type="radio" [formControlName]="'question_' + i" value="na" /></label></td>
                     </ng-container>
 
                     <!-- ✅ 如果是 type=text，顯示 textarea -->
@@ -103,7 +103,7 @@
                   <tr>
                     <td class="td_title" colspan="2">
                       <div class="form-item">
-                        <div class="item-name">{{ visitData?.remarkInfo?.title || '請填寫勾選不適用題項的原因' }}</div>
+                        <div class="item-name">{{ visitData?.remarkInfo?.title }}</div>
                       </div>
                     </td>
                     <td colspan="5">

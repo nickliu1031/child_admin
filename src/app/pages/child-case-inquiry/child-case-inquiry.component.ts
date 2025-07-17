@@ -6,6 +6,7 @@ import { CommonApiService } from '../../providers/services/common-api.service';
 import { FormBuilder, FormGroup, FormControl } from '@angular/forms';
 import { MatDialogRef, MAT_DIALOG_DATA } from '@angular/material/dialog';
 import { ChildCaseService } from './../../providers/services/child-case.service'
+import { SweetAlertService } from './../../providers/services/sweetalert.service'
 
 
 @Component({
@@ -30,53 +31,13 @@ export class ChildCaseInquiryComponent {
   myForm!: FormGroup;
   today = new Date().toISOString().split('T')[0];
 
-
-
-  //測試資料
-  // questions = [
-  //   { number: '1', category: '食', question: '提供副食品時，都會以小匙小口餵食，且注意食物溫度', answer: '' },
-  //   { number: '2', category: '食', question: '給嬰兒吃八寶粉，珍珠粉，紅嬰水等補充品', answer: '' },
-  //   { number: '3', category: '衣', question: '嬰兒穿的服裝上面有繫繩或身上/頸部有掛項鍊，平安符，奶嘴等物品', answer: '' },
-  //   { number: '4', category: '衣', question: '給幼兒穿的鞋襪沒有止滑效果，幼兒服裝過於寬大或過長', answer: '' },
-  //   { number: '5', category: '住', question: '嬰兒床/遊戲床護欄高度超過孩子的身高，若睡一般床鋪有加護欄', answer: '' },
-  //   { number: '6', category: '住', question: '家中餐桌、茶几或矮櫃上有鋪設桌巾，家具邊緣有突出的硬角或邊，窗簾拉繩垂落在嬰幼兒可接觸到的地方，活動空間的地面未鋪設軟性材質地墊，地面電線、玩具等雜物散置，浴廁地面無防滑裝置', answer: '' },
-  //   { number: '7', category: '住', question: '家中的細小物品(如彈珠、硬幣等)、藥品及美工刀、剪刀等尖銳工具以及清潔劑、殺蟲劑等置於幼兒無法拿取之處', answer: '' },
-  //   { number: '8', category: '行', question: '以汽車搭載嬰兒時，都會將嬰兒放置於後座嬰兒安全座椅且繫妥安全帶', answer: '' },
-  //   { number: '9', category: '行', question: '會背或抱著嬰兒騎乘機車或自行車', answer: '' },
-  //   { number: '10', category: '育', question: '嬰兒有使用學步車', answer: '' },
-  //   { number: '11', category: '育', question: '幫嬰兒洗澡之前都會準備好所有的用品及調好水溫，過程中不會離開浴室', answer: '' },
-  //   {
-  //     number: '12',
-  //     category: '樂',
-  //     question: '購買玩具及嬰幼兒用品時會選擇適齡並有檢驗合格的安全標誌的玩具與用品',
-  //     answer: '',
-  //     images: [
-  //       './assets/images/QualifiedMark/1052790.jpg',
-  //       './assets/images/QualifiedMark/SaveToy.jpg',
-  //       './assets/images/QualifiedMark/ST.jpg',
-  //       './assets/images/QualifiedMark/CE.jpg',
-  //       './assets/images/QualifiedMark/INTER.jpg'
-  //       // 可根據實際圖片檔名增加或調整
-  //     ]
-  //   },
-  //   { number: '13', category: '通則', question: '會將嬰兒單獨放在沒有大人在場的空間(房間、車內等)', answer: '' },
-  // ]
-
-  // check_question = [
-  //   { key: 'height', isInput: true, lable: '身高發育' },
-  //   { key: 'nutrition', isInput: true, lable: '攝食營養' },
-  //   { key: 'behavior', isInput: true, lable: '行為發展' },
-  //   { key: 'parenting', isInput: true, lable: '親子關係' },
-  //   { key: 'safety', isInput: true, lable: '環境安全' }
-  // ]
-
-
   constructor(
     private router: Router,
     private route: ActivatedRoute,
     private commonApiService: CommonApiService,
     private parentApplyService: ParentApplyService,
     private childCaseService: ChildCaseService,
+    private sweetAlertService: SweetAlertService,
     private fb: FormBuilder,
     private dialogRef: MatDialogRef<ChildCaseInquiryComponent>,
     @Inject(MAT_DIALOG_DATA) public data: any
@@ -147,7 +108,7 @@ export class ChildCaseInquiryComponent {
     };
 
     data.questions.forEach((q: any, i: number) => {
-      questionAnswersControls['question_' + i] = [q.answer];
+      questionAnswersControls['question_' + i] = [q.answer ?? ''];
     });
 
     // 回傳整體表單
@@ -158,9 +119,9 @@ export class ChildCaseInquiryComponent {
       BirthDay: [''],
       VisitDate: [''],
       VisitDistance: [''],
+      note: [''],
       view_object: this.fb.group(viewObjControl),
-      questionAnswers: this.fb.group(questionAnswersControls),
-      note: ['']
+      questionAnswers: this.fb.group(questionAnswersControls)
     });
   }
 
@@ -194,27 +155,44 @@ export class ChildCaseInquiryComponent {
   //#endregion
 
   //#region 影印按鈕  改成儲存按鈕
-  onSave() {
-    const formValue = this.myForm.value;
+  onSave(): void {
+    const rawForm = this.myForm.getRawValue();
+    const CaseInfo = this.childCaseService.getChildCaseInfo()
 
-    const payload = {
+    const formData = {
+      CaseID: CaseInfo.CaseID,
+      ChildIdno: rawForm.ChildIdno,
+      KidsName: rawForm.KidsName,
+      BirthDay: rawForm.BirthDay,
+      VisitDate: rawForm.VisitDate,
+      VisitDistance: rawForm.VisitDistance,
+      note: rawForm.note,
+
       templateId: this.visitData.templateId,
       title: this.visitData.title,
       questions: this.questions.map((q, i) => ({
         ...q,
-        answer: formValue.questionAnswers['question_' + i]
-      })),
-      check_items: this.check_question.map((item) => ({
-        ...item,
-        checked: formValue.view_object[item.key].checked,
-        remarks: formValue.view_object[item.key].remarks
+        answer: rawForm.questionAnswers['question_' + i]
       })),
       remarkInfo: {
         title: this.visitData.remarkInfo?.title ?? '請填寫勾選不適用題項的原因',
-        answer: formValue.questionAnswers.remarks
-      }
+        answer: rawForm.questionAnswers.remarks
+      },
+      check_items: Object.entries(rawForm.view_object).map(([key, val]: any) => ({
+        key,
+        label: this.check_question.find(c => c.key === key)?.label ?? '',
+        checked: val.checked,
+        remarks: val.remarks
+      }))
     };
 
+    this.childCaseService.updateVisitForm([formData]).subscribe({
+      next: () => {
+        this.sweetAlertService.showSuccess('資料儲存成功');
+        this.dialogRef.close(); // ✅ 儲存成功後關閉 dialog
+      },
+      error: () => this.sweetAlertService.showError('資料儲存失敗')
+    });
   }
 
   onClose(): void {

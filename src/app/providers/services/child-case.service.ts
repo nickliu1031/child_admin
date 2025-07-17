@@ -14,6 +14,7 @@ export class ChildCaseService {
   ) { }
   private childcaseStorageKey = 'ChildCaseInfo';
 
+  //#region 幼兒個案
   // 查詢 checkCaseReceived
   searchCaseData(data_import: any): Observable<string> {
     return this.http.post<string>(`/admin/api/kids-case-base/searchCaseData`, data_import);
@@ -28,12 +29,21 @@ export class ChildCaseService {
   updateCaseInfo(data_import: any): Observable<string> {
     return this.http.post<string>(`/admin/api/kids-case-base/updateCaseInfo`, data_import);
   }
+  //#endregion
 
+  //#region 訪視表
   // 查詢 getVisitList
   getVisitList(data_import: any): Observable<any[]> {
     const data = this.http.post<any[]>(`/admin/api/kids-case-base/getVisitList`, data_import);
-    return  data
+    return data
   }
+
+  // 更新 getVisitList
+  updateVisitForm(data_import: any): Observable<any[]> {
+    const data = this.http.post<any[]>(`/admin/api/kids-case-base/updateVisitForm`, data_import);
+    return data
+  }
+  //#endregion
 
   //#region sessionStorage 存字串
   setChildCaseInfo(data: any): void {
@@ -49,7 +59,6 @@ export class ChildCaseService {
     sessionStorage.removeItem(this.childcaseStorageKey);
   }
   //#endregion
-
 
   //#region sessionStorage 存陣列
   setChildCaseArray(data: any[]): void {
