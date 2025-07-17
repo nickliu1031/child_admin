@@ -22,6 +22,10 @@ export class ChildCaseInquiryComponent {
 
   VISIT_DISTANCE_LIST = [];
 
+  visitData: any = null;
+  questions: any[] = [];
+  check_question: any[] = [];
+
   //表單類別
   myForm!: FormGroup;
   today = new Date().toISOString().split('T')[0];
@@ -29,43 +33,42 @@ export class ChildCaseInquiryComponent {
 
 
   //測試資料
+  // questions = [
+  //   { number: '1', category: '食', question: '提供副食品時，都會以小匙小口餵食，且注意食物溫度', answer: '' },
+  //   { number: '2', category: '食', question: '給嬰兒吃八寶粉，珍珠粉，紅嬰水等補充品', answer: '' },
+  //   { number: '3', category: '衣', question: '嬰兒穿的服裝上面有繫繩或身上/頸部有掛項鍊，平安符，奶嘴等物品', answer: '' },
+  //   { number: '4', category: '衣', question: '給幼兒穿的鞋襪沒有止滑效果，幼兒服裝過於寬大或過長', answer: '' },
+  //   { number: '5', category: '住', question: '嬰兒床/遊戲床護欄高度超過孩子的身高，若睡一般床鋪有加護欄', answer: '' },
+  //   { number: '6', category: '住', question: '家中餐桌、茶几或矮櫃上有鋪設桌巾，家具邊緣有突出的硬角或邊，窗簾拉繩垂落在嬰幼兒可接觸到的地方，活動空間的地面未鋪設軟性材質地墊，地面電線、玩具等雜物散置，浴廁地面無防滑裝置', answer: '' },
+  //   { number: '7', category: '住', question: '家中的細小物品(如彈珠、硬幣等)、藥品及美工刀、剪刀等尖銳工具以及清潔劑、殺蟲劑等置於幼兒無法拿取之處', answer: '' },
+  //   { number: '8', category: '行', question: '以汽車搭載嬰兒時，都會將嬰兒放置於後座嬰兒安全座椅且繫妥安全帶', answer: '' },
+  //   { number: '9', category: '行', question: '會背或抱著嬰兒騎乘機車或自行車', answer: '' },
+  //   { number: '10', category: '育', question: '嬰兒有使用學步車', answer: '' },
+  //   { number: '11', category: '育', question: '幫嬰兒洗澡之前都會準備好所有的用品及調好水溫，過程中不會離開浴室', answer: '' },
+  //   {
+  //     number: '12',
+  //     category: '樂',
+  //     question: '購買玩具及嬰幼兒用品時會選擇適齡並有檢驗合格的安全標誌的玩具與用品',
+  //     answer: '',
+  //     images: [
+  //       './assets/images/QualifiedMark/1052790.jpg',
+  //       './assets/images/QualifiedMark/SaveToy.jpg',
+  //       './assets/images/QualifiedMark/ST.jpg',
+  //       './assets/images/QualifiedMark/CE.jpg',
+  //       './assets/images/QualifiedMark/INTER.jpg'
+  //       // 可根據實際圖片檔名增加或調整
+  //     ]
+  //   },
+  //   { number: '13', category: '通則', question: '會將嬰兒單獨放在沒有大人在場的空間(房間、車內等)', answer: '' },
+  // ]
 
-  questions = [
-    { number: '1', category: '食', question: '提供副食品時，都會以小匙小口餵食，且注意食物溫度', answer: '' },
-    { number: '2', category: '食', question: '給嬰兒吃八寶粉，珍珠粉，紅嬰水等補充品', answer: '' },
-    { number: '3', category: '衣', question: '嬰兒穿的服裝上面有繫繩或身上/頸部有掛項鍊，平安符，奶嘴等物品', answer: '' },
-    { number: '4', category: '衣', question: '給幼兒穿的鞋襪沒有止滑效果，幼兒服裝過於寬大或過長', answer: '' },
-    { number: '5', category: '住', question: '嬰兒床/遊戲床護欄高度超過孩子的身高，若睡一般床鋪有加護欄', answer: '' },
-    { number: '6', category: '住', question: '家中餐桌、茶几或矮櫃上有鋪設桌巾，家具邊緣有突出的硬角或邊，窗簾拉繩垂落在嬰幼兒可接觸到的地方，活動空間的地面未鋪設軟性材質地墊，地面電線、玩具等雜物散置，浴廁地面無防滑裝置', answer: '' },
-    { number: '7', category: '住', question: '家中的細小物品(如彈珠、硬幣等)、藥品及美工刀、剪刀等尖銳工具以及清潔劑、殺蟲劑等置於幼兒無法拿取之處', answer: '' },
-    { number: '8', category: '行', question: '以汽車搭載嬰兒時，都會將嬰兒放置於後座嬰兒安全座椅且繫妥安全帶', answer: '' },
-    { number: '9', category: '行', question: '會背或抱著嬰兒騎乘機車或自行車', answer: '' },
-    { number: '10', category: '育', question: '嬰兒有使用學步車', answer: '' },
-    { number: '11', category: '育', question: '幫嬰兒洗澡之前都會準備好所有的用品及調好水溫，過程中不會離開浴室', answer: '' },
-    {
-      number: '12',
-      category: '樂',
-      question: '購買玩具及嬰幼兒用品時會選擇適齡並有檢驗合格的安全標誌的玩具與用品',
-      answer: '',
-      images: [
-        './assets/images/QualifiedMark/1052790.jpg',
-        './assets/images/QualifiedMark/SaveToy.jpg',
-        './assets/images/QualifiedMark/ST.jpg',
-        './assets/images/QualifiedMark/CE.jpg',
-        './assets/images/QualifiedMark/INTER.jpg'
-        // 可根據實際圖片檔名增加或調整
-      ]
-    },
-    { number: '13', category: '通則', question: '會將嬰兒單獨放在沒有大人在場的空間(房間、車內等)', answer: '' },
-  ]
-
-  check_question = [
-    { key: 'height', isInput: true, lable: '身高發育' },
-    { key: 'nutrition', isInput: true, lable: '攝食營養' },
-    { key: 'behavior', isInput: true, lable: '行為發展' },
-    { key: 'parenting', isInput: true, lable: '親子關係' },
-    { key: 'safety', isInput: true, lable: '環境安全' }
-  ]
+  // check_question = [
+  //   { key: 'height', isInput: true, lable: '身高發育' },
+  //   { key: 'nutrition', isInput: true, lable: '攝食營養' },
+  //   { key: 'behavior', isInput: true, lable: '行為發展' },
+  //   { key: 'parenting', isInput: true, lable: '親子關係' },
+  //   { key: 'safety', isInput: true, lable: '環境安全' }
+  // ]
 
 
   constructor(
@@ -84,11 +87,15 @@ export class ChildCaseInquiryComponent {
 
     // 取得空表單內容
     const visit: any = await this.get_visit_form();
-    const visitData = visit[0];
+    this.visitData = visit[0];
+
+    // 將visitData分裝成2個Array
+    this.questions = this.visitData.questions;
+    this.check_question = this.visitData.check_items;
 
 
     // 先建立空的表單，避免畫面出錯
-    this.myForm = this.initForm(visitData);
+    this.myForm = this.initForm(this.visitData);
 
     // 等待共用資料載入（如下拉選單）
     await Promise.all([
@@ -99,19 +106,6 @@ export class ChildCaseInquiryComponent {
     if (this.data) {
       this.myForm.patchValue(this.data);
     }
-  }
-
-
-  get_form_data(): void {
-    const qaGroup = this.myForm.get('questionAnswers') as FormGroup;
-    if (!qaGroup) return;
-
-    this.questions.forEach((question, index) => {
-      const controlName = `question_${index}`;
-      if (!qaGroup.contains(controlName)) {
-        qaGroup.addControl(controlName, new FormControl(''));
-      }
-    });
   }
 
   async get_visit_form() {
@@ -147,7 +141,11 @@ export class ChildCaseInquiryComponent {
     }, {});
 
     // 建立問答區塊欄位（從後端 questions）
-    const questionAnswersControls: { [key: string]: any } = { remarks: [''] };
+    const questionAnswersControls: { [key: string]: any } = {
+      // ✅ 改這裡：從 remarkInfo.answer 初始化
+      remarks: [data.remarkInfo?.answer ?? '']
+    };
+
     data.questions.forEach((q: any, i: number) => {
       questionAnswersControls['question_' + i] = [q.answer];
     });
@@ -160,46 +158,11 @@ export class ChildCaseInquiryComponent {
       BirthDay: [''],
       VisitDate: [''],
       VisitDistance: [''],
-      remarks: [''],
       view_object: this.fb.group(viewObjControl),
       questionAnswers: this.fb.group(questionAnswersControls),
       note: ['']
     });
   }
-
-
-  // private initForm(): FormGroup {
-  //   // 建立勾選欄位區塊
-  //   const viewObjControl: { [key: string]: FormGroup } = this.check_question.reduce((acc, item) => {
-  //     acc[item.key] = this.fb.group({
-  //       checked: [false],
-  //       remarks: ['']
-  //     });
-  //     return acc;
-  //   }, {} as { [key: string]: FormGroup });
-
-  //   // 建立問答區塊欄位
-  //   const questionAnswersControls: { [key: string]: any } = { remarks: [''] };
-  //   this.questions.forEach((q, i) => {
-  //     questionAnswersControls['question_' + i] = [''];
-  //   });
-
-  //   // 回傳整體表單
-  //   return this.fb.group({
-  //     CaseID: [''],
-  //     ChildIdno: [''],
-  //     KidsName: [''],
-  //     BirthDay: [''],
-  //     VisitDate: [''],
-  //     // next_VisitDate: [''],
-  //     // institution: [''],
-  //     VisitDistance: [''],
-  //     remarks: [''],
-  //     view_object: this.fb.group(viewObjControl),
-  //     questionAnswers: this.fb.group(questionAnswersControls),
-  //     note: ['']
-  //   });
-  // }
 
   get_code_id(code_id: string) {
     const data_import = {
@@ -228,15 +191,30 @@ export class ChildCaseInquiryComponent {
       );
     });
   }
-
   //#endregion
 
   //#region 影印按鈕  改成儲存按鈕
   onSave() {
-    const formdata = this.myForm.value;
-    console.log(formdata);
-    // this.router.navigate([path]);
-    alert('儲存');
+    const formValue = this.myForm.value;
+
+    const payload = {
+      templateId: this.visitData.templateId,
+      title: this.visitData.title,
+      questions: this.questions.map((q, i) => ({
+        ...q,
+        answer: formValue.questionAnswers['question_' + i]
+      })),
+      check_items: this.check_question.map((item) => ({
+        ...item,
+        checked: formValue.view_object[item.key].checked,
+        remarks: formValue.view_object[item.key].remarks
+      })),
+      remarkInfo: {
+        title: this.visitData.remarkInfo?.title ?? '請填寫勾選不適用題項的原因',
+        answer: formValue.questionAnswers.remarks
+      }
+    };
+
   }
 
   onClose(): void {

@@ -79,28 +79,31 @@
                     <td>{{ q.category }}</td>
                     <td style="text-align: left;">
                       {{ q.question }}
-                      <div *ngIf="q.images && q.images.length > 0" class="question-images" style="text-align: left;">
+                      <div *ngIf="q.images?.length > 0" class="question-images" style="text-align: left;">
                         <img *ngFor="let img of q.images" [src]="img" alt="安全標章"
                           style="height: 80px; margin-right: 6px;" />
                       </div>
                     </td>
-                    <td>
-                      <label><input type="radio" [formControlName]="'question_' + i" value="y"></label>
-                    </td>
-                    <td>
-                      <label><input type="radio" [formControlName]="'question_' + i" value="n"></label>
-                    </td>
-                    <td>
-                      <label><input type="radio" [formControlName]="'question_' + i" value="notsure"></label>
-                    </td>
-                    <td>
-                      <label><input type="radio" [formControlName]="'question_' + i" value="deny"></label>
-                    </td>
+
+                    <!-- ✅ 如果不是文字題，顯示 radio 選項 -->
+                    <ng-container *ngIf="q.type !== 'text'; else textAnswer">
+                      <td><label><input type="radio" [formControlName]="'question_' + i" value="y" /></label></td>
+                      <td><label><input type="radio" [formControlName]="'question_' + i" value="n" /></label></td>
+                      <td><label><input type="radio" [formControlName]="'question_' + i" value="notsure" /></label></td>
+                      <td><label><input type="radio" [formControlName]="'question_' + i" value="deny" /></label></td>
+                    </ng-container>
+
+                    <!-- ✅ 如果是 type=text，顯示 textarea -->
+                    <ng-template #textAnswer>
+                      <td colspan="4">
+                        <textarea class="Remarks_Column" [formControlName]="'question_' + i" rows="3"></textarea>
+                      </td>
+                    </ng-template>
                   </tr>
                   <tr>
                     <td class="td_title" colspan="2">
                       <div class="form-item">
-                        <div class="item-name">請填寫勾選不適用題項的原因</div>
+                        <div class="item-name">{{ visitData?.remarkInfo?.title || '請填寫勾選不適用題項的原因' }}</div>
                       </div>
                     </td>
                     <td colspan="5">
@@ -123,10 +126,8 @@
                 <tbody>
                   <tr *ngFor="let c_q of check_question" [formGroupName]="c_q.key">
                     <td>
-                      <div *ngIf="c_q.isInput; else div">
-                        <input type="checkbox" formControlName="checked">
-                        {{c_q.lable}}
-                      </div>
+                      <input type="checkbox" formControlName="checked">
+                      {{c_q.label}}
                     </td>
                     <td>
                       <div class="form-item">
