@@ -1,0 +1,49 @@
+<div class="left-section">
+  <div class="tabs">
+    <button class="active">影片維護</button>
+  </div>
+
+  <div class="popup-form">
+    <form [formGroup]="Form">
+
+      <label for="video_name">影片名稱<span style="color: red">*</span></label>
+      <div class="form-row">
+        <input type="text" formControlName="video_name" placeholder="影片名稱">
+      </div>
+
+      <ng-container *ngIf="import_data; else uploadvideo;">
+        <label for="video_url">
+          影片預覽<span style="color: red">*</span>
+        </label>
+        <div class="form-row" style="justify-content: center;">
+          <video width="320" height="240" controls>
+            <source [src]="baseUrl + import_data.video_url" type="video/mp4">
+            您的瀏覽器不支援影片播放。
+          </video>
+        </div>
+      </ng-container>
+      <ng-template #uploadvideo>
+        <label for="video_url">
+          影片上傳<span style="color: red">*</span>
+        </label>
+        <div class="form-row">
+          <input type="file" formControlName="video_url" accept=".mp4" placeholder="影片上傳"
+            (change)="onFileChange($event)">
+        </div>
+      </ng-template>
+
+      <label for="selected">是否啟用<span style="color: red">*</span></label>
+      <div class="form-row">
+        <ng-select formControlName="selected" name="selected" [items]="selected_list" bindLabel="name" bindValue="value"
+          placeholder="是否啟用" [searchable]="false" [clearable]="false">
+        </ng-select>
+      </div>
+
+      <div class="button-flex">
+        <button class="submit_button" [disabled]="!check_submit()" (click)="submit('U')">送出</button>
+        <button class="submit_button" [disabled]="!check_submit()" (click)="submit('D')">刪除</button>
+        <button class="btnApply" (click)="close()">關閉</button>
+      </div>
+    </form>
+  </div>
+</div>

@@ -110,6 +110,9 @@ import { CaseMgmtComponent } from './pages/case-mgmt/case-mgmt.component'
 import { CreditSearchComponent } from './pages/credit_search/credit_search.component';
 import { CreditSearchViewComponent } from './pages/credit_search/credit_search_view/credit_search_view.component';
 
+import { VideosComponent } from './pages/videos/videos.component';
+import { VideosEditComponent } from './pages/videos/videos_edit/videos_edit.component';
+
 // 自定義日期轉接器
 @Injectable() // 在這裡加上裝飾器
 export class CustomDateAdapter extends NativeDateAdapter {
@@ -196,6 +199,8 @@ export const CUSTOM_DATE_FORMATS = {
     CaseMgmtComponent,
     CreditSearchComponent,
     CreditSearchViewComponent,
+    VideosComponent,
+    VideosEditComponent,
 
     ChildCaseManagementComponent,
     ChildCaseContentComponent,
@@ -245,13 +250,13 @@ export const CUSTOM_DATE_FORMATS = {
     { provide: MAT_DATE_FORMATS, useValue: CUSTOM_DATE_FORMATS },
     { provide: MAT_DATE_LOCALE, useValue: 'zh-TW' },
     {
-    provide: MAT_DIALOG_DEFAULT_OPTIONS,
-    useValue: {
-      autoFocus: false,        // 防止自動設置焦點
-      restoreFocus: true,      // 關閉後恢復焦點
-      closeOnNavigation: true  // 導航時自動關閉
+      provide: MAT_DIALOG_DEFAULT_OPTIONS,
+      useValue: {
+        autoFocus: false,        // 防止自動設置焦點
+        restoreFocus: true,      // 關閉後恢復焦點
+        closeOnNavigation: true  // 導航時自動關閉
+      }
     }
-  }
   ],
   bootstrap: [AppComponent]
 })
