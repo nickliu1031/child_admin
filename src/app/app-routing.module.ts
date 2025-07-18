@@ -56,8 +56,9 @@ import { VideosComponent } from './pages/videos/videos.component';
 import { ChildCaseManagementComponent } from './pages/childCaseManagement/childCaseManagement.component';
 import { ChildCaseContentComponent } from './pages/childCaseContent/childCaseContent.component';
 import { ChildCaseModifyComponent } from './pages/childCaseContent/childCaseModify/childCaseModify.component';
-import { PreventiveCareComponent } from './pages/childCaseContent/preventiveCare/preventiveCare.component'
-import { HomeVisitRecordComponent } from './pages/childCaseContent/homeVisitRecord/homeVisitRecord.component'
+import { PreventiveCareComponent } from './pages/childCaseContent/preventiveCare/preventiveCare.component';
+import { HomeVisitRecordComponent } from './pages/childCaseContent/homeVisitRecord/homeVisitRecord.component';
+import { BirthNotificationComponent } from './pages/BirthNotification/BirthNotification.component';
 
 
 
@@ -105,6 +106,7 @@ const routes: Routes = [
   { path: 'oldCaseManagement', component: OldCaseManagementComponent },
   { path: 'creditsearch', component: CreditSearchComponent },
   { path: 'videos', component: VideosComponent },
+  { path: 'birthnotification', component: BirthNotificationComponent },
   // { path: 'organDoctorCheck', component: OrganAccountCheckComponent, canActivate: [AuthGuard] },
   // { path: 'organAccountAdded', component: OrganAccountAddedComponent, canActivate: [AuthGuard] },
   { path: 'case-base', component: CaseBaseComponent, canActivate: [AuthGuard] },

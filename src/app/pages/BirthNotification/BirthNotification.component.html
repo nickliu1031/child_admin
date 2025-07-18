@@ -1,0 +1,100 @@
+<ng-container *ngIf="start">
+
+  <mat-card>
+    <mat-card-header>
+      <mat-card-title>全國幼兒出生通報</mat-card-title>
+    </mat-card-header>
+
+    <div class="table-header">
+      <mat-icon class="icon_style">search</mat-icon>
+      <span>查詢條件</span>
+    </div>
+
+    <div class="user-search-container">
+      <div class="search-form">
+        <form [formGroup]="Form">
+
+          <div class="form_item">
+            <div class="item-name">出生縣市</div>
+            <ng-select formControlName="NBBIRTHADDRNAME" name="NBBIRTHADDRNAME" [items]="cityAreaA" bindLabel="areaName"
+              bindValue="areaName" placeholder="選擇縣市" [searchable]="false" [clearable]="true">
+            </ng-select>
+
+            <div class="item-name">出生院所</div>
+            <input placeholder="EX:醫事機構代碼/名稱" formControlName="HOSTNAME" name="HOSTNAME">
+          </div>
+
+          <div class="form_item">
+            <div class="item-name">幼兒生日</div>
+            <input matInput [matDatepicker]="child_born_datepicker1" placeholder="年/月/日" formControlName="BirthDay1">
+            <mat-datepicker-toggle matSuffix [for]="child_born_datepicker1"></mat-datepicker-toggle>
+            <mat-datepicker #child_born_datepicker1></mat-datepicker>
+            <input matInput [matDatepicker]="child_born_datepicker2" placeholder="年/月/日" formControlName="BirthDay2">
+            <mat-datepicker-toggle matSuffix [for]="child_born_datepicker2"></mat-datepicker-toggle>
+            <mat-datepicker #child_born_datepicker2></mat-datepicker>
+          </div>
+        </form>
+      </div>
+      <div class="button-container">
+        <button mat-raised-button color="primary" (click)="onSearch()">查詢</button>
+        <button mat-raised-button color="primary" (click)="FromClear()" style="margin-left:5px;">清除條件</button>
+      </div>
+    </div>
+
+    <div class="table-header">
+      <mat-icon class="icon_style">list</mat-icon>
+      <button class="export-function" (click)="exportData()">匯出清單</button>
+    </div>
+
+    <div>
+      <mat-card class="table-section">
+        <!-- 表格結果 -->
+        <table class="table table-bordered">
+          <thead>
+            <tr>
+              <th>地方</th>
+              <th>出生縣市</th>
+              <th>出生院所</th>
+              <th>生活縣市</th>
+              <th>連絡電話</th>
+              <th>媽媽名字</th>
+              <th>媽媽身份證字號</th>
+              <th>爸爸身份證字號</th>
+              <th>幼兒生日</th>
+              <th>幼兒性別</th>
+              <th>多胞胎</th>
+              <th>胎次</th>
+            </tr>
+          </thead>
+          <tbody *ngIf="pagedData.length > 0; else noData">
+            <tr *ngFor="let item of pagedData; let i = index">
+              <td>{{ item.NBBIRTHPLACE }}</td>
+              <td>{{ item.NBBIRTHADDRNAME }}</td>
+              <td>{{ item.HOSTNAME }}</td>
+              <td>{{ item.NBLIVENAME }}</td>
+              <td>{{ item.NBMOLITEL }}</td>
+              <td>{{ item.NBMOTHERNAME }}</td>
+              <td>{{ item.NBMID }}</td>
+              <td>{{ item.NBFAID }}</td>
+              <td>{{ item.NBBIRTHDAY }}</td>
+              <td>{{ item.NBSEX }}</td>
+              <td>{{ item.NBTI }}</td>
+              <td>{{ item.NBTI_SU }}</td>
+            </tr>
+          </tbody>
+          <ng-template #noData>
+            <string colspan="10" class="text-center">無資料</string>
+          </ng-template>
+        </table>
+      </mat-card>
+    </div>
+
+    <div class="pagination" *ngIf="pagedData?.length > 0">
+      <button (click)="goToFirstPage()" [disabled]="currentPage === 1">回第一頁</button>
+      <button (click)="prevPage()" [disabled]="currentPage === 1">上一頁</button>
+      <span *ngIf="totalPages"> 第 {{ currentPage }} 頁 / {{ totalPages }} 頁 </span>
+      <button (click)="nextPage()" [disabled]="currentPage >= totalPages">下一頁</button>
+      <button (click)="goToLastPage()" [disabled]="currentPage >= totalPages">最後一頁</button>
+    </div>
+  </mat-card>
+</ng-container>
