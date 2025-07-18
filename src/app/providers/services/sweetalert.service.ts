@@ -118,19 +118,47 @@ export class SweetAlertService {
     });
   }
 
-  getHttpErrorMessage(error: any): string {
-  let errorMessage = '更新過程中發生未知錯誤';
-
-  if (error instanceof HttpErrorResponse) {
-    errorMessage = error.error?.message || `HTTP Error: ${error.status}`;
-  } else if (error instanceof Error) {
-    errorMessage = error.message;
-  } else if (typeof error === 'string') {
-    errorMessage = error;
-  } else {
-    errorMessage = JSON.stringify(error);
+  // 日期選擇提示框
+  async showDatePicker(
+    title: string = '請選擇日期',
+    confirmText: string = '確認',
+    cancelText: string = '取消',
+    defaultDate?: string // 'YYYY-MM-DD'
+  ) {
+    return await Swal.fire({
+      title,
+      input: 'date',
+      inputLabel: '訪視日期',
+      inputValue: defaultDate,
+      showCancelButton: true,
+      confirmButtonText: confirmText,
+      cancelButtonText: cancelText,
+      reverseButtons: true,
+      heightAuto: false,
+      inputAttributes: {
+        min: '2000-01-01',
+        max: '2099-12-31'
+      },
+      inputValidator: (value) => {
+        if (!value) return '請選擇日期';
+        return null;
+      }
+    });
   }
 
-  return errorMessage;
-}
+  getHttpErrorMessage(error: any): string {
+    let errorMessage = '更新過程中發生未知錯誤';
+
+    if (error instanceof HttpErrorResponse) {
+      errorMessage = error.error?.message || `HTTP Error: ${error.status}`;
+    } else if (error instanceof Error) {
+      errorMessage = error.message;
+    } else if (typeof error === 'string') {
+      errorMessage = error;
+    } else {
+      errorMessage = JSON.stringify(error);
+    }
+
+    return errorMessage;
+  }
 }

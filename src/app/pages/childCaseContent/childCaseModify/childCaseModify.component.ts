@@ -15,6 +15,7 @@ import { firstValueFrom } from 'rxjs';
 import { MatDialog } from '@angular/material/dialog';
 import { SignaturePadDialogComponent } from '../../../components/signature_pad/signature-pad-dialog.component';
 import { IdNumberValidator } from '../../../providers/services/verification.service';
+import dayjs from 'dayjs';
 
 @Component({
   selector: 'app-childCaseModify',
@@ -462,6 +463,14 @@ export class ChildCaseModifyComponent implements OnInit {
     const formValues = this.Form.getRawValue();
     // const requestData = { ...formValues };
     let modeName = '更新';
+
+    // 轉換日期格式
+    if (formValues.BirthDay) {
+      formValues.BirthDay = dayjs(formValues.BirthDay).format('YYYY-MM-DD');
+    }
+    if (formValues.getCaseDate) {
+      formValues.getCaseDate = dayjs(formValues.getCaseDate).format('YYYY-MM-DD');
+    }
 
     // 表單驗證失敗則跳出
     if (!this.Form.valid) {

@@ -1,5 +1,5 @@
-<div class="title">
-  <h3>新增幼兒安全健康諮詢/訪視表</h3>
+<div class="title" *ngIf="myForm">
+  <h3>{{ myForm.get('VisitTitle')?.value }}</h3>
   <div class="title-buttons">
     <button mat-raised-button (click)="printBlankForm()" class="print-button">
       列印空白表單
@@ -15,7 +15,8 @@
     <div *ngSwitchCase="'1'">
       <ng-container *ngIf="start">
         <div class="child-form">
-          <form *ngIf="myForm" #form="ngForm" [formGroup]="myForm">
+          <!-- <form *ngIf="myForm" #form="ngForm" [formGroup]="myForm"> -->
+          <form *ngIf="myForm" [formGroup]="myForm">
             <div class="form-row">
               <div class="form-column">
                 <div class="form-item">
@@ -74,7 +75,7 @@
                   </tr>
                 </thead>
                 <tbody>
-                  <tr *ngFor="let q of questions; let i = index">
+                  <tr *ngFor="let q of visitData.questions; let i = index">
                     <td>{{ q.number }}</td>
                     <td>{{ q.category }}</td>
                     <td style="text-align: left;">
@@ -124,7 +125,7 @@
                   </tr>
                 </thead>
                 <tbody>
-                  <tr *ngFor="let c_q of check_question" [formGroupName]="c_q.key">
+                  <tr *ngFor="let c_q of visitData.check_items" [formGroupName]="c_q.key">
                     <td>
                       <input type="checkbox" formControlName="checked">
                       {{c_q.label}}

@@ -14,6 +14,7 @@ import { SweetAlertService } from '../../../providers/services/sweetalert.servic
 import { ChildCaseService } from './../../../providers/services/child-case.service';
 import { MatDialog } from '@angular/material/dialog';
 import { ChildCaseInquiryComponent } from '../../child-case-inquiry/child-case-inquiry.component'; // 請依實際路徑調整
+import dayjs from 'dayjs';
 
 interface CodeDtl {
   name: string;
@@ -40,6 +41,7 @@ export class HomeVisitRecordComponent implements OnInit {
   user_obj: any = {};
   data_import: any = {}
   data: any[] = [];
+  caseList: any[] = [];
   Organ_list: any[] = [];
 
   UserRoleType_list: CodeDtl[] = [];
@@ -47,44 +49,7 @@ export class HomeVisitRecordComponent implements OnInit {
 
   organData: any
   ChildCaseData: any;
-
-  caseList: CaseItem[] = [
-    {
-      KidsName: '胡小明',
-      ChildIdno: 'A123456789',
-      BirthDay: '2025-05-01',
-      VisitDate: '2025-05-11',
-      VisitFormName: '新增幼兒安全健康諮詢/訪視表(第2次:4~18個月)'
-    },
-    {
-      KidsName: '周小華',
-      ChildIdno: 'B123456789',
-      BirthDay: '2024-01-01',
-      VisitDate: '2024-01-15',
-      VisitFormName: '新增幼兒安全健康諮詢/訪視表(第1次:0~3個月)'
-    },
-    {
-      KidsName: '林小美',
-      ChildIdno: 'C123456789',
-      BirthDay: '2025-04-10',
-      VisitDate: '2025-04-25',
-      VisitFormName: '新增幼兒安全健康諮詢/訪視表(第2次:4~18個月)'
-    },
-    {
-      KidsName: '劉小強',
-      ChildIdno: 'D123456789',
-      BirthDay: '2025-01-01',
-      VisitDate: '2025-01-20',
-      VisitFormName: '新增幼兒安全健康諮詢/訪視表(第1次:0~3個月)'
-    },
-    {
-      KidsName: '何小安',
-      ChildIdno: 'E123456789',
-      BirthDay: '2024-10-01',
-      VisitDate: '2024-10-18',
-      VisitFormName: '新增幼兒安全健康諮詢/訪視表(第1次:0~3個月)'
-    }
-  ];
+  visitList: any[] = [];
 
 
   constructor(
@@ -116,7 +81,7 @@ export class HomeVisitRecordComponent implements OnInit {
         this.user_obj = this.authService.get_usr_obj();
 
         // 取得表單資料
-        // this.data = await this.get_data() as any;
+        this.refresh_data();
 
         // 取得資料
         await this.get_code_id('USER_ROLE_TYPE');
@@ -146,9 +111,30 @@ export class HomeVisitRecordComponent implements OnInit {
 
   //#region 獲取資料功能
   async get_data() {
+    // 原本的 case 資料
+    this.ChildCaseData = this.childCaseService.getChildCaseInfo();
 
-    return;
+    if (!this.ChildCaseData?.CaseID) {
+      return;
+    }
 
+    try {
+      const visitList = await firstValueFrom(
+        this.childCaseService.getVisitList({ CaseID: this.ChildCaseData.CaseID })
+      );
+      this.visitList = visitList ?? []; // 存到元件變數（可根據你目前使用邏輯調整）
+      return this.visitList
+    } catch (error) {
+      console.error('取得訪視資料失敗:', error);
+      this.visitList = [];
+      return this.visitList
+    }
+  }
+
+  async refresh_data() {
+    this.caseList = await this.get_data() as any[];
+    this.data = this.caseList.flatMap(item => item.visitForm ?? []);
+    console.log(this.data)
   }
 
   async form_item_init() {
@@ -220,18 +206,52 @@ export class HomeVisitRecordComponent implements OnInit {
     this.router.navigateByUrl('/childCaseManagement');
   }
 
-  onEdit(mode: string, item: any) {
-    if (mode === 'edit') {
-      const data_import = {
-        ...item,
-        mode: mode,
-      };
-      console.log(item)
-    } else {
-      console.log(item)
+  async onAdd(): Promise<void> {
+    const visitDates = (this.data || []).map(v => dayjs(v.VisitDate).format('YYYY-MM-DD'));
+
+    let selectedDate: string | null = null;
+
+    while (true) {
+      const { isConfirmed, value } = await this.sweetAlertService.showDatePicker('請選擇訪視日期');
+
+      if (!isConfirmed || !value) return; // 使用者取消
+
+      const date = dayjs(value).format('YYYY-MM-DD');
+
+      if (visitDates.includes(date)) {
+        await this.sweetAlertService.showWarning('該訪視日期已存在，請重新選擇');
+        continue;
+      }
+
+      selectedDate = date;
+      break;
     }
 
-    // 把 Form 拆解
+    const { KidsName, ChildIdno, BirthDay } = this.childInfoForm.value;
+
+    const newItem = {
+      VisitDate: selectedDate,
+    };
+
+    this.dialog.open(ChildCaseInquiryComponent, {
+      width: '90vw',
+      maxHeight: '90vh',
+      panelClass: 'custom-dialog',
+      data: {
+        mode: 'add',
+        KidsName,
+        ChildIdno,
+        BirthDay,
+        VisitDate: selectedDate
+      }
+    }).afterClosed().subscribe(result => {
+      if (result === 'refresh') {
+        this.refresh_data();
+      }
+    });
+  }
+
+  onEdit(item: any): void {
     const { KidsName, ChildIdno, BirthDay } = this.childInfoForm.value;
 
     this.dialog.open(ChildCaseInquiryComponent, {
@@ -239,12 +259,81 @@ export class HomeVisitRecordComponent implements OnInit {
       maxHeight: '90vh',
       panelClass: 'custom-dialog',
       data: {
-        mode: mode,
-        KidsName: KidsName,
-        ChildIdno: ChildIdno,
-        BirthDay: BirthDay,
+        mode: 'edit',
+        KidsName,
+        ChildIdno,
+        BirthDay,
+        visitFormItem: item
+      }
+    }).afterClosed().subscribe(result => {
+      if (result === 'refresh') {
+        this.refresh_data();
       }
     });
+  }
+
+
+  // onEdit(mode: string, item: any) {
+  //   let data_import: any;
+
+  //   if (mode === 'edit') {
+  //     data_import = {
+  //       ...item,
+  //       mode: 'edit'
+  //     };
+  //   } else {
+  //     data_import = {
+  //       mode: 'add'
+  //     };
+  //   }
+
+  //   // 把 Form 拆解
+  //   const { KidsName, ChildIdno, BirthDay } = this.childInfoForm.value;
+
+  //   this.dialog.open(ChildCaseInquiryComponent, {
+  //     width: '90vw',
+  //     maxHeight: '90vh',
+  //     panelClass: 'custom-dialog',
+  //     data: {
+  //       mode: mode,
+  //       KidsName,
+  //       ChildIdno,
+  //       BirthDay,
+  //       visitFormItem: item  // 👈 把整個 item 傳過去
+  //     }
+  //   })
+  //     .afterClosed()
+  //     .subscribe(result => {
+  //       if (result === 'refresh') {
+  //         this.refresh_data(); // ✅ 重新抓資料的函式
+  //       }
+  //     });
+  // }
+
+  async onDelete(VisitID: string): Promise<void> {
+    const CaseID = this.caseList[0].CaseID;
+    console.log(this.data)
+
+    const confirm = await this.sweetAlertService.showConfirm(
+      '刪除確認',
+      '確定要刪除這筆訪視紀錄嗎？'
+    );
+
+    if (!confirm.isConfirmed) return;
+
+    try {
+      const result = await firstValueFrom(this.childCaseService.deleteVisitForm(CaseID, VisitID));
+
+      if (result === true) {
+        await this.sweetAlertService.showSuccess('訪視表刪除成功');
+        this.refresh_data(); // ✅ 建議確認這會重新載入訪視清單
+      } else {
+        await this.sweetAlertService.showError('刪除失敗，請稍後再試');
+      }
+    } catch (error) {
+      console.error('刪除訪視時發生錯誤:', error);
+      await this.sweetAlertService.showError('刪除訪視表失敗，請稍後再試');
+    }
   }
 
   isRoleAllowAdded(): boolean {
@@ -254,69 +343,6 @@ export class HomeVisitRecordComponent implements OnInit {
 
   onHealthRecords(times: string) {
     console.log(times)
-  }
-  //#endregion
-
-  //#region 狀態相關功能
-  // 開啟原因輸入對話框
-  openReasonModal(item: any, newStatus: 'Y' | 'N') {
-    // 如果當前狀態已經是目標狀態，直接返回，不繼續執行
-    if (item.status === newStatus) {
-      return;
-    }
-
-    // 根據狀態決定標題
-    const title = newStatus === 'Y' ? '請填寫啟用原因' : '請填寫停用原因';
-    const prefix = newStatus === 'Y' ? '帳號啟用原因：' : '帳號停用原因：';
-
-    // 使用剛剛添加的 showReasonInput 方法
-    this.sweetAlertService.showReasonInput(title).then((result) => {
-      // 如果用戶點擊確認，且輸入了原因
-      if (result.isConfirmed) {
-        const note = `${prefix} ${result.value}`; // 在原因前加上對應的文字
-        // 調用狀態變更函數，並傳入原因
-        this.changeStatus(item, newStatus, note);
-      }
-    });
-  }
-
-  async changeStatus(item: any, newStatus: 'Y' | 'N', note: string) {
-    const user = this.user_obj;
-
-    this.loadingService.OpenLoading();
-
-    try {
-      const updateData = {
-        account_id: item.account_id,
-        status: newStatus,
-        ModifyUser: user.account_id,
-        note: note  // 將原因一併送到後端
-      };
-
-      await firstValueFrom(this.commonApiService.changeStatus(updateData));
-
-      // 更新前端表格內的狀態，讓 UI 立即變更
-      item.status = newStatus;
-      item.statusName = newStatus === 'Y' ? '啟用' : '停用';
-
-    } catch (error) {
-      await this.commonService.handleError(error);
-    } finally {
-      this.loadingService.CloseLoading();
-    }
-  }
-
-  getStatusClass(status: string): string {
-    switch (status) {
-      case '啟用':
-        return 'text-green'; // 綠色
-      case '停用':
-        return 'text-red'; // 紅色
-      case '鎖定':
-        return 'text-orange'; // 橘色
-      default:
-        return ''; // 預設無顏色
-    }
   }
   //#endregion
 

@@ -33,6 +33,11 @@ export class ChildCaseService {
 
   //#region 訪視表
   // 查詢 getVisitList
+  getVisitForm(data_import: any): Observable<any[]> {
+    const data = this.http.post<any[]>(`/admin/api/kids-case-base/getVisitForm`, data_import);
+    return data
+  }
+
   getVisitList(data_import: any): Observable<any[]> {
     const data = this.http.post<any[]>(`/admin/api/kids-case-base/getVisitList`, data_import);
     return data
@@ -43,6 +48,14 @@ export class ChildCaseService {
     const data = this.http.post<any[]>(`/admin/api/kids-case-base/updateVisitForm`, data_import);
     return data
   }
+
+  deleteVisitForm(CaseID: string, VisitID: string): Observable<boolean> {
+    return this.http.post<boolean>(`/admin/api/kids-case-base/deleteVisitForm`, {
+      CaseID,
+      VisitID
+    });
+  }
+
   //#endregion
 
   //#region sessionStorage 存字串

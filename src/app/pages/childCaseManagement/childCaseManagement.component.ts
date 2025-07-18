@@ -13,6 +13,7 @@ import { ExportToExcelService } from '../../providers/services/json-to-excel.ser
 import { SweetAlertService } from '../../providers/services/sweetalert.service';
 import { ChildCaseService } from '../../providers/services/child-case.service';
 import { AccountService } from '../../providers/services/account.service'
+import dayjs from 'dayjs';
 
 interface CaseItem {
   ReviewStatus: string;
@@ -512,8 +513,8 @@ export class ChildCaseManagementComponent implements OnInit {
     this.childCaseService.setChildCaseInfo({
       CaseID: item.CaseID,
       ChildIdno: item.ChildIdno,
-      BirthDay: item.BirthDay,
-      KidsName: item.KidsName
+      KidsName: item.KidsName,
+      BirthDay: item.BirthDay ? dayjs(item.BirthDay).format('YYYY/MM/DD') : ''
     });
 
     // 直接導航，不傳 `state`
