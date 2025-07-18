@@ -4,10 +4,21 @@
 
       <ng-container *ngSwitchCase="'2'">
         <!-- 編輯幼兒基本資料 -->
-        <div class="area_title">
+        <div class="area_title" style="display: flex; align-items: center; justify-content: space-between;">
+          <div style="display: flex; align-items: center;">
+            <mat-icon class="icon_style">edit_note</mat-icon>
+            {{ mode === 'add' ? '新增' : '變更' }}幼兒基本資料
+          </div>
+          <div class="title-buttons">
+            <button type="button" class="top-btn" (click)="filesDownload('1')">下載空白通知函(新生兒轉借卡)(中)</button>
+            <button type="button" class="top-btn" (click)="filesDownload('2')">下載空白通知函(新生兒轉借卡)(英)</button>
+          </div>
+        </div>
+
+        <!-- <div class="area_title">
           <mat-icon class="icon_style">edit_note</mat-icon>
           編輯幼兒基本資料
-        </div>
+        </div> -->
 
         <div class="area_content">
           <div class="form-section-title">
@@ -24,7 +35,11 @@
           <!-- 身分證字號 -->
           <div class="form_item">
             <div class="item-name required-field">＊身分證字號</div>
-            <input type="text" formControlName="ChildIdno" class="form-control" placeholder="輸入幼兒姓名">
+            <input type="text" formControlName="ChildIdno" class="form-control" placeholder="輸入幼兒身分證字號">
+            <label class="simple-checkbox" style="margin-left: 5px;">
+              <input type="checkbox" formControlName="noChildIdno">
+              暫無身份證請勾選，幼兒身份證欄位可空白
+            </label>
           </div>
           <!-- 性別 -->
           <div class="form_item">
@@ -57,7 +72,7 @@
           </div>
           <!-- 收案日期 -->
           <div class="form_item">
-            <div class="item-name">收案日期</div>
+            <div class="item-name required-field">＊收案日期</div>
             <input matInput [matDatepicker]="getCaseDate_datepicker" placeholder="年/月/日" formControlName="getCaseDate">
             <mat-datepicker-toggle matSuffix [for]="getCaseDate_datepicker"></mat-datepicker-toggle>
             <mat-datepicker #getCaseDate_datepicker></mat-datepicker>
@@ -73,48 +88,62 @@
 
           <!-- 聯絡人姓名 -->
           <div class="form_item">
-            <div class="item-name">聯絡人姓名</div>
+            <div class="item-name required-field">＊聯絡人姓名</div>
             <input type="text" formControlName="ContactName" class="form-control" placeholder="輸入聯絡人姓名">
           </div>
           <!-- 聯絡人身分證字號 -->
           <div class="form_item">
-            <div class="item-name">身分證字號</div>
+            <div class="item-name required-field">＊身分證字號</div>
             <input type="text" formControlName="ContactIdno" class="form-control" placeholder="輸入身分證字號">
           </div>
           <!-- 關係 -->
           <div class="form_item">
-            <div class="item-name">關係</div>
+            <div class="item-name required-field">＊關係</div>
             <ng-select [items]="RelationType_list" bindLabel="name" bindValue="value" formControlName="Relation"
               [searchable]="false" placeholder="選擇關係" class="form-control">
             </ng-select>
-            <input *ngIf="showRelationOther()" type="text" formControlName="RelationOther" class="form-control long"
+            <input type="text" formControlName="RelationOther" class="form-control long"
               placeholder="選擇監護人、主責社工、其他，需填寫說明">
           </div>
           <!-- 通知函(新生兒轉介卡) 上傳欄位 -->
           <div class="form_item">
-            <div class="item-name">通知函<br>(新生兒轉介卡)</div>
-            <button type="button" class="upload-btn" (click)="fileInput.click()">選擇上傳檔案</button>
-            <input #fileInput type="file" (change)="onFileChange($event)" class="form-control" style="display: none;" />
-            <div *ngIf="uploadedFileName" class="uploaded-file-name">
+            <div class="item-name required-field">＊通知函<br>(新生兒轉介卡)</div>
+
+            <!-- 上傳區塊 -->
+            <div class="upload-section">
+              <button type="button" class="upload-btn" (click)="fileInput.click()">選擇上傳檔案</button>
+
+              <!-- 僅在尚未上傳檔案時顯示提示 -->
+              <div class="upload-hint" *ngIf="!uploadedFileName" style="margin-top: 4px; color: #888; font-size: 13px;">
+                請上傳 png、jpg、jpeg、gif、bmp、pdf
+              </div>
+            </div>
+
+            <input #fileInput type="file" (change)="onFileChange($event)" style="display: none;" />
+
+            <div *ngIf="uploadedFileName" class="uploaded-file-name" style="margin-left: 15px;">
               已上傳檔案：{{ uploadedFileName }}
             </div>
           </div>
           <!-- 聯絡電話 -->
           <div class="form_item">
-            <div class="item-name">聯絡電話</div>
+            <div class="item-name required-field">＊聯絡電話</div>
             <input type="text" formControlName="ContactTel" class="form-control" placeholder="輸入聯絡電話">
           </div>
           <!-- 地址 -->
           <div class="form_item">
-            <div class="item-name"  style="width: 15%;">聯絡地址</div>
+            <div class="item-name required-field" style="width: 15%;">＊聯絡地址</div>
             <ng-select [items]="cityAreaA" bindLabel="areaName" bindValue="areaCode" formControlName="LivingCityCode"
               [searchable]="false" placeholder="選擇市" class="form-control" style="width: 8%;">
             </ng-select>
             <ng-select [items]="LivingAreaCode_list" bindLabel="areaName" bindValue="areaCode"
-              formControlName="LivingAreaCode" [searchable]="false" placeholder="選擇區" class="form-control" style="width: 8%;">
+              formControlName="LivingAreaCode" [searchable]="false" placeholder="選擇區" class="form-control"
+              style="width: 8%;">
             </ng-select>
-            <input type="text" formControlName="LivingAdressZip" class="form-control long" placeholder="輸入郵遞區號" style="width: 4%;">
-            <input type="text" formControlName="LivingAdress" class="form-control long" placeholder="輸入詳細地址" style="width: 15%;">
+            <input type="text" formControlName="LivingAdressZip" class="form-control long" placeholder="郵遞區號"
+              style="width: 4%;" readonly>
+            <input type="text" formControlName="LivingAdress" class="form-control long" placeholder="輸入詳細地址"
+              style="width: 15%;">
           </div>
 
           <div class="form-section-title">
@@ -206,17 +235,36 @@
 
           <div class="form-section-title">
             <div class="section-title">
+              簽名檔
+              <mat-icon class="section-icon">arrow_drop_down</mat-icon>
+            </div>
+          </div>
+
+          <div class="form_item">
+            <div class="item-name">簽名檔</div>
+
+            <!-- 開啟簽名板 -->
+            <button type="button" class="upload-btn" (click)="openSignaturePad()">線上簽名</button>
+
+            <!-- 顯示簽完後的簽名圖片 -->
+            <div *ngIf="signatureDataUrl" style="margin-left: 16px;">
+              <img [src]="signatureDataUrl" alt="簽名預覽" style="max-height: 50px; border: 1px solid #ccc;" />
+            </div>
+          </div>
+
+          <div class="form-section-title">
+            <div class="section-title">
               身分類別
               <mat-icon class="section-icon">arrow_drop_down</mat-icon>
             </div>
           </div>
 
           <div class="form_item">
-            <div class="item-name">個案身分別</div>
+            <div class="item-name required-field">＊個案身分別</div>
             <mat-radio-group formControlName="CaseType" style="display: flex; align-items: center; gap: 12px;">
               <mat-radio-button value="1">自行收案</mat-radio-button>
               <div style="display: flex; align-items: center; gap: 8px;">
-                <mat-radio-button value="0">指定收案</mat-radio-button>
+                <mat-radio-button value="2">指定收案</mat-radio-button>
                 <mat-form-field appearance="fill" style="max-width: 300px; margin: 0;"
                   [matTooltip]="getCaseTypeTooltip()" matTooltipPosition="above">
                   <mat-select formControlName="CaseTypeRadio" multiple placeholder="選擇">
@@ -252,99 +300,101 @@
           </div>
         </div>
 
-        <!-- 行政審查 -->
-        <div class="area_title change_data_title"  *ngIf="mode === 'edit'">
-          <mat-icon class="icon_style">assignment</mat-icon>
-          行政審查
-        </div>
-
-        <div class="area_content"  *ngIf="mode === 'edit'">
-          <!-- 行政審查通過/不通過 -->
-          <div class="form_item">
-            <div class="item-name required-field">＊行政審查結果</div>
-            <mat-radio-group formControlName="Review" class="form-control">
-              <mat-radio-button value="1">通過</mat-radio-button>
-              <mat-radio-button value="0">不通過</mat-radio-button>
-              <mat-checkbox formControlName="IsReviewSend">寄送通知信</mat-checkbox>
-            </mat-radio-group>
+        <!-- 行政審查  A 模式 -->
+        <div *ngIf="this.searchMode === 'A'">
+          <div class="area_title change_data_title" *ngIf="mode === 'edit'">
+            <mat-icon class="icon_style">assignment</mat-icon>
+            行政審查
           </div>
 
-          <!-- 跳行 -->
-          <div class="form_item"></div>
+          <div class="area_content" *ngIf="mode === 'edit'">
+            <!-- 行政審查通過/不通過 -->
+            <div class="form_item">
+              <div class="item-name required-field">＊行政審查結果</div>
+              <mat-radio-group formControlName="Review" class="form-control">
+                <mat-radio-button value="1">通過</mat-radio-button>
+                <mat-radio-button value="0">不通過</mat-radio-button>
+                <mat-checkbox formControlName="IsReviewSend">寄送通知信</mat-checkbox>
+              </mat-radio-group>
+            </div>
 
-          <!-- 行政審查說明 -->
-          <div *ngIf="Form.get('Review').value === '0'"
-                class="item-name"
-                style="padding-left: 10px; padding-bottom: 5px; color: #209DA8;">
-            <span>經行政審查，以下資料待確認，請盡速補件：</span>
-          </div>
-          <!-- </div> -->
+            <!-- 跳行 -->
+            <div class="form_item"></div>
 
-          <!-- 跳行 -->
-          <div class="form_item"></div>
+            <!-- 行政審查說明 -->
+            <div *ngIf="Form.get('Review').value === '0'" class="item-name"
+              style="padding-left: 10px; padding-bottom: 5px; color: #209DA8;">
+              <span>經行政審查，以下資料待確認，請盡速補件：</span>
+            </div>
+            <!-- </div> -->
 
-          <!-- 通知函(新生兒轉介卡)未上傳/上傳有誤 -->
-          <div *ngIf="Form.get('Review').value === '0'"
-                class="form_item"
-                style="display: flex; align-items: center; gap: 8px;">
-            <mat-checkbox formControlName="ReviewChk1">通知函(新生兒轉介卡)未上傳/上傳有誤</mat-checkbox>
-          </div>
+            <!-- 跳行 -->
+            <div class="form_item"></div>
 
-          <!-- 跳行 -->
-          <div class="form_item"></div>
+            <!-- 通知函(新生兒轉介卡)未上傳/上傳有誤 -->
+            <div *ngIf="Form.get('Review').value === '0'" class="form_item"
+              style="display: flex; align-items: center; gap: 8px;">
+              <mat-checkbox formControlName="ReviewChk1">通知函(新生兒轉介卡)未上傳/上傳有誤</mat-checkbox>
+            </div>
 
-          <!-- 基本資料誤植(身分證/生日/其他) -->
-          <div *ngIf="Form.get('Review').value === '0'"
-                class="form_item"
-                style="display: flex; align-items: center; gap: 8px;">
-            <mat-checkbox formControlName="ReviewChk2">基本資料誤植(身分證/生日/其他)</mat-checkbox>
-            <input type="text " formControlName="ReviewChk2OtherText" class="form-control" placeholder="請說明">
-          </div>
+            <!-- 跳行 -->
+            <div class="form_item"></div>
 
-          <!-- 跳行 -->
-          <div class="form_item"></div>
+            <!-- 基本資料誤植(身分證/生日/其他) -->
+            <div *ngIf="Form.get('Review').value === '0'" class="form_item"
+              style="display: flex; align-items: center; gap: 8px;">
+              <mat-checkbox formControlName="ReviewChk2">基本資料誤植(身分證/生日/其他)</mat-checkbox>
+              <input type="text " formControlName="ReviewChk2OtherText" class="form-control" placeholder="請說明">
+            </div>
 
-          <!-- 其他 -->
-          <div *ngIf="Form.get('Review').value === '0'"
-                class="form_item"
-                style="display: flex; align-items: center; gap: 8px;">
-            <mat-checkbox formControlName="ReviewChkOther">其他</mat-checkbox>
-            <input type="text" formControlName="ReviewChkOtherText" class="form-control" placeholder="請說明">
+            <!-- 跳行 -->
+            <div class="form_item"></div>
+
+            <!-- 其他 -->
+            <div *ngIf="Form.get('Review').value === '0'" class="form_item"
+              style="display: flex; align-items: center; gap: 8px;">
+              <mat-checkbox formControlName="ReviewChkOther">其他</mat-checkbox>
+              <input type="text" formControlName="ReviewChkOtherText" class="form-control" placeholder="請說明">
+            </div>
           </div>
         </div>
 
+        <!-- 異動資料 A 模式 -->
+        <div *ngIf="this.searchMode === 'A'">
+          <div class="area_title change_data_title" *ngIf="mode === 'edit'">
+            <mat-icon class="icon_style">event_note</mat-icon>
+            異動資料
+          </div>
 
-        <!-- 異動資料 -->
-        <div class="area_title change_data_title" *ngIf="mode === 'edit'">
-          <mat-icon class="icon_style">event_note</mat-icon>
-          異動資料
+          <div class="area_content" *ngIf="mode === 'edit'">
+            <!-- 建立人員 -->
+            <div class="form_item">
+              <div class="item-name">建立人員</div>
+              <div class="modify-data"> {{ this.Form.controls['CreateUserName'].value }} </div>
+            </div>
+            <!-- 建立時間 -->
+            <div class="form_item">
+              <div class="item-name">建立時間</div>
+              <div class="modify-data">{{ this.Form.controls['CreateDT'].value | date: 'yyyy-MM-dd HH:mm:ss' }}</div>
+            </div>
+            <!-- 最後異動人員 -->
+            <div class="form_item">
+              <div class="item-name">最後異動人員</div>
+              <div class="modify-data"> {{ this.Form.controls['ModifyUserName'].value }} </div>
+            </div>
+            <!-- 最後異動時間 -->
+            <div class="form_item">
+              <div class="item-name">最後異動時間</div>
+              <div class="modify-data">{{ this.Form.controls['ModifyDT'].value | date: 'yyyy-MM-dd HH:mm:ss' }}</div>
+            </div>
+          </div>
         </div>
 
-        <div class="area_content" *ngIf="mode === 'edit'">
-          <!-- 建立人員 -->
-          <div class="form_item">
-            <div class="item-name">建立人員</div>
-            <div class="modify-data"> {{ this.Form.controls['CreateUserName'].value }} </div>
-          </div>
-          <!-- 建立時間 -->
-          <div class="form_item">
-            <div class="item-name">建立時間</div>
-            <div class="modify-data">{{ this.Form.controls['CreateDT'].value | date: 'yyyy-MM-dd HH:mm:ss' }}</div>
-          </div>
-          <!-- 最後異動人員 -->
-          <div class="form_item">
-            <div class="item-name">最後異動人員</div>
-            <div class="modify-data"> {{ this.Form.controls['ModifyUserName'].value }} </div>
-          </div>
-          <!-- 最後異動時間 -->
-          <div class="form_item">
-            <div class="item-name">最後異動時間</div>
-            <div class="modify-data">{{ this.Form.controls['ModifyDT'].value | date: 'yyyy-MM-dd HH:mm:ss' }}</div>
-          </div>
-        </div>
 
         <div class="form-group button-group">
-          <button status="success" size="medium" type="button" (click)="onAcceptCase()" class="accept-button">送出變更
+          <button size="medium" type="button" (click)="onAcceptCase()" class="accept-button">儲存資料
+          </button>
+          <button *ngIf="mode === 'edit'" size="medium" type="button" (click)="onDeleteCase()" class="delete-button">刪除資料
           </button>
           <button size="medium" type="button" (click)="back()" class="back-button">
             關閉分頁

@@ -68,6 +68,7 @@ import { ThLoaderComponent } from './components/th-loader/th-loader.component';
 import { changePassWordComponent } from './components/change_pass_word/change_pass_wordcomponent';
 import { editUserInfoComponent } from './components/edit_user_info/edit_user_info.component';
 import { BindingModifyComponent } from './components/binding_modify/binding_modify.component';
+import { SignaturePadDialogComponent } from './components/signature_pad/signature-pad-dialog.component';
 import { ParentsDownloadComponent } from './pages/parents-download/parents-download.component';
 import { AnnouncementManagementComponent } from './pages/announcement-management/announcement-management.component';
 import { OldCaseManagementComponent } from './pages/old_case_management/old_case_management.component';
@@ -77,6 +78,8 @@ import { ChildCaseContentComponent } from './pages/childCaseContent/childCaseCon
 import { ChildCaseModifyComponent } from './pages/childCaseContent/childCaseModify/childCaseModify.component';
 import { PreventiveCareComponent } from './pages/childCaseContent/preventiveCare/preventiveCare.component';
 import { HomeVisitRecordComponent } from './pages/childCaseContent/homeVisitRecord/homeVisitRecord.component';
+import { CaseReportComponent } from './pages/childCaseContent/caseReport/caseReport.component';
+import { CaseMgmtRecordComponent } from './pages/childCaseContent/caseMgmtRecord/caseMgmtRecord.component'
 
 
 // import { GuardService } from './guard/guard.service';
@@ -103,6 +106,7 @@ import { ProphylaxisRecordComponent } from './pages/prophylaxis-record/prophylax
 import { MAT_DIALOG_DEFAULT_OPTIONS } from '@angular/material/dialog';
 import { CaseQueryComponent } from './pages/case-query/case-query.component';
 import { CaseBaseComponent } from './pages/case-base/case-base.component';
+import { CaseMgmtComponent } from './pages/case-mgmt/case-mgmt.component'
 
 import { CreditSearchComponent } from './pages/credit_search/credit_search.component';
 import { CreditSearchViewComponent } from './pages/credit_search/credit_search_view/credit_search_view.component';
@@ -175,6 +179,7 @@ export const CUSTOM_DATE_FORMATS = {
     changePassWordComponent,
     editUserInfoComponent,
     BindingModifyComponent,
+    SignaturePadDialogComponent,
     ParentsDownloadComponent,
     AccountManagementComponent,
     AccountContentComponent,
@@ -195,6 +200,7 @@ export const CUSTOM_DATE_FORMATS = {
     ProphylaxisRecordComponent,
     CaseQueryComponent,
     CaseBaseComponent,
+    CaseMgmtComponent,
     CreditSearchComponent,
     CreditSearchViewComponent,
     VideosComponent,
@@ -205,7 +211,9 @@ export const CUSTOM_DATE_FORMATS = {
     ChildCaseModifyComponent,
     PreventiveCareComponent,
     HomeVisitRecordComponent,
-    BirthNotificationComponent
+    BirthNotificationComponent,
+    CaseReportComponent,
+    CaseMgmtRecordComponent
   ],
   imports: [
     IonicStorageModule.forRoot(),

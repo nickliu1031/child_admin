@@ -77,13 +77,34 @@
 
 .form-row {
   display: flex;
-  justify-content: space-between;
-  margin-bottom: 15px;
-  flex-wrap: wrap;
-  gap: 1px;
-  min-width: 80%;
-  width: auto;
+  gap: 16px;
+  margin-bottom: 12px;
 }
+
+.form-item {
+  flex: 1 1 0;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.item-name {
+  min-width: 80px;
+  font-weight: 500;
+}
+
+//------
+
+// .form-row {
+//   display: flex;
+//   justify-content: space-between;
+//   margin-bottom: 15px;
+//   flex-wrap: wrap;
+//   gap: 1px;
+//   min-width: 80%;
+//   width: auto;
+// }
 
 .form-column {
   display: flex;
@@ -95,21 +116,21 @@
   flex: 1;
 }
 
-.form-item {
-  display: flex;
-  align-items: center;
-  gap: 5px;
-  color: #328f82;
-  min-width: 100px;
-  flex-wrap: wrap;
-  max-width: 100%;
-  /* 確保不會超出父容器 */
-}
+// .form-item {
+//   display: flex;
+//   align-items: center;
+//   gap: 5px;
+//   color: #328f82;
+//   min-width: 100px;
+//   flex-wrap: wrap;
+//   max-width: 100%;
+//   /* 確保不會超出父容器 */
+// }
 
-.item-name {
-  min-width: 80px;
-  font-weight: 500;
-}
+// .item-name {
+//   min-width: 80px;
+//   font-weight: 500;
+// }
 
 .item-pname {
   min-width: 100px;
@@ -118,11 +139,11 @@
   font-size: 18px;
 }
 
-.input_noborder {
-  padding: 8px;
-  border: 1px solid #ddd;
-  border-radius: 4px;
-}
+// .input_noborder {
+//   padding: 8px;
+//   border: 1px solid #ddd;
+//   border-radius: 4px;
+// }
 
 .button-container {
   display: flex;
@@ -255,28 +276,42 @@
   align-items: center;
   margin-bottom: 20px;
   font-size: 20px;
-  max-width: 100%;
+  // max-width: 100%;
+  min-width: 812px;
   padding-left: 20px;
 }
 
 .input_noborder {
   flex: 1;
   padding: 8px;
-  border: none;
+  // border: none;
+  border: 1px solid #ccc;
   border-radius: 4px;
-  margin-left: 10px;
+  // margin-left: 10px;
   display: flex;
   align-items: center;
   width: 100%;
   min-width: 100px;
+  flex: 1 1 0;
+  font-size: 14px;
 }
 
 
 .Remarks_Column {
-  width: 80%;
+  width: 100%;
   height: 150px; // 拉大高度
   display: block;
   margin-left: 0;
+  border: 1px solid #ddd;
+  font-size: 16px;
+}
+
+.Remarks_Visit {
+  width: 100%;
+  display: block;
+  margin-left: 0;
+  border: 1px solid #ddd;
+  font-size: 16px;
 }
 
 .note_column {
@@ -289,23 +324,36 @@
 //#endregion 上方表單設定
 
 //#region 影印按鈕
-.print_button {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  margin-left: auto;
-  font-size: 20px;
-  background-color: #4fcf5a;
-  border: none;
-  border-radius: 5px;
-  color: white;
-  width: 100px;
-  height: 40px;
+.print-button {
+  margin-right: 8px;
+  font-size: 16px;
+  padding: 6px 18px;
+  background-color: #429c86 !important;
+  color: #fff !important;
+  border: none !important;
 
   &:hover {
-    background-color: #46b950;
+    background-color: #5abba3 !important;
+    color: #fff !important;
   }
 }
+// .print_button {
+//   display: flex;
+//   align-items: center;
+//   justify-content: center;
+//   margin-left: auto;
+//   font-size: 20px;
+//   background-color: #4fcf5a;
+//   border: none;
+//   border-radius: 5px;
+//   color: white;
+//   width: 100px;
+//   height: 40px;
+
+//   &:hover {
+//     background-color: #46b950;
+//   }
+// }
 
 //#endregion
 
@@ -367,8 +415,10 @@
 .form_question td {
   border: 1px solid #ddd;
   padding: 8px;
-  text-align: left;
+  // text-align: left;
+  text-align: center;
   background-color: #fff;
+  min-width: 70px;
 }
 
 //#endregion
@@ -384,7 +434,8 @@
   z-index: 1;
   /* 確保內容區在按鈕下方但可見 */
   // max-width: 90%;
-  min-width: 80%;
+  // min-width: 80%;
+  min-width: 812px;
   display: flex;
   flex-direction: column;
   height: auto;
@@ -416,8 +467,142 @@
   color: white;
 }
 
-// .scrollable-container {
-//   max-height: 90vh;
-//   overflow-y: auto;
-//   padding: 16px 24px;
-// }
+// 列印專用
+@media print {
+  @page {
+    size: A4 portrait;
+    margin: 10mm 8mm 10mm 8mm; // 可依需求調整
+  }
+
+  html,
+  body {
+    width: 210mm;
+    max-width: 210mm;
+    min-width: 0;
+    margin: 0;
+    padding: 10px;
+    zoom: 1 !important;
+    /* 讓瀏覽器不要自動縮放 */
+  }
+
+  .mat-dialog-container,
+  .mat-dialog-content,
+  .content,
+  .child-form {
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+    box-sizing: border-box;
+    margin: 0 auto !important;
+    padding: 0 !important;
+    overflow: visible !important;
+    font-size: 12px;
+  }
+
+
+  .title,
+  .title-buttons,
+  .close-button,
+  .mat-dialog-actions {
+    display: none !important;
+    /* 列印時隱藏操作按鈕與標題 */
+  }
+
+  .content {
+    padding: 40px 30px !important; // 列印時的內距，可依需求調整
+    background: #fff !important;
+  }
+
+  .page-break {
+    page-break-before: always;
+    break-before: page;
+  }
+
+
+  .form_question th:first-child,
+  .form_question td:first-child {
+    min-width: 36px;
+    max-width: 48px;
+    width: 40px;
+    text-align: center;
+    padding-left: 0;
+    padding-right: 0;
+  }
+
+  /* 表格自動換行，避免超出 */
+  table,
+  .form_question,
+  .form_table {
+    width: 100% !important;
+    max-width: 100% !important;
+    table-layout: auto !important;
+    word-break: break-all;
+    white-space: normal;
+  }
+
+  .form_question th:nth-child(2),
+  .form_question td:nth-child(2) {
+    min-width: 45px;
+    max-width: 50px;
+    width: 45px;
+  }
+
+  .form_question th:nth-child(n+4):nth-child(-n+7),
+  .form_question td:nth-child(n+4):nth-child(-n+7) {
+    // min-width: 36px;
+    // max-width: 48px;
+    // width: 40px;
+    min-width: 50px;
+    max-width: 65px;
+    width: 55px;
+    padding-left: 0;
+    padding-right: 0;
+  }
+
+  th,
+  td {
+    word-break: break-all;
+    white-space: normal;
+    font-size: 12px;
+    padding: 4px 6px;
+  }
+
+  img {
+    max-width: 50px !important;
+    max-height: 30px !important;
+    width: auto !important;
+    height: auto !important;
+    margin: 2px 4px 2px 0 !important;
+    display: inline-block !important;
+    vertical-align: middle !important;
+  }
+
+  // 隱藏 radio、checkbox、select、日期選擇器
+  input[type="radio"],
+  input[type="checkbox"],
+  select,
+  .mat-datepicker-toggle,
+  .mat-datepicker-content,
+  .mat-calendar {
+    display: none !important;
+  }
+
+  [formGroupName="view_object"] {
+    display: none !important;
+  }
+
+  .button-container {
+    display: none !important;
+  }
+
+  .input_noborder {
+    width: auto !important;
+    min-width: 0 !important;
+    padding: 0 !important;
+    border: none !important;
+    background: transparent !important;
+    font-size: 12px !important;
+    display: inline !important;
+    box-sizing: border-box !important;
+  }
+}

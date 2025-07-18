@@ -37,6 +37,9 @@ interface CodeDtl {
 
 })
 export class ChildCaseManagementComponent implements OnInit {
+  searchMode: string = 'A'; // 預設完整查詢
+  roleType: string = '';
+
   cityAreaA: CityArea[] = [];
   cityAreaB: CityArea[] = [];
 
@@ -44,10 +47,11 @@ export class ChildCaseManagementComponent implements OnInit {
 
   match_hosp_code_list = [];
 
-  // CASE_SOURCE_list: CodeDtl[] = [];
   CASE_SOURCE_Specify: CodeDtl[] = [];
   CASE_SOURCE_All: CodeDtl[] = [];
+  CASE_SOURCE_list: CodeDtl[] = [];
   REVIEW_STATUS_list: CodeDtl[] = [];
+  TRACKING_LIST_list: CodeDtl[] = [];
 
   user_obj: any = {};
 
@@ -66,59 +70,6 @@ export class ChildCaseManagementComponent implements OnInit {
     const lastYear = this.newDay.getFullYear() - 1;
     return `${lastYear}/10/1`;
   }
-
-  caseList: CaseItem[] = [
-    {
-      ReviewStatus: '1',
-      KidsName: '胡小明',
-      ChildIdno: 'A123456789',
-      BirthDay: '2025-05-01',
-      CaseType: '1',
-      KidsHopsName: '台北診所',
-      KidsDoctorName: '劉醫師',
-      CaseEndDate: '2025-07-01'
-    },
-    {
-      ReviewStatus: '2',
-      KidsName: '周小華',
-      ChildIdno: 'B123456789',
-      BirthDay: '2024-01-01',
-      CaseType: '2',
-      KidsHopsName: '新竹診所',
-      KidsDoctorName: '林醫師',
-      CaseEndDate: ''
-    },
-    {
-      ReviewStatus: '3',
-      KidsName: '林小美',
-      ChildIdno: 'C123456789',
-      BirthDay: '2025-04-10',
-      CaseType: '1',
-      KidsHopsName: '台中診所',
-      KidsDoctorName: '謝醫師',
-      CaseEndDate: '2025-06-01'
-    },
-    {
-      ReviewStatus: '4',
-      KidsName: '劉小強',
-      ChildIdno: 'D123456789',
-      BirthDay: '2025-01-01',
-      CaseType: '2',
-      KidsHopsName: '高雄診所',
-      KidsDoctorName: '周醫師',
-      CaseEndDate: '2025-05-01'
-    },
-    {
-      ReviewStatus: '1',
-      KidsName: '何小安',
-      ChildIdno: 'E123456789',
-      BirthDay: '2024-10-01',
-      CaseType: '1',
-      KidsHopsName: '台南診所',
-      KidsDoctorName: '陳醫師',
-      CaseEndDate: ''
-    }
-  ];
 
   constructor(
     private router: Router,
@@ -178,6 +129,12 @@ export class ChildCaseManagementComponent implements OnInit {
 
       // 初始化用戶資料
       this.user_obj = this.authService.get_usr_obj();
+      this.roleType = this.user_obj.role_type;
+
+
+      // 根據角色決定查詢模式
+      this.tabSwitch();
+
 
       // 呼叫 getCityAreaA 獲取家長居住城市清單
       // this.commonApiService.getCityArea().subscribe(
@@ -198,7 +155,19 @@ export class ChildCaseManagementComponent implements OnInit {
 
       this.get_code_id('CASE_SOURCE');
       this.get_code_id('REVIEW_STATUS');
+      this.get_code_id('TRACKING_LIST');
+
     });
+  }
+
+  tabSwitch() {
+    if (this.roleType === '1' || this.roleType === '2') {
+      this.searchMode = 'A'; // 管理中心(醫事司、管理中心)
+    } else if (this.roleType === '3' || this.roleType === '4') {
+      this.searchMode = 'A'; // 衛生局(衛生局主管、衛生局個管)
+    } else if (this.roleType === '5' || this.roleType === '6' || this.roleType === '7') {
+      this.searchMode = 'B'; // 醫療院所(醫師、醫師個管)
+    }
   }
 
   form_item_init() {
@@ -216,13 +185,13 @@ export class ChildCaseManagementComponent implements OnInit {
       }
     });
 
-    this.Form.get('caseType')?.valueChanges.subscribe((value: string) => {
-      const caseTypeRadioControl = this.Form.get('caseTypeRadio');
+    this.Form.get('CaseType')?.valueChanges.subscribe((value: string) => {
+      const CaseTypeRadioControl = this.Form.get('CaseTypeRadio');
       if (value === '0') {
-        caseTypeRadioControl?.enable();   // 啟用多選
+        CaseTypeRadioControl?.enable();   // 啟用多選
       } else {
-        caseTypeRadioControl?.disable();  // 關閉並清空
-        caseTypeRadioControl?.setValue([]);
+        CaseTypeRadioControl?.disable();  // 關閉並清空
+        CaseTypeRadioControl?.setValue([]);
       }
     });
   }
@@ -231,13 +200,13 @@ export class ChildCaseManagementComponent implements OnInit {
     const fields = [
       'other_sdate',
       'other_edate',
-      'child_id',
+      'ChildIdno',
       'BirthDay',
       'doctorname',
       'hospname',
       'age',
       'caseEndStatus',
-      'caseType',
+      'CaseType',
       'reviewStatus',
       'caseTracking'
     ];
@@ -249,13 +218,13 @@ export class ChildCaseManagementComponent implements OnInit {
     const fields = [
       'other_sdate',
       'other_edate',
-      'child_id',
+      'ChildIdno',
       'BirthDay',
       'doctorname',
       'hospname',
       'age',
       'caseEndStatus',
-      'caseType',
+      'CaseType',
       'reviewStatus',
       'caseTracking'
     ];
@@ -268,16 +237,18 @@ export class ChildCaseManagementComponent implements OnInit {
     careEnd: this.newDay,
     other_sdate: '',
     other_edate: '',
-    child_id: '',
+    ChildIdno: '',
     BirthDay: '',
     doctorname: '',
     hospname: '',
     age: '',
     caseEndStatus: '',
-    caseType: '',
+    CaseType: '',
     reviewStatus: '',
     caseTracking: '',
-    caseTypeRadio: new FormControl({ value: [], disabled: true }) // 初始為 disabled
+    CaseTypeRadio: new FormControl({ value: [], disabled: true }), // 初始為 disabled
+    application_sdate: '',
+    application_edate: '',
   });
 
   city_area_b_list: any = [];
@@ -300,8 +271,13 @@ export class ChildCaseManagementComponent implements OnInit {
         if (code_id === 'CASE_SOURCE') {
           this.CASE_SOURCE_All = list;
           this.CASE_SOURCE_Specify = list.filter((item: any) => item.name === '指定收案');
+          this.CASE_SOURCE_list = list.filter((item: any, index: any, self: any) =>
+            index === self.findIndex((t: { name: any; }) => t.name === item.name)
+          );
         } else if (code_id === 'REVIEW_STATUS') {
           this.REVIEW_STATUS_list = list;
+        } else if (code_id === 'TRACKING_LIST') {
+          this.TRACKING_LIST_list = list;
         }
       },
       (error) => {
@@ -310,31 +286,6 @@ export class ChildCaseManagementComponent implements OnInit {
     );
   }
 
-  onSearch(): void {
-    const form_values = this.Form.getRawValue();
-
-    // form_values['ProcessUnit'] = this.user_obj['ProcessUnit'];
-
-    this.loadingService.OpenLoading();
-
-    this.data = this.caseList;
-    console.log(form_values)
-
-    this.loadingService.CloseLoading();
-
-    // this.parentApplyService.search(form_values).pipe(
-    //   finalize(() => {
-    //     this.loadingService.CloseLoading();
-    //   })
-    // ).subscribe(
-    //   (response: any) => {
-    //     this.data = response; // 將查詢結果賦值到 data 中，顯示在表格內
-    //   },
-    //   (error) => {
-    //     console.error('查詢失敗:', error);
-    //   }
-    // );
-  }
 
   search_match_hosp_code() {
     const data_import = {
@@ -500,20 +451,45 @@ export class ChildCaseManagementComponent implements OnInit {
       careEnd: this.newDay,
       other_sdate: '',
       other_edate: '',
-      child_id: '',
+      ChildIdno: '',
       BirthDay: '',
       doctorname: '',
       hospname: '',
       age: '',
       caseEndStatus: '',
-      caseType: '',
+      CaseType: '',
       reviewStatus: '',
       caseTracking: '',
-      caseTypeRadio: new FormControl({ value: [], disabled: true }) // 初始為 disabled
+      CaseTypeRadio: new FormControl({ value: [], disabled: true }), // 初始為 disabled
+      application_sdate: '',
+      application_edate: '',
     });
 
     // 清空搜尋結果
     this.data = [];
+  }
+
+  onSearch(): void {
+    const form_values = this.Form.getRawValue();
+
+    if (this.searchMode === 'B') {
+      form_values.careEnd = '';
+    }
+
+    this.loadingService.OpenLoading();
+
+    this.childCaseService.searchCaseData(form_values)
+      .pipe(finalize(() => {
+        this.loadingService.CloseLoading();
+      }))
+      .subscribe({
+        next: (response: any) => {
+          this.data = response; // 將查詢結果賦值到 data 中，顯示在表格內
+        },
+        error: (error) => {
+          console.error('查詢失敗:', error);
+        }
+      });
   }
 
   onAdded() {
@@ -526,14 +502,17 @@ export class ChildCaseManagementComponent implements OnInit {
   onEdit(item: any) {
     const AccountID = item.account_id === null ? "" : item.account_id;
 
+    console.log(item.CaseID)
     // 保存Accoount資料
     this.accountService.setAccountInfo({
       AccountID: AccountID
     });
 
-    // 保存childCase資料
+    //保存childCase資料
     this.childCaseService.setChildCaseInfo({
+      CaseID: item.CaseID,
       ChildIdno: item.ChildIdno,
+      BirthDay: item.BirthDay,
       KidsName: item.KidsName
     });
 

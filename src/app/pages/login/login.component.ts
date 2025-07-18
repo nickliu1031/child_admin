@@ -179,15 +179,16 @@ export class LoginComponent implements OnInit {
 
             // 導頁邏輯
             if (res.role_type) {
-              if (res.role_type === '1' || res.role_type === '2') {
-                this.router.navigate(['/parentsapplyAdmin']);
-              } else if (res.role_type === '3' || res.role_type === '4') {
-                this.router.navigate(['/parentsapplyHB']);
-              } else if (['5', '6'].includes(res.role_type)) {
-                this.router.navigate(['/parentsapply']);
-              } else if (['7'].includes(res.role_type)) {
-                this.router.navigate(['/bindingManagement']);
-              }
+              this.router.navigate(['/dashboard']);
+              // if (res.role_type === '1' || res.role_type === '2') {
+              //   this.router.navigate(['/parentsapplyAdmin']);
+              // } else if (res.role_type === '3' || res.role_type === '4') {
+              //   this.router.navigate(['/parentsapplyHB']);
+              // } else if (['5', '6'].includes(res.role_type)) {
+              //   this.router.navigate(['/parentsapply']);
+              // } else if (['7'].includes(res.role_type)) {
+              //   this.router.navigate(['/bindingManagement']);
+              // }
             } else {
               if (res.ProcessUnit === '0') {
                 this.router.navigate(['/parentsapplyAdmin']);

@@ -59,6 +59,8 @@ import { ChildCaseModifyComponent } from './pages/childCaseContent/childCaseModi
 import { PreventiveCareComponent } from './pages/childCaseContent/preventiveCare/preventiveCare.component';
 import { HomeVisitRecordComponent } from './pages/childCaseContent/homeVisitRecord/homeVisitRecord.component';
 import { BirthNotificationComponent } from './pages/BirthNotification/BirthNotification.component';
+import { CaseReportComponent } from './pages/childCaseContent/caseReport/caseReport.component';
+import { CaseMgmtRecordComponent } from './pages/childCaseContent/caseMgmtRecord/caseMgmtRecord.component'
 
 
 
@@ -134,8 +136,8 @@ const routes: Routes = [
       { path: 'childCaseModify', component: ChildCaseModifyComponent },  // 幼兒基本資料
       { path: 'preventiveCare', component: PreventiveCareComponent },  // 預防保健紀錄
       { path: 'homeVisitRecord', component: HomeVisitRecordComponent },  // 居家訪視紀錄單
-      { path: 'organAccountAdded', component: OrganAccountAddedComponent }, // 新增帳戶表單
-      { path: 'organAccounttest', component: OrganAccountAddedComponent }, // 新增帳戶表單
+      { path: 'caseReport', component: CaseReportComponent }, // 個案通報轉介單
+      { path: 'caseMgmtRecord', component: CaseMgmtRecordComponent }, // 個案管理紀錄
 
     ],
     canActivate: [AuthGuard]

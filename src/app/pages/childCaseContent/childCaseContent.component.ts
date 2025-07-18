@@ -49,12 +49,12 @@ export class ChildCaseContentComponent implements OnInit {
 
   // 個案通報轉介單
   showTab4(): boolean {
-    return this.router.url.includes('organAccountAdded');
+    return this.router.url.includes('caseReport');
   }
 
   // 個案管理紀錄
   showTab5(): boolean {
-    return this.router.url.includes('organAccounttest');
+    return this.router.url.includes('caseMgmtRecord');
   }
 
   goModify(mode: string) {
