@@ -167,6 +167,12 @@ export class CommonApiService {
   }
   //#endregion
 
+  //#region 全國幼兒清冊
+  get_BirthNotification(data_import: any): Observable<any> {
+    return this.http.post<any>(`/admin/api/BirthNotification/get_BirthNotification`, data_import);
+  }
+  //#endregion
+
   private handleHttpError(error: any): Observable<never> {
     if (error.status === 401) {
       this.commonService.timeout_alert();

@@ -114,6 +114,8 @@ import { CreditSearchViewComponent } from './pages/credit_search/credit_search_v
 import { VideosComponent } from './pages/videos/videos.component';
 import { VideosEditComponent } from './pages/videos/videos_edit/videos_edit.component';
 
+import { BirthNotificationComponent } from './pages/BirthNotification/BirthNotification.component';
+
 // 自定義日期轉接器
 @Injectable() // 在這裡加上裝飾器
 export class CustomDateAdapter extends NativeDateAdapter {
@@ -209,6 +211,7 @@ export const CUSTOM_DATE_FORMATS = {
     ChildCaseModifyComponent,
     PreventiveCareComponent,
     HomeVisitRecordComponent,
+    BirthNotificationComponent,
     CaseReportComponent,
     CaseMgmtRecordComponent
   ],

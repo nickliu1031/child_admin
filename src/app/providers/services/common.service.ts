@@ -5,7 +5,7 @@ import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { StorageService } from '../../pages/auth/storage.service';
 import { SweetAlertService } from '../../providers/services/sweetalert.service';
 
-type getTodayDate_option_type = 'yyyymmdd' | 'yyyy/mm/dd' | 'yyymmdd' | 'yyyymmddhhmmss';
+type getTodayDate_option_type = 'yyyymmdd' | 'yyyy/mm/dd' | 'yyyy-mm-dd' | 'yyymmdd' | 'yyyymmddhhmmss';
 
 @Injectable({
   providedIn: 'root',
@@ -157,6 +157,8 @@ export class CommonService {
       formattedDate = `${year}${month}${day}`;
     } else if (type === 'yyyy/mm/dd') {
       formattedDate = `${year}/${month}/${day}`;
+    } else if (type === 'yyyy-mm-dd') {
+      formattedDate = `${year}-${month}-${day}`;
     } else if (type === 'yyymmdd') {
       formattedDate = `${year}${month}${day}`;
     } else if (type === 'yyyymmddhhmmss') {
