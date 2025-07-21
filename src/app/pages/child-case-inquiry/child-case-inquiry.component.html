@@ -1,5 +1,5 @@
-<div class="title" *ngIf="myForm">
-  <h3>{{ myForm.get('VisitTitle')?.value }}</h3>
+<div class="title" *ngIf="Form">
+  <h3>{{ Form.get('VisitTitle')?.value }}</h3>
   <div class="title-buttons">
     <button mat-raised-button (click)="printBlankForm()" class="print-button">
       列印空白表單
@@ -15,8 +15,7 @@
     <div *ngSwitchCase="'1'">
       <ng-container *ngIf="start">
         <div class="child-form">
-          <!-- <form *ngIf="myForm" #form="ngForm" [formGroup]="myForm"> -->
-          <form *ngIf="myForm" [formGroup]="myForm">
+          <form *ngIf="Form" [formGroup]="Form">
             <div class="form-row">
               <div class="form-column">
                 <div class="form-item">
@@ -148,25 +147,6 @@
       </ng-container>
     </div>
     <div *ngSwitchCase="'2'">
-      <!-- <ng-container *ngIf="start">
-                <div class="formcontent-container">
-                    <table>
-                        <tr>
-                            <td>{{today}}</td>
-                            <td>
-                                <div *ngFor="let i of items">
-                                    <input type="checkbox" [(ngModel)]="i.checked">
-                                    <label>{{i.label}}</label>
-                                    <textarea [(ngModel)]="i.content"></textarea>
-                                </div>
-                            </td>
-                            <td>
-                                <textarea></textarea>
-                            </td>
-                        </tr>
-                    </table>
-                </div>
-            </ng-container> -->
     </div>
     <div *ngSwitchDefault>
       no tabs

@@ -5,29 +5,13 @@ import { CommonApiService } from '../../../providers/services/common-api.service
 import { AuthService } from '../../auth/auth.service';
 import { Router } from '@angular/router';
 import { AppInitializationService } from '../../../providers/services/app-initialization';
-import { OrganService } from '../../../providers/services/organ.service';
-import { AccountService } from '../../../providers/services/account.service';
 import { LoadingService } from '../../../providers/services/loading.service';
 import { firstValueFrom } from 'rxjs';
-import { HttpErrorResponse } from '@angular/common/http';
 import { SweetAlertService } from '../../../providers/services/sweetalert.service';
 import { ChildCaseService } from './../../../providers/services/child-case.service';
 import { MatDialog } from '@angular/material/dialog';
-import { ChildCaseInquiryComponent } from '../../child-case-inquiry/child-case-inquiry.component'; // 請依實際路徑調整
+import { ChildCaseInquiryComponent } from '../../child-case-inquiry/child-case-inquiry.component';
 import dayjs from 'dayjs';
-
-interface CodeDtl {
-  name: string;
-  value: string;
-}
-
-interface CaseItem {
-  KidsName: string;
-  ChildIdno: string;
-  BirthDay: string;
-  VisitDate: string;
-  VisitFormName: string;
-}
 
 @Component({
   selector: 'app-homeVisitRecord',
@@ -36,18 +20,11 @@ interface CaseItem {
 })
 export class HomeVisitRecordComponent implements OnInit {
   start = false;
-  OrganSno: string | null = null;
 
   user_obj: any = {};
-  data_import: any = {}
   data: any[] = [];
   caseList: any[] = [];
-  Organ_list: any[] = [];
 
-  UserRoleType_list: CodeDtl[] = [];
-  AccountStatus_list: CodeDtl[] = [];
-
-  organData: any
   ChildCaseData: any;
   visitList: any[] = [];
 
@@ -57,11 +34,8 @@ export class HomeVisitRecordComponent implements OnInit {
     private commonApiService: CommonApiService,
     private authService: AuthService,
     private appInitializationService: AppInitializationService,
-    private organService: OrganService,
-    private accountService: AccountService,
     private loadingService: LoadingService,
     private sweetAlertService: SweetAlertService,
-    private commonService: CommonService,
     private childCaseService: ChildCaseService,
     private dialog: MatDialog,
     private formBuilder: FormBuilder,
@@ -83,13 +57,8 @@ export class HomeVisitRecordComponent implements OnInit {
         // 取得表單資料
         this.refresh_data();
 
-        // 取得資料
-        await this.get_code_id('USER_ROLE_TYPE');
-        await this.get_code_id('ACCOUNT_STATUS');
-
         // 更新表單資料
         this.getChildInfo();
-        this.form_item_init();
 
         this.loadingService.CloseLoading();
       } catch (error) {
@@ -119,10 +88,10 @@ export class HomeVisitRecordComponent implements OnInit {
     }
 
     try {
-      const visitList = await firstValueFrom(
+      const visit_list = await firstValueFrom(
         this.childCaseService.getVisitList({ CaseID: this.ChildCaseData.CaseID })
       );
-      this.visitList = visitList ?? []; // 存到元件變數（可根據你目前使用邏輯調整）
+      this.visitList = visit_list ?? []; // 存到元件變數（可根據你目前使用邏輯調整）
       return this.visitList
     } catch (error) {
       console.error('取得訪視資料失敗:', error);
@@ -134,14 +103,6 @@ export class HomeVisitRecordComponent implements OnInit {
   async refresh_data() {
     this.caseList = await this.get_data() as any[];
     this.data = this.caseList.flatMap(item => item.visitForm ?? []);
-    console.log(this.data)
-  }
-
-  async form_item_init() {
-
-
-    // 先使用 patchValue 來更新整個表單
-    // this.Form.patchValue(this.data[0], { emitEvent: false });
   }
 
   getChildInfo(): void {
@@ -161,36 +122,6 @@ export class HomeVisitRecordComponent implements OnInit {
       { KidsName, ChildIdno, BirthDay },
       { emitEvent: false }
     );
-  }
-
-
-  get_code_id(code_id: string) {
-    const data_import = {
-      CODE_ID: code_id,
-    };
-
-    return new Promise((resolve, reject) => {
-      this.commonApiService.get_code_id(data_import).subscribe(
-        (response: any) => {
-          const list = response.map((option: any) => {
-            return {
-              'name': option.codeDtlDesc,
-              'value': option.codeNo,
-            }
-          });
-          if (code_id === 'USER_ROLE_TYPE') {
-            this.UserRoleType_list = list;
-          } else if (code_id === 'ACCOUNT_STATUS') {
-            this.AccountStatus_list = list;
-          }
-          resolve('');
-        },
-        (error) => {
-          resolve('');
-          console.error('查詢失敗:', error);
-        }
-      );
-    });
   }
   //#endregion
 
@@ -263,7 +194,7 @@ export class HomeVisitRecordComponent implements OnInit {
         KidsName,
         ChildIdno,
         BirthDay,
-        visitFormItem: item
+        FormItem: item
       }
     }).afterClosed().subscribe(result => {
       if (result === 'refresh') {
@@ -272,51 +203,12 @@ export class HomeVisitRecordComponent implements OnInit {
     });
   }
 
-
-  // onEdit(mode: string, item: any) {
-  //   let data_import: any;
-
-  //   if (mode === 'edit') {
-  //     data_import = {
-  //       ...item,
-  //       mode: 'edit'
-  //     };
-  //   } else {
-  //     data_import = {
-  //       mode: 'add'
-  //     };
-  //   }
-
-  //   // 把 Form 拆解
-  //   const { KidsName, ChildIdno, BirthDay } = this.childInfoForm.value;
-
-  //   this.dialog.open(ChildCaseInquiryComponent, {
-  //     width: '90vw',
-  //     maxHeight: '90vh',
-  //     panelClass: 'custom-dialog',
-  //     data: {
-  //       mode: mode,
-  //       KidsName,
-  //       ChildIdno,
-  //       BirthDay,
-  //       visitFormItem: item  // 👈 把整個 item 傳過去
-  //     }
-  //   })
-  //     .afterClosed()
-  //     .subscribe(result => {
-  //       if (result === 'refresh') {
-  //         this.refresh_data(); // ✅ 重新抓資料的函式
-  //       }
-  //     });
-  // }
-
   async onDelete(VisitID: string): Promise<void> {
     const CaseID = this.caseList[0].CaseID;
-    console.log(this.data)
 
     const confirm = await this.sweetAlertService.showConfirm(
       '刪除確認',
-      '確定要刪除這筆訪視紀錄嗎？'
+      '確定要刪除這筆資料嗎？'
     );
 
     if (!confirm.isConfirmed) return;
@@ -325,14 +217,14 @@ export class HomeVisitRecordComponent implements OnInit {
       const result = await firstValueFrom(this.childCaseService.deleteVisitForm(CaseID, VisitID));
 
       if (result === true) {
-        await this.sweetAlertService.showSuccess('訪視表刪除成功');
+        await this.sweetAlertService.showSuccess('資料刪除成功');
         this.refresh_data(); // ✅ 建議確認這會重新載入訪視清單
       } else {
         await this.sweetAlertService.showError('刪除失敗，請稍後再試');
       }
     } catch (error) {
-      console.error('刪除訪視時發生錯誤:', error);
-      await this.sweetAlertService.showError('刪除訪視表失敗，請稍後再試');
+      console.error('刪除資料時發生錯誤:', error);
+      await this.sweetAlertService.showError('刪除資料失敗，請稍後再試');
     }
   }
 
@@ -364,6 +256,10 @@ export class HomeVisitRecordComponent implements OnInit {
     if (this.currentPage < this.totalPages) {
       this.currentPage++;
     }
+  }
+
+  goToLastPage() {
+    this.currentPage = this.totalPages;
   }
 
   get pagedData() {

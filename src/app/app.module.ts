@@ -72,6 +72,7 @@ import { SignaturePadDialogComponent } from './components/signature_pad/signatur
 import { ParentsDownloadComponent } from './pages/parents-download/parents-download.component';
 import { AnnouncementManagementComponent } from './pages/announcement-management/announcement-management.component';
 import { OldCaseManagementComponent } from './pages/old_case_management/old_case_management.component';
+import { DoctorJobsComponent } from './components/doctorjobs/doctorjobs.component'
 
 import { ChildCaseManagementComponent } from './pages/childCaseManagement/childCaseManagement.component';
 import { ChildCaseContentComponent } from './pages/childCaseContent/childCaseContent.component';
@@ -184,6 +185,7 @@ export const CUSTOM_DATE_FORMATS = {
     AccountManagementComponent,
     AccountContentComponent,
     AccountAddedComponent,
+    DoctorJobsComponent,
 
     OrganManagementComponent,
     OrganContentComponent,

@@ -43,33 +43,33 @@ export class PreventiveCareComponent implements OnInit {
 
   ChildCaseData: any;
 
-  caseList: CaseItem[] = [
-    {
-      KidsName: '胡小明',
-      ChildIdno: 'A123456789',
-      BirthDay: '2025-05-01'
-    },
-    {
-      KidsName: '周小華',
-      ChildIdno: 'B123456789',
-      BirthDay: '2024-01-01'
-    },
-    {
-      KidsName: '林小美',
-      ChildIdno: 'C123456789',
-      BirthDay: '2025-04-10'
-    },
-    {
-      KidsName: '劉小強',
-      ChildIdno: 'D123456789',
-      BirthDay: '2025-01-01'
-    },
-    {
-      KidsName: '何小安',
-      ChildIdno: 'E123456789',
-      BirthDay: '2024-10-01'
-    }
-  ];
+  // caseList: CaseItem[] = [
+  //   {
+  //     KidsName: '胡小明',
+  //     ChildIdno: 'A123456789',
+  //     BirthDay: '2025-05-01'
+  //   },
+  //   {
+  //     KidsName: '周小華',
+  //     ChildIdno: 'B123456789',
+  //     BirthDay: '2024-01-01'
+  //   },
+  //   {
+  //     KidsName: '林小美',
+  //     ChildIdno: 'C123456789',
+  //     BirthDay: '2025-04-10'
+  //   },
+  //   {
+  //     KidsName: '劉小強',
+  //     ChildIdno: 'D123456789',
+  //     BirthDay: '2025-01-01'
+  //   },
+  //   {
+  //     KidsName: '何小安',
+  //     ChildIdno: 'E123456789',
+  //     BirthDay: '2024-10-01'
+  //   }
+  // ];
 
 
   constructor(
@@ -99,15 +99,10 @@ export class PreventiveCareComponent implements OnInit {
         // 初始化登入用戶資料
         this.user_obj = this.authService.get_usr_obj();
 
-        this.data = await this.get_data() as any;
-
-        // 取得資料
-        await this.get_code_id('USER_ROLE_TYPE');
-        await this.get_code_id('ACCOUNT_STATUS');
+        // this.data = await this.get_data() as any;
 
         // 更新表單資料
-
-
+        this.getChildInfo()
 
         this.loadingService.CloseLoading();
       } catch (error) {
@@ -117,6 +112,14 @@ export class PreventiveCareComponent implements OnInit {
       }
     });
   }
+  //#endregion
+
+  //#region Form
+  childInfoForm: any = this.formBuilder.group({
+    KidsName: '',
+    ChildIdno: '',
+    age: '',
+  });
   //#endregion
 
   //#region 獲取資料功能
@@ -154,6 +157,18 @@ export class PreventiveCareComponent implements OnInit {
     });
   }
 
+  getChildInfo(): void {
+    if (!this.ChildCaseData) return;
+
+    const { KidsName, ChildIdno, BirthDay: rawBirthDay } = this.ChildCaseData;
+
+    if (!rawBirthDay) return;
+
+    const age = this.commonService.getAgeString(rawBirthDay)
+
+    this.data = [{ KidsName, ChildIdno, age }];
+
+  }
   //#endregion
 
   //#region 按鈕相關功能

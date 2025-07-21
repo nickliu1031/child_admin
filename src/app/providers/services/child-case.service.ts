@@ -15,24 +15,28 @@ export class ChildCaseService {
   private childcaseStorageKey = 'ChildCaseInfo';
 
   //#region 幼兒個案
-  // 查詢 checkCaseReceived
   searchCaseData(data_import: any): Observable<string> {
     return this.http.post<string>(`/admin/api/kids-case-base/searchCaseData`, data_import);
   }
 
-  // 檢查 checkCaseReceived
   checkCaseReceived(data_import: any): Observable<string> {
     return this.http.post<string>(`/admin/api/kids-case-base/checkCaseReceived`, data_import);
   }
 
-  // 新增 updateChildCase
   updateCaseInfo(data_import: any): Observable<string> {
     return this.http.post<string>(`/admin/api/kids-case-base/updateCaseInfo`, data_import);
+  }
+
+  deleteCaseData(CaseID: string): Observable<boolean> {
+    return this.http.post<boolean>(`/admin/api/kids-case-base/deleteCaseData`, { CaseID });
+  }
+
+  getDocjobList(birthDay: string): Observable<any[]> {
+    return this.http.post<any[]>(`/admin/api/kids-case-base/getDocjobList`, { birthDay });
   }
   //#endregion
 
   //#region 訪視表
-  // 查詢 getVisitList
   getVisitForm(data_import: any): Observable<any[]> {
     const data = this.http.post<any[]>(`/admin/api/kids-case-base/getVisitForm`, data_import);
     return data
@@ -43,7 +47,6 @@ export class ChildCaseService {
     return data
   }
 
-  // 更新 getVisitList
   updateVisitForm(data_import: any): Observable<any[]> {
     const data = this.http.post<any[]>(`/admin/api/kids-case-base/updateVisitForm`, data_import);
     return data
@@ -53,6 +56,30 @@ export class ChildCaseService {
     return this.http.post<boolean>(`/admin/api/kids-case-base/deleteVisitForm`, {
       CaseID,
       VisitID
+    });
+  }
+  //#endregion
+
+  //#region 個案通報轉介單
+  getReferralForm(data_import: any): Observable<any[]> {
+    const data = this.http.post<any[]>(`/admin/api/kids-case-base/getReferralForm`, data_import);
+    return data
+  }
+
+  updatereferralForm(data_import: any): Observable<any[]> {
+    const data = this.http.post<any[]>(`/admin/api/kids-case-base/updatereferralForm`, data_import);
+    return data
+  }
+
+  getReferralList(data_import: any): Observable<any[]> {
+    const data = this.http.post<any[]>(`/admin/api/kids-case-base/getReferralList`, data_import);
+    return data
+  }
+
+  deleteReferralForm(CaseID: string, ReferralID: string): Observable<boolean> {
+    return this.http.post<boolean>(`/admin/api/kids-case-base/deleteReferralForm`, {
+      CaseID,
+      ReferralID
     });
   }
 

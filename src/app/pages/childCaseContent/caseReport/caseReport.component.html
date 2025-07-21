@@ -15,21 +15,19 @@
     <table class="table table-bordered">
       <thead>
         <tr>
-          <th>醫療或社福需求項目</th>
-          <th>轉介日期</th>
+          <th>醫療或社福需求項目-轉介日期</th>
           <th>檢閱</th>
         </tr>
       </thead>
       <tbody *ngIf="pagedData.length > 0; else noData">
         <tr *ngFor="let item of pagedData">
-          <td>{{ item.TrackingName }}</td>
-          <td>{{ item.TrackingDate }}</td>
+          <td class="tracking-cell" [innerHTML]="item.TrackingName"></td>
           <td>
             <div class="action-buttons">
               <button class="btn btn-edit" (click)="onEdit(item)">
                 <i class="fas fa-edit"></i> 編輯
               </button>
-              <button class="btn btn-delete" (click)="onDelete(item)">
+              <button class="btn btn-delete" (click)="onDelete(item.ReferralID)">
                 <i class="fas fa-ban"></i> 刪除
               </button>
             </div>
@@ -44,8 +42,17 @@
     </table>
   </mat-card>
 
+  <!-- 頁數切換 -->
+  <div class="pagination" *ngIf="pagedData?.length > 0">
+    <button (click)="goToFirstPage()" [disabled]="currentPage === 1">回第一頁</button>
+    <button (click)="prevPage()" [disabled]="currentPage === 1">上一頁</button>
+    <span *ngIf="totalPages"> 第 {{ currentPage }} 頁 / {{ totalPages }} 頁 </span>
+    <button (click)="nextPage()" [disabled]="currentPage >= totalPages">下一頁</button>
+    <button (click)="goToLastPage()" [disabled]="currentPage >= totalPages">最後一頁</button>
+  </div>
+
   <div class="form-group button-group">
-    <button (click)="onEdit('')" class="accept-button">
+    <button (click)="onAdd()" class="accept-button">
       新增
     </button>
     <button (click)="back()" class="back-button" type="button" size="medium">

@@ -1,4 +1,3 @@
-import { ParentApplyService } from './../../providers/services/parent-apply.service';
 import { Component, Inject } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { CommonApiService } from '../../providers/services/common-api.service';
@@ -26,11 +25,9 @@ export class ChildCaseInquiryComponent {
   VISIT_DISTANCE_LIST = [];
 
   visitData: any = null;
-  questions: any[] = [];
-  check_question: any[] = [];
 
   //表單類別
-  myForm!: FormGroup;
+  Form!: FormGroup;
   today = new Date().toISOString().split('T')[0];
   form: any;
 
@@ -38,7 +35,6 @@ export class ChildCaseInquiryComponent {
     private router: Router,
     private route: ActivatedRoute,
     private commonApiService: CommonApiService,
-    private parentApplyService: ParentApplyService,
     private childCaseService: ChildCaseService,
     private sweetAlertService: SweetAlertService,
     private fb: FormBuilder,
@@ -56,11 +52,11 @@ export class ChildCaseInquiryComponent {
       this.visitData = visit[0];
     } else if (this.data.mode === 'edit') {
       // ✏️ 編輯：直接用傳入的資料
-      this.visitData = this.data.visitFormItem;
+      this.visitData = this.data.FormItem;
     }
 
     // 建立表單
-    this.myForm = this.initForm(this.visitData);
+    this.Form = this.initForm(this.visitData);
 
     // 取得下拉選單等共用資料
     await Promise.all([
@@ -69,14 +65,14 @@ export class ChildCaseInquiryComponent {
 
     // 填入共用個案資料
     if (this.CaseInfo) {
-      this.myForm.patchValue(this.CaseInfo);
+      this.Form.patchValue(this.CaseInfo);
     }
 
     if (this.data.mode === 'edit') {
-      this.myForm.patchValue(this.visitData);
+      this.Form.patchValue(this.visitData);
     } else if (this.data.mode === 'add') {
-      this.myForm.get('VisitDate')?.setValue(this.data.VisitDate);
-      this.myForm.get('VisitDistance')?.setValue('1');
+      this.Form.get('VisitDate')?.setValue(this.data.VisitDate);
+      this.Form.get('VisitDistance')?.setValue('1');
     }
 
     // 訂閱表單變化
@@ -87,10 +83,10 @@ export class ChildCaseInquiryComponent {
   form_change() {
     // ✅ 根據出生與訪視日，自動更新標題
     const title = this.getVisitTitle(
-      this.myForm.get('BirthDay')?.value,
-      this.myForm.get('VisitDate')?.value
+      this.Form.get('BirthDay')?.value,
+      this.Form.get('VisitDate')?.value
     );
-    this.myForm.get('VisitTitle')?.setValue(title);
+    this.Form.get('VisitTitle')?.setValue(title);
   }
 
   //#region 取得資料
@@ -203,7 +199,7 @@ export class ChildCaseInquiryComponent {
   onSave(): void {
     if (!this.requiredCheck()) return;
 
-    const rawForm = this.myForm.getRawValue();
+    const rawForm = this.Form.getRawValue();
     const CaseInfo = this.childCaseService.getChildCaseInfo()
 
     const formData = {
@@ -251,16 +247,16 @@ export class ChildCaseInquiryComponent {
 
   // 檢查必填欄位
   requiredCheck(): boolean {
-    this.myForm.markAllAsTouched();
+    this.Form.markAllAsTouched();
 
     // ✅ 基本欄位驗證
-    if (this.myForm.invalid) {
+    if (this.Form.invalid) {
       this.sweetAlertService.showWarning('請填寫所有必填欄位');
       return false;
     }
 
     // ✅ 條件一：選 na 時要填 remarks
-    const questionGroup = this.myForm.get('questionAnswers') as FormGroup;
+    const questionGroup = this.Form.get('questionAnswers') as FormGroup;
     const questionValues = questionGroup?.value ?? {};
     const hasNA = Object.entries(questionValues).some(([key, value]) =>
       key.startsWith('question_') && value === 'na'
@@ -273,7 +269,7 @@ export class ChildCaseInquiryComponent {
     }
 
     // ✅ 條件二：check_items 勾選時要填備註
-    const checkGroup = this.myForm.get('view_object') as FormGroup;
+    const checkGroup = this.Form.get('view_object') as FormGroup;
     const checkValues = checkGroup?.value ?? {};
 
     const missingRemarks = Object.entries(checkValues).some(([key, val]: any) => {
@@ -290,7 +286,7 @@ export class ChildCaseInquiryComponent {
 
   printBlankForm() {
     // 1. 清空所有填寫欄位（只保留題目與表頭）
-    this.myForm.reset(); // 這樣所有欄位都會清空
+    this.Form.reset(); // 這樣所有欄位都會清空
 
     // 2. 呼叫瀏覽器列印
     setTimeout(() => {

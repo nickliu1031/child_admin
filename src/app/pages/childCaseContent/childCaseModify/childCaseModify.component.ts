@@ -364,8 +364,6 @@ export class ChildCaseModifyComponent implements OnInit {
   //#region 獲取資料功能
   async get_data() {
     const CaseID = this.ChildCaseData.CaseID;
-    const BirthDay = this.ChildCaseData.BirthDay;
-    const ChildIdno = this.ChildCaseData.ChildIdno;
 
     if (!CaseID) {
       return Promise.resolve({}); // 直接回傳空物件
@@ -377,18 +375,18 @@ export class ChildCaseModifyComponent implements OnInit {
 
     return new Promise((resolve, reject) => {
       this.childCaseService.searchCaseData(data_import).subscribe({
-      next: (response: any) => {
-        if (response && response.length > 0) {
-        // 將陣列第一筆轉成物件回傳
-        const obj = { ...response[0] };
-        resolve(obj);
-        } else {
-        resolve({});
+        next: (response: any) => {
+          if (response && response.length > 0) {
+            // 將陣列第一筆轉成物件回傳
+            const obj = { ...response[0] };
+            resolve(obj);
+          } else {
+            resolve({});
+          }
+        },
+        error: (error: any) => {
+          reject(error);
         }
-      },
-      error: (error: any) => {
-        reject(error);
-      }
       });
     });
   }
@@ -527,6 +525,12 @@ export class ChildCaseModifyComponent implements OnInit {
     }
 
     try {
+      // ✅ 加入登入者資料
+      formValues.AcceptHospCode = this.user_obj?.userHospcode ?? '';
+      formValues.AcceptHospsName = this.user_obj?.userHospsName ?? '';
+      formValues.AcceptDocAccount = this.user_obj?.useraccount ?? '';
+      formValues.AcceptDocName = this.user_obj?.username ?? '';
+
       // ✅ 呼叫 API 傳送到後端
       const requestDataArray = [formValues]; // 如果有多筆可以調整為多筆
       await firstValueFrom(this.childCaseService.updateCaseInfo(requestDataArray));
@@ -541,8 +545,29 @@ export class ChildCaseModifyComponent implements OnInit {
 
   }
 
-  async onDeleteCase() {
+  async onDelete(): Promise<void> {
+    const CaseID = this.ChildCaseData.CaseID;
 
+    const confirm = await this.sweetAlertService.showConfirm(
+      '刪除確認',
+      '是否確定刪除此筆幼兒資料？此操作將一併刪除其所有相關表單資料，無法復原。'
+    );
+
+    if (!confirm.isConfirmed) return;
+
+    try {
+      const result = await firstValueFrom(this.childCaseService.deleteCaseData(CaseID));
+
+      if (result === true) {
+        await this.sweetAlertService.showSuccess('資料刪除成功');
+        this.back();
+      } else {
+        await this.sweetAlertService.showError('刪除失敗，請稍後再試');
+      }
+    } catch (error) {
+      console.error('刪除資料時發生錯誤:', error);
+      await this.sweetAlertService.showError('刪除資料失敗，請稍後再試');
+    }
   }
 
   back() {
@@ -597,11 +622,6 @@ export class ChildCaseModifyComponent implements OnInit {
   //#endregion
 
   //#region 其他功能
-  // showRelationOther(): boolean {
-  //   const value = this.Form.get('Relation')?.value;
-  //   return value === '4' || value === '5' || value === '6';
-  // }
-
   uploadedFileName: string = '';
 
   onFileChange(event: Event): void {

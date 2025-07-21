@@ -1,0 +1,41 @@
+<div class="left-section">
+  <div class="tabs">
+    <button class="active">醫師重點工作項目</button>
+  </div>
+
+  <table class="info-table">
+    <tr>
+      <th>姓名</th>
+      <td>{{ data.name }}</td>
+      <th>收案醫師</th>
+      <td>{{ data.doctor }}</td>
+    </tr>
+    <tr>
+      <th>生日</th>
+      <td>{{ data.birth }}</td>
+      <th>年齡</th>
+      <td>{{ data.age }}</td>
+    </tr>
+  </table>
+
+  <table class="job-table">
+    <thead>
+      <tr>
+        <th>類別</th>
+        <th>工作項目</th>
+        <th>執行年齡</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr *ngFor="let job of data.jobs">
+        <td>{{ job.type }}</td>
+        <td>{{ job.task }}</td>
+        <td>{{ job.range }}</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div class="button-flex">
+    <button class="btnApply" (click)="onClose()">關閉</button>
+  </div>
+</div>

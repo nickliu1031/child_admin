@@ -37,62 +37,15 @@ interface CaseItem {
 })
 export class CaseReportComponent implements OnInit {
   start = false;
-  OrganSno: string | null = null;
 
   user_obj: any = {};
   data_import: any = {}
   data: any[] = [];
-  Organ_list: any[] = [];
 
-  UserRoleType_list: CodeDtl[] = [];
-  AccountStatus_list: CodeDtl[] = [];
-
-  organData: any
   ChildCaseData: any;
 
-  caseList: CaseItem[] = [
-    {
-      KidsName: '胡小明',
-      ChildIdno: 'A123456789',
-      BirthDay: '2025-05-01',
-      TrackingDate: '2025-03-05',
-      TrackingName: '牙齒塗氟',
-      TrackingFromName: '牙齒塗氟-2025/03/05'
-    },
-    {
-      KidsName: '周小華',
-      ChildIdno: 'B123456789',
-      BirthDay: '2024-01-01',
-      TrackingDate: '2024-12-02',
-      TrackingName: '新生兒延長性黃疸',
-      TrackingFromName: '新生兒延長性黃疸-2024/12/02'
-    },
-    {
-      KidsName: '林小美',
-      ChildIdno: 'C123456789',
-      BirthDay: '2025-04-10',
-      TrackingDate: '2025-04-01',
-      TrackingName: '疑似發展遲緩',
-      TrackingFromName: '疑似發展遲緩-2025/04/01'
-    },
-    {
-      KidsName: '劉小強',
-      ChildIdno: 'D123456789',
-      BirthDay: '2025-01-01',
-      TrackingDate: '2025-01-07',
-      TrackingName: '疑似脆弱家庭或無法聯繫',
-      TrackingFromName: '疑似脆弱家庭或無法聯繫-2025/01/07'
-    },
-    {
-      KidsName: '何小安',
-      ChildIdno: 'E123456789',
-      BirthDay: '2024-10-01',
-      TrackingDate: '2025-02-20',
-      TrackingName: '不當對待、疏忽',
-      TrackingFromName: '不當對待、疏忽-2025/02/20'
-    }
-  ];
-
+  caseList: any[] = [];
+  referralList: any[] = [];
 
   constructor(
     private router: Router,
@@ -122,15 +75,11 @@ export class CaseReportComponent implements OnInit {
         // 初始化登入用戶資料
         this.user_obj = this.authService.get_usr_obj();
 
-        this.data = await this.get_data() as any;
-
-        // 取得資料
-        await this.get_code_id('USER_ROLE_TYPE');
-        await this.get_code_id('ACCOUNT_STATUS');
+        // 取得表單資料
+        this.refresh_data();
 
         // 更新表單資料
         this.getChildInfo();
-        this.form_item_init()
 
         this.loadingService.CloseLoading();
       } catch (error) {
@@ -153,7 +102,52 @@ export class CaseReportComponent implements OnInit {
 
   //#region 獲取資料功能
   async get_data() {
+    // 原本的 case 資料
+    this.ChildCaseData = this.childCaseService.getChildCaseInfo();
 
+    if (!this.ChildCaseData?.CaseID) {
+      return;
+    }
+
+    try {
+      const referral_list = await firstValueFrom(
+        this.childCaseService.getReferralList({ CaseID: this.ChildCaseData.CaseID })
+      );
+      this.referralList = referral_list ?? []; // 存到元件變數（可根據你目前使用邏輯調整）
+      return this.referralList
+    } catch (error) {
+      console.error('取得訪視資料失敗:', error);
+      this.referralList = [];
+      return this.referralList
+    }
+  }
+
+  async refresh_data() {
+    this.caseList = await this.get_data() as any[];
+    this.data = this.caseList.flatMap(item => item.referralForm ?? []);
+
+    // ✅ 針對每筆 referralForm 加上 TrackingName
+    this.data.forEach(item => {
+      item.TrackingName = this.getReferralTitle(item.referral_items);
+    });
+  }
+
+  getReferralTitle(items: any[]): string {
+    const lines: string[] = [];
+
+    items.forEach(item => {
+      const date = item.date?.[0]?.trim();
+      if (!date) return; // 無日期不處理
+
+      const visibleTitles = (item.title ?? []).filter((t: any) => t.show === true);
+      if (visibleTitles.length === 0) return; // 無顯示項跳過
+
+      // 合併多個標題
+      const titleText = visibleTitles.map((t: any) => t.text).join(' / ');
+      lines.push(`${titleText}-${date}`);
+    });
+
+    return lines.join('<br>'); // 多筆跳行顯示
   }
 
   getChildInfo(): void {
@@ -175,46 +169,9 @@ export class CaseReportComponent implements OnInit {
     );
   }
 
-  async form_item_init() {
-
-  }
-
-  get_code_id(code_id: string) {
-    const data_import = {
-      CODE_ID: code_id,
-    };
-
-    return new Promise((resolve, reject) => {
-      this.commonApiService.get_code_id(data_import).subscribe(
-        (response: any) => {
-          const list = response.map((option: any) => {
-            return {
-              'name': option.codeDtlDesc,
-              'value': option.codeNo,
-            }
-          });
-          if (code_id === 'USER_ROLE_TYPE') {
-            this.UserRoleType_list = list;
-          } else if (code_id === 'ACCOUNT_STATUS') {
-            this.AccountStatus_list = list;
-          }
-          resolve('');
-        },
-        (error) => {
-          resolve('');
-          console.error('查詢失敗:', error);
-        }
-      );
-    });
-  }
   //#endregion
 
   //#region 按鈕相關功能
-  addAccount() {
-    // this.router.navigate(['/organContent/organDoctorCheck']);
-    this.router.navigate(['/organContent/organAccountAdded'], { queryParams: { mode: 'add' } });
-  }
-
   back() {
 
     // 清空暫存資料
@@ -232,79 +189,54 @@ export class CaseReportComponent implements OnInit {
       width: '90vw',
       maxHeight: '90vh',
       panelClass: 'custom-dialog',
-      data: { /* 傳入資料 */ }
-    });
-  }
-
-  isRoleAllowAdded(): boolean {
-    const role = this.user_obj?.role_type;
-    return role !== '1' && role !== '2';
-  }
-
-  onHealthRecords(times: string) {
-    console.log(times)
-  }
-  //#endregion
-
-  //#region 狀態相關功能
-  // 開啟原因輸入對話框
-  openReasonModal(item: any, newStatus: 'Y' | 'N') {
-    // 如果當前狀態已經是目標狀態，直接返回，不繼續執行
-    if (item.status === newStatus) {
-      return;
-    }
-
-    // 根據狀態決定標題
-    const title = newStatus === 'Y' ? '請填寫啟用原因' : '請填寫停用原因';
-    const prefix = newStatus === 'Y' ? '帳號啟用原因：' : '帳號停用原因：';
-
-    // 使用剛剛添加的 showReasonInput 方法
-    this.sweetAlertService.showReasonInput(title).then((result) => {
-      // 如果用戶點擊確認，且輸入了原因
-      if (result.isConfirmed) {
-        const note = `${prefix} ${result.value}`; // 在原因前加上對應的文字
-        // 調用狀態變更函數，並傳入原因
-        this.changeStatus(item, newStatus, note);
+      data: {
+        mode: 'edit',
+        FormItem: item
+      }
+    }).afterClosed().subscribe(result => {
+      if (result === 'refresh') {
+        this.refresh_data();
       }
     });
   }
 
-  async changeStatus(item: any, newStatus: 'Y' | 'N', note: string) {
-    const user = this.user_obj;
-
-    this.loadingService.OpenLoading();
-
-    try {
-      const updateData = {
-        account_id: item.account_id,
-        status: newStatus,
-        ModifyUser: user.account_id,
-        note: note  // 將原因一併送到後端
-      };
-
-      await firstValueFrom(this.commonApiService.changeStatus(updateData));
-
-      // 更新前端表格內的狀態，讓 UI 立即變更
-      item.status = newStatus;
-      item.statusName = newStatus === 'Y' ? '啟用' : '停用';
-
-    } catch (error) {
-      await this.commonService.handleError(error);
-    } finally {
-      this.loadingService.CloseLoading();
-    }
+  onAdd() {
+    this.dialog.open(CaseReferralComponent, {
+      width: '90vw',
+      maxHeight: '90vh',
+      panelClass: 'custom-dialog',
+      data: {
+        mode: 'add',
+      }
+    }).afterClosed().subscribe(result => {
+      if (result === 'refresh') {
+        this.refresh_data();
+      }
+    });
   }
 
-  getStatusClass(status: string): string {
-    switch (status) {
-      case '啟用':
-        return 'text-green'; // 綠色
-      case '停用':
-        return 'text-red'; // 紅色
-      case '鎖定':
-        return 'text-orange'; // 橘色
-      default:
-        return ''; // 預設無顏色
+  async onDelete(ReferralID: string): Promise<void> {
+    const CaseID = this.caseList[0].CaseID;
+
+    const confirm = await this.sweetAlertService.showConfirm(
+      '刪除確認',
+      '確定要刪除這筆資料嗎？'
+    );
+
+    if (!confirm.isConfirmed) return;
+
+    try {
+      const result = await firstValueFrom(this.childCaseService.deleteReferralForm(CaseID, ReferralID));
+
+      if (result === true) {
+        await this.sweetAlertService.showSuccess('資料刪除成功');
+        this.refresh_data(); // ✅ 建議確認這會重新載入訪視清單
+      } else {
+        await this.sweetAlertService.showError('刪除失敗，請稍後再試');
+      }
+    } catch (error) {
+      console.error('刪除資料時發生錯誤:', error);
+      await this.sweetAlertService.showError('刪除資料失敗，請稍後再試');
     }
   }
   //#endregion
@@ -327,6 +259,10 @@ export class CaseReportComponent implements OnInit {
     if (this.currentPage < this.totalPages) {
       this.currentPage++;
     }
+  }
+
+  goToLastPage() {
+    this.currentPage = this.totalPages;
   }
 
   get pagedData() {

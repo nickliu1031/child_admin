@@ -1,0 +1,71 @@
+.left-section {
+  width: 100%;
+  background-color: #ffffff;
+}
+
+/* 表格通用樣式，左右縮 24px，底部間距 16px */
+table {
+  width: calc(100% - 48px);
+  margin: 0 auto 16px auto;
+  border-collapse: collapse;
+  font-size: 16px;
+}
+
+/* 表頭與儲存格通用樣式 */
+th,
+td {
+  border: 1px solid #ccc;
+  padding: 8px 12px;
+  text-align: left;
+}
+
+/* info-table 特殊底色 */
+.job-table th{
+  background-color: #ebebeb;
+}
+
+.info-table th{
+  background-color: #e7ecf3;
+}
+
+/* =========================================
+ * 頁籤樣式
+ * ========================================= */
+.tabs {
+  display: flex;
+  margin-bottom: 20px;
+}
+
+.tabs button {
+  flex: 1;
+  padding: 10px;
+  background-color: #f0f0f0;
+  border: none;
+  font-size: 12px;
+}
+
+.tabs button.active {
+  background-color: #44839e;
+  color: white;
+  font-size: 15px;
+}
+
+/* =========================================
+ * 按鈕樣式
+ * ========================================= */
+.button-flex {
+  text-align: center;
+}
+
+.btnApply {
+  padding: 7px;
+  background-color: hsl(0, 0%, 60%);
+  color: white;
+  border: none;
+  border-radius: 2px;
+  margin-bottom: 20px;
+
+  width: 80px;
+  display: inline-block;
+  cursor: pointer;
+}

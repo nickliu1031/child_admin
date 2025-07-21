@@ -59,8 +59,8 @@ export class DashboardComponent implements OnInit {
   ];
 
   expiringCases = [
-    { label: '第一次', value: 1 },
-    { label: '第二次', value: 2 },
+    { label: '第一次', value: 0 },
+    { label: '第二次', value: 0 },
     { label: '第三次', value: 0 },
     { label: '第四次', value: 0 },
     { label: '第五次', value: 0 },
@@ -68,12 +68,12 @@ export class DashboardComponent implements OnInit {
   ];
 
   teethCases = [
-    { label: '年齡已滿6個月尚未轉介', value: 5 },
+    { label: '年齡已滿6個月尚未轉介', value: 0 },
     { label: '距離上次轉介已滿6個月', value: 0 },
   ];
 
   casesMgmt = [
-    { label: '收案滿3個月尚未新增紀錄', value: 5 },
+    { label: '收案滿3個月尚未新增紀錄', value: 0 },
     { label: '距離上次紀錄已超過3個月', value: 0 },
   ];
 
