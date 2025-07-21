@@ -357,14 +357,14 @@
                 <ng-container *ngIf="item.CaseEndDate; else showCaseEndButton">
                   {{ item.CaseEndDate }}
                   <div class="case-end-wrapper" style="margin-top: 4px;">
-                    <button class="btn btn-view" (click)="onCaseEndClick(item)">
+                    <button class="btn btn-view" (click)="openCaseClosed(item)">
                       <i class="fas fa-times"></i> 取消結案
                     </button>
                   </div>
                 </ng-container>
                 <ng-template #showCaseEndButton>
                   <div class="case-end-wrapper">
-                    <button class="btn btn-enable" (click)="onCaseEndClick(item)">
+                    <button class="btn btn-enable" (click)="openCaseClosed(item)">
                       <i class="fas fa-check"></i> 結案
                     </button>
                   </div>

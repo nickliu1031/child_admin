@@ -34,6 +34,10 @@ export class ChildCaseService {
   getDocjobList(birthDay: string): Observable<any[]> {
     return this.http.post<any[]>(`/admin/api/kids-case-base/getDocjobList`, { birthDay });
   }
+
+  getCaseClosedInfo(birthDay: string): Observable<any[]> {
+    return this.http.post<any[]>(`/admin/api/kids-case-base/getCaseClosedInfo`, { birthDay });
+  }
   //#endregion
 
   //#region 訪視表

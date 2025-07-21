@@ -983,6 +983,20 @@ ng-select .ng-option {
   }
 }
 
+.closed_form_dialog {
+  width: 50%;
+  max-height: 90vh;
+
+  .mat-dialog-container {
+    padding: 8px;
+    overflow-y: auto;
+    overflow-x: hidden;
+    display: flex;
+    flex-direction: column;
+    max-height: 85vh;
+  }
+}
+
 /* ===== 手機直式 ===== */
 @media screen and (max-width: 480px) and (orientation: portrait) {
   .popup_form_dialog {

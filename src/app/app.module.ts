@@ -73,6 +73,7 @@ import { ParentsDownloadComponent } from './pages/parents-download/parents-downl
 import { AnnouncementManagementComponent } from './pages/announcement-management/announcement-management.component';
 import { OldCaseManagementComponent } from './pages/old_case_management/old_case_management.component';
 import { DoctorJobsComponent } from './components/doctorjobs/doctorjobs.component'
+import { CaseCloseedComponent } from './components/case-closeed/case-closeed.component'
 
 import { ChildCaseManagementComponent } from './pages/childCaseManagement/childCaseManagement.component';
 import { ChildCaseContentComponent } from './pages/childCaseContent/childCaseContent.component';
@@ -186,6 +187,7 @@ export const CUSTOM_DATE_FORMATS = {
     AccountContentComponent,
     AccountAddedComponent,
     DoctorJobsComponent,
+    CaseCloseedComponent,
 
     OrganManagementComponent,
     OrganContentComponent,

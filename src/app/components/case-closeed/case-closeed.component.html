@@ -1,0 +1,65 @@
+<div class="left-section">
+  <div class="tabs">
+    <button class="active">結案</button>
+  </div>
+
+  <table class="info-table">
+    <tr>
+      <th>個案來源</th>
+      <td colspan="1">{{ data.name }}</td>
+      <th>通知函(新生兒轉介卡)</th>
+      <td colspan="1">{{ data.doctor }}</td>
+    </tr>
+    <tr>
+      <th>幼兒資料</th>
+      <td colspan="1">
+        姓名：劉OO<br>
+        身分證字號：F127409683<br>
+        性別：男<br>
+        出生年月日：114/07/12
+      </td>
+      <th>家長聯絡方式</th>
+      <td colspan="1">
+        家長姓名：陳OO<br>
+        身分證字號：A122004245<br>
+        聯絡地址：台北市新店區XX路<br>
+        電話：0955202246
+      </td>
+    </tr>
+  </table>
+
+  <table class="job-table">
+    <tr>
+      <th>結案日期</th>
+      <td colspan="1">2025-07-21</td>
+      <th>結案理由(個案管理資訊系統警示所屬衛生局)</th>
+      <td colspan="1">
+        <div>
+          <label><input type="checkbox" name="reason1"> 個案已滿3歲</label>
+        </div>
+        <div>
+          <label><input type="checkbox" name="reason2"> 個案退出本計畫</label>
+        </div>
+        <div>
+          <label><input type="checkbox" name="reason3"> 個案更換主責醫師</label>
+        </div>
+        <div>
+          <label><input type="checkbox" name="reason4"> 幼兒專責醫師退出本計畫</label>
+        </div>
+        <div>
+          <label><input type="checkbox" name="reason5"> 個案搬離計畫執行縣市</label>
+        </div>
+        <div>
+          <label>
+            <input type="checkbox" name="reason6"> 其他
+            <input type="text" name="reason6Text" style="margin-left:8px;" placeholder="">
+          </label>
+        </div>
+      </td>
+    </tr>
+  </table>
+
+  <div class="button-flex">
+    <button class="btnApply" (click)="onClose()">關閉</button>
+  </div>
+</div>

@@ -14,6 +14,7 @@ import { SweetAlertService } from '../../providers/services/sweetalert.service';
 import { ChildCaseService } from '../../providers/services/child-case.service';
 import { AccountService } from '../../providers/services/account.service'
 import { DoctorJobsComponent } from '../../components/doctorjobs/doctorjobs.component';
+import { CaseCloseedComponent } from '../../components/case-closeed/case-closeed.component'
 import { MatDialog } from '@angular/material/dialog';
 import { BreakpointObserver, Breakpoints } from '@angular/cdk/layout';
 import dayjs from 'dayjs';
@@ -533,6 +534,24 @@ export class ChildCaseManagementComponent implements OnInit {
     this.childCaseService.getDocjobList(birth).subscribe(jobs => {
       this.dialog.open(DoctorJobsComponent, {
         panelClass: 'popup_form_dialog',
+        data: {
+          name: item.KidsName,
+          doctor: item.AcceptDocName || '未指定',
+          birth: dayjs(birth).format('YYYY/MM/DD'), // 看你要哪種格式
+          age,
+          jobs
+        }
+      });
+    });
+  }
+
+  openCaseClosed(item: any) {
+    const birth = item.BirthDay;
+    const age = this.getAgeString(birth); // 你已有這函式
+
+    this.childCaseService.getDocjobList(birth).subscribe(jobs => {
+      this.dialog.open(CaseCloseedComponent, {
+        panelClass: 'closed_form_dialog',
         data: {
           name: item.KidsName,
           doctor: item.AcceptDocName || '未指定',
