@@ -459,9 +459,22 @@ export class ChildCaseManagementComponent implements OnInit {
   //#region 按鈕功能
   onSearch(): void {
     const form_values = this.Form.getRawValue();
+    const user = this.user_obj;
+
+    form_values.AcceptHospCityCode = '';
+    form_values.AcceptHospCode = '';
+    form_values.AcceptDocAccount = '';
 
     if (this.searchMode === 'B') {
       form_values.careEnd = '';
+    }
+
+    if (user.role_type === '4' || user.role_type === '3') {
+      form_values.AcceptHospCityCode = user.userCitycode;
+    } else if (user.role_type === '5') {
+      form_values.AcceptHospCode = user.userHospcode;
+    } else if (user.role_type === '6' || user.role_type === '7') {
+      form_values.AcceptDocAccount = user.useraccount;
     }
 
     this.loadingService.OpenLoading();
@@ -508,6 +521,16 @@ export class ChildCaseManagementComponent implements OnInit {
     this.router.navigate(['/childCaseContent/childCaseModify'], { queryParams: { mode: 'edit' } });
   }
 
+  onClosed(item: any, mode: string) {
+      this.dialog.open(CaseCloseedComponent, {
+        panelClass: 'closed_form_dialog',
+        data: {
+          item,
+          mode
+        }
+      });
+  }
+
   async onCaseEndClick() {
     // 送出前顯示確認對話框
     const result = await this.sweetAlertService.showConfirm(
@@ -545,23 +568,7 @@ export class ChildCaseManagementComponent implements OnInit {
     });
   }
 
-  openCaseClosed(item: any) {
-    const birth = item.BirthDay;
-    const age = this.getAgeString(birth); // 你已有這函式
 
-    this.childCaseService.getDocjobList(birth).subscribe(jobs => {
-      this.dialog.open(CaseCloseedComponent, {
-        panelClass: 'closed_form_dialog',
-        data: {
-          name: item.KidsName,
-          doctor: item.AcceptDocName || '未指定',
-          birth: dayjs(birth).format('YYYY/MM/DD'), // 看你要哪種格式
-          age,
-          jobs
-        }
-      });
-    });
-  }
 
   //#endregion
 

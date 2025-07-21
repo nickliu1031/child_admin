@@ -38,6 +38,11 @@ export class ChildCaseService {
   getCaseClosedInfo(birthDay: string): Observable<any[]> {
     return this.http.post<any[]>(`/admin/api/kids-case-base/getCaseClosedInfo`, { birthDay });
   }
+
+  uploadCaseWithFile(formData: FormData): Observable<any> {
+    return this.http.post(`/admin/api/kids-case-base/uploadCaseWithFile`, formData);
+  }
+
   //#endregion
 
   //#region 訪視表
