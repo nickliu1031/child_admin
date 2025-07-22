@@ -522,13 +522,13 @@ export class ChildCaseManagementComponent implements OnInit {
   }
 
   onClosed(item: any, mode: string) {
-      this.dialog.open(CaseCloseedComponent, {
-        panelClass: 'closed_form_dialog',
-        data: {
-          item,
-          mode
-        }
-      });
+    this.dialog.open(CaseCloseedComponent, {
+      panelClass: 'closed_form_dialog',
+      data: {
+        item,
+        mode
+      }
+    });
   }
 
   async onCaseEndClick() {

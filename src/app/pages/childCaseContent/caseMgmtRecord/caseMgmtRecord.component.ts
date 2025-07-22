@@ -49,48 +49,8 @@ export class CaseMgmtRecordComponent implements OnInit {
   organData: any
   ChildCaseData: any;
 
-  caseList: CaseItem[] = [
-    {
-      KidsName: '胡小明',
-      ChildIdno: 'A123456789',
-      BirthDay: '2025-05-01',
-      MgmtDate: '2025-04-25',
-      MgmtMethod: '門診/簡訊/多媒體',
-      CaseMgmtRemark: ''
-    },
-    {
-      KidsName: '周小華',
-      ChildIdno: 'B123456789',
-      BirthDay: '2024-01-01',
-      MgmtDate: '2025-04-25',
-      MgmtMethod: '電話/簡訊',
-      CaseMgmtRemark: ''
-    },
-    {
-      KidsName: '林小美',
-      ChildIdno: 'C123456789',
-      BirthDay: '2025-04-10',
-      MgmtDate: '2025-04-25',
-      MgmtMethod: '門診/電話/簡訊/多媒體',
-      CaseMgmtRemark: ''
-    },
-    {
-      KidsName: '劉小強',
-      ChildIdno: 'D123456789',
-      BirthDay: '2025-01-01',
-      MgmtDate: '2025-04-25',
-      MgmtMethod: '簡訊/多媒體',
-      CaseMgmtRemark: ''
-    },
-    {
-      KidsName: '何小安',
-      ChildIdno: 'E123456789',
-      BirthDay: '2024-10-01',
-      MgmtDate: '2025-04-25',
-      MgmtMethod: '門診/電話/簡訊/多媒體',
-      CaseMgmtRemark: ''
-    }
-  ];
+  caseList: any[] = [];
+  mgmt_list: any[] = [];
 
 
   constructor(
@@ -121,15 +81,11 @@ export class CaseMgmtRecordComponent implements OnInit {
         // 初始化登入用戶資料
         this.user_obj = this.authService.get_usr_obj();
 
-        this.data = await this.get_data() as any;
-
-        // 取得資料
-        await this.get_code_id('USER_ROLE_TYPE');
-        await this.get_code_id('ACCOUNT_STATUS');
+        // 取得表單資料
+        this.refresh_data();
 
         // 更新表單資料
         this.getChildInfo();
-        this.form_item_init()
 
         this.loadingService.CloseLoading();
       } catch (error) {
@@ -151,7 +107,24 @@ export class CaseMgmtRecordComponent implements OnInit {
 
   //#region 獲取資料功能
   async get_data() {
+    // 原本的 case 資料
+    this.ChildCaseData = this.childCaseService.getChildCaseInfo();
 
+    if (!this.ChildCaseData?.CaseID) {
+      return;
+    }
+
+    try {
+      const mgmt_list = await firstValueFrom(
+        this.childCaseService.getMgmtList({ CaseID: this.ChildCaseData.CaseID })
+      );
+      this.mgmt_list = mgmt_list ?? []; // 存到元件變數（可根據你目前使用邏輯調整）
+      return this.mgmt_list
+    } catch (error) {
+      console.error('取得訪視資料失敗:', error);
+      this.mgmt_list = [];
+      return this.mgmt_list
+    }
   }
 
   getChildInfo(): void {
@@ -165,7 +138,7 @@ export class CaseMgmtRecordComponent implements OnInit {
     const yyyy = date.getFullYear();
     const mm = String(date.getMonth() + 1).padStart(2, '0');
     const dd = String(date.getDate()).padStart(2, '0');
-    const BirthDay = `${yyyy}/${mm}/${dd}`;
+    const BirthDay = `${yyyy}-${mm}-${dd}`;
 
     this.childInfoForm.patchValue(
       { KidsName, ChildIdno, BirthDay },
@@ -204,6 +177,64 @@ export class CaseMgmtRecordComponent implements OnInit {
         }
       );
     });
+  }
+
+  async refresh_data() {
+    this.caseList = await this.get_data() as any[];
+    this.data = this.caseList.flatMap(item => item.mgmt_form ?? []);
+
+    // ✅ 針對每筆 referralForm 加上 formName
+    this.data.forEach(item => {
+      item.formDate = this.getFormDate(item.mgmt_items);
+      item.formName = this.getFormTitle(item.mgmt_items);
+      item.formRemark = this.getFormRemark(item.mgmt_items);
+    });
+  }
+
+  getFormDate(items: any[]): string {
+    const dateItem = items.find(item => item.title === '管理日期');
+
+    if (!dateItem || !Array.isArray(dateItem.contain)) {
+      return '';
+    }
+
+    const dateContent = dateItem.contain.find((c: { isdate: any; }) => c.isdate);
+
+    return dateContent?.date?.trim() ?? '';
+  }
+
+  getFormTitle(items: any[]): string {
+    const targetTitle = '管理方式(可複選)';
+    const targetItem = items.find(item => item.title === targetTitle);
+
+    if (!targetItem || !Array.isArray(targetItem.contain)) {
+      return '';
+    }
+
+    // 取出有勾選的項目文字
+    const selectedTexts = targetItem.contain
+      .filter((c: { checked: boolean; }) => c.checked)
+      .map((c: { input: boolean; answer: string; text: string; }) => {
+        if (c.input && c.answer) {
+          // 其他項目填有文字時顯示「其他：內容」
+          return `其他：${c.answer}`;
+        }
+        return c.text?.replace('：', ''); // 去掉全形冒號（保持一致）
+      });
+
+    return selectedTexts.join('/');
+  }
+
+  getFormRemark(items: any[]): string {
+    const remarkItem = items.find(item => item.title === '備註');
+
+    if (!remarkItem || !Array.isArray(remarkItem.contain)) {
+      return '';
+    }
+
+    const remarkContent = remarkItem.contain.find((c: { isremark: boolean; }) => c.isremark);
+
+    return remarkContent?.remark?.trim() ?? '';
   }
 
   getUserTypeName(): void {
@@ -254,7 +285,29 @@ export class CaseMgmtRecordComponent implements OnInit {
       width: '90vw',
       maxHeight: '90vh',
       panelClass: 'custom-dialog',
-      data: { /* 傳入資料 */ }
+      data: {
+        mode: 'edit',
+        FormItem: item
+      }
+    }).afterClosed().subscribe(result => {
+      if (result === 'refresh') {
+        this.refresh_data();
+      }
+    });
+  }
+
+  onAdd() {
+    this.dialog.open(CaseMgmtComponent, {
+      width: '90vw',
+      maxHeight: '90vh',
+      panelClass: 'custom-dialog',
+      data: {
+        mode: 'add',
+      }
+    }).afterClosed().subscribe(result => {
+      if (result === 'refresh') {
+        this.refresh_data();
+      }
     });
   }
 

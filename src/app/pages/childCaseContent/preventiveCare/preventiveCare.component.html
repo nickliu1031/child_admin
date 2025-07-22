@@ -21,39 +21,34 @@
           <td>{{ item.KidsName }}</td>
           <td>{{ item.ChildIdno }}</td>
           <td>{{ item.age }}</td>
-          <!-- <td>
-            <ng-container *ngIf="item.age">
-              {{ item.age.years }}Y/{{ item.age.months }}M/{{ item.age.days }}D
-            </ng-container>
-          </td> -->
           <td>
             <div class="action-buttons">
-              <button class="btn btn-view" (click)="onHealthRecords('第一次')">第一次</button>
+              <button class="btn btn-view" (click)="onEdit('第一次')">第一次</button>
             </div>
           </td>
           <td>
             <div class="action-buttons">
-              <button class="btn btn-view" (click)="onHealthRecords('第二次')">第二次</button>
+              <button class="btn btn-view" (click)="onEdit('第二次')">第二次</button>
             </div>
           </td>
           <td>
             <div class="action-buttons">
-              <button class="btn btn-view" (click)="onHealthRecords('第三次')">第三次</button>
+              <button class="btn btn-view" (click)="onEdit('第三次')">第三次</button>
             </div>
           </td>
           <td>
             <div class="action-buttons">
-              <button class="btn btn-view" (click)="onHealthRecords('第四次')">第四次</button>
+              <button class="btn btn-view" (click)="onEdit('第四次')">第四次</button>
             </div>
           </td>
           <td>
             <div class="action-buttons">
-              <button class="btn btn-view" (click)="onHealthRecords('第五次')">第五次</button>
+              <button class="btn btn-view" (click)="onEdit('第五次')">第五次</button>
             </div>
           </td>
           <td>
             <div class="action-buttons">
-              <button class="btn btn-view" (click)="onHealthRecords('第六次')">第六次</button>
+              <button class="btn btn-view" (click)="onEdit('第六次')">第六次</button>
             </div>
           </td>
           <!-- 僅存值不顯示 -->
@@ -67,9 +62,9 @@
   </mat-card>
 
   <div class="form-group button-group">
-    <button (click)="onAdd()" class="accept-button" *ngIf="isRoleAllowAdded()">
+    <!-- <button (click)="onAdd()" class="accept-button" *ngIf="isRoleAllowAdded()">
       新增
-    </button>
+    </button> -->
     <button (click)="back()" class="back-button" type="button" size="medium">
       關閉分頁
     </button>

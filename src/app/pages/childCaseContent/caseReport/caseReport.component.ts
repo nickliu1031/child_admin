@@ -126,13 +126,13 @@ export class CaseReportComponent implements OnInit {
     this.caseList = await this.get_data() as any[];
     this.data = this.caseList.flatMap(item => item.referralForm ?? []);
 
-    // ✅ 針對每筆 referralForm 加上 TrackingName
+    // ✅ 針對每筆 referralForm 加上 formName
     this.data.forEach(item => {
-      item.TrackingName = this.getReferralTitle(item.referral_items);
+      item.formName = this.getFormTitle(item.referral_items);
     });
   }
 
-  getReferralTitle(items: any[]): string {
+  getFormTitle(items: any[]): string {
     const lines: string[] = [];
 
     items.forEach(item => {
@@ -161,7 +161,7 @@ export class CaseReportComponent implements OnInit {
     const yyyy = date.getFullYear();
     const mm = String(date.getMonth() + 1).padStart(2, '0');
     const dd = String(date.getDate()).padStart(2, '0');
-    const BirthDay = `${yyyy}/${mm}/${dd}`;
+    const BirthDay = `${yyyy}-${mm}-${dd}`;
 
     this.childInfoForm.patchValue(
       { KidsName, ChildIdno, BirthDay },

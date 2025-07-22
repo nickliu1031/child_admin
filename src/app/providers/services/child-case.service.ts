@@ -94,6 +94,30 @@ export class ChildCaseService {
 
   //#endregion
 
+  //#region 個案管理紀錄表
+  getMgmtForm(data_import: any): Observable<any[]> {
+    const data = this.http.post<any[]>(`/admin/api/kids-case-base/getMgmtForm`, data_import);
+    return data
+  }
+
+  getMgmtList(data_import: any): Observable<any[]> {
+    const data = this.http.post<any[]>(`/admin/api/kids-case-base/getMgmtList`, data_import);
+    return data
+  }
+
+  updateMgmtForm(data_import: any): Observable<any[]> {
+    const data = this.http.post<any[]>(`/admin/api/kids-case-base/updateMgmtForm`, data_import);
+    return data
+  }
+
+  deleteMgmtForm(CaseID: string, MgmtID: string): Observable<boolean> {
+    return this.http.post<boolean>(`/admin/api/kids-case-base/deleteMgmtForm`, {
+      CaseID,
+      MgmtID
+    });
+  }
+  //#endregion
+
   //#region sessionStorage 存字串
   setChildCaseInfo(data: any): void {
     sessionStorage.setItem(this.childcaseStorageKey, JSON.stringify(data));
@@ -130,5 +154,4 @@ export class ChildCaseService {
     }
     return throwError(() => error);
   }
-
 }
