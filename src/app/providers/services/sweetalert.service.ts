@@ -129,7 +129,7 @@ export class SweetAlertService {
       title,
       input: 'date',
       inputLabel: '訪視日期',
-      inputValue: defaultDate,
+      inputValue: defaultDate ?? '', // <-- 修正這裡
       showCancelButton: true,
       confirmButtonText: confirmText,
       cancelButtonText: cancelText,

@@ -530,6 +530,15 @@ export class ChildCaseModifyComponent implements OnInit {
       formValues.AcceptHospsName = this.user_obj?.userHospsName ?? '';
       formValues.AcceptDocAccount = this.user_obj?.useraccount ?? '';
       formValues.AcceptDocName = this.user_obj?.username ?? '';
+      formValues.AcceptHospCityCode = this.user_obj?.userCitycode ?? '';
+      formValues.ModifyUserName = this.user_obj?.username ?? '';
+      formValues.ModifyDT = new Date();
+      formValues.ModifyUserID = this.user_obj?.account_id ?? '';
+      if (this.mode === 'add') {
+        formValues.CreateUserName = this.user_obj?.username ?? '';
+        formValues.CreateDT = new Date();
+        formValues.CreateUserID = this.user_obj?.account_id ?? '';
+      }
 
       // ✅ 呼叫 API 傳送到後端
       const requestDataArray = [formValues]; // 如果有多筆可以調整為多筆

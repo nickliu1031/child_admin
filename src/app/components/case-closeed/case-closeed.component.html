@@ -6,60 +6,93 @@
   <table class="info-table">
     <tr>
       <th>個案來源</th>
-      <td colspan="1">{{ data.name }}</td>
+      <td colspan="1">{{ item.CaseType === '1' ? '一般收案' : item.CaseType === '2' ? '指定收案' : '' }}</td>
       <th>通知函(新生兒轉介卡)</th>
-      <td colspan="1">{{ data.doctor }}</td>
+      <td colspan="1">{{ item.SingleFile }}</td>
     </tr>
     <tr>
       <th>幼兒資料</th>
       <td colspan="1">
-        姓名：劉OO<br>
-        身分證字號：F127409683<br>
-        性別：男<br>
-        出生年月日：114/07/12
+        姓名：{{ item.KidsName }}<br>
+        身分證字號：{{ item.ChildIdno }}<br>
+        性別：{{ item.ChildSex === '1' ? '男' : item.ChildSex === '2' ? '女' : '' }}<br>
+        出生年月日：{{ item.BirthDay }}
       </td>
+
       <th>家長聯絡方式</th>
       <td colspan="1">
-        家長姓名：陳OO<br>
-        身分證字號：A122004245<br>
-        聯絡地址：台北市新店區XX路<br>
-        電話：0955202246
+        家長姓名：{{ item.ContactName }}<br>
+        身分證字號：{{ item.ContactIdno }}<br>
+        聯絡地址：{{ getFullAddress() }}<br>
+        電話：{{ item.ContactTel }}
       </td>
     </tr>
+
   </table>
 
   <table class="job-table">
     <tr>
       <th>結案日期</th>
-      <td colspan="1">2025-07-21</td>
+      <td colspan="1">
+        <input type="date" [(ngModel)]="caseCloseDate" class="custom-date-input" />
+      </td>
       <th>結案理由(個案管理資訊系統警示所屬衛生局)</th>
       <td colspan="1">
-        <div>
-          <label><input type="checkbox" name="reason1"> 個案已滿3歲</label>
-        </div>
-        <div>
-          <label><input type="checkbox" name="reason2"> 個案退出本計畫</label>
-        </div>
-        <div>
-          <label><input type="checkbox" name="reason3"> 個案更換主責醫師</label>
-        </div>
-        <div>
-          <label><input type="checkbox" name="reason4"> 幼兒專責醫師退出本計畫</label>
-        </div>
-        <div>
-          <label><input type="checkbox" name="reason5"> 個案搬離計畫執行縣市</label>
-        </div>
-        <div>
-          <label>
-            <input type="checkbox" name="reason6"> 其他
-            <input type="text" name="reason6Text" style="margin-left:8px;" placeholder="">
-          </label>
+        <div class="close-reason-options">
+          <div>
+            <label>
+              <input type="radio" name="closeReason" value="1" [(ngModel)]="selectedReason"
+                [disabled]="!isThreeYearsOldOrMore()" />
+              個案已滿3歲
+            </label>
+          </div>
+
+          <div>
+            <label>
+              <input type="radio" name="closeReason" value="2" [(ngModel)]="selectedReason" />
+              個案退出本計畫
+            </label>
+          </div>
+
+          <div>
+            <label>
+              <input type="radio" name="closeReason" value="3" [(ngModel)]="selectedReason" />
+              個案更換主責醫師
+            </label>
+          </div>
+
+          <div>
+            <label>
+              <input type="radio" name="closeReason" value="4" [(ngModel)]="selectedReason" />
+              幼兒專責醫師退出本計畫
+            </label>
+          </div>
+
+          <div>
+            <label>
+              <input type="radio" name="closeReason" value="5" [(ngModel)]="selectedReason" />
+              個案搬離計畫執行縣市
+            </label>
+          </div>
+
+          <div>
+            <label>
+              <input type="radio" name="closeReason" value="0" [(ngModel)]="selectedReason" />
+              其他
+              <input *ngIf="selectedReason === '0'" type="text" name="otherReasonText" [(ngModel)]="otherReasonText"
+                style="margin-left:8px;" placeholder="請輸入其他原因" />
+            </label>
+          </div>
+
         </div>
       </td>
+
     </tr>
   </table>
 
   <div class="button-flex">
-    <button class="btnApply" (click)="onClose()">關閉</button>
+    <button class="btnApply" (click)="onSave()" *ngIf="this.mode === '1'">結案</button>
+    <button class="btnApply" (click)="onSave()" *ngIf="this.mode === '2'">取消結案</button>
+    <button class="btnBack" (click)="onClose()" style="margin-left: 12px;">關閉</button>
   </div>
 </div>
