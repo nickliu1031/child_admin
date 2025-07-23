@@ -143,7 +143,7 @@ export class HomeVisitRecordComponent implements OnInit {
     let selectedDate: string | null = null;
 
     while (true) {
-      const { isConfirmed, value } = await this.sweetAlertService.showDatePicker('請選擇訪視日期');
+      const { isConfirmed, value } = await this.sweetAlertService.showDatePicker('請選擇訪視日期', '訪視日期');
 
       if (!isConfirmed || !value) return; // 使用者取消
 

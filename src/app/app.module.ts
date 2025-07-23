@@ -102,6 +102,7 @@ import { OrganAccountCheckComponent } from './pages/organAccountCheck/organAccou
 import { OrganAccountAddedComponent } from './pages/organAccountAdded/organAccountAdded.component';
 import { BindingManagementComponent } from './pages/bindingManagement/bindingManagement.component';
 import { ChildCaseInquiryComponent } from './pages/child-case-inquiry/child-case-inquiry.component';
+import { ChildHealthRecordComponent } from './pages/child-health-record/child-health-record.component';
 import { CaseViewListComponent } from './pages/case-view-list/case-view-list.component';
 import { CaseReferralComponent } from './pages/case-referral/case-referral.component';
 import { ProphylaxisRecordComponent } from './pages/prophylaxis-record/prophylaxis-record.component';
@@ -197,6 +198,7 @@ export const CUSTOM_DATE_FORMATS = {
     OrganAccountAddedComponent,
     BindingManagementComponent,
     ChildCaseInquiryComponent,
+    ChildHealthRecordComponent,
     CaseViewListComponent,
     CaseReferralComponent,
     AnnouncementManagementComponent,

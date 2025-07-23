@@ -194,16 +194,16 @@
             </div>
 
             <div class="form_item">
-              <div class="item-name">申請日期</div>
-              <input matInput [matDatepicker]="application_sdate_datepicker" placeholder="年/月/日"
-                formControlName="application_sdate" name="application_sdate">
-              <mat-datepicker-toggle matSuffix [for]="application_sdate_datepicker"></mat-datepicker-toggle>
-              <mat-datepicker #application_sdate_datepicker></mat-datepicker>
+              <div class="item-name">收案日期</div>
+              <input matInput [matDatepicker]="getCase_sdate_datepicker" placeholder="年/月/日"
+                formControlName="getCase_sdate" name="getCase_sdate">
+              <mat-datepicker-toggle matSuffix [for]="getCase_sdate_datepicker"></mat-datepicker-toggle>
+              <mat-datepicker #getCase_sdate_datepicker></mat-datepicker>
               <span style="padding: 0 10px;">~</span>
-              <input matInput [matDatepicker]="application_edate_datepicker" placeholder="年/月/日"
-                formControlName="application_edate" name="application_edate">
-              <mat-datepicker-toggle matSuffix [for]="application_edate_datepicker"></mat-datepicker-toggle>
-              <mat-datepicker #application_edate_datepicker></mat-datepicker>
+              <input matInput [matDatepicker]="getCase_edate_datepicker" placeholder="年/月/日"
+                formControlName="getCase_edate" name="getCase_edate">
+              <mat-datepicker-toggle matSuffix [for]="getCase_edate_datepicker"></mat-datepicker-toggle>
+              <mat-datepicker #getCase_edate_datepicker></mat-datepicker>
             </div>
 
           </form>

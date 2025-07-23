@@ -12,6 +12,8 @@ import { firstValueFrom } from 'rxjs';
 import { HttpErrorResponse } from '@angular/common/http';
 import { SweetAlertService } from '../../../providers/services/sweetalert.service';
 import { ChildCaseService } from './../../../providers/services/child-case.service';
+import { MatDialog } from '@angular/material/dialog';
+import { ChildHealthRecordComponent } from '../../child-health-record/child-health-record.component';
 
 interface CodeDtl {
   name: string;
@@ -84,6 +86,7 @@ export class PreventiveCareComponent implements OnInit {
     private commonService: CommonService,
     private childCaseService: ChildCaseService,
     private formBuilder: FormBuilder,
+    private dialog: MatDialog,
   ) {
   }
 
@@ -99,10 +102,10 @@ export class PreventiveCareComponent implements OnInit {
         // 初始化登入用戶資料
         this.user_obj = this.authService.get_usr_obj();
 
-        // this.data = await this.get_data() as any;
-
         // 更新表單資料
         this.getChildInfo()
+
+
 
         this.loadingService.CloseLoading();
       } catch (error) {
@@ -127,36 +130,6 @@ export class PreventiveCareComponent implements OnInit {
 
   }
 
-
-  get_code_id(code_id: string) {
-    const data_import = {
-      CODE_ID: code_id,
-    };
-
-    return new Promise((resolve, reject) => {
-      this.commonApiService.get_code_id(data_import).subscribe(
-        (response: any) => {
-          const list = response.map((option: any) => {
-            return {
-              'name': option.codeDtlDesc,
-              'value': option.codeNo,
-            }
-          });
-          if (code_id === 'USER_ROLE_TYPE') {
-            this.UserRoleType_list = list;
-          } else if (code_id === 'ACCOUNT_STATUS') {
-            this.AccountStatus_list = list;
-          }
-          resolve('');
-        },
-        (error) => {
-          resolve('');
-          console.error('查詢失敗:', error);
-        }
-      );
-    });
-  }
-
   getChildInfo(): void {
     if (!this.ChildCaseData) return;
 
@@ -169,16 +142,21 @@ export class PreventiveCareComponent implements OnInit {
     this.data = [{ KidsName, ChildIdno, age }];
 
   }
+
+  checkid(): boolean {
+    if (this.ChildCaseData.ChildIdno === 'A122004245') {
+      return true
+    }
+    return false
+  }
   //#endregion
 
   //#region 按鈕相關功能
   onAdd() {
-    // this.router.navigate(['/organContent/organDoctorCheck']);
-    //this.router.navigate(['/organContent/organAccountAdded'], { queryParams: { mode: 'add' } });
+
   }
 
   back() {
-
     // 清空暫存資料
     this.data = [];
 
@@ -189,90 +167,80 @@ export class PreventiveCareComponent implements OnInit {
     this.router.navigateByUrl('/childCaseManagement');
   }
 
-  onEdit(item: any) {
-    const AccountID = item.account_id === null ? "" : item.account_id;
+  onEdit(item: any): void {
 
-    // 保存Accoount資料
-    this.accountService.setAccountInfo({
-      AccountID: AccountID
-    });
+    // 假資料範例
+    const fakeFormItem = {
+      VisitID: 'V123456',
+      templateId: 'T001',
+      title: '第1次健康檢查',
+      KidsName: item.KidsName || '謝小弟',
+      ChildIdno: item.ChildIdno || 'A122004245',
+      BirthDay: '2023-12-31',
+      VisitDate: '2025-07-23',
+      VisitDistance: '1',
+      note: '',
+      questions: [
+        { number: 1, category: '健康', question: '是否有咳嗽？', type: 'radio', answer: '', required: true },
+        { number: 2, category: '發展', question: '是否會自己走路？', type: 'radio', answer: '', required: false },
+        { number: 3, category: '備註', question: '其他說明', type: 'text', answer: '', required: false }
+      ],
+      remarkInfo: { title: '請填寫不適用原因', answer: '' },
+      check_items: [
+        { key: 'item1', label: '視力檢查', checked: false, remarks: '' },
+        { key: 'item2', label: '聽力檢查', checked: false, remarks: '' }
+      ]
+    };
 
-    // 直接導航，不傳 `state`
-    this.router.navigate(['/organContent/organAccountAdded'], { queryParams: { mode: 'edit' } });
-  }
+    const { KidsName, ChildIdno, BirthDay } = this.childInfoForm.value;
 
-  isRoleAllowAdded(): boolean {
-    const role = this.user_obj?.role_type;
-    return role !== '1' && role !== '2';
-  }
-
-  onHealthRecords(times: string) {
-    console.log(times)
-  }
-  //#endregion
-
-  //#region 狀態相關功能
-  // 開啟原因輸入對話框
-  openReasonModal(item: any, newStatus: 'Y' | 'N') {
-    // 如果當前狀態已經是目標狀態，直接返回，不繼續執行
-    if (item.status === newStatus) {
-      return;
-    }
-
-    // 根據狀態決定標題
-    const title = newStatus === 'Y' ? '請填寫啟用原因' : '請填寫停用原因';
-    const prefix = newStatus === 'Y' ? '帳號啟用原因：' : '帳號停用原因：';
-
-    // 使用剛剛添加的 showReasonInput 方法
-    this.sweetAlertService.showReasonInput(title).then((result) => {
-      // 如果用戶點擊確認，且輸入了原因
-      if (result.isConfirmed) {
-        const note = `${prefix} ${result.value}`; // 在原因前加上對應的文字
-        // 調用狀態變更函數，並傳入原因
-        this.changeStatus(item, newStatus, note);
+    this.dialog.open(ChildHealthRecordComponent, {
+      width: '60vw',
+      maxHeight: '90vh',
+      panelClass: 'custom-dialog',
+      data: {
+        mode: 'edit',
+        KidsName,
+        ChildIdno,
+        BirthDay,
+        FormItem: fakeFormItem
+      }
+    }).afterClosed().subscribe(result => {
+      if (result === 'refresh') {
+        this.refresh_data();
       }
     });
   }
 
-  async changeStatus(item: any, newStatus: 'Y' | 'N', note: string) {
-    const user = this.user_obj;
-
-    this.loadingService.OpenLoading();
-
-    try {
-      const updateData = {
-        account_id: item.account_id,
-        status: newStatus,
-        ModifyUser: user.account_id,
-        note: note  // 將原因一併送到後端
-      };
-
-      await firstValueFrom(this.commonApiService.changeStatus(updateData));
-
-      // 更新前端表格內的狀態，讓 UI 立即變更
-      item.status = newStatus;
-      item.statusName = newStatus === 'Y' ? '啟用' : '停用';
-
-    } catch (error) {
-      await this.commonService.handleError(error);
-    } finally {
-      this.loadingService.CloseLoading();
-    }
-  }
-
-  getStatusClass(status: string): string {
-    switch (status) {
-      case '啟用':
-        return 'text-green'; // 綠色
-      case '停用':
-        return 'text-red'; // 紅色
-      case '鎖定':
-        return 'text-orange'; // 橘色
-      default:
-        return ''; // 預設無顏色
-    }
-  }
   //#endregion
+
+
+  //#region 取得資料
+  async refresh_data() {
+    // this.caseList = await this.get_data() as any[];
+    // this.data = this.caseList.flatMap(item => item.visitForm ?? []);
+  }
+
+  // getChildInfo(): void {
+  //   if (!this.ChildCaseData) return;
+
+  //   const { KidsName, ChildIdno, BirthDay: rawBirthDay } = this.ChildCaseData;
+
+  //   if (!rawBirthDay) return;
+
+  //   const date = new Date(rawBirthDay);
+  //   const yyyy = date.getFullYear();
+  //   const mm = String(date.getMonth() + 1).padStart(2, '0');
+  //   const dd = String(date.getDate()).padStart(2, '0');
+  //   const BirthDay = `${yyyy}-${mm}-${dd}`;
+
+  //   this.childInfoForm.patchValue(
+  //     { KidsName, ChildIdno, BirthDay },
+  //     { emitEvent: false }
+  //   );
+  // }
+  //#endregion
+
 
   //#region 頁數切換功能
   pageSize = 10;  // 每頁顯示筆數

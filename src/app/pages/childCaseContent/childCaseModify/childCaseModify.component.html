@@ -117,7 +117,11 @@
             <input #fileInput type="file" (change)="onFileChange($event)" style="display: none;" />
 
             <div *ngIf="uploadedFileName" class="uploaded-file-name" style="margin-left: 15px;">
-              已上傳檔案：{{ uploadedFileName }}
+              已上傳檔案：
+              <a href="/admin/uploads/referralcard/{{ uploadedFileName }}" target="_blank"
+                style="color: #1976d2; text-decoration: underline; cursor: pointer;">
+                {{ uploadedFileName }}
+              </a>
             </div>
           </div>
           <!-- 聯絡電話 -->
@@ -237,13 +241,12 @@
 
           <div class="form_item">
             <div class="item-name">簽名檔</div>
-
-            <!-- 開啟簽名板 -->
             <button type="button" class="upload-btn" (click)="openSignaturePad()">線上簽名</button>
-
-            <!-- 顯示簽完後的簽名圖片 -->
             <div *ngIf="signatureDataUrl" style="margin-left: 16px;">
               <img [src]="signatureDataUrl" alt="簽名預覽" style="max-height: 50px; border: 1px solid #ccc;" />
+              <div style="font-size: 13px; color: #888; margin-top: 4px;">
+                檔名：{{ Form.get('SignatureFile').value }}
+              </div>
             </div>
           </div>
 

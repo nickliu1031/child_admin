@@ -121,15 +121,16 @@ export class SweetAlertService {
   // 日期選擇提示框
   async showDatePicker(
     title: string = '請選擇日期',
+    label: string = '日期', // ✅ 新增參數：輸入欄位標籤
     confirmText: string = '確認',
     cancelText: string = '取消',
-    defaultDate?: string // 'YYYY-MM-DD'
+    defaultDate?: string, // 'YYYY-MM-DD'
   ) {
     return await Swal.fire({
       title,
       input: 'date',
-      inputLabel: '訪視日期',
-      inputValue: defaultDate ?? '', // <-- 修正這裡
+      inputLabel: label, // ✅ 改為使用傳入的 label
+      inputValue: defaultDate ?? '',
       showCancelButton: true,
       confirmButtonText: confirmText,
       cancelButtonText: cancelText,
@@ -145,6 +146,7 @@ export class SweetAlertService {
       }
     });
   }
+
 
   getHttpErrorMessage(error: any): string {
     let errorMessage = '更新過程中發生未知錯誤';

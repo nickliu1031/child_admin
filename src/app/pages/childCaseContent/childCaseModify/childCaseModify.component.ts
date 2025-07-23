@@ -38,6 +38,8 @@ export class ChildCaseModifyComponent implements OnInit {
   start = false;
   OrganLabel: string = ''; // 動態控制單位標題文字
   signatureDataUrl: string | null = null;
+  signatureFileName: string = '';
+  uploadedFileName: string = '';
 
   LivingCityCode: string = '';
   LivingAreaCode: string = '';
@@ -147,6 +149,7 @@ export class ChildCaseModifyComponent implements OnInit {
     MDirections: [{ value: '', disabled: false }], // 無法取得母親資料原因
     TransMedicalInstitutionCode: [{ value: '', disabled: false }], // 轉介院所醫事機構代碼
     TransDoctorName: [{ value: '', disabled: false }], // 轉介院所醫師姓名
+    SignatureFile: [{ value: '', disabled: false }],
     CaseType: [{ value: '', disabled: false }, Validators.required], // 個案身分別
     CaseTypeRadio: [{ value: [], disabled: true }], // 指定收案類別
     CaseSouce3text: [{ value: '', disabled: true }], // 其他中央主管機關指定收案(請說明)
@@ -179,6 +182,16 @@ export class ChildCaseModifyComponent implements OnInit {
 
     // 單獨將通知函檔名帶入uploadedFileName
     this.uploadedFileName = this.Form.get('SingleFile')?.value || '';
+
+    // 若有簽名檔，初始化預覽路徑
+    const signatureFile = this.Form.get('SignatureFile')?.value;
+    if (signatureFile) {
+      this.signatureFileName = signatureFile;
+      this.signatureDataUrl = `/admin/uploads/signature/${signatureFile}`;
+    } else {
+      this.signatureFileName = '';
+      this.signatureDataUrl = null;
+    }
 
     const user = this.user_obj;
 
@@ -596,18 +609,50 @@ export class ChildCaseModifyComponent implements OnInit {
     this.router.navigateByUrl('/childCaseManagement');
   }
 
-  openSignaturePad() {
+  async openSignaturePad() {
     const dialogRef = this.dialog.open(SignaturePadDialogComponent, {
-      width: '600x',
+      width: '600px',
       height: '350px',
       disableClose: true
     });
 
-    dialogRef.afterClosed().subscribe((result: string | null) => {
+    dialogRef.afterClosed().subscribe(async (result: string | null) => {
       if (result) {
-        this.signatureDataUrl = result; // base64 資料
+        // 先刪除舊簽名檔
+        if (this.signatureFileName) {
+          await this.commonApiService.deleteSignature(this.signatureFileName).toPromise();
+        }
+        // 上傳新簽名
+        const response = await this.commonApiService.uploadSignature(result).toPromise();
+        this.signatureFileName = response.fileName; // 後端回傳檔名
+        this.signatureDataUrl = `/admin/uploads/signature/${this.signatureFileName}`; // 預覽用路徑
+        // 存到 Form
+        this.Form.get('SignatureFile')?.setValue(this.signatureFileName);
       }
     });
+  }
+
+  async onFileChange(event: Event): Promise<void> {
+    const input = event.target as HTMLInputElement;
+    if (input.files && input.files.length > 0) {
+      const file = input.files[0];
+      try {
+        // 先刪除舊檔案
+        if (this.uploadedFileName) {
+          await this.commonApiService.deleteReferralFile(this.uploadedFileName).toPromise();
+        }
+        // 再上傳新檔案
+        const response = await this.commonApiService.uploadReferralFile(file).toPromise();
+        const savedFileName = response.fileName;
+        this.uploadedFileName = savedFileName;
+        this.Form.get('SingleFile')?.setValue(savedFileName);
+      } catch (error) {
+        this.uploadedFileName = '';
+        this.sweetAlertService.showError('檔案上傳失敗，請確認檔案格式或稍後再試');
+      }
+    } else {
+      this.uploadedFileName = '';
+    }
   }
 
   filesDownload(id: string) {
@@ -631,22 +676,7 @@ export class ChildCaseModifyComponent implements OnInit {
   //#endregion
 
   //#region 其他功能
-  uploadedFileName: string = '';
 
-  onFileChange(event: Event): void {
-    const input = event.target as HTMLInputElement;
-    if (input.files && input.files.length > 0) {
-      const fileName = input.files[0].name;
-
-      this.uploadedFileName = fileName;
-      // 這裡可以進一步處理檔案上傳
-
-      // ✅ 將檔名設為該 formControl 的值
-      this.Form.get('SingleFile')?.setValue(fileName);
-    } else {
-      this.uploadedFileName = '';
-    }
-  }
 
   // 同居住地址 Checkbox
   same_address(event: any, type: string) {

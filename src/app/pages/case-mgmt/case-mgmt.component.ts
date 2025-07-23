@@ -1,5 +1,5 @@
 import { Component, Inject } from '@angular/core';
-import { FormBuilder, FormArray } from '@angular/forms';
+import { FormBuilder, FormArray, FormGroup } from '@angular/forms';
 import { AppInitializationService } from '../../providers/services/app-initialization';
 import { AuthService } from '../../pages/auth/auth.service';
 import { MatDialogRef, MAT_DIALOG_DATA } from '@angular/material/dialog';
@@ -45,6 +45,9 @@ export class CaseMgmtComponent {
 
       // ✅ 這裡再建立表單
       this.initForm();
+
+      // 帶入日期
+      this.setMgmtDate();
     });
   }
 
@@ -172,6 +175,24 @@ export class CaseMgmtComponent {
         }
       });
     });
+  }
+
+  setMgmtDate() {
+    if (this.data.mode === 'add' && this.data.mgmtDate) {
+      const mgmtItemsArray = this.Form.get('mgmt_items') as FormArray;
+
+      const dateGroup = mgmtItemsArray.controls.find(
+        group => group.get('title')?.value === '管理日期'
+      ) as FormGroup;
+
+      if (dateGroup) {
+        const containArray = dateGroup.get('contain') as FormArray;
+        const dateControl = containArray.controls.find(c => c.get('isdate')?.value);
+        if (dateControl) {
+          dateControl.get('date')?.setValue(this.data.mgmtDate);
+        }
+      }
+    }
   }
   //#endregion
 

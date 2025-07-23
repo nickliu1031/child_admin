@@ -160,8 +160,8 @@ export class ChildCaseManagementComponent implements OnInit {
     reviewStatus: '',
     caseTracking: '',
     CaseTypeRadio: new FormControl({ value: [], disabled: true }), // 初始為 disabled
-    application_sdate: '',
-    application_edate: '',
+    getCase_sdate: '',
+    getCase_edate: '',
   });
 
   disableSearchFields() {

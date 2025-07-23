@@ -1,0 +1,310 @@
+<div class="title" *ngIf="Form">
+  <h3>{{ Form.get('RecordTitle')?.value }}</h3>
+  <div class="title-buttons">
+    <button mat-icon-button (click)="onClose()" class="close-button" aria-label="關閉">
+      <mat-icon>close</mat-icon>
+    </button>
+  </div>
+</div>
+
+<div class="content">
+  <ng-container [ngSwitch]="tabs">
+    <div *ngSwitchCase="'1'">
+      <ng-container *ngIf="start">
+        <div class="child-form">
+          <form *ngIf="Form" [formGroup]="Form">
+
+            <!-- 基本資料 -->
+            <div class="medical-form-block">
+              <div style="text-align: right;">就醫日期：2025 年01 月20 日</div>
+              <table class="form_question" style="margin-bottom: 24px;">
+                <tr>
+                  <th colspan="8" style="background: #faebd4; text-align: left;">基本資料</th>
+                </tr>
+                <tr>
+                  <td class="td_title">姓名</td>
+                  <td>{{ Form.get('KidsName')?.value }}</td>
+                  <td class="td_title">身分證字號</td>
+                  <td>{{ Form.get('ChildIdno')?.value }}</td>
+                  <td class="td_title">聯絡電話</td>
+                  <td>0912345678</td>
+                </tr>
+                <tr>
+                  <td class="td_title">出生日期</td>
+                  <td>{{ Form.get('BirthDay')?.value }}<br>(年齡 {{ Form.get('age')?.value }})</td>
+                  <td class="td_title">早產兒</td>
+                  <td>矯正年齡__歲__月<br>預產期__年__月__日</td>
+                  <td class="td_title">性別</td>
+                  <td>
+                    <mat-radio-group [value]="'M'" disabled>
+                      <mat-radio-button value="M">男</mat-radio-button>
+                      <mat-radio-button value="F">女</mat-radio-button>
+                    </mat-radio-group>
+                  </td>
+                </tr>
+                <tr>
+                  <td class="td_title">現住地址</td>
+                  <td colspan="5">臺北市南港區忠孝東路6段488號</td>
+                </tr>
+                <tr>
+                  <td class="td_title">身高/身高</td>
+                  <td>72.00公分(0~1 百分位)</td>
+                  <td class="td_title">體重</td>
+                  <td>9.40公斤(0~1 百分位)</td>
+                  <td class="td_title">頭圍</td>
+                  <td>47.00公分(0~1 百分位)</td>
+                </tr>
+              </table>
+
+              <!-- 健康評估及建議措施 -->
+              <table class="form_question" style="margin-bottom: 24px;">
+                <tr>
+                  <th colspan="8" style="background: #faebd4; text-align: left;">健康評估及建議措施</th>
+                </tr>
+                <tr>
+                  <td colspan="5">
+                    {{ Form.get('questionAnswers')?.get('remarks')?.value }}
+
+                    <div style="margin-top: 8px; text-align: left;">
+                      <label><input type="checkbox" [checked]="true" disabled /> 無明顯異常</label>
+                      <label><input type="checkbox" [checked]="false" disabled /> 需注意或異常項目</label>
+
+                      <div style="margin-left: 20px;">
+                        <div>
+                          <label><input type="checkbox" [checked]="false" disabled /> 生長評估：</label>
+                          <label><input type="checkbox" [checked]="false" disabled /> 建議定期追蹤</label>
+                          <label><input type="checkbox" [checked]="false" disabled /> 建議轉介，進一步檢查</label>
+                        </div>
+                        <div>
+                          <label><input type="checkbox" [checked]="false" disabled /> 身體檢查：</label>
+                          <label><input type="checkbox" [checked]="false" disabled /> 建議定期追蹤</label>
+                          <label><input type="checkbox" [checked]="false" disabled /> 建議轉介，進一步檢查</label>
+                        </div>
+                        <div>
+                          <label><input type="checkbox" [checked]="false" disabled /> 發展評估：</label>
+                          <label><input type="checkbox" [checked]="false" disabled /> 建議定期追蹤</label>
+                          <label><input type="checkbox" [checked]="false" disabled /> 建議轉介，進一步檢查</label>
+                        </div>
+                      </div>
+                    </div>
+                  </td>
+                </tr>
+
+
+              </table>
+
+              <!-- 需注意或異常項目 -->
+
+              <table class="form_question" style="margin-bottom: 24px;">
+                <tr>
+                  <th colspan="8" style="background: #faebd4; text-align: left;">需注意或異常項目</th>
+                </tr>
+
+                <tr>
+                  <td rowspan="2" class="td_title">生長評估</td>
+                </tr>
+
+                <tr>
+                  <td colspan="6">
+                    <div class="dev-question-block">
+                      <label>
+                        <input type="checkbox" [checked]="false" disabled />
+                        身高問題
+                      </label>
+                      <label style="margin-left: 16px;">
+                        <input type="checkbox" [checked]="false" disabled />
+                        體重問題
+                      </label>
+                      <label style="margin-left: 16px;">
+                        <input type="checkbox" [checked]="false" disabled />
+                        頭圍問題
+                      </label>
+                    </div>
+                  </td>
+                </tr>
+
+                <tr>
+                  <td rowspan="2" class="td_title">身體檢查</td>
+                </tr>
+
+                <tr>
+                  <td colspan="6">
+                    <div class="dev-question-block">
+                      <label>
+                        <input type="checkbox" [checked]="false" disabled />
+                        一般檢查：<input type="text" style="margin-left: 8px;" disabled />
+                      </label>
+                      <label style="margin-left: 16px;">
+                        <input type="checkbox" [checked]="false" disabled />
+                        眼睛檢查
+                      </label>
+                      <label style="margin-left: 16px;">
+                        <input type="checkbox" [checked]="false" disabled />
+                        對聲音反應
+                      </label>
+                      <label style="margin-left: 16px;">
+                        <input type="checkbox" [checked]="false" disabled />
+                        口腔檢查
+                      </label>
+                    </div>
+                  </td>
+                </tr>
+
+                <tr>
+                  <td rowspan="14" class="td_title">發展異常提項</td>
+                </tr>
+
+                <tr>
+                  <td colspan="5">
+                    <div class="dev-question-block">
+                      <label>
+                        <input type="checkbox" [checked]="false" disabled />
+                        動作
+                      </label>
+                      <label style="margin-left: 16px;">
+                        <input type="checkbox" [checked]="false" disabled />
+                        語言
+                      </label>
+                      <label style="margin-left: 16px;">
+                        <input type="checkbox" [checked]="false" disabled />
+                        認知
+                      </label>
+                      <label style="margin-left: 16px;">
+                        <input type="checkbox" [checked]="false" disabled />
+                        社會情緒
+                      </label>
+                      <label style="margin-left: 16px;">
+                        <input type="checkbox" [checked]="false" disabled />
+                        其他
+                      </label>
+                    </div>
+                  </td>
+                </tr>
+
+                <tr>
+                  <td colspan="5">
+                    <div class="dev-question-block">家長紀錄事項「發展狀況」選項</div>
+                  </td>
+                  <td>
+                    <div>異常提項</div>
+                  </td>
+                </tr>
+                <tr>
+                  <td colspan="5">
+                    <div class="dev-question-block">A1. 能由大人牽手或自扶欄杆上樓嗎?</div>
+                  </td>
+                  <td>
+                    <input type="checkbox" [checked]="false" disabled />
+                  </td>
+                </tr>
+                <tr>
+                  <td colspan="5">
+                    <div class="dev-question-block">A2. 會自己爬進椅子坐好嗎?</div>
+                  </td>
+                  <td>
+                    <input type="checkbox" [checked]="false" disabled />
+                  </td>
+                </tr>
+                <tr>
+                  <td colspan="5">
+                    <div class="dev-question-block">A3. 會說 5 個以上有意義的單字了嗎?</div>
+                  </td>
+                  <td>
+                    <input type="checkbox" [checked]="false" disabled />
+                  </td>
+                </tr>
+                <tr>
+                  <td colspan="5">
+                    <div class="dev-question-block">A4. 會指出至少三個身體部位嗎? 例如: 眼睛、嘴巴、手</div>
+                  </td>
+                  <td>
+                    <input type="checkbox" [checked]="false" disabled />
+                  </td>
+                </tr>
+                <tr>
+                  <td colspan="5">
+                    <div class="dev-question-block">A5. 會聽從簡單的口頭指令嗎? 例如:「拿去給哥哥」、「去拿鞋鞋」</div>
+                  </td>
+                  <td>
+                    <input type="checkbox" [checked]="false" disabled />
+                  </td>
+                </tr>
+                <tr>
+                  <td colspan="5">
+                    <div class="dev-question-block">A6. 會模仿大人使用家裡的用具或做家事嗎? 例如: 聽電話、拿梳子梳頭、拿布擦桌子</div>
+                  </td>
+                  <td>
+                    <input type="checkbox" [checked]="false" disabled />
+                  </td>
+                </tr>
+                <tr>
+                  <td colspan="5">
+                    <div class="dev-question-block">A7. 會用肢體動作表達嗎? 例如: 點頭謝謝、揮手再見</div>
+                  </td>
+                  <td>
+                    <input type="checkbox" [checked]="false" disabled />
+                  </td>
+                </tr>
+                <tr>
+                  <td colspan="5">
+                    <div class="dev-question-block">A8. 會用手去指有趣的東西，與別人分享嗎?</div>
+                  </td>
+                  <td>
+                    <input type="checkbox" [checked]="false" disabled />
+                  </td>
+                </tr>
+                <tr>
+                  <td colspan="5">
+                    <div class="dev-question-block">A9. 玩遊戲時會用相似物品取代正確的玩具嗎? 例如: 拿積木當汽車</div>
+                  </td>
+                  <td>
+                    <input type="checkbox" [checked]="false" disabled />
+                  </td>
+                </tr>
+                <tr>
+                  <td colspan="5">
+                    <div class="dev-question-block" style="color: red;">A10. 在少許支撐下能蹲下或彎腰撿起地上的東西，然後恢復站的姿勢嗎?</div>
+                  </td>
+                  <td>
+                    <input type="checkbox" [checked]="false" disabled />
+                  </td>
+                </tr>
+              </table>
+
+              <!-- 健保卡區塊 -->
+              <table class="form_question">
+                <tr>
+                  <th colspan="8" style="background: #faebd4; text-align: left;">健保卡</th>
+                </tr>
+                <tr>
+                  <td>健保卡就醫序號</td>
+                  <td>
+                    <label>
+                      <input type="checkbox" [checked]="true" disabled />
+                      IC 15(醫院)
+                    </label>
+                    <label style="margin-left: 16px;">
+                      <input type="checkbox" [checked]="false" disabled />
+                      IC 75(診所)
+                    </label>
+                  </td>
+                  <td>特約醫事機構代碼</td>
+                  <td>3500000000</td>
+                </tr>
+              </table>
+              <div style="text-align: left;">註:本記錄表填表方式請參照「兒童預防保健健檢查紀錄電子檔申報格式；並留存乙份於病歷」</div>
+            </div>
+            <div class="button-container">
+              <button class="back-button" (click)="onClose()">關閉</button>
+            </div>
+          </form>
+        </div>
+      </ng-container>
+    </div>
+    <div *ngSwitchCase="'2'">
+    </div>
+    <div *ngSwitchDefault>
+      no tabs
+    </div>
+  </ng-container>
+</div>

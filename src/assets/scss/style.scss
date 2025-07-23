@@ -753,12 +753,19 @@ label {
   color: white;
 }
 
+/* 檢視按鈕 */
+.btn-green {
+  background-color: #66bd13;
+  color: white;
+}
+
 .btn i {
   margin-right: 8px;
   /* 調整這裡的數值來增加間距 */
 }
 
 // 滑鼠懸停透明度
+.btn-green:hover,
 .btn-delete:hover,
 .btn-enable:hover,
 .btn-edit:hover,

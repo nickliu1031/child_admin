@@ -14,6 +14,7 @@ import { SweetAlertService } from '../../../providers/services/sweetalert.servic
 import { ChildCaseService } from './../../../providers/services/child-case.service';
 import { MatDialog } from '@angular/material/dialog';
 import { CaseMgmtComponent } from '../../case-mgmt/case-mgmt.component'; // 請依實際路徑調整
+import dayjs from 'dayjs';
 
 interface CodeDtl {
   name: string;
@@ -296,13 +297,45 @@ export class CaseMgmtRecordComponent implements OnInit {
     });
   }
 
-  onAdd() {
+  async onAdd(): Promise<void> {
+    // 取得目前所有已存在的「管理日期」
+    const existingDates = (this.data || [])
+      .map(d => {
+        const dateItem = (d.mgmt_items || []).find((item: { title: string; }) => item.title === '管理日期');
+        const rawDate = dateItem?.contain?.[0]?.date;
+        return rawDate ? dayjs(rawDate).format('YYYY-MM-DD') : null;
+      })
+      .filter((d): d is string => !!d); // 過濾 null
+
+    let selectedDate: string | null = null;
+
+    while (true) {
+      const { isConfirmed, value } = await this.sweetAlertService.showDatePicker('請選擇管理日期', '管理日期');
+
+      if (!isConfirmed || !value) return; // 使用者取消
+
+      const date = dayjs(value).format('YYYY-MM-DD');
+
+      if (existingDates.includes(date)) {
+        await this.sweetAlertService.showWarning('該管理日期已存在，請重新選擇');
+        continue;
+      }
+
+      selectedDate = date;
+      break;
+    }
+
+    const newItem = {
+      MgmtDate: selectedDate, // ✅ 如果你要傳到下一層，也可以加上
+    };
+
     this.dialog.open(CaseMgmtComponent, {
       width: '90vw',
       maxHeight: '90vh',
       panelClass: 'custom-dialog',
       data: {
         mode: 'add',
+        mgmtDate: selectedDate // ✅ 傳遞選好的日期（可選）
       }
     }).afterClosed().subscribe(result => {
       if (result === 'refresh') {
@@ -311,75 +344,29 @@ export class CaseMgmtRecordComponent implements OnInit {
     });
   }
 
-  isRoleAllowAdded(): boolean {
-    const role = this.user_obj?.role_type;
-    return role !== '1' && role !== '2';
-  }
 
-  onHealthRecords(times: string) {
-    console.log(times)
-  }
-  //#endregion
+  async onDelete(MgmtID: string): Promise<void> {
+    const CaseID = this.caseList[0].CaseID;
 
-  //#region 狀態相關功能
-  // 開啟原因輸入對話框
-  openReasonModal(item: any, newStatus: 'Y' | 'N') {
-    // 如果當前狀態已經是目標狀態，直接返回，不繼續執行
-    if (item.status === newStatus) {
-      return;
-    }
+    const confirm = await this.sweetAlertService.showConfirm(
+      '刪除確認',
+      '確定要刪除這筆資料嗎？'
+    );
 
-    // 根據狀態決定標題
-    const title = newStatus === 'Y' ? '請填寫啟用原因' : '請填寫停用原因';
-    const prefix = newStatus === 'Y' ? '帳號啟用原因：' : '帳號停用原因：';
-
-    // 使用剛剛添加的 showReasonInput 方法
-    this.sweetAlertService.showReasonInput(title).then((result) => {
-      // 如果用戶點擊確認，且輸入了原因
-      if (result.isConfirmed) {
-        const note = `${prefix} ${result.value}`; // 在原因前加上對應的文字
-        // 調用狀態變更函數，並傳入原因
-        this.changeStatus(item, newStatus, note);
-      }
-    });
-  }
-
-  async changeStatus(item: any, newStatus: 'Y' | 'N', note: string) {
-    const user = this.user_obj;
-
-    this.loadingService.OpenLoading();
+    if (!confirm.isConfirmed) return;
 
     try {
-      const updateData = {
-        account_id: item.account_id,
-        status: newStatus,
-        ModifyUser: user.account_id,
-        note: note  // 將原因一併送到後端
-      };
+      const result = await firstValueFrom(this.childCaseService.deleteMgmtForm(CaseID, MgmtID));
 
-      await firstValueFrom(this.commonApiService.changeStatus(updateData));
-
-      // 更新前端表格內的狀態，讓 UI 立即變更
-      item.status = newStatus;
-      item.statusName = newStatus === 'Y' ? '啟用' : '停用';
-
+      if (result === true) {
+        await this.sweetAlertService.showSuccess('資料刪除成功');
+        this.refresh_data(); // ✅ 建議確認這會重新載入訪視清單
+      } else {
+        await this.sweetAlertService.showError('刪除失敗，請稍後再試');
+      }
     } catch (error) {
-      await this.commonService.handleError(error);
-    } finally {
-      this.loadingService.CloseLoading();
-    }
-  }
-
-  getStatusClass(status: string): string {
-    switch (status) {
-      case '啟用':
-        return 'text-green'; // 綠色
-      case '停用':
-        return 'text-red'; // 紅色
-      case '鎖定':
-        return 'text-orange'; // 橘色
-      default:
-        return ''; // 預設無顏色
+      console.error('刪除資料時發生錯誤:', error);
+      await this.sweetAlertService.showError('刪除資料失敗，請稍後再試');
     }
   }
   //#endregion

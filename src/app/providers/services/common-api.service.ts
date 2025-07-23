@@ -173,10 +173,33 @@ export class CommonApiService {
   }
   //#endregion
 
+
+  //#region 檔案上傳功能
+  uploadReferralFile(file: File): Observable<any> {
+    const formData = new FormData();
+    formData.append('file', file);
+    return this.http.post<any>(`/admin/api/fileupload/referralcard/upload`, formData);
+  }
+
+  deleteReferralFile(fileName: string): Observable<any> {
+    return this.http.post('/admin/api/fileupload/referralcard/delete', { fileName });
+  }
+  //#endregion
+
+  //#region 線上簽名
+  uploadSignature(signatureBase64: string): Observable<any> {
+    return this.http.post('/admin/api/fileupload/signature/upload', { signature: signatureBase64 });
+  }
+  deleteSignature(fileName: string): Observable<any> {
+    return this.http.post('/admin/api/fileupload/signature/delete', { fileName });
+  }
+  //#endregion
+
   private handleHttpError(error: any): Observable<never> {
     if (error.status === 401) {
       this.commonService.timeout_alert();
     }
     return throwError(() => error);
   }
+
 }

@@ -10,8 +10,8 @@
           <th>0-2個月</th>
           <th>2-4個月</th>
           <th>4-10個月</th>
-          <th>10-1.6歲</th>
-          <th>1.6-2歲</th>
+          <th>10-1.5歲</th>
+          <th>1.5-2歲</th>
           <th>2-3歲</th>
         </tr>
       </thead>
@@ -23,32 +23,33 @@
           <td>{{ item.age }}</td>
           <td>
             <div class="action-buttons">
-              <button class="btn btn-view" (click)="onEdit('第一次')">第一次</button>
+              <button class="btn btn-view">第一次</button>
             </div>
           </td>
           <td>
             <div class="action-buttons">
-              <button class="btn btn-view" (click)="onEdit('第二次')">第二次</button>
+              <button class="btn btn-view">第二次</button>
             </div>
           </td>
           <td>
             <div class="action-buttons">
-              <button class="btn btn-view" (click)="onEdit('第三次')">第三次</button>
+              <button class="btn btn-view">第三次</button>
             </div>
           </td>
           <td>
             <div class="action-buttons">
-              <button class="btn btn-view" (click)="onEdit('第四次')">第四次</button>
+              <button class="btn btn-view">第四次</button>
             </div>
           </td>
           <td>
             <div class="action-buttons">
-              <button class="btn btn-view" (click)="onEdit('第五次')">第五次</button>
+              <button *ngIf="checkid()" class="btn btn-green" (click)="onEdit('5')">第五次</button>
+              <button *ngIf="!checkid()" class="btn btn-view">第五次</button>
             </div>
           </td>
           <td>
             <div class="action-buttons">
-              <button class="btn btn-view" (click)="onEdit('第六次')">第六次</button>
+              <button class="btn btn-view">第六次</button>
             </div>
           </td>
           <!-- 僅存值不顯示 -->
