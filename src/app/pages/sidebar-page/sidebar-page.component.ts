@@ -140,6 +140,7 @@ export class SidebarPageComponent implements OnInit {
     try {
       const allowed = await this.authService.getAllowedRoles(data_import);
       this.permissions[key] = allowed === true;
+      
     } catch (error) {
       console.error(`取得 ${key} 權限失敗`, error);
       this.permissions[key] = false;
@@ -157,6 +158,8 @@ export class SidebarPageComponent implements OnInit {
       { path: '/parentsapplyAdmin', key: 'parentsapplyAdmin' },
       { path: '/parentsapplyHB', key: 'parentsapplyHB' },
       { path: '/parentsapply', key: 'parentsapply' },
+      { path: '/birthnotification', key: 'nationlists' },
+      { path: '/videos', key: 'maintain' },
     ];
 
     for (const { path, key } of permissionsToCheck) {
@@ -231,6 +234,7 @@ export class SidebarPageComponent implements OnInit {
   isAccountMenuOpen10 = false;
   isAccountMenuOpen11 = false;
   isAccountMenuOpen12 = false;
+  isAccountMenuOpen13 = false;
 
   toggleSidebar() {
     if (this.isSidebarVisible) {
@@ -249,7 +253,7 @@ export class SidebarPageComponent implements OnInit {
       this.isAccountMenuOpen9 = false;
       this.isAccountMenuOpen10 = false;
       this.isAccountMenuOpen11 = false;
-      this.isAccountMenuOpen12 = false;
+      this.isAccountMenuOpen13 = false;
     } else {
       // 若側邊欄目前是縮起的，則展開
       this.isSidebarVisible = true;
@@ -283,7 +287,7 @@ export class SidebarPageComponent implements OnInit {
     this.isAccountMenuOpen9 = false;
     this.isAccountMenuOpen10 = false;
     this.isAccountMenuOpen11 = false;
-    this.isAccountMenuOpen12 = false;
+    this.isAccountMenuOpen13 = false;
   }
 
   openMenu(item: string) {

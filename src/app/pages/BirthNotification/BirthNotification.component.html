@@ -2,7 +2,7 @@
 
   <mat-card>
     <mat-card-header>
-      <mat-card-title>全國幼兒出生通報</mat-card-title>
+      <mat-card-title>全國幼兒未媒合清冊</mat-card-title>
     </mat-card-header>
 
     <div class="table-header">
@@ -52,6 +52,8 @@
         <table class="table table-bordered">
           <thead>
             <tr>
+              <th>狀態</th>
+              <th>狀態原因</th>
               <th>地方</th>
               <th>出生縣市</th>
               <th>出生院所</th>
@@ -68,18 +70,20 @@
           </thead>
           <tbody *ngIf="pagedData.length > 0; else noData">
             <tr *ngFor="let item of pagedData; let i = index">
-              <td>{{ item.NBBIRTHPLACE }}</td>
-              <td>{{ item.NBBIRTHADDRNAME }}</td>
-              <td>{{ item.HOSTNAME }}</td>
-              <td>{{ item.NBLIVENAME }}</td>
-              <td>{{ item.NBMOLITEL }}</td>
-              <td>{{ item.NBMOTHERNAME }}</td>
-              <td>{{ item.NBMID }}</td>
-              <td>{{ item.NBFAID }}</td>
-              <td>{{ item.NBBIRTHDAY }}</td>
-              <td>{{ item.NBSEX }}</td>
-              <td>{{ item.NBTI }}</td>
-              <td>{{ item.NBTI_SU }}</td>
+              <td>{{ (item.ajc_Sno) ? item.cd_CODE_DTL_DESC : '未申請' }}</td>
+              <td>{{ (item.ajc_Sno) ? item.cal_STATUS_OTHER : '未申請' }}</td>
+              <td>{{ item.bn_NBBIRTHPLACE }}</td>
+              <td>{{ item.bn_NBBIRTHADDRNAME }}</td>
+              <td>{{ item.bn_HOSTNAME }}</td>
+              <td>{{ item.bn_NBLIVENAME }}</td>
+              <td>{{ item.bn_NBMOLITEL }}</td>
+              <td>{{ item.bn_NBMOTHERNAME }}</td>
+              <td>{{ item.bn_NBMID }}</td>
+              <td>{{ item.bn_NBFAID }}</td>
+              <td>{{ item.bn_NBBIRTHDAY }}</td>
+              <td>{{ item.bn_NBSEX }}</td>
+              <td>{{ item.bn_NBTI }}</td>
+              <td>{{ item.bn_NBTI_SU }}</td>
             </tr>
           </tbody>
           <ng-template #noData>

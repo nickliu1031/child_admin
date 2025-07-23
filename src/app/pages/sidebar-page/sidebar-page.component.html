@@ -196,16 +196,16 @@
     </div>
   </div> -->
 
-  <!-- <div class="menu-container">
+  <div class="menu-container" *ngIf="permissions['maintain']">
     <div class="menu-item" (click)="toggleAccountMenu('8')">
       <mat-icon class="icon_style">laptop</mat-icon>
-      <span>前台網頁設定</span>
+      <span>網站功能維護</span>
       <mat-icon class="icon_style" *ngIf="!isAccountMenuOpen8">expand_more</mat-icon>
       <mat-icon class="icon_style"*ngIf="isAccountMenuOpen8">expand_less</mat-icon>
     </div>
 
 
-    <div class="sub-menu" *ngIf="isAccountMenuOpen8">
+    <!-- <div class="sub-menu" *ngIf="isAccountMenuOpen8">
       <ul>
         <li><a [routerLink]="['/navbar']">● 導覽列管理功能</a></li>
       </ul>
@@ -219,13 +219,13 @@
       <ul>
         <li><a [routerLink]="['/parentsapply']">● 首頁圖片輪播功能</a></li>
       </ul>
-    </div>
+    </div> -->
     <div class="sub-menu" *ngIf="isAccountMenuOpen8">
       <ul>
-        <li><a [routerLink]="['/parentsapply']">● 影音宣傳專區</a></li>
+        <li><a [routerLink]="['/videos']">● 影音宣傳專區</a></li>
       </ul>
     </div>
-    <div class="sub-menu" *ngIf="isAccountMenuOpen8">
+    <!-- <div class="sub-menu" *ngIf="isAccountMenuOpen8">
       <ul>
         <li><a [routerLink]="['/parentsapply']">● 宣傳資源專區</a></li>
       </ul>
@@ -234,8 +234,26 @@
       <ul>
         <li><a [routerLink]="['/parentsapply']">● 友善連結</a></li>
       </ul>
+    </div> -->
+  </div>
+
+  <div class="menu-container" *ngIf="permissions['nationlists']">
+    <div class="menu-item" (click)="toggleAccountMenu('13')">
+      <mat-icon class="icon_style">chat</mat-icon>
+      <span>全國清冊</span>
+      <mat-icon class="icon_style" *ngIf="!isAccountMenuOpen13">expand_more</mat-icon>
+      <mat-icon class="icon_style" *ngIf="isAccountMenuOpen13">expand_less</mat-icon>
     </div>
-  </div> -->
+
+
+    <div class="sub-menu" *ngIf="isAccountMenuOpen13">
+      <ul>
+        <li>
+          <a [routerLink]="['/birthnotification']">● 全國幼兒未媒合清冊</a>
+        </li>
+      </ul>
+    </div>
+  </div>
 
   <div class="menu-container">
     <div class="menu-item" (click)="toggleAccountMenu('9')">
@@ -335,7 +353,7 @@
         </li>
 
         <li>
-          <a [routerLink]="['/birthnotification']">● 全國幼兒出生通報</a>
+          <a [routerLink]="['/birthnotification']">● 全國幼兒未媒合清單</a>
         </li>
 
         <li>
