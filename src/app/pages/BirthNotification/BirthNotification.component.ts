@@ -1,3 +1,5 @@
+// ...existing code...
+
 import { Component, OnInit } from '@angular/core';
 import { FormBuilder, Validators } from '@angular/forms';
 import { CommonApiService } from '../../providers/services/common-api.service';
@@ -50,6 +52,17 @@ export class BirthNotificationComponent implements OnInit {
     },
     {
       name: '已完成',
+      value: '1'
+    }
+  ];
+
+  lbw = [
+    {
+      name: '否',
+      value: '0'
+    },
+    {
+      name: '是',
       value: '1'
     }
   ];
@@ -114,6 +127,7 @@ export class BirthNotificationComponent implements OnInit {
       })(), disabled: false
     }],
     BirthDay2: [{ value: new Date(), disabled: false }],
+    lbw: [null]
   });
 
   FromClear() {
@@ -403,4 +417,9 @@ export class BirthNotificationComponent implements OnInit {
   }
   //#endregion
 
+  // 將身份證字號後三碼遮蔽為***
+  maskId(id: string): string {
+    if (!id) return '';
+    return id.length > 3 ? id.slice(0, -3) + '***' : '***';
+  }
 }
