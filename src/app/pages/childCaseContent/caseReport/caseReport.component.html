@@ -6,7 +6,7 @@
         <td>{{ childInfoForm.get('KidsName')?.value }}</td>
 
         <th>身分證字號</th>
-        <td>{{ childInfoForm.get('ChildIdno')?.value }}</td>
+        <td>{{ childInfoForm.get('ChildIdno')?.value | maskId }}</td>
 
         <th>出生日期</th>
         <td>{{ childInfoForm.get('BirthDay')?.value }}</td>

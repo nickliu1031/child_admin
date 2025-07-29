@@ -118,6 +118,13 @@ export class ChildCaseService {
   }
   //#endregion
 
+  //#region 預防保健檢查紀錄表
+  getHealthList(data_import: any): Observable<any[]> {
+    const data = this.http.post<any[]>(`/admin/api/kids-case-base/getHealthList`, data_import);
+    return data
+  }
+  //#endregion
+
   //#region sessionStorage 存字串
   setChildCaseInfo(data: any): void {
     sessionStorage.setItem(this.childcaseStorageKey, JSON.stringify(data));
@@ -148,10 +155,4 @@ export class ChildCaseService {
   }
   //#endregion
 
-  private handleHttpError(error: any): Observable<never> {
-    if (error.status === 401) {
-      this.commonService.timeout_alert();
-    }
-    return throwError(() => error);
-  }
 }

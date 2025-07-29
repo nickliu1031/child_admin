@@ -11,7 +11,7 @@
     </div>
 
     <div class="user-search-container" [ngSwitch]="searchMode">
-      <!-- 模式 A -->
+      <!-- 模式 A 衛生局 -->
       <ng-container *ngSwitchCase="'A'">
         <div class="search-form">
           <form [formGroup]="Form">
@@ -141,7 +141,7 @@
         </div>
       </ng-container>
 
-      <!-- 模式 B -->
+      <!-- 模式 B 醫師 -->
       <ng-container *ngSwitchCase="'B'">
         <div class="search-form">
           <form [formGroup]="Form">
@@ -163,7 +163,7 @@
             <div class="form_item">
               <div class="item-name">個案狀態</div>
               <mat-form-field>
-                <mat-select formControlName="reviewStatus" multiple placeholder="選擇個案狀態">
+                <mat-select formControlName="reviewStatus" placeholder="選擇個案狀態">
                   <mat-option *ngFor="let item of REVIEW_STATUS_list" [value]="item.value">
                     {{ item.name }}
                   </mat-option>
@@ -174,7 +174,7 @@
             <div class="form_item">
               <div class="item-name">收案類型</div>
               <mat-form-field>
-                <mat-select formControlName="CaseType" multiple placeholder="選擇收案類型">
+                <mat-select formControlName="CaseType" placeholder="選擇收案類型">
                   <mat-option *ngFor="let item of CASE_SOURCE_list" [value]="item.value">
                     {{ item.name }}
                   </mat-option>
@@ -185,7 +185,7 @@
             <div class="form_item">
               <div class="item-name">追蹤管理事項</div>
               <mat-form-field>
-                <mat-select formControlName="caseTracking" multiple placeholder="選擇追蹤管理事項">
+                <mat-select formControlName="caseTracking" placeholder="選擇追蹤管理事項">
                   <mat-option *ngFor="let item of TRACKING_LIST_list" [value]="item.value">
                     {{ item.name }}
                   </mat-option>
@@ -223,7 +223,7 @@
     </div>
 
 
-    <!-- 功能按鈕 A 模式-->
+    <!-- 功能按鈕 A 衛生局-->
     <div class="table-header" *ngIf="this.searchMode === 'A'">
       <mat-icon class="icon_style">list</mat-icon>
       <span>查詢結果</span>
@@ -234,7 +234,7 @@
       <button class="export-function" (click)="exportData()">匯出個案清單(odf)</button>
     </div>
 
-    <!-- 功能按鈕 B 模式-->
+    <!-- 功能按鈕 B 醫師-->
     <div class="table-header" *ngIf="this.searchMode === 'B'">
       <mat-icon class="icon_style">list</mat-icon>
       <span>查詢結果</span>
@@ -242,7 +242,7 @@
       <button class="export-function" (click)="exportData()">匯出個案清單(odf)</button>
     </div>
 
-    <!-- 表格 A 模式(管理中心、衛生局) -->
+    <!-- 表格 A 衛生局 -->
     <div *ngIf="searchMode === 'A'">
       <mat-card class="table-section">
         <table class="table table-bordered">
@@ -258,8 +258,8 @@
               <th>個案來源</th>
               <th>收案院所</th>
               <th>收案醫師</th>
+              <th>管理功能</th>
               <th>結案日期</th>
-              <th>功能</th>
             </tr>
           </thead>
           <tbody *ngIf="pagedData.length > 0; else noData">
@@ -276,7 +276,7 @@
               </td>
               <td>
                 <ng-container *ngIf="item.ChildIdno; else noId">
-                  {{ item.ChildIdno }}
+                  {{ item.ChildIdno | maskId }}
                 </ng-container>
                 <ng-template #noId>
                   <span class="no-id-text">[幼兒暫無身分證]</span>
@@ -285,6 +285,13 @@
               <td>{{ getCaseTypeName(item.CaseType) }}</td>
               <td>{{ item.AcceptHospsName }}</td>
               <td>{{ item.AcceptDocName }}</td>
+              <td>
+                <div class="action-buttons">
+                  <button class="btn btn-edit" (click)="onEdit(item)">
+                    <i class="fas fa-edit"></i> 編輯
+                  </button>
+                </div>
+              </td>
               <td>
                 <ng-container *ngIf="item.CaseEndDate; else showCaseEndButton">
                   {{ item.CaseEndDate }}
@@ -302,13 +309,6 @@
                   </div>
                 </ng-template>
               </td>
-              <td>
-                <div class="action-buttons">
-                  <button class="btn btn-edit" (click)="onEdit(item)">
-                    <i class="fas fa-edit"></i> 編輯
-                  </button>
-                </div>
-              </td>
             </tr>
           </tbody>
           <ng-template #noData>
@@ -318,7 +318,7 @@
       </mat-card>
     </div>
 
-    <!-- 表格 B 模式(醫師) -->
+    <!-- 表格 B 醫師 -->
     <div *ngIf="searchMode === 'B'">
       <mat-card class="table-section">
         <table class="table table-bordered">
@@ -332,8 +332,8 @@
               <th>幼兒年齡</th>
               <th>幼兒身分證</th>
               <th>個案來源</th>
+              <th>管理功能</th>
               <th>結案日期</th>
-              <th>功能</th>
             </tr>
           </thead>
           <tbody *ngIf="pagedData.length > 0; else noData">
@@ -350,13 +350,20 @@
               </td>
               <td>
                 <ng-container *ngIf="item.ChildIdno; else noId">
-                  {{ item.ChildIdno }}
+                  {{ item.ChildIdno | maskId }}
                 </ng-container>
                 <ng-template #noId>
                   <span class="no-id-text">[幼兒暫無身分證]</span>
                 </ng-template>
               </td>
               <td>{{ getCaseTypeName(item.CaseType) }}</td>
+              <td>
+                <div class="action-buttons">
+                  <button class="btn btn-edit" (click)="onEdit(item)">
+                    <i class="fas fa-edit"></i> 編輯
+                  </button>
+                </div>
+              </td>
               <td>
                 <ng-container *ngIf="item.CaseEndDate; else showCaseEndButton">
                   {{ item.CaseEndDate }}
@@ -373,13 +380,6 @@
                     </button>
                   </div>
                 </ng-template>
-              </td>
-              <td>
-                <div class="action-buttons">
-                  <button class="btn btn-edit" (click)="onEdit(item)">
-                    <i class="fas fa-edit"></i> 編輯
-                  </button>
-                </div>
               </td>
             </tr>
           </tbody>

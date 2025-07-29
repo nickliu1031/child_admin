@@ -15,57 +15,48 @@
           <th>2-3歲</th>
         </tr>
       </thead>
-      <tbody *ngIf="pagedData.length > 0; else noData">
-        <tr *ngFor="let item of pagedData">
-          <td>{{ pagedData.indexOf(item) + 1 }}</td>
-          <td>{{ item.KidsName }}</td>
-          <td>{{ item.ChildIdno }}</td>
-          <td>{{ item.age }}</td>
+      <tbody>
+        <tr>
+          <td>1</td>
+          <td>{{ childInfoForm.get('KidsName')?.value }}</td>
+          <td>{{ childInfoForm.get('ChildIdno')?.value | maskId }}</td>
+          <td>{{ childInfoForm.get('age')?.value }}</td>
           <td>
             <div class="action-buttons">
-              <button class="btn btn-view">第一次</button>
+              <button [class]="getBtnClass('1')" (click)="onEdit('1')">第一次</button>
             </div>
           </td>
           <td>
             <div class="action-buttons">
-              <button class="btn btn-view">第二次</button>
+              <button [class]="getBtnClass('2')" (click)="onEdit('2')">第二次</button>
             </div>
           </td>
           <td>
             <div class="action-buttons">
-              <button class="btn btn-view">第三次</button>
+              <button [class]="getBtnClass('3')" (click)="onEdit('3')">第三次</button>
             </div>
           </td>
           <td>
             <div class="action-buttons">
-              <button class="btn btn-view">第四次</button>
+              <button [class]="getBtnClass('4')" (click)="onEdit('4')">第四次</button>
             </div>
           </td>
           <td>
             <div class="action-buttons">
-              <button *ngIf="checkid()" class="btn btn-green" (click)="onEdit('5')">第五次</button>
-              <button *ngIf="!checkid()" class="btn btn-view">第五次</button>
+              <button [class]="getBtnClass('5')" (click)="onEdit('5')">第五次</button>
             </div>
           </td>
           <td>
             <div class="action-buttons">
-              <button class="btn btn-view">第六次</button>
+              <button [class]="getBtnClass('6')" (click)="onEdit('6')">第六次</button>
             </div>
           </td>
-          <!-- 僅存值不顯示 -->
-          <td hidden>{{ item.account_id }}</td>
         </tr>
       </tbody>
-      <ng-template #noData>
-        <string colspan="7" class="text-center">無資料</string>
-      </ng-template>
     </table>
   </mat-card>
 
   <div class="form-group button-group">
-    <!-- <button (click)="onAdd()" class="accept-button" *ngIf="isRoleAllowAdded()">
-      新增
-    </button> -->
     <button (click)="back()" class="back-button" type="button" size="medium">
       關閉分頁
     </button>

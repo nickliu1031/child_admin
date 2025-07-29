@@ -33,46 +33,13 @@ interface CaseItem {
 })
 export class PreventiveCareComponent implements OnInit {
   start = false;
-  OrganSno: string | null = null;
 
   user_obj: any = {};
-  data_import: any = {}
   data: any[] = [];
-  Organ_list: any[] = [];
-
-  UserRoleType_list: CodeDtl[] = [];
-  AccountStatus_list: CodeDtl[] = [];
+  caseList: any[] = [];
 
   ChildCaseData: any;
-
-  // caseList: CaseItem[] = [
-  //   {
-  //     KidsName: '胡小明',
-  //     ChildIdno: 'A123456789',
-  //     BirthDay: '2025-05-01'
-  //   },
-  //   {
-  //     KidsName: '周小華',
-  //     ChildIdno: 'B123456789',
-  //     BirthDay: '2024-01-01'
-  //   },
-  //   {
-  //     KidsName: '林小美',
-  //     ChildIdno: 'C123456789',
-  //     BirthDay: '2025-04-10'
-  //   },
-  //   {
-  //     KidsName: '劉小強',
-  //     ChildIdno: 'D123456789',
-  //     BirthDay: '2025-01-01'
-  //   },
-  //   {
-  //     KidsName: '何小安',
-  //     ChildIdno: 'E123456789',
-  //     BirthDay: '2024-10-01'
-  //   }
-  // ];
-
+  healthList: any[] = [];
 
   constructor(
     private router: Router,
@@ -102,10 +69,11 @@ export class PreventiveCareComponent implements OnInit {
         // 初始化登入用戶資料
         this.user_obj = this.authService.get_usr_obj();
 
+        // 取得表單資料
+        this.refresh_data();
+
         // 更新表單資料
-        this.getChildInfo()
-
-
+        this.updateChildInfo()
 
         this.loadingService.CloseLoading();
       } catch (error) {
@@ -121,16 +89,39 @@ export class PreventiveCareComponent implements OnInit {
   childInfoForm: any = this.formBuilder.group({
     KidsName: '',
     ChildIdno: '',
-    age: '',
+    age: ''
   });
   //#endregion
 
   //#region 獲取資料功能
   async get_data() {
+    // 原本的 case 資料
+    this.ChildCaseData = this.childCaseService.getChildCaseInfo();
 
+    if (!this.ChildCaseData?.CaseID) {
+      return;
+    }
+
+    try {
+      const health_list = await firstValueFrom(
+        this.childCaseService.getHealthList({ CaseID: this.ChildCaseData.CaseID })
+      );
+      this.healthList = health_list ?? []; // 存到元件變數（可根據你目前使用邏輯調整）
+      console.log(this.healthList)
+      return this.healthList
+    } catch (error) {
+      console.error('取得訪視資料失敗:', error);
+      this.healthList = [];
+      return this.healthList
+    }
   }
 
-  getChildInfo(): void {
+  async refresh_data() {
+    this.caseList = await this.get_data() as any[];
+    this.data = this.caseList.flatMap(item => item.healthForm ?? []);
+  }
+
+  updateChildInfo(): void {
     if (!this.ChildCaseData) return;
 
     const { KidsName, ChildIdno, BirthDay: rawBirthDay } = this.ChildCaseData;
@@ -140,7 +131,7 @@ export class PreventiveCareComponent implements OnInit {
     const age = this.commonService.getAgeString(rawBirthDay)
 
     this.data = [{ KidsName, ChildIdno, age }];
-
+    this.childInfoForm.patchValue({ KidsName, ChildIdno, age }, { emitEvent: false });
   }
 
   checkid(): boolean {
@@ -152,8 +143,35 @@ export class PreventiveCareComponent implements OnInit {
   //#endregion
 
   //#region 按鈕相關功能
-  onAdd() {
+  onEdit(FormNo: any): void {
 
+    // 遍歷所有 healthList 的 HealthForm，找到第一個符合 FormNo 的資料
+    let formItem = {};
+    if (Array.isArray(this.healthList)) {
+      for (const caseObj of this.healthList) {
+        if (Array.isArray(caseObj.HealthForm)) {
+          const found = caseObj.HealthForm.find((item: any) => item.FormNo === FormNo);
+          if (found) {
+            formItem = found;
+            break;
+          }
+        }
+      }
+    }
+
+    this.dialog.open(ChildHealthRecordComponent, {
+      width: '60vw',
+      maxHeight: '90vh',
+      panelClass: 'custom-dialog',
+      data: {
+        mode: 'edit',
+        FormItem: formItem
+      }
+    }).afterClosed().subscribe(result => {
+      if (result === 'refresh') {
+        this.refresh_data();
+      }
+    });
   }
 
   back() {
@@ -167,78 +185,11 @@ export class PreventiveCareComponent implements OnInit {
     this.router.navigateByUrl('/childCaseManagement');
   }
 
-  onEdit(item: any): void {
-
-    // 假資料範例
-    const fakeFormItem = {
-      VisitID: 'V123456',
-      templateId: 'T001',
-      title: '第1次健康檢查',
-      KidsName: item.KidsName || '謝小弟',
-      ChildIdno: item.ChildIdno || 'A122004245',
-      BirthDay: '2023-12-31',
-      VisitDate: '2025-07-23',
-      VisitDistance: '1',
-      note: '',
-      questions: [
-        { number: 1, category: '健康', question: '是否有咳嗽？', type: 'radio', answer: '', required: true },
-        { number: 2, category: '發展', question: '是否會自己走路？', type: 'radio', answer: '', required: false },
-        { number: 3, category: '備註', question: '其他說明', type: 'text', answer: '', required: false }
-      ],
-      remarkInfo: { title: '請填寫不適用原因', answer: '' },
-      check_items: [
-        { key: 'item1', label: '視力檢查', checked: false, remarks: '' },
-        { key: 'item2', label: '聽力檢查', checked: false, remarks: '' }
-      ]
-    };
-
-    const { KidsName, ChildIdno, BirthDay } = this.childInfoForm.value;
-
-    this.dialog.open(ChildHealthRecordComponent, {
-      width: '60vw',
-      maxHeight: '90vh',
-      panelClass: 'custom-dialog',
-      data: {
-        mode: 'edit',
-        KidsName,
-        ChildIdno,
-        BirthDay,
-        FormItem: fakeFormItem
-      }
-    }).afterClosed().subscribe(result => {
-      if (result === 'refresh') {
-        this.refresh_data();
-      }
-    });
+  getBtnClass(no: string): string {
+    const healthForms = this.caseList && this.caseList.length > 0 ? (this.caseList[0].HealthForm || []) : [];
+    const formNos = healthForms.map((f: any) => f.FormNo);
+    return formNos.includes(no) ? 'btn btn-green' : 'btn btn-view';
   }
-
-  //#endregion
-
-
-  //#region 取得資料
-  async refresh_data() {
-    // this.caseList = await this.get_data() as any[];
-    // this.data = this.caseList.flatMap(item => item.visitForm ?? []);
-  }
-
-  // getChildInfo(): void {
-  //   if (!this.ChildCaseData) return;
-
-  //   const { KidsName, ChildIdno, BirthDay: rawBirthDay } = this.ChildCaseData;
-
-  //   if (!rawBirthDay) return;
-
-  //   const date = new Date(rawBirthDay);
-  //   const yyyy = date.getFullYear();
-  //   const mm = String(date.getMonth() + 1).padStart(2, '0');
-  //   const dd = String(date.getDate()).padStart(2, '0');
-  //   const BirthDay = `${yyyy}-${mm}-${dd}`;
-
-  //   this.childInfoForm.patchValue(
-  //     { KidsName, ChildIdno, BirthDay },
-  //     { emitEvent: false }
-  //   );
-  // }
   //#endregion
 
 
@@ -269,7 +220,5 @@ export class PreventiveCareComponent implements OnInit {
     return this.data.slice(startIndex, endIndex);
   }
   //#endregion
-
-
 
 }

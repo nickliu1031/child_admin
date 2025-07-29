@@ -152,7 +152,7 @@ export class ChildCaseModifyComponent implements OnInit {
     SignatureFile: [{ value: '', disabled: false }],
     CaseType: [{ value: '', disabled: false }, Validators.required], // 個案身分別
     CaseTypeRadio: [{ value: [], disabled: true }], // 指定收案類別
-    CaseSouce3text: [{ value: '', disabled: true }], // 其他中央主管機關指定收案(請說明)
+    // CaseSouce3text: [{ value: '', disabled: true }], // 其他中央主管機關指定收案(請說明)
     CaseSouce4text: [{ value: '', disabled: true }], // 地方衛生局指定收案(請說明
     CaseSouce6text: [{ value: '', disabled: true }], // 社會安全網(請說明)
     Summary: [{ value: '', disabled: false }], // 幼兒醫療史或健康相關說明
@@ -175,10 +175,18 @@ export class ChildCaseModifyComponent implements OnInit {
   async form_item_init() {
     if (!this.ori_data) return;
 
-    // this.ori_data.OrganLevel = this.ori_data.OrganLevel === '' ? null : this.ori_data.OrganLevel;
+
 
     // 先使用 patchValue 來更新整個表單
     this.Form.patchValue(this.ori_data, { emitEvent: false });
+
+    // 更新noidno
+    if (this.Form.get('noChildIdno')?.value === true) {
+      const childIdnoControl = this.Form.get('ChildIdno');
+      childIdnoControl.clearValidators();
+      childIdnoControl.disable();
+      childIdnoControl.setValue('');
+    }
 
     // 單獨將通知函檔名帶入uploadedFileName
     this.uploadedFileName = this.Form.get('SingleFile')?.value || '';
@@ -225,15 +233,15 @@ export class ChildCaseModifyComponent implements OnInit {
 
     // 指定收案類別說明
     const CaseTypeRadioValue = this.Form.get('CaseTypeRadio')?.value;
-    const CaseSouce3textControl = this.Form.get('CaseSouce3text');
+    // const CaseSouce3textControl = this.Form.get('CaseSouce3text');
     const CaseSouce4textControl = this.Form.get('CaseSouce4text');
     const CaseSouce6textControl = this.Form.get('CaseSouce6text');
-    if (Array.isArray(CaseTypeRadioValue) && CaseTypeRadioValue.includes('3')) {
-      CaseSouce3textControl?.enable();
-    } else {
-      CaseSouce3textControl?.disable();
-      CaseSouce3textControl?.setValue('');
-    }
+    // if (Array.isArray(CaseTypeRadioValue) && CaseTypeRadioValue.includes('3')) {
+    //   CaseSouce3textControl?.enable();
+    // } else {
+    //   CaseSouce3textControl?.disable();
+    //   CaseSouce3textControl?.setValue('');
+    // }
     if (Array.isArray(CaseTypeRadioValue) && CaseTypeRadioValue.includes('4')) {
       CaseSouce4textControl?.enable();
     } else {
@@ -286,17 +294,17 @@ export class ChildCaseModifyComponent implements OnInit {
 
     // 指定收案類別說明
     this.Form.get('CaseTypeRadio')?.valueChanges.subscribe((value: string[]) => {
-      const CaseSouce3textControl = this.Form.get('CaseSouce3text');
+      // const CaseSouce3textControl = this.Form.get('CaseSouce3text');
       const CaseSouce4textControl = this.Form.get('CaseSouce4text');
       const CaseSouce6textControl = this.Form.get('CaseSouce6text');
-      if (Array.isArray(value) && value.includes('3')) {
-        CaseSouce3textControl?.enable();
-        CaseSouce3textControl.setValidators(Validators.required);
-      } else {
-        CaseSouce3textControl?.disable();
-        CaseSouce3textControl?.setValue('');
-      }
-      CaseSouce3textControl?.updateValueAndValidity();
+      // if (Array.isArray(value) && value.includes('3')) {
+      //   CaseSouce3textControl?.enable();
+      //   CaseSouce3textControl.setValidators(Validators.required);
+      // } else {
+      //   CaseSouce3textControl?.disable();
+      //   CaseSouce3textControl?.setValue('');
+      // }
+      // CaseSouce3textControl?.updateValueAndValidity();
 
       if (Array.isArray(value) && value.includes('4')) {
         CaseSouce4textControl?.enable();
@@ -369,9 +377,6 @@ export class ChildCaseModifyComponent implements OnInit {
       relationOtherControl.updateValueAndValidity();
     });
   }
-
-
-
   //#endregion
 
   //#region 獲取資料功能
@@ -439,6 +444,7 @@ export class ChildCaseModifyComponent implements OnInit {
             this.RelationType_list = list;
           } else if (code_id === 'CASE_SOURCE') {
             this.CASE_SOURCE_list = list.filter((item: any) => item.name === '指定收案');
+            this.CASE_SOURCE_list = this.CASE_SOURCE_list.filter((item: any) => item.value !== '3'); // 3.中央指定(廢除)
           }
           resolve('');
         },
@@ -483,6 +489,17 @@ export class ChildCaseModifyComponent implements OnInit {
       formValues.getCaseDate = dayjs(formValues.getCaseDate).format('YYYY-MM-DD');
     }
 
+    // 檢查年齡是否超過3歲
+    if (formValues.BirthDay) {
+      const birthDate = dayjs(formValues.BirthDay);
+      const today = dayjs();
+      const age = today.diff(birthDate, 'year');
+      if (age > 3 || (age === 3 && today.isAfter(birthDate.add(3, 'year')))) {
+        await this.sweetAlertService.showError('幼兒已超過3歲不可收案');
+        return;
+      }
+    }
+
     // 表單驗證失敗則跳出
     if (!this.Form.valid) {
       const invalidFields = Object.keys(this.Form.controls)
@@ -519,7 +536,7 @@ export class ChildCaseModifyComponent implements OnInit {
         TransDoctorName: '轉介院所醫師姓名',
         CaseType: '個案身分別',
         CaseTypeRadio: '指定收案類別',
-        CaseSouce3text: '其他中央主管機關指定收案(請說明)',
+        // CaseSouce3text: '其他中央主管機關指定收案(請說明)',
         CaseSouce4text: '地方衛生局指定收案(請說明)',
         CaseSouce6text: '社會安全網(請說明)',
         Summary: '幼兒醫療史或健康相關說明',
@@ -547,10 +564,12 @@ export class ChildCaseModifyComponent implements OnInit {
       formValues.ModifyUserName = this.user_obj?.username ?? '';
       formValues.ModifyDT = new Date();
       formValues.ModifyUserID = this.user_obj?.account_id ?? '';
+      formValues.CaseID = this.ChildCaseData.CaseID ?? '';
       if (this.mode === 'add') {
         formValues.CreateUserName = this.user_obj?.username ?? '';
         formValues.CreateDT = new Date();
         formValues.CreateUserID = this.user_obj?.account_id ?? '';
+        formValues.CaseID = '';
       }
 
       // ✅ 呼叫 API 傳送到後端

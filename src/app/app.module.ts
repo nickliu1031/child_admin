@@ -23,7 +23,7 @@ import { DatePipe } from '@angular/common';
 import { MatDialogModule } from '@angular/material/dialog';
 
 
-
+import { MaskIdPipe } from './providers/validators/mask-id.pipe';
 import { ReactiveFormsModule } from '@angular/forms';
 import { FormsModule } from '@angular/forms';
 import { AppRoutingModule } from './app-routing.module';
@@ -219,7 +219,8 @@ export const CUSTOM_DATE_FORMATS = {
     HomeVisitRecordComponent,
     BirthNotificationComponent,
     CaseReportComponent,
-    CaseMgmtRecordComponent
+    CaseMgmtRecordComponent,
+    MaskIdPipe
   ],
   imports: [
     IonicStorageModule.forRoot(),

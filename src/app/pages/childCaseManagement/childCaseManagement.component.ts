@@ -454,6 +454,11 @@ export class ChildCaseManagementComponent implements OnInit {
     const age = this.commonService.getAgeString(value)
     return age;
   }
+
+  maskIdNumber(id: string): string {
+    if (!id || id.length < 10) return id; // 若長度不足不處理
+    return id.substring(0, 3) + '***' + id.substring(6);
+  }
   //#endregion
 
   //#region 按鈕功能

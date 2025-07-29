@@ -24,7 +24,7 @@ export class ChildHealthRecordComponent {
 
   VISIT_DISTANCE_LIST = [];
 
-  visitData: any = null;
+  healthData: any = null;
 
   //表單類別
   Form!: FormGroup;
@@ -50,14 +50,14 @@ export class ChildHealthRecordComponent {
     if (this.data.mode === 'add') {
       // ➕ 新增：取得空白表單
       const visit: any = await this.get_visit_form();
-      this.visitData = visit[0];
+      this.healthData = visit[0];
     } else if (this.data.mode === 'edit') {
       // ✏️ 編輯：直接用傳入的資料
-      this.visitData = this.data.FormItem;
+      this.healthData = this.data.FormItem;
     }
 
     // 建立表單
-    this.Form = this.initForm(this.visitData);
+    this.Form = this.initForm(this.healthData);
 
     // 取得下拉選單等共用資料
     await Promise.all([
@@ -70,9 +70,9 @@ export class ChildHealthRecordComponent {
     }
 
     if (this.data.mode === 'edit') {
-      this.Form.patchValue(this.visitData);
+      this.Form.patchValue(this.healthData);
     } else if (this.data.mode === 'add') {
-      this.Form.get('VisitDate')?.setValue(this.data.VisitDate);
+      this.Form.get('VisitDate')?.setValue(this.data.healthData);
       this.Form.get('VisitDistance')?.setValue('1');
     }
 
@@ -212,7 +212,7 @@ export class ChildHealthRecordComponent {
 
     const formData = {
       CaseID: CaseInfo.CaseID,
-      VisitID: this.visitData.VisitID,
+      VisitID: this.healthData.VisitID,
       VisitTitle: rawForm.VisitTitle,
       ChildIdno: rawForm.ChildIdno,
       KidsName: rawForm.KidsName,
@@ -221,17 +221,17 @@ export class ChildHealthRecordComponent {
       VisitDistance: rawForm.VisitDistance,
       note: rawForm.note,
 
-      templateId: this.visitData.templateId,
-      title: this.visitData.title,
-      questions: this.visitData.questions.map((q: any, i: string) => ({
+      templateId: this.healthData.templateId,
+      title: this.healthData.title,
+      questions: this.healthData.questions.map((q: any, i: string) => ({
         ...q,
         answer: rawForm.questionAnswers['question_' + i] ?? ''
       })),
       remarkInfo: {
-        title: this.visitData.remarkInfo?.title ?? '請填寫勾選不適用題項的原因',
+        title: this.healthData.remarkInfo?.title ?? '請填寫勾選不適用題項的原因',
         answer: rawForm.questionAnswers.remarks ?? ''
       },
-      check_items: this.visitData.check_items.map((q: any) => ({
+      check_items: this.healthData.check_items.map((q: any) => ({
         key: q.key,
         label: q.label,
         checked: rawForm.view_object?.[q.key]?.checked ?? false,
