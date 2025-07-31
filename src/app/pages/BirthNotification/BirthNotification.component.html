@@ -15,6 +15,10 @@
         <form [formGroup]="Form">
 
           <div class="form_item">
+            <div class="item-name">高風險個案</div>
+            <ng-select formControlName="lbw" name="lbw" [items]="lbw" bindLabel="name"
+              bindValue="value" placeholder="選擇是否高風險" [searchable]="false" [clearable]="true">
+            </ng-select>
             <div class="item-name">出生縣市</div>
             <ng-select formControlName="NBBIRTHADDRNAME" name="NBBIRTHADDRNAME" [items]="cityAreaA" bindLabel="areaName"
               bindValue="areaName" placeholder="選擇縣市" [searchable]="false" [clearable]="true">
@@ -54,6 +58,7 @@
             <tr>
               <th>狀態</th>
               <th>狀態原因</th>
+              <th>低體重</th>
               <th>地方</th>
               <th>出生縣市</th>
               <th>出生院所</th>
@@ -72,15 +77,16 @@
             <tr *ngFor="let item of pagedData; let i = index">
               <td>{{ (item.ajc_Sno) ? item.cd_CODE_DTL_DESC : '未申請' }}</td>
               <td>{{ (item.ajc_Sno) ? item.cal_STATUS_OTHER : '未申請' }}</td>
+              <td [style.color]="(item.lbw_CaseSno) ? 'red': ''">{{ (item.lbw_CaseSno) ? '是' : '否' }}</td>
               <td>{{ item.bn_NBBIRTHPLACE }}</td>
               <td>{{ item.bn_NBBIRTHADDRNAME }}</td>
               <td>{{ item.bn_HOSTNAME }}</td>
               <td>{{ item.bn_NBLIVENAME }}</td>
               <td>{{ item.bn_NBMOLITEL }}</td>
               <td>{{ item.bn_NBMOTHERNAME }}</td>
-              <td>{{ item.bn_NBMID }}</td>
-              <td>{{ item.bn_NBFAID }}</td>
-              <td>{{ item.bn_NBBIRTHDAY }}</td>
+              <td>{{ maskId(item.bn_NBMID) }}</td>
+              <td>{{ maskId(item.bn_NBFAID) }}</td>
+              <td>{{ item.bn_NBBIRTHDAY.substring(0, 10) }}</td>
               <td>{{ item.bn_NBSEX }}</td>
               <td>{{ item.bn_NBTI }}</td>
               <td>{{ item.bn_NBTI_SU }}</td>
