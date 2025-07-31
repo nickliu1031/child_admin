@@ -887,7 +887,7 @@ export class ParentsApplycontentAdminComponent implements OnInit {
                 const bureauEmails = account_list.map((a: any) => a.email);
 
                 const listContent = [{
-                  ChildId: requestData.childId,
+                  // ChildId: requestData.childId,
                   ContactName: requestData.contactName,
                   ContactTel: requestData.contactTel,
                   hospname: oldCaseHosp

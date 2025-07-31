@@ -477,7 +477,7 @@ export class ParentsApplycontentComponent implements OnInit {
 
                   // 先將資料整理成所需的格式
                   const listContent = [{
-                    ChildId: requestData.childId,
+                    // ChildId: requestData.childId,
                     ContactName: requestData.contactName,
                     ContactTel: requestData.contactTel,
                     hospname: oldCaseHosp
