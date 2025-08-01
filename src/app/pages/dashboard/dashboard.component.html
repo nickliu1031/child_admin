@@ -1,11 +1,21 @@
 <ng-container *ngIf="start">
 
   <mat-card>
-    <mat-card-header>
-      <mat-card-title>幼兒個案服務狀況</mat-card-title>
-    </mat-card-header>
+    <form [formGroup]="Form">
+      <div class="custom-card-header">
+        <div class="mat-card-title-a">個案提醒警示</div>
+
+        <div class="doctor-select-inline" *ngIf="this.user_obj?.role_type === '7'">
+          <label for="doctorSelect">切換醫師：</label>
+          <ng-select id="doctorSelect" formControlName="switchdoctor" [items]="doctor_list" bindLabel="doctorname"
+            bindValue="doctoraccount" placeholder="請選擇醫師" [searchable]="false">
+          </ng-select>
+        </div>
+      </div>
+    </form>
 
     <div class="page-switch" [ngSwitch]="searchMode">
+      <!-- 醫療院所 -->
       <ng-container *ngSwitchCase="'A'">
         <!-- 院所收案數清單 -->
         <!-- 🚩外層容器：橫向排列用 -->
@@ -84,20 +94,20 @@
               </div>
 
               <!-- Step2 區塊 -->
-              <div class="step-block step2">
+              <!-- <div class="step-block step2">
                 <div class="search-conditions-title">Step2 幼兒個案收案</div>
                 <div class="search-sub-title">指定收案、自行收案</div>
                 <button class="step-button" type="button" (click)="onAdd()">幼兒單筆收案</button>
                 <button class="step-button" type="button" (click)="onAdd()">幼兒批次匯入</button>
                 <button class="step-button" type="button" (click)="onAdd()">衛生局指定收案(待收案)</button>
-              </div>
+              </div> -->
 
               <!-- Step3 區塊 -->
-              <div class="step-block step3">
+              <!-- <div class="step-block step3">
                 <div class="search-conditions-title">Step3 幼兒個案管理</div>
                 <div class="search-sub-title">個案資料變更、個案轉介、家訪記錄填寫、個案結案</div>
                 <button class="step-button" type="button" [routerLink]="'/childCaseManagement'">前往幼兒個案管理</button>
-              </div>
+              </div> -->
             </div>
           </div>
 
@@ -114,6 +124,7 @@
 
       </ng-container>
 
+      <!-- 醫師 -->
       <ng-container *ngSwitchCase="'B'">
         <!-- 院所收案數清單 -->
         <!-- 🚩外層容器：橫向排列用 -->
@@ -222,6 +233,7 @@
 
       </ng-container>
 
+      <!-- 醫師個管員 -->
       <ng-container *ngSwitchCase="'C'">
         <!-- 院所收案數清單 -->
         <!-- 🚩外層容器：橫向排列用 -->

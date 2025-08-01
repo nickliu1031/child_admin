@@ -179,16 +179,14 @@ export class LoginComponent implements OnInit {
 
             // 導頁邏輯
             if (res.role_type) {
-              this.router.navigate(['/dashboard']);
-              // if (res.role_type === '1' || res.role_type === '2') {
-              //   this.router.navigate(['/parentsapplyAdmin']);
-              // } else if (res.role_type === '3' || res.role_type === '4') {
-              //   this.router.navigate(['/parentsapplyHB']);
-              // } else if (['5', '6'].includes(res.role_type)) {
-              //   this.router.navigate(['/parentsapply']);
-              // } else if (['7'].includes(res.role_type)) {
-              //   this.router.navigate(['/bindingManagement']);
-              // }
+              if (['1', '2'].includes(res.role_type)) {
+                this.router.navigate(['/parentsapplyAdmin']);
+              } else if (['3', '4'].includes(res.role_type)) {
+                this.router.navigate(['/dashboard-Bureau']);
+              } else if (['5', '6', '7'].includes(res.role_type)) {
+                this.router.navigate(['/dashboard']);
+              }
+
             } else {
               if (res.ProcessUnit === '0') {
                 this.router.navigate(['/parentsapplyAdmin']);
@@ -346,22 +344,6 @@ export class LoginComponent implements OnInit {
         }
       });
   }
-  // announcement() {
-  //   this.http.get<{ CONTENT: string }>('/admin/api/news/find', { params: { newsId: '1' } })
-  //     .subscribe({
-  //       next: (response) => {
-  //         if (response && response.CONTENT) {
-  //           this.matDialog.open(AnnouncementComponent, {
-  //             data: { content: response.CONTENT },
-  //             disableClose: true
-  //           });
-  //         }
-  //       },
-  //       error: (error) => {
-  //         console.error('取得公告失敗:', error);
-  //       }
-  //     });
-  // }
 
   async getUserIP(): Promise<string> {
     try {

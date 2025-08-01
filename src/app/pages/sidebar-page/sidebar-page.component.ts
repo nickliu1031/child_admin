@@ -113,9 +113,9 @@ export class SidebarPageComponent implements OnInit {
   getRolePrefix(): string {
     const roleType = this.user_obj.role_type;
     switch (roleType) {
-      case '1':
-      case '2':
-        return '管理中心';
+      // case '1':
+      // case '2':
+      //   return '管理中心';
       case '3':
       case '4':
         return '衛生局';
@@ -160,6 +160,8 @@ export class SidebarPageComponent implements OnInit {
       { path: '/parentsapply', key: 'parentsapply' },
       { path: '/birthnotification', key: 'nationlists' },
       { path: '/videos', key: 'maintain' },
+      { path: '/dashboard', key: 'dashboard' },
+      { path: '/dashboard-Bureau', key: 'dashboard-Bureau' },
     ];
 
     for (const { path, key } of permissionsToCheck) {

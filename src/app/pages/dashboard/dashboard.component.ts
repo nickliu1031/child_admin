@@ -39,6 +39,7 @@ export class DashboardComponent implements OnInit {
 
   data: any[] = [];
   user_obj: any = {};
+  doctor_list: any[] = [];
 
   status_list: CodeDtl[] = [];
   roletype_list: CodeDtl[] = [];
@@ -50,14 +51,6 @@ export class DashboardComponent implements OnInit {
   // selectedorgantype = ''; // 存儲選擇的類別
 
   // 測試資料
-  doctorList = [
-    { name: '胡國全', value: 39, total: 300 },
-    { name: '張育希', value: 21, total: 300 },
-    { name: '莊意秀', value: 281, total: 300 },
-    { name: '林婉韻', value: 22, total: 300 },
-    { name: '傅思瑋', value: 299, total: 300 }
-  ];
-
   expiringCases = [
     { label: '第一次', value: 0 },
     { label: '第二次', value: 0 },
@@ -81,10 +74,12 @@ export class DashboardComponent implements OnInit {
     { label: '滿三歲未結案(請自行結案)', value: 0 },
   ];
 
-  hospitalInfoList = [
-    { label: '醫療機構名稱：', value: '範例聯合親子診所' },
-    { label: '目前院內總收案人數：', value: 386, total: 1500 },
-    // 如果還有更多，就繼續加...
+  doctorList = [
+    { name: '胡國全', value: "M111" },
+    { name: '張育希', value: "M222" },
+    { name: '莊意秀', value: "M333" },
+    { name: '林婉韻', value: "M444" },
+    { name: '傅思瑋', value: "M555" }
   ];
 
   constructor(
@@ -108,15 +103,21 @@ export class DashboardComponent implements OnInit {
     this.appInitializationService.onAppInitialized().subscribe(async () => {
       this.start = true;
 
-
-
       // 初始化登入用戶資料
       this.user_obj = this.authService.get_usr_obj();
       this.roleType = this.user_obj.role_type;
-      const user = this.user_obj
+
+      // 取得資料
+      await this.getBindingDoctor();
+
 
       // 選擇頁面
       this.tabSwitch()
+
+      // 給初始值
+      if (this.roleType === '7' && this.doctor_list?.length > 0) {
+        this.Form.get('switchdoctor')?.setValue(this.doctor_list[0].doctoraccount);
+      }
 
       this.get_code_id('BINDING_STATUS');
       this.get_code_id('USER_ROLE_TYPE');
@@ -124,12 +125,12 @@ export class DashboardComponent implements OnInit {
   }
 
   tabSwitch() {
-    if (this.roleType === '1' || this.roleType === '2') {
-      this.searchMode = 'A'; // 管理中心(醫事司、管理中心)
-    } else if (this.roleType === '3' || this.roleType === '4') {
-      this.searchMode = 'A'; // 衛生局(衛生局主管、衛生局個管)
-    } else if (this.roleType === '5' || this.roleType === '6' || this.roleType === '7') {
-      this.searchMode = 'B'; // 醫療院所(醫師、醫師個管)
+    if (this.roleType === '5') {
+      this.searchMode = 'A'; // 醫療院所
+    } else if (this.roleType === '6') {
+      this.searchMode = 'B'; // 醫師
+    } else if (this.roleType === '7') {
+      this.searchMode = 'C'; // 醫師個管
     }
   }
   //#endregion
@@ -142,6 +143,7 @@ export class DashboardComponent implements OnInit {
     username: [{ value: '', disabled: false }], // 帳號
     c_name: [{ value: '', disabled: false }], // 姓名
     status: [{ value: [], disabled: false }], // 狀態
+    switchdoctor: [{ value: '', disabled: false }], // 切換醫師
   });
 
   FromClear() {
@@ -240,6 +242,33 @@ export class DashboardComponent implements OnInit {
       }
     });
   }
+
+  async getBindingDoctor() {
+    let response: any;
+    const user = this.user_obj;
+    try {
+      if (user) {
+        const data_import = {
+          status: ['1'],
+          username: user.useraccount
+        }
+
+        // 個管員
+        if (user.role_type === '7') {
+          response = await firstValueFrom(this.commonApiService.get_binding_mgmt_Search_Doctor(data_import));
+        }
+      }
+
+      this.doctor_list = response || [];
+
+      // this.getBindingStatusName();
+      // this.getRoleTypeName();
+    } catch (error) {
+      await this.commonService.handleError(error);
+    } finally {
+      this.loadingService.CloseLoading();
+    }
+  }
   //#endregion
 
   //#region 按鈕相關功能
@@ -271,8 +300,8 @@ export class DashboardComponent implements OnInit {
       // 身分證有值 → 檢查格式
       noChildIdno = false;
       if (childIdnoControl?.hasError('invalidIdNumber')) {
-      await this.sweetAlertService.showWarning('身分證格式錯誤，請重新輸入');
-      return;
+        await this.sweetAlertService.showWarning('身分證格式錯誤，請重新輸入');
+        return;
       }
     }
 

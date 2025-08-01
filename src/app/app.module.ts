@@ -39,6 +39,7 @@ import { SidebarPageComponent } from './pages/sidebar-page/sidebar-page.componen
 import { FooterPageComponent } from './pages/footer-page/footer-page.component';
 import { LoginComponent } from './pages/login/login.component';
 import { DashboardComponent } from './pages/dashboard/dashboard.component';
+import { DashboardBureauComponent } from './pages/dashboard-Bureau/dashboard-Bureau.component';
 
 import { UseracCountComponent } from './pages/useraccount/useraccount.component';
 import { UseraccountcontentComponent } from './pages/useraccountcontent/useraccountcontent.component';
@@ -154,6 +155,7 @@ export const CUSTOM_DATE_FORMATS = {
     FooterPageComponent,
     LoginComponent,
     DashboardComponent,
+    DashboardBureauComponent,
     ParentsApplyComponent,
     ParentsApplycontentComponent,
     UseracCountComponent,

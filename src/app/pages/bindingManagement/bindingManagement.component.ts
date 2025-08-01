@@ -80,7 +80,7 @@ export class BindingManagementComponent implements OnInit {
     c_name: [{ value: '', disabled: false }], // 姓名
     organname: [{ value: '', disabled: false }], // 所屬單位
     doctorname: [{ value: '', disabled: false }], // 所屬醫師
-    status: [{ value: [], disabled: false }], // 狀態
+    status: [{ value: ['1'], disabled: false }], // 狀態
   });
 
   FromClear() {
@@ -629,21 +629,6 @@ export class BindingManagementComponent implements OnInit {
       default:
         return false;
     }
-
-    // switch (field) {
-    //   case 'username':
-    //     return ['5', '6'].includes(role);
-    //   case 'c_name':
-    //     return ['5', '6'].includes(role);
-    //   case 'organname':
-    //     return ['6'].includes(role);
-    //   case 'doctorname':
-    //     return ['5', '7'].includes(role);
-    //   case 'status':
-    //     return ['5', '6', '7'].includes(role);
-    //   default:
-    //     return false;
-    // }
   }
   //#endregion
 }

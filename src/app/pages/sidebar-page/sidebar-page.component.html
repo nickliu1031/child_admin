@@ -22,7 +22,7 @@
     </div>
   </div>
 
-  <div class="menu-container">
+  <div class="menu-container" *ngIf="permissions['dashboard'] || permissions['dashboard-Bureau']">
     <div class="menu-item" (click)="toggleAccountMenu('12')">
       <mat-icon class="icon_style">home</mat-icon>
       <span>{{ getRolePrefix() }}首頁</span>
@@ -31,11 +31,23 @@
     </div>
 
     <div class="sub-menu" *ngIf="isAccountMenuOpen12">
-      <ul>
-        <li>
-          <a [routerLink]="['/dashboard']">● {{ getRolePrefix() }}首頁</a>
-        </li>
-      </ul>
+      <ng-container [ngSwitch]="ProcessUnit">
+        <ng-container *ngSwitchCase="'1'">
+          <ul>
+            <li *ngIf="permissions['dashboard-Bureau']">
+              <a [routerLink]="['/dashboard-Bureau']">● {{ getRolePrefix() }}首頁</a>
+            </li>
+          </ul>
+        </ng-container>
+
+        <ng-container *ngSwitchCase="'2'">
+          <ul>
+            <li *ngIf="permissions['dashboard']">
+              <a [routerLink]="['/dashboard']">● {{ getRolePrefix() }}首頁</a>
+            </li>
+          </ul>
+        </ng-container>
+      </ng-container>
     </div>
   </div>
 

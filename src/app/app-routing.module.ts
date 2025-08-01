@@ -2,6 +2,7 @@ import { NgModule } from '@angular/core';
 import { RouterModule, Routes } from '@angular/router';
 import { LoginComponent } from './pages/login/login.component';
 import { DashboardComponent } from './pages/dashboard/dashboard.component';
+import { DashboardBureauComponent } from './pages/dashboard-Bureau/dashboard-Bureau.component';
 import { UseracCountComponent } from './pages/useraccount/useraccount.component';
 import { UseraccountcontentComponent } from './pages/useraccountcontent/useraccountcontent.component';
 
@@ -72,6 +73,7 @@ const routes: Routes = [
   { path: 'adduseraccountcontent', component: UseraccountcontentComponent, canActivate: [AuthGuard] },
   { path: 'hospitalorgan', component: HospitalOrganComponent, canActivate: [AuthGuard] },
   { path: 'dashboard', component: DashboardComponent, canActivate: [AuthGuard] },
+  { path: 'dashboard-Bureau', component: DashboardBureauComponent, canActivate: [AuthGuard] },
   { path: 'parentsapply', component: ParentsApplyComponent, canActivate: [AuthGuard] },
   { path: 'parentsapplyHB', component: ParentsApplyHBComponent, canActivate: [AuthGuard] },
   { path: 'parentsapplyAdmin', component: ParentsApplyAdminComponent, canActivate: [AuthGuard] },
