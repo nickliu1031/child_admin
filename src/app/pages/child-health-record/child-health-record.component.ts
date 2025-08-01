@@ -38,7 +38,7 @@ export class ChildHealthRecordComponent {
     private childCaseService: ChildCaseService,
     private sweetAlertService: SweetAlertService,
     private fb: FormBuilder,
-    private commonService:CommonService,
+    private commonService: CommonService,
     private dialogRef: MatDialogRef<ChildHealthRecordComponent>,
     @Inject(MAT_DIALOG_DATA) public data: any
   ) { }
@@ -82,10 +82,13 @@ export class ChildHealthRecordComponent {
 
   // 欄位訂閱
   form_change() {
-    // ✅ 根據出生與訪視日，自動更新標題
-    const title = this.getRecordTitle(this.Form.get('BirthDay')?.value);
+    // 根據FormNO，自動更新標題
+    const formNo = this.healthData.FormNo
+
+    const title = this.getRecordTitle(formNo);
     this.Form.get('RecordTitle')?.setValue(title);
 
+    // 計算年紀
     const age = this.getAgeString(this.Form.get('BirthDay')?.value);
     this.Form.get('age')?.setValue(age);
   }
@@ -115,40 +118,101 @@ export class ChildHealthRecordComponent {
   }
 
   // 載入訪視表單
-  private initForm(data: any): FormGroup {
-    // ✅ 問題問答區：根據 required 加上 Validators.required
-    const questionControls: { [key: string]: any } = {};
-    data.questions.forEach((q: any, i: number) => {
-      questionControls['question_' + i] = [q.answer ?? '', q.required ? Validators.required : []];
-    });
-    questionControls['remarks'] = [data.remarkInfo?.answer ?? ''];
-
-    // ✅ 勾選區（check_items）
-    const viewObjControl: { [key: string]: FormGroup } = data.check_items.reduce((acc: any, item: any) => {
-      acc[item.key] = this.fb.group({
-        checked: [item.checked],
-        remarks: [item.remarks]
-      });
-      return acc;
-    }, {});
-
+  initForm(data: any): FormGroup {
     return this.fb.group({
-      CaseID: [''],
-      RecordTitle: [''],
-      ChildIdno: [''],
-      KidsName: [''],
-      BirthDay: [''],
-      age: [''],
-      ContactPhone: [''],
-      VisitDate: ['', Validators.required],
-      VisitDistance: ['', Validators.required],
-      note: [''],
+      // 表頭標題
+      RecordTitle: [data.title ?? ''],
 
-      // 問答區
-      questionAnswers: this.fb.group(questionControls),
+      // 就醫日期
+      DateOfVisit: [data.DateOfVisit ?? ''],
 
-      // 勾選項目區
-      view_object: this.fb.group(viewObjControl)
+      // ✅ 基本資料
+      basicInfo: this.fb.group({
+        KidsName: [data.basicInfo?.KidsName ?? ''],
+        ChildIdno: [data.basicInfo?.ChildIdno ?? ''],
+        gender: [data.basicInfo?.gender ?? ''],
+        phone: [data.basicInfo?.phone ?? ''],
+        address: [data.basicInfo?.address ?? ''],
+        dueDate: [''], // 預產期目前無資料來源
+        birthInfo: this.fb.group({
+          date: [data.basicInfo?.birthInfo?.date ?? ''],
+          age: [data.basicInfo?.birthInfo?.age ?? '']
+        }),
+        correctedAge: this.fb.group({
+          years: [data.basicInfo?.correctedAge?.years ?? null],
+          months: [data.basicInfo?.correctedAge?.months ?? null]
+        }),
+        growthMetrics: this.fb.group({
+          height: this.fb.group({
+            value: [data.basicInfo?.growthMetrics?.height?.value ?? ''],
+            percentile: [data.basicInfo?.growthMetrics?.height?.percentile ?? '']
+          }),
+          weight: this.fb.group({
+            value: [data.basicInfo?.growthMetrics?.weight?.value ?? ''],
+            percentile: [data.basicInfo?.growthMetrics?.weight?.percentile ?? '']
+          }),
+          headCircumference: this.fb.group({
+            value: [data.basicInfo?.growthMetrics?.headCircumference?.value ?? ''],
+            percentile: [data.basicInfo?.growthMetrics?.headCircumference?.percentile ?? '']
+          })
+        })
+      }),
+
+      // ✅ 健康評估及建議措施
+      healthAssessment: this.fb.group({
+        remarks: [data.healthAssessment?.remarks ?? ''],
+        normal: [data.healthAssessment?.normal ?? false],
+        attentionNeeded: [data.healthAssessment?.attentionNeeded ?? false],
+        growth: this.fb.group({
+          check: [data.healthAssessment?.growth?.check ?? false],
+          follow: [data.healthAssessment?.growth?.follow ?? false],
+          refer: [data.healthAssessment?.growth?.refer ?? false]
+        }),
+        body: this.fb.group({
+          check: [data.healthAssessment?.body?.check ?? false],
+          follow: [data.healthAssessment?.body?.follow ?? false],
+          refer: [data.healthAssessment?.body?.refer ?? false]
+        }),
+        development: this.fb.group({
+          check: [data.healthAssessment?.development?.check ?? false],
+          follow: [data.healthAssessment?.development?.follow ?? false],
+          refer: [data.healthAssessment?.development?.refer ?? false]
+        })
+      }),
+
+      // ✅ 需注意或異常項目
+      abnormalFindings: this.fb.group({
+        growthIssues: this.fb.group({
+          height: [data.abnormalFindings?.growthIssues?.height ?? false],
+          weight: [data.abnormalFindings?.growthIssues?.weight ?? false],
+          head: [data.abnormalFindings?.growthIssues?.head ?? false]
+        }),
+        bodyCheck: this.fb.group({
+          general: this.fb.group({
+            checked: [data.abnormalFindings?.bodyCheck?.general?.checked ?? false],
+            text: [data.abnormalFindings?.bodyCheck?.general?.text ?? '']
+          }),
+          eye: [data.abnormalFindings?.bodyCheck?.eye ?? false],
+          hearing: [data.abnormalFindings?.bodyCheck?.hearing ?? false],
+          mouth: [data.abnormalFindings?.bodyCheck?.mouth ?? false]
+        }),
+        developmentItems: [data.abnormalFindings?.developmentItems ?? []]
+      }),
+
+      // ✅ 健保卡資料
+      insurance: this.fb.group({
+        icType: this.fb.group({
+          ic15: [data.insurance?.icType?.ic15 ?? false],
+          ic75: [data.insurance?.icType?.ic75 ?? false]
+        }),
+        orgCode: [data.insurance?.orgCode ?? '']
+      }),
+
+      // ✅ 其他欄位（如表單欄位）
+      CaseID: [data.HealthID ?? ''],
+      FormNo: [data.FormNo ?? ''],
+      VisitDate: [data.VisitOfDate ?? '', Validators.required],
+      VisitDistance: ['', Validators.required]
     });
   }
 
@@ -181,25 +245,42 @@ export class ChildHealthRecordComponent {
   }
 
   // 取得訪視單名稱
-  getRecordTitle(birthDay: string): string {
-    const birth = dayjs(birthDay);
-    const diffMonth = birth.isValid() ? dayjs().diff(birth, 'month', true) : 0;
+  getRecordTitle(formNo: string): string {
 
-    if (diffMonth >= 0 && diffMonth < 2) {
+    if (formNo === '1') {
       return '第一次『0至2個月』兒童預防保健檢查紀錄表';
-    } else if (diffMonth >= 2 && diffMonth < 4) {
+    } else if (formNo === '2') {
       return '第二次『2至4個月』兒童預防保健檢查紀錄表';
-    } else if (diffMonth >= 4 && diffMonth < 6) {
+    } else if (formNo === '3') {
       return '第三次『4至6個月』兒童預防保健檢查紀錄表';
-    } else if (diffMonth >= 6 && diffMonth < 18) {
+    } else if (formNo === '4') {
       return '第四次『6至1.5歲』兒童預防保健檢查紀錄表';
-    } else if (diffMonth >= 18 && diffMonth < 24) {
+    } else if (formNo === '5') {
       return '第五次『1.5至2歲』兒童預防保健檢查紀錄表';
-    } else if (diffMonth >= 24 && diffMonth < 36) {
+    } else if (formNo === '6') {
       return '第六次『2至3歲』兒童預防保健檢查紀錄表';
     } else {
       return '兒童預防保健檢查紀錄表';
     }
+
+    // const birth = dayjs(birthDay);
+    // const diffMonth = birth.isValid() ? dayjs().diff(birth, 'month', true) : 0;
+
+    // if (diffMonth >= 0 && diffMonth < 2) {
+    //   return '第一次『0至2個月』兒童預防保健檢查紀錄表';
+    // } else if (diffMonth >= 2 && diffMonth < 4) {
+    //   return '第二次『2至4個月』兒童預防保健檢查紀錄表';
+    // } else if (diffMonth >= 4 && diffMonth < 6) {
+    //   return '第三次『4至6個月』兒童預防保健檢查紀錄表';
+    // } else if (diffMonth >= 6 && diffMonth < 18) {
+    //   return '第四次『6至1.5歲』兒童預防保健檢查紀錄表';
+    // } else if (diffMonth >= 18 && diffMonth < 24) {
+    //   return '第五次『1.5至2歲』兒童預防保健檢查紀錄表';
+    // } else if (diffMonth >= 24 && diffMonth < 36) {
+    //   return '第六次『2至3歲』兒童預防保健檢查紀錄表';
+    // } else {
+    //   return '兒童預防保健檢查紀錄表';
+    // }
   }
   //#endregion
 

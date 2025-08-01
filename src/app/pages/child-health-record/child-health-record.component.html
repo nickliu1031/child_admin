@@ -17,7 +17,7 @@
 
             <div class="medical-form-block">
               <!-- 就醫日期 -->
-              <div style="text-align: right;">就醫日期：{{ Form.get('basicInfo.DateOfVisit')?.value }}</div>
+              <div style="text-align: right;">就醫日期：{{ Form.get('DateOfVisit')?.value }}</div>
 
               <!-- 基本資料 -->
               <table class="form_question">
@@ -36,21 +36,21 @@
                   <td class="td_title">出生日期</td>
                   <td>
                     {{ Form.get('basicInfo.birthInfo.date')?.value }}<br />
-                    (年齡： {{ Form.get('basicInfo.birthInfo.age')?.value }})
+                    (年齡：{{ Form.get('basicInfo.birthInfo.age')?.value }})
                   </td>
                   <td class="td_title">早產兒</td>
                   <td>
                     矯正年齡：
-                    {{ Form.get('basicInfo.correctedAge.years')?.value ?? '__' }} 歲
-                    {{ Form.get('basicInfo.correctedAge.months')?.value ?? '__' }} 月<br />
+                    {{ Form.get('basicInfo.correctedAge.years')?.value || '_____' }} 歲
+                    {{ Form.get('basicInfo.correctedAge.months')?.value || '_____' }} 月<br />
                     預產期：
-                    {{ Form.get('basicInfo.dueDate')?.value ?? '__年__月__日' }}
+                    {{ Form.get('basicInfo.dueDate')?.value || '_____年_____月_____日' }}
                   </td>
                   <td class="td_title">性別</td>
                   <td>
                     <mat-radio-group [value]="Form.get('basicInfo.gender')?.value" disabled>
-                      <mat-radio-button value="M">男</mat-radio-button>
-                      <mat-radio-button value="F">女</mat-radio-button>
+                      <mat-radio-button value="1">男</mat-radio-button>
+                      <mat-radio-button value="2">女</mat-radio-button>
                     </mat-radio-group>
                   </td>
                 </tr>
@@ -182,9 +182,7 @@
                       <label>
                         <input type="checkbox" [checked]="Form.get('abnormalFindings.bodyCheck.general.checked')?.value"
                           disabled />
-                        一般檢查：
-                        <input type="text" [value]="Form.get('abnormalFindings.bodyCheck.general.text')?.value" disabled
-                          style="margin-left: 8px;" />
+                        一般檢查：{{ Form.get('abnormalFindings.bodyCheck.general.text')?.value || '____________' }}
                       </label>
                       <label style="margin-left: 16px;">
                         <input type="checkbox" [checked]="Form.get('abnormalFindings.bodyCheck.eye')?.value" disabled />
@@ -204,18 +202,37 @@
                   </td>
                 </tr>
 
+                <!-- 發展異常提項 -->
                 <tr>
-                  <td rowspan="14" class="td_title">發展異常提項</td>
-                </tr>
+                  <td [attr.rowspan]="Form.get('abnormalFindings.developmentItems')?.value.length + 2" class="td_title">
+                    發展異常提項
+                  </td>
 
+                  <td colspan="6">
+                    <div style="display: flex; gap: 24px;">
+                      <label><input type="checkbox" disabled /> 動作</label>
+                      <label><input type="checkbox" disabled /> 語言</label>
+                      <label><input type="checkbox" disabled /> 認知</label>
+                      <label><input type="checkbox" disabled /> 社會情緒</label>
+                      <label><input type="checkbox" disabled /> 口腔檢查</label>
+                    </div>
+                  </td>
+                </tr>
                 <tr>
                   <td colspan="6">
-                    <div *ngFor="let item of Form.get('abnormalFindings.developmentItems')?.value"
-                      class="dev-question-block">
-                      <label>
-                        <input type="checkbox" [checked]="item.checked" disabled />
-                        {{ item.text }}
-                      </label>
+                    <div style="display: flex; justify-content: space-between; align-items: center;">
+                      <div>家長記錄事項「發展狀況」選項</div>
+                      <div>異常</div>
+                    </div>
+                  </td>
+                </tr>
+                <tr *ngFor="let item of Form.get('abnormalFindings.developmentItems')?.value">
+                  <td colspan="6">
+                    <div style="display: flex; justify-content: space-between; align-items: center;">
+                      <div [ngStyle]="{ color: item.color }">
+                        {{ item.code }}. {{ item.text }}
+                      </div>
+                      <div><input type="checkbox" [checked]="item.checked" disabled /></div>
                     </div>
                   </td>
                 </tr>
