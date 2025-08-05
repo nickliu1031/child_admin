@@ -441,13 +441,19 @@ export class ChildCaseManagementComponent implements OnInit {
   }
 
   getCaseTypeName(value: string): string {
-    const match = this.CASE_SOURCE_All.find(opt => opt.value === value);
-    return match ? match.name : '';
+    let match = this.CASE_SOURCE_All.find(opt => opt.value === value);
+    return match ? match.name : '指定收案';
   }
 
   getReviewStatusName(value: string): string {
-    const match = this.REVIEW_STATUS_list.find(opt => opt.value === value);
-    return match ? match.name : '';
+    if (value === '' || value === null) {
+      return '待審查';
+    } else if (value === '0') {
+      return '重新送審';
+    } else if (value === '1') {
+      return '審查通過';
+    }
+    return '';
   }
 
   getAgeString(value: string) {
@@ -498,7 +504,7 @@ export class ChildCaseManagementComponent implements OnInit {
       });
   }
 
-  onAdded() {
+  onAdd() {
     // 清除 sessionStorage
     this.childCaseService.clearChildCaseInfo();
 

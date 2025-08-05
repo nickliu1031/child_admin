@@ -271,6 +271,10 @@
                     </mat-option>
                   </mat-select>
                 </mat-form-field>
+                <ng-select [items]="SOCIAL_SAFETY_list" bindLabel="name" bindValue="value"
+                  formControlName="CaseSouce6Type" [searchable]="false"  placeholder="請選擇" class="form-control"
+                  style="min-width: 150px;">
+                </ng-select>
               </div>
             </mat-radio-group>
           </div>

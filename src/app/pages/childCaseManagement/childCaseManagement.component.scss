@@ -242,3 +242,25 @@ label {
   cursor: pointer;
   font-weight: bold;
 }
+
+.form_item-column {
+  align-items: flex-start;
+
+  .item-name {
+    margin-top: 0;
+    padding-top: 2px; // 微調對齊
+    align-self: flex-start; // ✅ 讓 item-name 自己靠上對齊
+  }
+
+  mat-radio-group {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  mat-radio-button {
+    white-space: normal;
+    line-height: 1.4;
+  }
+}
+

@@ -551,50 +551,237 @@ label {
   border-radius: 8px;
   padding: 16px 25px;
   margin-top: 16px;
-  width: calc(40% - 20px); // 60% 給查詢，40% 給功能區塊
+  width: calc(50% - 20px); // 60% 給查詢，40% 給功能區塊
 
-  .doctor-function-title {
-    font-size: 16px;
-    color: #5c5c5c;
-    margin-bottom: 12px;
-    font-weight: bold;
-  }
+  // .doctor-function-title {
+  //   font-size: 16px;
+  //   color: #5c5c5c;
+  //   margin-bottom: 12px;
+  //   font-weight: bold;
+  // }
 
-  .func-button {
-    display: block;
-    width: 100%;
-    background-color: #57877c;
-    color: white;
-    border: none;
-    padding: 10px 20px;
-    border-radius: 4px;
-    font-size: 15px;
-    cursor: pointer;
-    margin: 0 auto 24px auto;
-    width: 95%;
-    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.25);
+  // .func-button {
+  //   display: block;
+  //   width: 100%;
+  //   background-color: #57877c;
+  //   color: white;
+  //   border: none;
+  //   padding: 10px 20px;
+  //   border-radius: 4px;
+  //   font-size: 15px;
+  //   cursor: pointer;
+  //   margin: 0 auto 24px auto;
+  //   width: 95%;
+  //   box-shadow: 0 4px 8px rgba(0, 0, 0, 0.25);
 
-    &:hover {
-      background-color: #307767;
-    }
-  }
+  //   &:hover {
+  //     background-color: #307767;
+  //   }
+  // }
 }
 
-.doctor-block {
+// .doctor-block {
+//   background-color: #ffffff;
+//   border-radius: 8px;
+//   padding: 20px;
+//   border: 1px solid #ddd;
+//   box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
+
+//   display: flex;
+//   flex-wrap: wrap;
+//   gap: 12px;
+
+//   .doctor-function-title {
+//     font-size: 18px;
+//     font-weight: bold;
+//     color: #333;
+//     margin-bottom: 16px;
+//     border-left: 4px solid #307767;
+//     padding-left: 10px;
+//     width: 100%;
+//   }
+
+//   .func-button {
+//     flex: 1 1 45%;
+//     width: 45%;
+//     min-width: 120px;
+//     margin: 0;
+//   }
+// }
+
+.monitor-block {
   background-color: #ffffff;
   border-radius: 8px;
   padding: 20px;
   border: 1px solid #ddd;
   box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
 
-  .doctor-function-title {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr); // 每列 2 個按鈕
+  gap: 12px;
+
+  .monitor-function-title {
+    grid-column: span 2; // 標題跨兩欄
     font-size: 18px;
     font-weight: bold;
     color: #333;
-    margin-bottom: 16px;
-    border-left: 4px solid #307767;
+    margin-bottom: 4px;
+    border-left: 4px solid #59a1ad;
+    padding-left: 10px;
+    width: 100%;
+  }
+
+  .func-button {
+    flex: 1 1 45%;
+    min-width: 120px;
+    margin: 0;
+    display: block;
+    width: 95%;
+    background-color: #59a1ad;
+    color: white;
+    border: none;
+    padding: 10px 20px;
+    border-radius: 4px;
+    font-size: 15px;
+    cursor: pointer;
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.25);
+
+    &:hover {
+      background-color: #158194;
+    }
+  }
+}
+
+.childmgmt-block {
+  background-color: #ffffff;
+  border-radius: 8px;
+  padding: 20px;
+  border: 1px solid #ddd;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
+
+  display: grid;
+  grid-template-columns: repeat(2, 1fr); // 每列 2 個按鈕
+  gap: 12px;
+
+  .childmgmt-function-title {
+    grid-column: span 2; // 標題跨兩欄
+    font-size: 18px;
+    font-weight: bold;
+    color: #333;
+    margin-bottom: 4px;
+    border-left: 4px solid #b36a6a;
     padding-left: 10px;
   }
+
+  .func-button {
+    width: 100%;
+    background-color: #b36a6a;
+    color: white;
+    border: none;
+    padding: 10px 20px;
+    border-radius: 4px;
+    font-size: 15px;
+    cursor: pointer;
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.25);
+
+    &:hover {
+      background-color: #b63d3d;
+    }
+  }
+}
+
+
+.report-block {
+  background-color: #ffffff;
+  border-radius: 8px;
+  padding: 20px;
+  border: 1px solid #ddd;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
+
+  display: grid;
+  grid-template-columns: repeat(2, 1fr); // 每列 2 個按鈕
+  gap: 12px;
+
+  .report-function-title {
+    grid-column: span 2; // 標題跨兩欄
+    font-size: 18px;
+    font-weight: bold;
+    color: #333;
+    margin-bottom: 4px;
+    border-left: 4px solid #4ea76c;
+    padding-left: 10px;
+    width: 100%;
+  }
+
+  .func-button {
+    flex: 1 1 45%;
+    min-width: 120px;
+    margin: 0;
+    display: block;
+    width: 95%;
+    background-color: #4ea76c;
+    color: white;
+    border: none;
+    padding: 10px 20px;
+    border-radius: 4px;
+    font-size: 15px;
+    cursor: pointer;
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.25);
+
+    &:hover {
+      background-color: #059635;
+    }
+  }
+}
+
+.index-block {
+  background-color: #ffffff;
+  border-radius: 8px;
+  padding: 20px;
+  border: 1px solid #ddd;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
+
+  display: grid;
+  grid-template-columns: repeat(2, 1fr); // 每列 2 個按鈕
+  gap: 12px;
+
+  .index-function-title {
+    grid-column: span 2; // 標題跨兩欄
+    font-size: 18px;
+    font-weight: bold;
+    color: #333;
+    margin-bottom: 4px;
+    border-left: 4px solid #a17f4b;
+    padding-left: 10px;
+    width: 100%;
+  }
+
+  .func-button {
+    flex: 1 1 45%;
+    min-width: 120px;
+    margin: 0;
+    display: block;
+    width: 95%;
+    background-color: #a17f4b;
+    color: white;
+    border: none;
+    padding: 10px 20px;
+    border-radius: 4px;
+    font-size: 15px;
+    cursor: pointer;
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.25);
+
+    &:hover {
+      background-color: #7e5821;
+    }
+  }
+}
+
+.realtime-note {
+  color: red;
+  font-weight: bold;
+  margin-left: 10px;
+  font-size: 14px;
 }
 
 

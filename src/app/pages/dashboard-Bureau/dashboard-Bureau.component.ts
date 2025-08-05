@@ -48,39 +48,6 @@ export class DashboardBureauComponent implements OnInit {
 
   start = false;
   isDialogOpen = false; // 控制彈窗顯示
-  // selectedorgantype = ''; // 存儲選擇的類別
-
-  // 測試資料
-  expiringCases = [
-    { label: '第一次', value: 0 },
-    { label: '第二次', value: 0 },
-    { label: '第三次', value: 0 },
-    { label: '第四次', value: 0 },
-    { label: '第五次', value: 0 },
-    { label: '第六次', value: 0 },
-  ];
-
-  teethCases = [
-    { label: '年齡已滿6個月尚未轉介', value: 0 },
-    { label: '距離上次轉介已滿6個月', value: 0 },
-  ];
-
-  casesMgmt = [
-    { label: '收案滿3個月尚未新增紀錄', value: 0 },
-    { label: '距離上次紀錄已超過3個月', value: 0 },
-  ];
-
-  other = [
-    { label: '滿三歲未結案(請自行結案)', value: 0 },
-  ];
-
-  doctorList = [
-    { name: '胡國全', value: "M111" },
-    { name: '張育希', value: "M222" },
-    { name: '莊意秀', value: "M333" },
-    { name: '林婉韻', value: "M444" },
-    { name: '傅思瑋', value: "M555" }
-  ];
 
   constructor(
     private fb: FormBuilder,
@@ -112,7 +79,7 @@ export class DashboardBureauComponent implements OnInit {
 
 
       // 選擇頁面
-      this.tabSwitch()
+      // this.tabSwitch()
 
       // 給初始值
       if (this.roleType === '7' && this.doctor_list?.length > 0) {
@@ -122,16 +89,6 @@ export class DashboardBureauComponent implements OnInit {
       this.get_code_id('BINDING_STATUS');
       this.get_code_id('USER_ROLE_TYPE');
     });
-  }
-
-  tabSwitch() {
-    if (this.roleType === '5') {
-      this.searchMode = 'A'; // 醫療院所
-    } else if (this.roleType === '6') {
-      this.searchMode = 'B'; // 醫師
-    } else if (this.roleType === '7') {
-      this.searchMode = 'C'; // 醫師個管
-    }
   }
   //#endregion
 

@@ -1,6 +1,6 @@
 <ng-container *ngIf="start">
-
-  <mat-card>
+  <!-- 模式 A 衛生局 -->
+  <mat-card *ngIf="this.searchMode === 'A'">
     <mat-card-header>
       <mat-card-title>幼兒個案查詢</mat-card-title>
     </mat-card-header>
@@ -8,11 +8,12 @@
     <div class="table-header">
       <mat-icon class="icon_style">search</mat-icon>
       <span>查詢條件</span>
+      <button class="export-function" (click)="exportData()">跨縣市個案查詢</button>
     </div>
 
+    <!-- 查詢 -->
     <div class="user-search-container" [ngSwitch]="searchMode">
-      <!-- 模式 A 衛生局 -->
-      <ng-container *ngSwitchCase="'A'">
+      <ng-container>
         <div class="search-form">
           <form [formGroup]="Form">
             <div class="form_item_schedule">
@@ -100,16 +101,6 @@
               </mat-radio-group>
             </div>
 
-            <!-- 追蹤管理事項 -->
-            <div class="form_item">
-              <div class="item-name">追蹤管理事項</div>
-              <mat-radio-group formControlName="caseTracking">
-                <mat-radio-button value="1">滿三歲未結案</mat-radio-button>
-                <mat-radio-button value="2">收案滿月幼兒身分證仍為空白</mat-radio-button>
-                <mat-radio-button value="">全部</mat-radio-button>
-              </mat-radio-group>
-            </div>
-
             <!-- 個案身分別 -->
             <div class="form_item">
               <div class="item-name">個案身分別</div>
@@ -137,20 +128,146 @@
                 </mat-radio-group>
               </div>
             </div>
+
+            <!-- 追蹤管理事項 -->
+            <div class="form_item form_item-column">
+              <div class="item-name">追蹤管理事項</div>
+              <mat-radio-group formControlName="caseTracking">
+                <mat-radio-button value="1">滿三歲未結案</mat-radio-button>
+                <mat-radio-button value="2">收案滿月幼兒身分證仍為空白</mat-radio-button>
+                <mat-radio-button value="3">指定收案未滿三歲退出計畫<br>(未滿三歲結案且尚未再加入之個案)</mat-radio-button>
+                <mat-radio-button value="">全部</mat-radio-button>
+              </mat-radio-group>
+            </div>
+
+
           </form>
         </div>
       </ng-container>
 
-      <!-- 模式 B 醫師 -->
-      <ng-container *ngSwitchCase="'B'">
+      <div class="button-container">
+        <button mat-raised-button color="primary" (click)="onSearch()">查詢</button>
+        <button mat-raised-button color="primary" (click)="FromClear()" style="margin-left:5px;">清除查詢條件</button>
+        <button mat-raised-button color="primary" (click)="onAdd()" style="margin-left:5px;">建立個案</button>
+      </div>
+    </div>
+
+    <!-- 功能按鈕-->
+    <div class="table-header">
+      <mat-icon class="icon_style">list</mat-icon>
+      <span>查詢結果</span>
+      <button class="export-function" (click)="exportData()">匯入個案</button>
+      <button class="export-function" (click)="exportData()">匯出個案清單</button>
+      <button class="export-function" (click)="exportData()">匯出個案清單(odf)</button>
+    </div>
+
+    <!-- 表格 -->
+    <div>
+      <mat-card class="table-section">
+        <table class="table table-bordered">
+          <thead>
+            <tr>
+              <th>
+                <input type="checkbox" (change)="toggleSelectAll($event)"> 全選
+              </th>
+              <th>No</th>
+              <th>幼兒姓名</th>
+              <th>審查狀態</th>
+              <th>幼兒年齡</th>
+              <th>幼兒身分證</th>
+              <th>個案來源</th>
+              <th>收案院所</th>
+              <th>收案醫師</th>
+              <th>管理功能</th>
+              <th>結案日期</th>
+            </tr>
+          </thead>
+          <tbody *ngIf="pagedData.length > 0; else noData">
+            <tr *ngFor="let item of pagedData; let i = index">
+              <td>
+                <input type="checkbox" [(ngModel)]="item.selected">
+              </td>
+              <td>{{ i + 1 }}</td>
+              <td>{{ item.KidsName }}</td>
+              <td>{{ getReviewStatusName(item.Review) }}</td>
+              <td>
+                <span class="clickable-age" (click)="openDocJobs(item)">
+                  {{ getAgeString(item.BirthDay) }}
+                </span>
+              </td>
+              <td>
+                <ng-container *ngIf="item.ChildIdno; else noId">
+                  {{ item.ChildIdno | maskId }}
+                </ng-container>
+                <ng-template #noId>
+                  <span class="no-id-text">[幼兒暫無身分證]</span>
+                </ng-template>
+              </td>
+              <td>{{ getCaseTypeName(item.CaseType) }}</td>
+              <td>{{ item.AcceptHospsName }}</td>
+              <td>{{ item.AcceptDocName }}</td>
+              <td>
+                <div class="action-buttons">
+                  <button class="btn btn-edit" (click)="onEdit(item)">
+                    <i class="fas fa-edit"></i> 編輯
+                  </button>
+                </div>
+              </td>
+              <td>
+                <ng-container *ngIf="item.CaseEndDate; else showCaseEndButton">
+                  {{ item.CaseEndDate }}
+                  <div class="case-end-wrapper" style="margin-top: 4px;">
+                    <button class="btn btn-view" (click)="onClosed(item, '2')">
+                      <i class="fas fa-times"></i> 取消結案
+                    </button>
+                  </div>
+                </ng-container>
+                <ng-template #showCaseEndButton>
+                  <div class="case-end-wrapper">
+                    <button class="btn btn-enable" (click)="onClosed(item, '1')">
+                      <i class="fas fa-check"></i> 結案
+                    </button>
+                  </div>
+                </ng-template>
+              </td>
+            </tr>
+          </tbody>
+          <ng-template #noData>
+            <string colspan="10" class="text-center">無資料</string>
+          </ng-template>
+        </table>
+      </mat-card>
+    </div>
+
+    <!-- 頁數切換 -->
+    <div class="pagination" *ngIf="pagedData?.length > 0">
+      <button (click)="goToFirstPage()" [disabled]="currentPage === 1">回第一頁</button>
+      <button (click)="prevPage()" [disabled]="currentPage === 1">上一頁</button>
+      <span *ngIf="totalPages"> 第 {{ currentPage }} 頁 / {{ totalPages }} 頁 </span>
+      <button (click)="nextPage()" [disabled]="currentPage >= totalPages">下一頁</button>
+      <button (click)="goToLastPage()" [disabled]="currentPage >= totalPages">最後一頁</button>
+    </div>
+  </mat-card>
+
+  <!-- 模式 B 醫師 -->
+  <mat-card *ngIf="this.searchMode === 'B'">
+    <mat-card-header>
+      <mat-card-title>幼兒個案查詢</mat-card-title>
+    </mat-card-header>
+
+    <div class="table-header">
+      <mat-icon class="icon_style">search</mat-icon>
+      <span>查詢條件</span>
+    </div>
+
+    <!-- 查詢 -->
+    <div class="user-search-container" [ngSwitch]="searchMode">
+      <ng-container>
         <div class="search-form">
           <form [formGroup]="Form">
-
-
-
             <div class="form_item">
               <div class="item-name">身分證</div>
-              <input placeholder="(幼兒/父/母/監護人)" formControlName="ChildIdno">
+              <input placeholder="(幼兒/父/母/聯絡人)" formControlName="ChildIdno">
             </div>
 
             <div class="form_item">
@@ -210,40 +327,23 @@
         </div>
       </ng-container>
 
-      <!-- 避免異常 -->
-      <ng-container *ngSwitchDefault>
-        <p>無符合的查詢模式。</p>
-      </ng-container>
-
       <div class="button-container">
         <button mat-raised-button color="primary" (click)="onSearch()">查詢</button>
-        <!-- <button mat-raised-button color="primary" (click)="onSearch()" style="margin-left:5px;">關閉分頁</button> -->
         <button mat-raised-button color="primary" (click)="FromClear()" style="margin-left:5px;">清除查詢條件</button>
+        <button mat-raised-button color="primary" (click)="onAdd()" style="margin-left:5px;">建立個案</button>
       </div>
     </div>
 
-
-    <!-- 功能按鈕 A 衛生局-->
-    <div class="table-header" *ngIf="this.searchMode === 'A'">
-      <mat-icon class="icon_style">list</mat-icon>
-      <span>查詢結果</span>
-      <button class="export-function" (click)="onAdded()">建立個案</button>
-      <button class="export-function" (click)="exportData()">跨縣市個案查詢</button>
-      <button class="export-function" (click)="exportData()">匯入個案</button>
-      <button class="export-function" (click)="exportData()">匯出個案清單</button>
-      <button class="export-function" (click)="exportData()">匯出個案清單(odf)</button>
-    </div>
-
-    <!-- 功能按鈕 B 醫師-->
-    <div class="table-header" *ngIf="this.searchMode === 'B'">
+    <!-- 功能按鈕 -->
+    <div class="table-header">
       <mat-icon class="icon_style">list</mat-icon>
       <span>查詢結果</span>
       <button class="export-function" (click)="exportData()">匯出個案清單</button>
       <button class="export-function" (click)="exportData()">匯出個案清單(odf)</button>
     </div>
 
-    <!-- 表格 A 衛生局 -->
-    <div *ngIf="searchMode === 'A'">
+    <!-- 表格 -->
+    <div>
       <mat-card class="table-section">
         <table class="table table-bordered">
           <thead>
@@ -253,82 +353,7 @@
               </th>
               <th>No</th>
               <th>幼兒姓名</th>
-              <th>幼兒年齡</th>
-              <th>幼兒身分證</th>
-              <th>個案來源</th>
-              <th>收案院所</th>
-              <th>收案醫師</th>
-              <th>管理功能</th>
-              <th>結案日期</th>
-            </tr>
-          </thead>
-          <tbody *ngIf="pagedData.length > 0; else noData">
-            <tr *ngFor="let item of pagedData; let i = index">
-              <td>
-                <input type="checkbox" [(ngModel)]="item.selected">
-              </td>
-              <td>{{ i + 1 }}</td>
-              <td>{{ item.KidsName }}</td>
-              <td>
-                <span class="clickable-age" (click)="openDocJobs(item)">
-                  {{ getAgeString(item.BirthDay) }}
-                </span>
-              </td>
-              <td>
-                <ng-container *ngIf="item.ChildIdno; else noId">
-                  {{ item.ChildIdno | maskId }}
-                </ng-container>
-                <ng-template #noId>
-                  <span class="no-id-text">[幼兒暫無身分證]</span>
-                </ng-template>
-              </td>
-              <td>{{ getCaseTypeName(item.CaseType) }}</td>
-              <td>{{ item.AcceptHospsName }}</td>
-              <td>{{ item.AcceptDocName }}</td>
-              <td>
-                <div class="action-buttons">
-                  <button class="btn btn-edit" (click)="onEdit(item)">
-                    <i class="fas fa-edit"></i> 編輯
-                  </button>
-                </div>
-              </td>
-              <td>
-                <ng-container *ngIf="item.CaseEndDate; else showCaseEndButton">
-                  {{ item.CaseEndDate }}
-                  <div class="case-end-wrapper" style="margin-top: 4px;">
-                    <button class="btn btn-view" (click)="onClosed(item, '2')">
-                      <i class="fas fa-times"></i> 取消結案
-                    </button>
-                  </div>
-                </ng-container>
-                <ng-template #showCaseEndButton>
-                  <div class="case-end-wrapper">
-                    <button class="btn btn-enable" (click)="onClosed(item, '1')">
-                      <i class="fas fa-check"></i> 結案
-                    </button>
-                  </div>
-                </ng-template>
-              </td>
-            </tr>
-          </tbody>
-          <ng-template #noData>
-            <string colspan="10" class="text-center">無資料</string>
-          </ng-template>
-        </table>
-      </mat-card>
-    </div>
-
-    <!-- 表格 B 醫師 -->
-    <div *ngIf="searchMode === 'B'">
-      <mat-card class="table-section">
-        <table class="table table-bordered">
-          <thead>
-            <tr>
-              <th>
-                <input type="checkbox" (change)="toggleSelectAll($event)"> 全選
-              </th>
-              <th>No</th>
-              <th>幼兒姓名</th>
+              <th>審查狀態</th>
               <th>幼兒年齡</th>
               <th>幼兒身分證</th>
               <th>個案來源</th>
@@ -343,6 +368,7 @@
               </td>
               <td>{{ i + 1 }}</td>
               <td>{{ item.KidsName }}</td>
+              <td>{{ getReviewStatusName(item.Review) }}</td>
               <td>
                 <span class="clickable-age" (click)="openDocJobs(item)">
                   {{ getAgeString(item.BirthDay) }}

@@ -51,6 +51,7 @@ export class ChildCaseModifyComponent implements OnInit {
 
   RelationType_list = [];
   CASE_SOURCE_list: { value: string; sub: string; name: string }[] = [];
+  SOCIAL_SAFETY_list = [];
 
   constructor(
     private fb: FormBuilder,
@@ -87,6 +88,7 @@ export class ChildCaseModifyComponent implements OnInit {
         await Promise.all([
           this.get_code_id('RELATION_TYPE'),
           this.get_code_id('CASE_SOURCE'),
+          this.get_code_id('SOCIAL_SAFETY'),
           this.get_city_area_code()
         ]);
 
@@ -152,6 +154,7 @@ export class ChildCaseModifyComponent implements OnInit {
     SignatureFile: [{ value: '', disabled: false }],
     CaseType: [{ value: '', disabled: false }, Validators.required], // 個案身分別
     CaseTypeRadio: [{ value: [], disabled: true }], // 指定收案類別
+    CaseSouce6Type: [{ value: null, disabled: true }], // 社會安全網類型
     // CaseSouce3text: [{ value: '', disabled: true }], // 其他中央主管機關指定收案(請說明)
     CaseSouce4text: [{ value: '', disabled: true }], // 地方衛生局指定收案(請說明
     CaseSouce6text: [{ value: '', disabled: true }], // 社會安全網(請說明)
@@ -236,6 +239,8 @@ export class ChildCaseModifyComponent implements OnInit {
     // const CaseSouce3textControl = this.Form.get('CaseSouce3text');
     const CaseSouce4textControl = this.Form.get('CaseSouce4text');
     const CaseSouce6textControl = this.Form.get('CaseSouce6text');
+    const CaseSouce6TypeControl = this.Form.get('CaseSouce6Type');
+
     // if (Array.isArray(CaseTypeRadioValue) && CaseTypeRadioValue.includes('3')) {
     //   CaseSouce3textControl?.enable();
     // } else {
@@ -250,9 +255,12 @@ export class ChildCaseModifyComponent implements OnInit {
     }
     if (Array.isArray(CaseTypeRadioValue) && CaseTypeRadioValue.includes('6')) {
       CaseSouce6textControl?.enable();
+      CaseSouce6TypeControl?.enable();
     } else {
       CaseSouce6textControl?.disable();
       CaseSouce6textControl?.setValue('');
+      CaseSouce6TypeControl?.disable();
+      CaseSouce6TypeControl?.setValue(null);
     }
   }
 
@@ -283,12 +291,16 @@ export class ChildCaseModifyComponent implements OnInit {
 
     // 個案身分別-指定收案選單監聽
     this.Form.get('CaseType')?.valueChanges.subscribe((value: string) => {
-      const CaseTypeRadioControl = this.Form.get('CaseTypeRadio');
+      const radioControl = this.Form.get('CaseTypeRadio');
+      const safetyControl = this.Form.get('SocialSafetySelect');
+
       if (value === '2') {
-        CaseTypeRadioControl?.enable();   // 啟用多選
+        radioControl?.enable();
       } else {
-        CaseTypeRadioControl?.disable();  // 關閉並清空
-        CaseTypeRadioControl?.setValue([]);
+        radioControl?.disable();
+        radioControl?.setValue([]);
+        safetyControl?.disable();
+        safetyControl?.setValue(null);
       }
     });
 
@@ -297,14 +309,7 @@ export class ChildCaseModifyComponent implements OnInit {
       // const CaseSouce3textControl = this.Form.get('CaseSouce3text');
       const CaseSouce4textControl = this.Form.get('CaseSouce4text');
       const CaseSouce6textControl = this.Form.get('CaseSouce6text');
-      // if (Array.isArray(value) && value.includes('3')) {
-      //   CaseSouce3textControl?.enable();
-      //   CaseSouce3textControl.setValidators(Validators.required);
-      // } else {
-      //   CaseSouce3textControl?.disable();
-      //   CaseSouce3textControl?.setValue('');
-      // }
-      // CaseSouce3textControl?.updateValueAndValidity();
+      const CaseSouce6TypeControl = this.Form.get('CaseSouce6Type');
 
       if (Array.isArray(value) && value.includes('4')) {
         CaseSouce4textControl?.enable();
@@ -318,11 +323,15 @@ export class ChildCaseModifyComponent implements OnInit {
       if (Array.isArray(value) && value.includes('6')) {
         CaseSouce6textControl?.enable();
         CaseSouce6textControl.setValidators(Validators.required);
+        CaseSouce6TypeControl?.enable();
       } else {
         CaseSouce6textControl?.disable();
         CaseSouce6textControl?.setValue('');
+        CaseSouce6TypeControl?.disable();
+        CaseSouce6TypeControl?.setValue(null);
       }
       CaseSouce6textControl?.updateValueAndValidity();
+      CaseSouce6TypeControl?.updateValueAndValidity();
     });
 
     // 監聽 ReviewChk2
@@ -445,6 +454,8 @@ export class ChildCaseModifyComponent implements OnInit {
           } else if (code_id === 'CASE_SOURCE') {
             this.CASE_SOURCE_list = list.filter((item: any) => item.name === '指定收案');
             this.CASE_SOURCE_list = this.CASE_SOURCE_list.filter((item: any) => item.value !== '3'); // 3.中央指定(廢除)
+          } else if (code_id === 'SOCIAL_SAFETY') {
+            this.SOCIAL_SAFETY_list = list;
           }
           resolve('');
         },
@@ -480,6 +491,8 @@ export class ChildCaseModifyComponent implements OnInit {
     const formValues = this.Form.getRawValue();
     // const requestData = { ...formValues };
     let modeName = '更新';
+
+    const user = this.user_obj;
 
     // 轉換日期格式
     if (formValues.BirthDay) {
@@ -556,16 +569,17 @@ export class ChildCaseModifyComponent implements OnInit {
 
     try {
       // ✅ 加入登入者資料
-      formValues.AcceptHospCode = this.user_obj?.userHospcode ?? '';
-      formValues.AcceptHospsName = this.user_obj?.userHospsName ?? '';
-      formValues.AcceptDocAccount = this.user_obj?.useraccount ?? '';
-      formValues.AcceptDocName = this.user_obj?.username ?? '';
-      formValues.AcceptHospCityCode = this.user_obj?.userCitycode ?? '';
       formValues.ModifyUserName = this.user_obj?.username ?? '';
       formValues.ModifyDT = new Date();
       formValues.ModifyUserID = this.user_obj?.account_id ?? '';
       formValues.CaseID = this.ChildCaseData.CaseID ?? '';
+
       if (this.mode === 'add') {
+        formValues.AcceptHospCode = this.user_obj?.userHospcode ?? '';
+        formValues.AcceptHospsName = this.user_obj?.userHospsName ?? '';
+        formValues.AcceptDocAccount = this.user_obj?.useraccount ?? '';
+        formValues.AcceptDocName = this.user_obj?.username ?? '';
+        formValues.AcceptHospCityCode = this.user_obj?.userCitycode ?? '';
         formValues.CreateUserName = this.user_obj?.username ?? '';
         formValues.CreateDT = new Date();
         formValues.CreateUserID = this.user_obj?.account_id ?? '';
@@ -578,7 +592,7 @@ export class ChildCaseModifyComponent implements OnInit {
 
 
       await this.sweetAlertService.showSuccess('資料儲存成功');
-      this.router.navigateByUrl('/dashboard');
+      this.router.navigateByUrl('/childCaseManagement');
     } catch (error) {
       console.error('更新失敗', error);
       await this.sweetAlertService.showError('資料儲存失敗，請稍後再試');
