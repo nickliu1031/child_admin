@@ -446,9 +446,7 @@ export class ChildCaseManagementComponent implements OnInit {
   }
 
   getReviewStatusName(value: string): string {
-    if (value === '' || value === null) {
-      return '待審查';
-    } else if (value === '0') {
+    if (value === '0') {
       return '重新送審';
     } else if (value === '1') {
       return '審查通過';

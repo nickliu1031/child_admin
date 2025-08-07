@@ -3,6 +3,7 @@ $bg-color-primary: rgba(248, 246, 242, 1);
 $bg-color-secondary: rgba(199, 217, 235, 1);
 $bg-color-hover: rgba(174, 197, 230, 1);
 $bg-color-alert: rgba(247, 94, 11, 1);
+$text-color-title: #de7896;
 $text-color-primary: #336cb0;
 $text-color-light: #ffffff;
 
@@ -13,17 +14,12 @@ $text-color-light: #ffffff;
   flex-wrap: wrap;
 
   width: 100%;
-  // min-height: 60px;
   background-color: rgba(248, 246, 242, 1);
 
-  // background: inherit;
-  // border: none;
-
-  // border-radius: 0px;
-  //box-shadow: 0px 2px 20px rgba(1, 41, 112, 0.1);
-  // padding-left: 15px;
   padding-top: 5px;
   padding-bottom: 5px;
+
+  position: relative;
 }
 
 .header-cover .toggle-sidebar-btn {
@@ -47,7 +43,6 @@ $text-color-light: #ffffff;
 .user-info,
 .logout-section,
 .notification-section {
-  // position: absolute;
   border-width: 0;
   box-shadow: none;
   background: inherit;
@@ -66,8 +61,8 @@ $text-color-light: #ffffff;
   font-family: '微軟正黑體 Bold', '微軟正黑體 Regular', '微軟正黑體';
   font-weight: 700;
   font-size: 26px;
-  color: $text-color-primary;
-  margin-left: 15px;
+  color: $text-color-title;
+  margin-left: 0; // 【修改】移除原有 margin，避免偏移
 
   overflow: visible;
   /* 確保內容不會被遮擋 */
@@ -75,6 +70,20 @@ $text-color-light: #ffffff;
   /* 允許換行 */
   word-wrap: break-word;
   /* 防止文字過長時超出邊界 */
+
+  // 【以下為主要修改，讓 header-title 置中】
+  position: absolute; // 【新增】絕對定位在 header-cover 內部
+  left: 50%; // 【新增】橫向置中
+  top: 50%; // 【新增】垂直置中（如 header 高度有變）
+  transform: translate(-50%, -50%); // 【新增】精準置中
+  z-index: 1; // 【新增】確保標題浮於上層
+}
+
+.logo-img {
+  width: 40px;
+  height: auto;
+  margin-right: 8px;
+  vertical-align: middle;
 }
 
 // 標題區域(手機板)

@@ -69,7 +69,6 @@ form {
   box-shadow: 4px 4px 10px rgba(0, 0, 0, 0.2);
 }
 
-
 /* =========================================
  * 按鈕樣式
  * ========================================= */
@@ -394,5 +393,25 @@ form {
 .simple-checkbox input[type="checkbox"] {
   width: 16px;
   height: 16px;
+}
+
+// .father-same-contact-text {
+//   color: #4781bb;
+// }
+
+.father-same-contact-checkbox .mat-checkbox-label {
+  display: flex;
+  align-items: center;
+  /* 讓label與勾選盒垂直置中 */
+}
+
+.father-same-contact-text {
+  color: #4781bb;
+  display: inline-block;
+  vertical-align: middle;
+  /* 如還是略高可加以下幾行微調 */
+  /* line-height: 1.5; */
+  padding-top: 1px;
+  /* margin-bottom: 0.5px; */
 }
 

@@ -143,9 +143,11 @@ export class ChildCaseModifyComponent implements OnInit {
     LivingAreaCode: [{ value: null, disabled: false }, Validators.required], // 居住區域
     LivingAdressZip: [{ value: '', disabled: false }, Validators.required], // 郵政區號
     LivingAdress: [{ value: '', disabled: false }, Validators.required], // 詳細地址
+    FDataSource: [{ value: false, disabled: false }], // 同聯絡人資料(父親)
     FatherName: [{ value: '', disabled: false }], // 父親姓名
     FatherIdno: [{ value: '', disabled: false }], // 父親身分證字號
     FDirections: [{ value: '', disabled: false }], // 無法取得父親資料原因
+    MDataSource: [{ value: false, disabled: false }], // 同聯絡人資料(母親)
     MotherName: [{ value: '', disabled: false }], // 母親姓名
     MotherIdno: [{ value: '', disabled: false }], // 母親身分證字號
     MDirections: [{ value: '', disabled: false }], // 無法取得母親資料原因
@@ -384,6 +386,28 @@ export class ChildCaseModifyComponent implements OnInit {
         relationOtherControl.setValue('');
       }
       relationOtherControl.updateValueAndValidity();
+    });
+
+    // 監聽 FDataSource
+    this.Form.get('FDataSource').valueChanges.subscribe((checked: any) => {
+      if (checked) {
+        this.Form.controls['FatherName'].setValue(this.Form.controls['ContactName'].value);
+        this.Form.controls['FatherIdno'].setValue(this.Form.controls['ContactIdno'].value);
+      } else {
+        this.Form.controls['FatherName'].setValue('');
+        this.Form.controls['FatherIdno'].setValue('');
+      }
+    });
+
+    // 監聽 MDataSource
+    this.Form.get('MDataSource').valueChanges.subscribe((checked: any) => {
+      if (checked) {
+        this.Form.controls['MotherName'].setValue(this.Form.controls['ContactName'].value);
+        this.Form.controls['MotherIdno'].setValue(this.Form.controls['ContactIdno'].value);
+      } else {
+        this.Form.controls['MotherName'].setValue('');
+        this.Form.controls['MotherIdno'].setValue('');
+      }
     });
   }
   //#endregion

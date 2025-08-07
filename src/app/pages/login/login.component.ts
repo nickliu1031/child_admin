@@ -221,6 +221,12 @@ export class LoginComponent implements OnInit {
     }
   }
 
+  // 強制小寫英文轉大寫
+  onApplySheetNoStartInput(event: Event) {
+    const input = event.target as HTMLInputElement; // 取得觸發事件的輸入框元素
+    const value = input.value.toUpperCase().replace(/[^A-Z0-9]/g, ''); // 處理輸入值
+    this.loginForm.get('captcha')?.setValue(value, { emitEvent: false });
+  }
 
   async check_first(): Promise<any> {
     return new Promise((resolve, reject) => {

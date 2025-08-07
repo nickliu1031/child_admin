@@ -151,10 +151,10 @@
               <mat-icon class="section-icon">arrow_drop_down</mat-icon>
               <span>
                 <label class="simple-checkbox">
-                  <input type="checkbox" (change)="same_address($event, '1')">
-                  同聯絡人資料
+                  <mat-checkbox formControlName="FDataSource" class="father-same-contact-checkbox">
+                    <span class="father-same-contact-text">同聯絡人資料</span>
+                  </mat-checkbox>
                 </label>
-                <!-- <label for="a02">同聯絡人資料</label> -->
               </span>
             </div>
             <div class="notes">(必填，可候補)</div>
@@ -182,8 +182,9 @@
               <mat-icon class="section-icon">arrow_drop_down</mat-icon>
               <span>
                 <label class="simple-checkbox">
-                  <input type="checkbox" (change)="same_address($event, '2')">
-                  同聯絡人資料
+                  <mat-checkbox formControlName="MDataSource">
+                    <span class="father-same-contact-text">同聯絡人資料</span>
+                  </mat-checkbox>
                 </label>
               </span>
             </div>
@@ -272,7 +273,7 @@
                   </mat-select>
                 </mat-form-field>
                 <ng-select [items]="SOCIAL_SAFETY_list" bindLabel="name" bindValue="value"
-                  formControlName="CaseSouce6Type" [searchable]="false"  placeholder="請選擇" class="form-control"
+                  formControlName="CaseSouce6Type" [searchable]="false" placeholder="請選擇" class="form-control"
                   style="min-width: 150px;">
                 </ng-select>
               </div>
@@ -309,7 +310,7 @@
             行政審查
           </div>
 
-          <div class="area_content" *ngIf="mode === 'edit'">
+          <div class="area_content review-section" *ngIf="mode === 'edit'">
             <!-- 行政審查通過/不通過 -->
             <div class="form_item">
               <div class="item-name required-field">＊行政審查結果</div>

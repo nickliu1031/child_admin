@@ -1,40 +1,41 @@
 <div class="header-cover">
-    <!-- Ministry logo image -->
-    <div class="header-image" style="cursor: pointer;" (click)="navigateToDashboard()">
-        <img src="./assets/images/admin_loginpage/u10855.png" alt="衛生福利部" />
-    </div>
+  <!-- Ministry logo image -->
+  <div class="header-image" style="cursor: pointer;" (click)="navigateToDashboard()">
+    <img src="./assets/images/admin_loginpage/u10855.png" alt="衛生福利部" />
+  </div>
 
-    <!-- Header title -->
-    <div class="header-title">
-        <span>幼兒專責醫師媒合平台</span>
-    </div>
+  <!-- Header title -->
+  <div class="header-title">
+    <img src="./assets/images/admin_loginpage/u10856.png" alt="幼兒專責醫師資訊整合平台" class="logo-img" />
+    <span>幼兒專責醫師資訊整合平台</span>
+  </div>
 
-    <div style="flex-grow: 1"></div>
+  <div style="flex-grow: 1"></div>
 
-    <div class="header-message">
+  <div class="header-message">
 
 
-        <!-- User and institution information -->
+    <!-- User and institution information -->
 
-        <ng-container *ngIf="showToggleIcon">
+    <ng-container *ngIf="showToggleIcon">
 
-            <div class="user-info">
-                <div class="user-details">
-                    <span>{{ user_obj.username ?? '' }}</span>
-                    <mat-icon (click)="edit_user_info_dialog()">manage_accounts</mat-icon>
-                </div>
-            </div>
+      <div class="user-info">
+        <div class="user-details">
+          <span>{{ user_obj.username ?? '' }}</span>
+          <mat-icon (click)="edit_user_info_dialog()">manage_accounts</mat-icon>
+        </div>
+      </div>
 
-            <div class="logout-section">
-                <div class="logout-button" (click)="logout(false)">
-                    <div class="logout-icon">
-                        <img src="./assets/images/admin_loginpage/u10860.png" alt="Logout Icon" />
-                    </div>
-                    <div class="text">
-                        <span>登出</span>
-                    </div>
-                </div>
-            </div>
-        </ng-container>
-    </div>
+      <div class="logout-section">
+        <div class="logout-button" (click)="logout(false)">
+          <div class="logout-icon">
+            <img src="./assets/images/admin_loginpage/u10860.png" alt="Logout Icon" />
+          </div>
+          <div class="text">
+            <span>登出</span>
+          </div>
+        </div>
+      </div>
+    </ng-container>
+  </div>
 </div>

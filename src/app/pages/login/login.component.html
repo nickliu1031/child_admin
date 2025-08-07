@@ -35,7 +35,7 @@
 
 
             <div class="button-gcode">
-              <input id="captcha" type="text" formControlName="captcha" placeholder="請輸入驗證碼">
+              <input id="captcha" type="text" formControlName="captcha" placeholder="請輸入驗證碼" (input)="onApplySheetNoStartInput($event)" >
               <img [src]="captchaImageUrl" alt="驗證碼" *ngIf="captchaImageUrl" class="gcode">
               <button class="btn-secondly" type="button" (click)="loadCaptcha()">更新驗證碼</button>
             </div>
