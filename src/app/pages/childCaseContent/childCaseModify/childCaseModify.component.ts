@@ -510,7 +510,154 @@ export class ChildCaseModifyComponent implements OnInit {
   }
   //#endregion
 
+
+
   //#region 按鈕相關功能
+  // async onAcceptCase() {
+  //   const formValues = this.Form.getRawValue();
+  //   // const requestData = { ...formValues };
+  //   let modeName = '更新';
+
+  //   const user = this.user_obj;
+
+  //   // 轉換日期格式
+  //   // if (formValues.BirthDay) {
+  //   //   formValues.BirthDay = dayjs(formValues.BirthDay).format('YYYY-MM-DD');
+  //   // }
+  //   // if (formValues.getCaseDate) {
+  //   //   formValues.getCaseDate = dayjs(formValues.getCaseDate).format('YYYY-MM-DD');
+  //   // }
+
+  //   // 檢查年齡是否超過3歲
+  //   if (formValues.BirthDay) {
+  //     const birthDate = dayjs(formValues.BirthDay);
+  //     const today = dayjs();
+  //     const age = today.diff(birthDate, 'year');
+  //     if (age > 3 || (age === 3 && today.isAfter(birthDate.add(3, 'year')))) {
+  //       await this.sweetAlertService.showError('幼兒已超過3歲不可收案');
+  //       return;
+  //     }
+  //   }
+
+  //   // 表單驗證失敗則跳出
+  //   if (!this.Form.valid) {
+  //     const invalidFields = Object.keys(this.Form.controls)
+  //       .filter(key => {
+  //         const control = this.Form.controls[key];
+  //         return control.enabled && control.hasError('required');
+  //       });
+
+  //     const fieldNames: { [key: string]: string } = {
+  //       KidsName: '幼兒姓名',
+  //       ChildIdno: '幼兒身分證',
+  //       ChildSex: '幼兒性別',
+  //       parity: '是否為多胞胎',
+  //       parity_num: '同胎次序',
+  //       BirthDay: '出生日期',
+  //       getCaseDate: '收案日期',
+  //       ContactName: '聯絡人姓名',
+  //       ContactIdno: '聯絡人身分證字號',
+  //       Relation: '關係',
+  //       RelationOther: '關係(說明)',
+  //       SingleFile: '通知函(新生兒轉介卡)',
+  //       ContactTel: '聯絡電話',
+  //       LivingCityCode: '居住縣市',
+  //       LivingAreaCode: '居住區域',
+  //       LivingAdressZip: '郵政區號',
+  //       LivingAdress: '詳細地址',
+  //       FatherName: '父親姓名',
+  //       FatherIdno: '父親身分證字號',
+  //       FDirections: '無法取得父親資料原因',
+  //       MotherName: '母親姓名',
+  //       MotherIdno: '母親身分證字號',
+  //       MDirections: '無法取得母親資料原因',
+  //       TransMedicalInstitutionCode: '轉介院所醫事機構代碼',
+  //       TransDoctorName: '轉介院所醫師姓名',
+  //       CaseType: '個案身分別',
+  //       CaseTypeRadio: '指定收案類別',
+  //       // CaseSouce3text: '其他中央主管機關指定收案(請說明)',
+  //       CaseSouce4text: '地方衛生局指定收案(請說明)',
+  //       CaseSouce6text: '社會安全網(請說明)',
+  //       Summary: '幼兒醫療史或健康相關說明',
+  //       Review: '行政審查結果',
+  //       IsReviewSend: '寄送通知信',
+  //       ReviewChk1: '通知函(新生兒轉介卡)未上傳/上傳有誤',
+  //       ReviewChk2: '基本資料誤植(身分證/生日/其他)',
+  //       ReviewChk2OtherText: '基本資料誤植(身分證/生日/其他)說明',
+  //       ReviewChkOther: '其他',
+  //       ReviewChkOtherText: '其他說明'
+  //     };
+
+  //     const missingFields = invalidFields.map(key => fieldNames[key] || key);
+  //     await this.sweetAlertService.showError(`請填寫以下欄位：<br>${missingFields.join('、')}`);
+  //     return;
+  //   }
+
+  //   try {
+  //     const data:any = {
+  //       Types: formValues.CaseType,
+  //       Name: formValues.KidsName,
+  //       BirthDay: formValues.BirthDay,
+  //       City: formValues.LivingCityCode,
+  //       Country: formValues.LivingAreaCode,
+  //       ZipCode: formValues.LivingAdressZip,
+  //       Address: formValues.LivingAdress,
+  //       ContactName: formValues.ContactName,
+  //       ContactTel: formValues.ContactTel,
+  //       ContactTypes: formValues.Relation,
+  //       ContactDirections: formValues.RelationOther,
+  //       NoId: formValues.noChildIdno,
+  //       ScCode: formValues.ChildIdno,
+  //       ModifyDate: new Date(),
+  //       ModifyUserID: user.account_id,
+  //       ModifyUserName: user.username,
+  //       GetCaseDate: formValues.getCaseDate,
+  //       GuardianScCode: formValues.ContactIdno,
+  //       MID: formValues.OrganSno,
+  //       Review: formValues.Review,
+  //       ReviewChk1: formValues.ReviewChk1,
+  //       ReviewChk2: formValues.ReviewChk2,
+  //       ReviewChkOther: formValues.ReviewChkOther,
+  //       ReviewChk2OtherText: formValues.ReviewChk2OtherText,
+  //       ReviewChkOtherText: formValues.ReviewChkOtherText,
+  //       Sex: formValues.ChildSex,
+  //       FDataSource: formValues.FDataSource,
+  //       FatherName: formValues.FatherName,
+  //       FatherScCode: formValues.FatherIdno,
+  //       FDirections: formValues.Fdirections,
+  //       MDataSource: formValues.MDataSource,
+  //       MotherName: formValues.MotherName,
+  //       MotherScCode: formValues.MotherIdno,
+  //       MDirections: formValues.Mdirections,
+  //       MultipleBirths: formValues.parity,
+  //       Fetus: formValues.parity_num,
+  //       IsAccept: formValues.IsAccept,
+  //       TransMedicalInstitutionCode: formValues.TransMedicalInstitutionCode,
+  //       TransDoctorName: formValues.TransDoctorName,
+  //       Types_Sub: formValues.CaseTypeRadio,
+  //       TypeSub6Group: formValues.CaseSouce6Type,
+  //     }
+
+  //     if (this.mode === 'add') {
+  //       data.CreateUserID = user?.account_id,
+  //       data.CreateDate = new Date(),
+  //       data.CreateUserName = user.username
+  //     }
+
+
+  //     // ✅ 呼叫 API 傳送到後端
+  //     const requestDataArray = [data]; // 如果有多筆可以調整為多筆
+  //     await firstValueFrom(this.childCaseService.updateCaseInfo(requestDataArray));
+
+
+  //     await this.sweetAlertService.showSuccess('資料儲存成功');
+  //     this.router.navigateByUrl('/childCaseManagement');
+  //   } catch (error) {
+  //     console.error('更新失敗', error);
+  //     await this.sweetAlertService.showError('資料儲存失敗，請稍後再試');
+  //   }
+  // }
+
   async onAcceptCase() {
     const formValues = this.Form.getRawValue();
     // const requestData = { ...formValues };
@@ -621,7 +768,6 @@ export class ChildCaseModifyComponent implements OnInit {
       console.error('更新失敗', error);
       await this.sweetAlertService.showError('資料儲存失敗，請稍後再試');
     }
-
   }
 
   async onDelete(): Promise<void> {
