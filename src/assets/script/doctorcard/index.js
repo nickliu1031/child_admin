@@ -108,7 +108,7 @@ function getCardInfo(pin) {
         ////_outputMsg +="\n醫事人員英文姓名:" + _CardBaseDataArray[1] ;
         ////_outputMsg +="\n醫事人員性別:" + _CardBaseDataArray[2] ;
         ////_outputMsg +="\n醫事人員出生日期:" + _CardBaseDataArray[3] ;
-        ////_outputMsg +="\n醫事人員身份證號:" + _CardBaseDataArray[4] ;
+        ////_outputMsg +="\n醫事人員身分證號:" + _CardBaseDataArray[4] ;
         ////_outputMsg += "\n醫事人員類別:" + _CardBaseDataArray[5];
         //卡片序號(SerialNo) , 跟印在卡片上的一樣
         var _CardSN = hca.ATL_GetHCACardSN(_m_hModule); ////卡片序號

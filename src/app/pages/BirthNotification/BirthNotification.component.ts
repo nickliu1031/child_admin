@@ -417,7 +417,7 @@ export class BirthNotificationComponent implements OnInit {
   }
   //#endregion
 
-  // 將身份證字號後三碼遮蔽為***
+  // 將身分證字號後三碼遮蔽為***
   maskId(id: string): string {
     if (!id) return '';
     return id.length > 3 ? id.slice(0, -3) + '***' : '***';

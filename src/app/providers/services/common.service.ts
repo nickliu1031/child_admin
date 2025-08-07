@@ -34,13 +34,13 @@ export class CommonService {
   }
 
   CheckTaiwanID(userid: string) {
-    let reg = /^[A-Z]{1}[1-2]{1}[0-9]{8}$/;  //身份證的正規表示式
+    let reg = /^[A-Z]{1}[1-2]{1}[0-9]{8}$/;  //身分證的正規表示式
     if (reg.test(userid)) {
       let s = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";  //把A取代成10,把B取代成11...的作法
       let ct = ["10", "11", "12", "13", "14", "15", "16", "17", "34", "18", "19", "20", "21",
         "22", "35", "23", "24", "25", "26", "27", "28", "29", "32", "30", "31", "33"];
       let i = s.indexOf(userid.charAt(0));
-      let tempuserid: any = ct[i] + userid.substr(1, 9); //若此身份證號若是A123456789=>10123456789
+      let tempuserid: any = ct[i] + userid.substr(1, 9); //若此身分證號若是A123456789=>10123456789
       let num = tempuserid.charAt(0) * 1;
       for (i = 1; i <= 9; i++) {
         num = num + tempuserid.charAt(i) * (10 - i);
@@ -68,13 +68,13 @@ export class CommonService {
   * //
   */
   CheckTaiwanARC(userid: string) {
-    let reg = /^[A-Z]{1}[8-9]{1}[0-9]{8}$/;  //身份證的正規表示式
+    let reg = /^[A-Z]{1}[8-9]{1}[0-9]{8}$/;  //身分證的正規表示式
     if (reg.test(userid)) {
       let s = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";  //把A取代成10,把B取代成11...的作法
       let ct = ["10", "11", "12", "13", "14", "15", "16", "17", "34", "18", "19", "20", "21",
         "22", "35", "23", "24", "25", "26", "27", "28", "29", "32", "30", "31", "33"];
       let i = s.indexOf(userid.charAt(0));
-      let tempuserid: any = ct[i] + userid.substr(1, 9); //若此身份證號若是A123456789=>10123456789
+      let tempuserid: any = ct[i] + userid.substr(1, 9); //若此身分證號若是A123456789=>10123456789
       let num = tempuserid.charAt(0) * 1;
       for (i = 1; i <= 9; i++) {
         num = num + tempuserid.charAt(i) * (10 - i);
