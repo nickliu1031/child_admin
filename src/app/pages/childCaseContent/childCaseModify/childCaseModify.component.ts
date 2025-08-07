@@ -126,7 +126,8 @@ export class ChildCaseModifyComponent implements OnInit {
   //#region 表單功能
   Form: any = this.fb.group({
     KidsName: [{ value: '', disabled: false }, Validators.required], // 幼兒姓名
-    ChildIdno: [{ value: '', disabled: false }, [Validators.required, IdNumberValidator()]], // 幼兒身分證
+    ChildIdno: [{ value: '', disabled: false }, [Validators.required]], // 幼兒身分證
+    // ChildIdno: [{ value: '', disabled: false }, [Validators.required, IdNumberValidator()]], // 幼兒身分證
     noChildIdno: [{ value: false, disabled: false }], // 沒有幼兒身分證
     ChildSex: [{ value: '', disabled: false }, Validators.required], // 幼兒性別
     parity: [{ value: '', disabled: false }, Validators.required], // 是否為多胞胎
@@ -144,13 +145,17 @@ export class ChildCaseModifyComponent implements OnInit {
     LivingAdressZip: [{ value: '', disabled: false }, Validators.required], // 郵政區號
     LivingAdress: [{ value: '', disabled: false }, Validators.required], // 詳細地址
     FDataSource: [{ value: false, disabled: false }], // 同聯絡人資料(父親)
+    noFatherIdno: [{ value: false, disabled: false }], // 暫無父親身分證
     FatherName: [{ value: '', disabled: false }], // 父親姓名
-    FatherIdno: [{ value: '', disabled: false }], // 父親身分證字號
-    FDirections: [{ value: '', disabled: false }], // 無法取得父親資料原因
+    // FatherIdno: [{ value: '', disabled: false }, [Validators.required]], // 父親身分證字號
+    FatherIdno: [{ value: '', disabled: false }, [Validators.required]], // 父親身分證字號
+    FDirections: [{ value: '', disabled: true }], // 無法取得父親資料原因
     MDataSource: [{ value: false, disabled: false }], // 同聯絡人資料(母親)
+    noMotherIdno: [{ value: false, disabled: false }], // 暫無母親身分證
     MotherName: [{ value: '', disabled: false }], // 母親姓名
-    MotherIdno: [{ value: '', disabled: false }], // 母親身分證字號
-    MDirections: [{ value: '', disabled: false }], // 無法取得母親資料原因
+    MotherIdno: [{ value: '', disabled: false }, [Validators.required]], // 母親身分證字號
+    // MotherIdno: [{ value: '', disabled: false }, [Validators.required, IdNumberValidator()]], // 母親身分證字號
+    MDirections: [{ value: '', disabled: true }], // 無法取得母親資料原因
     TransMedicalInstitutionCode: [{ value: '', disabled: false }], // 轉介院所醫事機構代碼
     TransDoctorName: [{ value: '', disabled: false }], // 轉介院所醫師姓名
     SignatureFile: [{ value: '', disabled: false }],
@@ -180,17 +185,47 @@ export class ChildCaseModifyComponent implements OnInit {
   async form_item_init() {
     if (!this.ori_data) return;
 
-
-
     // 先使用 patchValue 來更新整個表單
     this.Form.patchValue(this.ori_data, { emitEvent: false });
 
-    // 更新noidno
+    // 更新noChildIdno
     if (this.Form.get('noChildIdno')?.value === true) {
       const childIdnoControl = this.Form.get('ChildIdno');
       childIdnoControl.clearValidators();
       childIdnoControl.disable();
       childIdnoControl.setValue('');
+
+      childIdnoControl.updateValueAndValidity();
+    }
+
+    // 更新noFatherIdno
+    if (this.Form.get('noFatherIdno')?.value === true) {
+      const FatherIdnoControl = this.Form.get('FatherIdno');
+      const FDirectionsControl = this.Form.get('FDirections');
+      FatherIdnoControl.clearValidators();
+      FatherIdnoControl.disable();
+      FatherIdnoControl.setValue('');
+
+      FDirectionsControl.setValidators([Validators.required]);
+      FDirectionsControl.enable();
+
+      FatherIdnoControl.updateValueAndValidity();
+      FDirectionsControl.updateValueAndValidity();
+    }
+
+    // 更新noMotherIdno
+    if (this.Form.get('noMotherIdno')?.value === true) {
+      const MotherIdnoControl = this.Form.get('MotherIdno');
+      const MDirectionsControl = this.Form.get('MDirections');
+      MotherIdnoControl.clearValidators();
+      MotherIdnoControl.disable();
+      MotherIdnoControl.setValue('');
+
+      MDirectionsControl.setValidators([Validators.required]);
+      MDirectionsControl.enable();
+
+      MotherIdnoControl.updateValueAndValidity();
+      MDirectionsControl.updateValueAndValidity();
     }
 
     // 單獨將通知函檔名帶入uploadedFileName
@@ -370,6 +405,54 @@ export class ChildCaseModifyComponent implements OnInit {
         childIdnoControl.enable();
       }
       childIdnoControl.updateValueAndValidity();
+    });
+
+    // 監聽 noFatherIdno
+    this.Form.get('noFatherIdno').valueChanges.subscribe((checked: boolean) => {
+      const FatherIdnoControl = this.Form.get('FatherIdno');
+      const FDirectionsControl = this.Form.get('FDirections');
+
+      if (checked) {
+        FatherIdnoControl.clearValidators();
+        FatherIdnoControl.disable();
+        FatherIdnoControl.setValue('');
+
+        FDirectionsControl.setValidators([Validators.required]);
+        FDirectionsControl.enable();
+      } else {
+        FatherIdnoControl.setValidators([Validators.required, IdNumberValidator()]);
+        FatherIdnoControl.enable();
+
+        FDirectionsControl.clearValidators();
+        FDirectionsControl.disable();
+        FDirectionsControl.setValue('');
+      }
+      FatherIdnoControl.updateValueAndValidity();
+      FDirectionsControl.updateValueAndValidity();
+    });
+
+    // 監聽 noMotherIdno
+    this.Form.get('noMotherIdno').valueChanges.subscribe((checked: boolean) => {
+      const MotherIdnoControl = this.Form.get('MotherIdno');
+      const MDirectionsControl = this.Form.get('MDirections');
+
+      if (checked) {
+        MotherIdnoControl.clearValidators();
+        MotherIdnoControl.disable();
+        MotherIdnoControl.setValue('');
+
+        MDirectionsControl.setValidators([Validators.required]);
+        MDirectionsControl.enable();
+      } else {
+        MotherIdnoControl.setValidators([Validators.required, IdNumberValidator()]);
+        MotherIdnoControl.enable();
+
+        MDirectionsControl.clearValidators();
+        MDirectionsControl.disable();
+        MDirectionsControl.setValue('');
+      }
+      MotherIdnoControl.updateValueAndValidity();
+      MDirectionsControl.updateValueAndValidity();
     });
 
     this.Form.updateValueAndValidity();
@@ -683,6 +766,35 @@ export class ChildCaseModifyComponent implements OnInit {
         return;
       }
     }
+
+    // 身分證檢查
+    // const childIdno = this.Form.get('ChildIdno').valid;
+    // const motherIdno = this.Form.get('MotherIdno').valid;
+    // const fatherIdno = this.Form.get('FatherIdno').valid;
+    // let errorMsg = '';
+
+    // if (childIdno.hasError('required')) {
+    //   errorMsg += '幼兒身分證字號必填<br>';
+    // } else if (childIdno.hasError('idNumber')) {
+    //   errorMsg += '幼兒身分證字號格式錯誤<br>';
+    // }
+
+    // if (motherIdno.hasError('required')) {
+    //   errorMsg += '母親身分證字號必填<br>';
+    // } else if (motherIdno.hasError('idNumber')) {
+    //   errorMsg += '母親身分證字號格式錯誤<br>';
+    // }
+
+    // if (fatherIdno.hasError('required')) {
+    //   errorMsg += '父親身分證字號必填<br>';
+    // } else if (fatherIdno.hasError('idNumber')) {
+    //   errorMsg += '父親身分證字號格式錯誤<br>';
+    // }
+
+    // if (errorMsg) {
+    //   await this.sweetAlertService.showError(errorMsg);
+    //   return;
+    // }
 
     // 表單驗證失敗則跳出
     if (!this.Form.valid) {

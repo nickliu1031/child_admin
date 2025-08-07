@@ -31,9 +31,10 @@
           <div class="form_item">
             <div class="item-name required-field">＊身分證字號</div>
             <input type="text" formControlName="ChildIdno" class="form-control" placeholder="輸入幼兒身分證字號">
-            <label class="simple-checkbox" style="margin-left: 5px;">
-              <input type="checkbox" formControlName="noChildIdno">
-              暫無身分證請勾選，幼兒身分證欄位可空白
+            <label class="noid-checkbox">
+              <mat-checkbox formControlName="noChildIdno">
+                <span class="father-same-contact-text">暫無身分證請勾選，幼兒身分證欄位可空白</span>
+              </mat-checkbox>
             </label>
           </div>
           <!-- 性別 -->
@@ -154,10 +155,12 @@
                   <mat-checkbox formControlName="FDataSource" class="father-same-contact-checkbox">
                     <span class="father-same-contact-text">同聯絡人資料</span>
                   </mat-checkbox>
+                  <mat-checkbox formControlName="noFatherIdno" class="father-same-contact-checkbox">
+                    <span class="father-same-contact-text">暫無身分證請勾選，父親身分證欄位可空白</span>
+                  </mat-checkbox>
                 </label>
               </span>
             </div>
-            <div class="notes">(必填，可候補)</div>
           </div>
 
           <!-- 父親姓名 -->
@@ -185,10 +188,12 @@
                   <mat-checkbox formControlName="MDataSource">
                     <span class="father-same-contact-text">同聯絡人資料</span>
                   </mat-checkbox>
+                  <mat-checkbox formControlName="noMotherIdno" class="father-same-contact-checkbox">
+                    <span class="father-same-contact-text">暫無身分證請勾選，母親身分證欄位可空白</span>
+                  </mat-checkbox>
                 </label>
               </span>
             </div>
-            <div class="notes">(必填，可候補)</div>
           </div>
 
           <!-- 母親姓名 -->

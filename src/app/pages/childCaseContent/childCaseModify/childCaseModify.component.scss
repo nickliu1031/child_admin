@@ -395,6 +395,22 @@ form {
   height: 16px;
 }
 
+.noid-checkbox {
+  display: inline-flex;
+  gap: 6px;
+  font-size: 15px;
+  cursor: pointer;
+  // padding-left: 38px;
+  margin-left: 5px;
+  color: #4781bb;
+  font-weight: 500;
+}
+
+.noid-checkbox input[type="checkbox"] {
+  width: 16px;
+  height: 16px;
+}
+
 // .father-same-contact-text {
 //   color: #4781bb;
 // }
