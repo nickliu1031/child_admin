@@ -136,6 +136,7 @@ export class ChildCaseModifyComponent implements OnInit {
     getCaseDate: [{ value: '', disabled: false }, Validators.required], // 收案日期
     ContactName: [{ value: '', disabled: false }, Validators.required], // 聯絡人姓名
     ContactIdno: [{ value: '', disabled: false }, Validators.required], // 聯絡人身分證字號
+    // ContactIdno: [{ value: '', disabled: false }, [Validators.required, IdNumberValidator()]], // 聯絡人身分證字號
     Relation: [{ value: null, disabled: false }, Validators.required], // 關係
     RelationOther: [{ value: '', disabled: true }], // 關係(說明)
     SingleFile: [{ value: null, disabled: false }, Validators.required], // 通知函(新生兒轉介卡)
@@ -147,8 +148,8 @@ export class ChildCaseModifyComponent implements OnInit {
     FDataSource: [{ value: false, disabled: false }], // 同聯絡人資料(父親)
     noFatherIdno: [{ value: false, disabled: false }], // 暫無父親身分證
     FatherName: [{ value: '', disabled: false }], // 父親姓名
-    // FatherIdno: [{ value: '', disabled: false }, [Validators.required]], // 父親身分證字號
     FatherIdno: [{ value: '', disabled: false }, [Validators.required]], // 父親身分證字號
+    // FatherIdno: [{ value: '', disabled: false }, [Validators.required, IdNumberValidator()]], // 父親身分證字號
     FDirections: [{ value: '', disabled: true }], // 無法取得父親資料原因
     MDataSource: [{ value: false, disabled: false }], // 同聯絡人資料(母親)
     noMotherIdno: [{ value: false, disabled: false }], // 暫無母親身分證
@@ -401,7 +402,8 @@ export class ChildCaseModifyComponent implements OnInit {
         childIdnoControl.disable();
         childIdnoControl.setValue('');
       } else {
-        childIdnoControl.setValidators([Validators.required, IdNumberValidator()]);
+        // childIdnoControl.setValidators([Validators.required, IdNumberValidator()]);
+        childIdnoControl.setValidators([Validators.required]);
         childIdnoControl.enable();
       }
       childIdnoControl.updateValueAndValidity();
@@ -420,7 +422,8 @@ export class ChildCaseModifyComponent implements OnInit {
         FDirectionsControl.setValidators([Validators.required]);
         FDirectionsControl.enable();
       } else {
-        FatherIdnoControl.setValidators([Validators.required, IdNumberValidator()]);
+        // FatherIdnoControl.setValidators([Validators.required, IdNumberValidator()]);
+        FatherIdnoControl.setValidators([Validators.required]);
         FatherIdnoControl.enable();
 
         FDirectionsControl.clearValidators();
@@ -444,7 +447,8 @@ export class ChildCaseModifyComponent implements OnInit {
         MDirectionsControl.setValidators([Validators.required]);
         MDirectionsControl.enable();
       } else {
-        MotherIdnoControl.setValidators([Validators.required, IdNumberValidator()]);
+        // MotherIdnoControl.setValidators([Validators.required, IdNumberValidator()]);
+        MotherIdnoControl.setValidators([Validators.required]);
         MotherIdnoControl.enable();
 
         MDirectionsControl.clearValidators();
@@ -768,26 +772,25 @@ export class ChildCaseModifyComponent implements OnInit {
     }
 
     // 身分證檢查
-    // const childIdno = this.Form.get('ChildIdno').valid;
-    // const motherIdno = this.Form.get('MotherIdno').valid;
-    // const fatherIdno = this.Form.get('FatherIdno').valid;
+    // const childIdno = this.Form.get('ChildIdno');
+    // const contactIdno = this.Form.get('ContactIdno');
+    // const motherIdno = this.Form.get('MotherIdno');
+    // const fatherIdno = this.Form.get('FatherIdno');
     // let errorMsg = '';
 
-    // if (childIdno.hasError('required')) {
-    //   errorMsg += '幼兒身分證字號必填<br>';
-    // } else if (childIdno.hasError('idNumber')) {
+    // if (childIdno.value && childIdno.hasError('invalidIdNumber')) {
     //   errorMsg += '幼兒身分證字號格式錯誤<br>';
     // }
 
-    // if (motherIdno.hasError('required')) {
-    //   errorMsg += '母親身分證字號必填<br>';
-    // } else if (motherIdno.hasError('idNumber')) {
+    // if (contactIdno.value && contactIdno.hasError('invalidIdNumber')) {
+    //   errorMsg += '聯絡人身分證字號格式錯誤<br>';
+    // }
+
+    // if (motherIdno.value && motherIdno.hasError('invalidIdNumber')) {
     //   errorMsg += '母親身分證字號格式錯誤<br>';
     // }
 
-    // if (fatherIdno.hasError('required')) {
-    //   errorMsg += '父親身分證字號必填<br>';
-    // } else if (fatherIdno.hasError('idNumber')) {
+    // if (fatherIdno.value && fatherIdno.hasError('invalidIdNumber')) {
     //   errorMsg += '父親身分證字號格式錯誤<br>';
     // }
 
