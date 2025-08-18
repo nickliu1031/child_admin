@@ -22,16 +22,20 @@ interface CodeDtl {
   styleUrls: ['./case-closeed.component.scss']
 })
 export class CaseCloseedComponent {
-  caseCloseDate: string = this.getTodayDate();
+  CaseEndDate: string = this.getTodayDate();
 
   item: any;
   mode: string;
 
-  selectedReason: string = '';
-  otherReasonText: string = '';
+  CaseEndReason: string = '';
+  CaseEndSummary: string = '';
+
+  refDescription: string = '通知函(新生兒轉介卡)';
 
   roleType: string = '';
   user_obj: any = {};
+  ori_data: any;
+  childinfo: any = {};
 
   CASE_SOURCE_Specify: CodeDtl[] = [];
   CASE_SOURCE_All: CodeDtl[] = [];
@@ -62,15 +66,80 @@ export class CaseCloseedComponent {
       this.user_obj = this.authService.get_usr_obj();
       this.roleType = this.user_obj.role_type;
 
-      // 帶入資料
-      this.caseCloseDate = this.item.CaseEndDate;
-      this.selectedReason = this.item.CaseEndReason;
-      this.otherReasonText = this.item.CaseEndSummary;
+      // 取得幼兒資料
+      this.ori_data = await this.get_data();
+
+      // 資料整理
+      this.childinfo = {
+        CaseType: this.ori_data.CaseType,
+        ReferralFileName: this.ori_data.ReferralFileName,
+        KidsName: this.ori_data.KidsName,
+        ChildIdno: this.ori_data.ChildIdno,
+        ChildSex: this.ori_data.ChildSex,
+        BirthDay: this.ori_data.BirthDay,
+        ContactName: this.ori_data.ContactName,
+        ContactIdno: this.ori_data.ContactIdno,
+        ContactTel: this.ori_data.ContactTel,
+        CaseEndDate: this.ori_data.CaseEndDate,
+        CaseEndReason: this.ori_data.CaseEndReason,
+        CaseEndSummary: this.ori_data.CaseEndSummary
+      }
+
+      if (this.mode === '2'){
+        this.CaseEndDate = '';
+      }
 
       // 取得縣市地區
       this.getCityArea();
 
     });
+  }
+
+  async get_data() {
+    const CaseID = this.item.CaseID;
+
+    if (!CaseID) {
+      return Promise.resolve({}); // 直接回傳空物件
+    }
+
+    return new Promise((resolve, reject) => {
+      this.childCaseService.getCaseInfo(CaseID).subscribe({
+        next: (response: any) => {
+          if (response) {
+            resolve(response);
+          } else {
+            resolve({});
+          }
+        },
+        error: (error: any) => {
+          reject(error);
+        }
+      });
+    });
+  }
+
+  getFilePath(fileName: string | null | undefined): string {
+    if (!fileName || fileName.trim() === '') {
+      return ''; // 或者返回預設路徑
+    }
+
+    const imageExtensions = ['.png', '.jpg', '.jpeg', '.gif', '.bmp'];
+    const lastDotIndex = fileName.lastIndexOf('.');
+
+    // 如果沒有找到 "." 或檔名結構不合預期，直接返回預設路徑
+    if (lastDotIndex === -1) {
+      console.warn('File has no extension:', fileName);
+      return `/admin/uploads/referralcard/File/${fileName}`;
+    }
+
+    const fileExtension = fileName.slice(lastDotIndex).toLowerCase();
+
+    if (imageExtensions.includes(fileExtension)) {
+      return `/admin/uploads/referralcard/Image/${fileName}`;
+    }
+
+    // 預設為 PDF 的路徑
+    return `/admin/uploads/referralcard/File/${fileName}`;
   }
 
   async onSave() {
@@ -81,11 +150,11 @@ export class CaseCloseedComponent {
       title = '取消結案確認';
       content = '請問您確定取消要結案嗎？';
     } else {
-      if (!this.selectedReason || !this.caseCloseDate) {
+      if (!this.CaseEndReason || !this.CaseEndDate) {
         await this.sweetAlertService.showWarning('請選擇結案日期與結案原因');
         return;
       }
-      if (this.selectedReason === '0' && !this.otherReasonText.trim()) {
+      if (this.CaseEndReason === '0' && !this.CaseEndSummary.trim()) {
         await this.sweetAlertService.showWarning('請填寫其他原因');
         return;
       }
@@ -102,22 +171,22 @@ export class CaseCloseedComponent {
       const user = this.user_obj;
 
       if (this.mode === '1') {
-        formValues.CaseEndDate = this.caseCloseDate;
-        formValues.CaseEndReason = this.selectedReason;
-        formValues.CaseEndSummary = this.otherReasonText;
+        formValues.CaseEndDate = this.CaseEndDate;
+        formValues.CaseEndReason = this.CaseEndReason;
+        formValues.CaseEndSummary = this.CaseEndSummary;
       } else if (this.mode === '2') {
-        formValues.CaseEndDate = '';
-        formValues.CaseEndReason = '';
-        formValues.CaseEndSummary = '';
+        formValues.CaseEndDate = null;
+        formValues.CaseEndReason = null;
+        formValues.CaseEndSummary = null;
       }
 
       formValues.ModifyUserName = user.username;
       formValues.ModifyUserID = user.account_id;
-      formValues.ModifyDT = new Date()
+      formValues.ModifyDate = new Date()
 
       const requestDataArray = [formValues]; // 如果有多筆可以調整為多筆
 
-      await firstValueFrom(this.childCaseService.updateCaseInfo(requestDataArray));
+      await firstValueFrom(this.childCaseService.updateChildInfo(requestDataArray));
 
       await this.sweetAlertService.showSuccess('資料變更成功');
       this.onClose()
@@ -145,9 +214,9 @@ export class CaseCloseedComponent {
   }
 
   getFullAddress(): string {
-    const city = this.cityAreaA.find(a => a.areaCode === this.item.LivingCityCode)?.areaName || '';
-    const area = this.cityAreaB.find(b => b.areaCode === this.item.LivingAreaCode)?.areaName || '';
-    return `${city}${area}${this.item.LivingAdress || ''}`;
+    const city = this.cityAreaA.find(a => a.areaCode === this.ori_data.LivingCityCode)?.areaName || '';
+    const area = this.cityAreaB.find(b => b.areaCode === this.ori_data.LivingAreaCode)?.areaName || '';
+    return `${city}${area}${this.ori_data.LivingAdress || ''}`;
   }
 
   getCaseTypeName(value: string): string {
@@ -156,9 +225,9 @@ export class CaseCloseedComponent {
   }
 
   isThreeYearsOldOrMore(): boolean {
-    if (!this.item?.BirthDay) return false;
+    if (!this.childinfo?.BirthDay) return false;
 
-    const birth = new Date(this.item.BirthDay);
+    const birth = new Date(this.childinfo.BirthDay);
     const today = new Date();
 
     const age =

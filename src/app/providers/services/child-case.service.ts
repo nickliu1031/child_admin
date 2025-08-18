@@ -19,12 +19,20 @@ export class ChildCaseService {
     return this.http.post<string>(`/admin/api/kids-case-base/searchCaseData`, data_import);
   }
 
+  getCaseInfo(CaseID: string): Observable<any[]> {
+    return this.http.post<any>(`/admin/api/kids-case-base/getCaseInfo`, { CaseID });
+  }
+
   checkCaseReceived(data_import: any): Observable<string> {
     return this.http.post<string>(`/admin/api/kids-case-base/checkCaseReceived`, data_import);
   }
 
   updateCaseInfo(data_import: any): Observable<string> {
     return this.http.post<string>(`/admin/api/kids-case-base/updateCaseInfo`, data_import);
+  }
+
+  updateChildInfo(data_import: any): Observable<string> {
+    return this.http.post<string>(`/admin/api/kids-case-base/updateChildInfo`, data_import);
   }
 
   deleteCaseData(CaseID: string): Observable<boolean> {

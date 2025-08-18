@@ -470,20 +470,21 @@ export class ChildCaseManagementComponent implements OnInit {
     const form_values = this.Form.getRawValue();
     const user = this.user_obj;
 
-    form_values.AcceptHospCityCode = '';
-    form_values.AcceptHospCode = '';
-    form_values.AcceptDocAccount = '';
-
-    if (this.searchMode === 'B') {
-      form_values.careEnd = '';
+    // 檢查日期區間
+    if (form_values.getCase_sdate && form_values.getCase_edate) {
+      if (new Date(form_values.getCase_sdate) > new Date(form_values.getCase_edate)) {
+        this.sweetAlertService.showError('起始日期不能大於結束日期');
+        return;
+      }
     }
 
+    // 根據角色設定查詢條件
     if (user.role_type === '4' || user.role_type === '3') {
-      form_values.AcceptHospCityCode = user.userCitycode;
+      form_values.City = user.userCitycode;
     } else if (user.role_type === '5') {
-      form_values.AcceptHospCode = user.userHospcode;
+      form_values.MID = user.unit_id;
     } else if (user.role_type === '6' || user.role_type === '7') {
-      form_values.AcceptDocAccount = user.useraccount;
+      form_values.OwnerID = user.account_id;
     }
 
     this.loadingService.OpenLoading();
@@ -510,9 +511,8 @@ export class ChildCaseManagementComponent implements OnInit {
   }
 
   onEdit(item: any) {
-    const AccountID = item.account_id === null ? "" : item.account_id;
+    const AccountID = item.OwnerID === null ? "" : item.OwnerID;
 
-    console.log(item.CaseID)
     // 保存Accoount資料
     this.accountService.setAccountInfo({
       AccountID: AccountID

@@ -15,6 +15,7 @@ import { firstValueFrom } from 'rxjs';
 import { MatDialog } from '@angular/material/dialog';
 import { SignaturePadDialogComponent } from '../../../components/signature_pad/signature-pad-dialog.component';
 import { IdNumberValidator } from '../../../providers/services/verification.service';
+import { DomSanitizer, SafeUrl } from '@angular/platform-browser';
 import dayjs from 'dayjs';
 
 @Component({
@@ -37,9 +38,17 @@ export class ChildCaseModifyComponent implements OnInit {
   mode: string = '';
   start = false;
   OrganLabel: string = ''; // 動態控制單位標題文字
-  signatureDataUrl: string | null = null;
-  signatureFileName: string = '';
-  uploadedFileName: string = '';
+
+  sigDescription: string = '線上簽名';
+  sigFileID: string = '';
+  sigFileName: string = '';
+  signatureUrl: string | null = null;
+  oldsignatureUrl: string | null = null;
+
+  refDescription: string = '通知函(新生兒轉介卡)';
+  refFileID: string = '';
+  refFileName: string = '';
+  tempReferralName: string = '';
 
   LivingCityCode: string = '';
   LivingAreaCode: string = '';
@@ -66,7 +75,8 @@ export class ChildCaseModifyComponent implements OnInit {
     private organService: OrganService,
     private childCaseService: ChildCaseService,
     private accountService: AccountService,
-    private dialog: MatDialog
+    private dialog: MatDialog,
+    private sanitizer: DomSanitizer
   ) { }
 
   //#region 初始化
@@ -130,8 +140,8 @@ export class ChildCaseModifyComponent implements OnInit {
     // ChildIdno: [{ value: '', disabled: false }, [Validators.required, IdNumberValidator()]], // 幼兒身分證
     noChildIdno: [{ value: false, disabled: false }], // 沒有幼兒身分證
     ChildSex: [{ value: '', disabled: false }, Validators.required], // 幼兒性別
-    parity: [{ value: '', disabled: false }, Validators.required], // 是否為多胞胎
-    parity_num: [{ value: 0, disabled: false }, Validators.required], // 同胎次序
+    parity: [{ value: '1', disabled: false }, Validators.required], // 是否為多胞胎
+    parity_num: [{ value: '', disabled: true }, Validators.required], // 同胎次序
     BirthDay: [{ value: '', disabled: false }, Validators.required], // 出生日期
     getCaseDate: [{ value: '', disabled: false }, Validators.required], // 收案日期
     ContactName: [{ value: '', disabled: false }, Validators.required], // 聯絡人姓名
@@ -139,19 +149,21 @@ export class ChildCaseModifyComponent implements OnInit {
     // ContactIdno: [{ value: '', disabled: false }, [Validators.required, IdNumberValidator()]], // 聯絡人身分證字號
     Relation: [{ value: null, disabled: false }, Validators.required], // 關係
     RelationOther: [{ value: '', disabled: true }], // 關係(說明)
-    SingleFile: [{ value: null, disabled: false }, Validators.required], // 通知函(新生兒轉介卡)
+    ReferralFileName: [{ value: null, disabled: false }], // 通知函(新生兒轉介卡)
     ContactTel: [{ value: '', disabled: false }, Validators.required], // 聯絡電話
     LivingCityCode: [{ value: null, disabled: false }, Validators.required], // 居住縣市
     LivingAreaCode: [{ value: null, disabled: false }, Validators.required], // 居住區域
     LivingAdressZip: [{ value: '', disabled: false }, Validators.required], // 郵政區號
     LivingAdress: [{ value: '', disabled: false }, Validators.required], // 詳細地址
-    FDataSource: [{ value: false, disabled: false }], // 同聯絡人資料(父親)
+    isFDataSource: [{ value: false, disabled: false }], // 同聯絡人資料(父親)
+    // FDataSource: [{ value: false, disabled: false }], // 同聯絡人資料(父親)不知道什麼
     noFatherIdno: [{ value: false, disabled: false }], // 暫無父親身分證
     FatherName: [{ value: '', disabled: false }], // 父親姓名
     FatherIdno: [{ value: '', disabled: false }, [Validators.required]], // 父親身分證字號
     // FatherIdno: [{ value: '', disabled: false }, [Validators.required, IdNumberValidator()]], // 父親身分證字號
     FDirections: [{ value: '', disabled: true }], // 無法取得父親資料原因
-    MDataSource: [{ value: false, disabled: false }], // 同聯絡人資料(母親)
+    isMDataSource: [{ value: false, disabled: false }], // 同聯絡人資料(母親)
+    // MDataSource: [{ value: false, disabled: false }], // 同聯絡人資料(母親)不知道是什麼
     noMotherIdno: [{ value: false, disabled: false }], // 暫無母親身分證
     MotherName: [{ value: '', disabled: false }], // 母親姓名
     MotherIdno: [{ value: '', disabled: false }, [Validators.required]], // 母親身分證字號
@@ -159,20 +171,20 @@ export class ChildCaseModifyComponent implements OnInit {
     MDirections: [{ value: '', disabled: true }], // 無法取得母親資料原因
     TransMedicalInstitutionCode: [{ value: '', disabled: false }], // 轉介院所醫事機構代碼
     TransDoctorName: [{ value: '', disabled: false }], // 轉介院所醫師姓名
-    SignatureFile: [{ value: '', disabled: false }],
+    SignatureFileName: [{ value: '', disabled: false }], // 線上簽名
     CaseType: [{ value: '', disabled: false }, Validators.required], // 個案身分別
     CaseTypeRadio: [{ value: [], disabled: true }], // 指定收案類別
     CaseSouce6Type: [{ value: null, disabled: true }], // 社會安全網類型
-    // CaseSouce3text: [{ value: '', disabled: true }], // 其他中央主管機關指定收案(請說明)
-    CaseSouce4text: [{ value: '', disabled: true }], // 地方衛生局指定收案(請說明
-    CaseSouce6text: [{ value: '', disabled: true }], // 社會安全網(請說明)
+    // CaseSourceText3: [{ value: '', disabled: true }], // 其他中央主管機關指定收案(請說明)
+    CaseSourceText4: [{ value: '', disabled: true }], // 地方衛生局指定收案(請說明
+    CaseSourceText6: [{ value: '', disabled: true }], // 社會安全網(請說明)
     Summary: [{ value: '', disabled: false }], // 幼兒醫療史或健康相關說明
 
     // 以下衛生局才顯示
     Review: [{ value: '', disabled: false }], // 行政審查結果
     IsReviewSend: [{ value: '', disabled: false }], // 寄送通知信
-    ReviewChk1: [{ value: '', disabled: false }], // 通知函(新生兒轉介卡)未上傳/上傳有誤
-    ReviewChk2: [{ value: '', disabled: false }], // 基本資料誤植(身分證/生日/其他)
+    ReviewChk1: [{ value: false, disabled: false }], // 通知函(新生兒轉介卡)未上傳/上傳有誤
+    ReviewChk2: [{ value: false, disabled: false }], // 基本資料誤植(身分證/生日/其他)
     ReviewChk2OtherText: [{ value: '', disabled: true }], // 基本資料誤植(身分證/生日/其他)說明
     ReviewChkOther: [{ value: '', disabled: false }], // 其他
     ReviewChkOtherText: [{ value: '', disabled: true }], // 其他說明
@@ -188,6 +200,8 @@ export class ChildCaseModifyComponent implements OnInit {
 
     // 先使用 patchValue 來更新整個表單
     this.Form.patchValue(this.ori_data, { emitEvent: false });
+
+    console.log(this.Form.get('CaseTypeRadio')?.value);
 
     // 更新noChildIdno
     if (this.Form.get('noChildIdno')?.value === true) {
@@ -230,17 +244,19 @@ export class ChildCaseModifyComponent implements OnInit {
     }
 
     // 單獨將通知函檔名帶入uploadedFileName
-    this.uploadedFileName = this.Form.get('SingleFile')?.value || '';
+    if (this.ori_data.ReferralFileID) {
+      this.refFileName = this.Form.get('ReferralFileName')?.value;
+      this.refFileID = this.ori_data.ReferralFileID;
+    }
 
     // 若有簽名檔，初始化預覽路徑
-    const signatureFile = this.Form.get('SignatureFile')?.value;
-    if (signatureFile) {
-      this.signatureFileName = signatureFile;
-      this.signatureDataUrl = `/admin/uploads/signature/${signatureFile}`;
-    } else {
-      this.signatureFileName = '';
-      this.signatureDataUrl = null;
+    if (this.ori_data.SignatureFileID) {
+      this.sigFileName = this.Form.get('SignatureFileName')?.value;
+      this.sigFileID = this.ori_data.SignatureFileID;
+      this.oldsignatureUrl = `/admin/uploads/signature/${this.sigFileName}`;
     }
+
+
 
     const user = this.user_obj;
 
@@ -274,29 +290,29 @@ export class ChildCaseModifyComponent implements OnInit {
 
     // 指定收案類別說明
     const CaseTypeRadioValue = this.Form.get('CaseTypeRadio')?.value;
-    // const CaseSouce3textControl = this.Form.get('CaseSouce3text');
-    const CaseSouce4textControl = this.Form.get('CaseSouce4text');
-    const CaseSouce6textControl = this.Form.get('CaseSouce6text');
+    // const CaseSourceText3Control = this.Form.get('CaseSourceText3');
+    const CaseSourceText4Control = this.Form.get('CaseSourceText4');
+    const CaseSourceText6Control = this.Form.get('CaseSourceText6');
     const CaseSouce6TypeControl = this.Form.get('CaseSouce6Type');
 
     // if (Array.isArray(CaseTypeRadioValue) && CaseTypeRadioValue.includes('3')) {
-    //   CaseSouce3textControl?.enable();
+    //   CaseSourceText3Control?.enable();
     // } else {
-    //   CaseSouce3textControl?.disable();
-    //   CaseSouce3textControl?.setValue('');
+    //   CaseSourceText3Control?.disable();
+    //   CaseSourceText3Control?.setValue('');
     // }
     if (Array.isArray(CaseTypeRadioValue) && CaseTypeRadioValue.includes('4')) {
-      CaseSouce4textControl?.enable();
+      CaseSourceText4Control?.enable();
     } else {
-      CaseSouce4textControl?.disable();
-      CaseSouce4textControl?.setValue('');
+      CaseSourceText4Control?.disable();
+      CaseSourceText4Control?.setValue('');
     }
     if (Array.isArray(CaseTypeRadioValue) && CaseTypeRadioValue.includes('6')) {
-      CaseSouce6textControl?.enable();
+      CaseSourceText6Control?.enable();
       CaseSouce6TypeControl?.enable();
     } else {
-      CaseSouce6textControl?.disable();
-      CaseSouce6textControl?.setValue('');
+      CaseSourceText6Control?.disable();
+      CaseSourceText6Control?.setValue('');
       CaseSouce6TypeControl?.disable();
       CaseSouce6TypeControl?.setValue(null);
     }
@@ -310,6 +326,17 @@ export class ChildCaseModifyComponent implements OnInit {
     } else {
       OrganRole = this.ori_data?.OrganRole;
     }
+
+    // 監聽 "是否為多胞胎" 的變化
+    this.Form.get('parity')?.valueChanges.subscribe((value: string) => {
+      if (value === '1') { // 否
+        this.Form.get('parity_num')?.disable(); // 禁用同胎次序
+        this.Form.get('parity_num')?.setValue(0); // 清空值
+      } else if (value === '2') { // 是
+        this.Form.get('parity_num')?.enable(); // 啟用同胎次序
+        this.Form.get('parity_num')?.setValue(1); // 設置預設值
+      }
+    });
 
     // 監聽 城市代碼 變化 → 決定 區域代碼選單
     this.Form.get('LivingCityCode').valueChanges.subscribe((option: any) => {
@@ -344,31 +371,31 @@ export class ChildCaseModifyComponent implements OnInit {
 
     // 指定收案類別說明
     this.Form.get('CaseTypeRadio')?.valueChanges.subscribe((value: string[]) => {
-      // const CaseSouce3textControl = this.Form.get('CaseSouce3text');
-      const CaseSouce4textControl = this.Form.get('CaseSouce4text');
-      const CaseSouce6textControl = this.Form.get('CaseSouce6text');
+      // const CaseSourceText3Control = this.Form.get('CaseSourceText3');
+      const CaseSourceText4Control = this.Form.get('CaseSourceText4');
+      const CaseSourceText6Control = this.Form.get('CaseSourceText6');
       const CaseSouce6TypeControl = this.Form.get('CaseSouce6Type');
 
       if (Array.isArray(value) && value.includes('4')) {
-        CaseSouce4textControl?.enable();
-        CaseSouce4textControl.setValidators(Validators.required);
+        CaseSourceText4Control?.enable();
+        CaseSourceText4Control.setValidators(Validators.required);
       } else {
-        CaseSouce4textControl?.disable();
-        CaseSouce4textControl?.setValue('');
+        CaseSourceText4Control?.disable();
+        CaseSourceText4Control?.setValue('');
       }
-      CaseSouce4textControl?.updateValueAndValidity();
+      CaseSourceText4Control?.updateValueAndValidity();
 
       if (Array.isArray(value) && value.includes('6')) {
-        CaseSouce6textControl?.enable();
-        CaseSouce6textControl.setValidators(Validators.required);
+        CaseSourceText6Control?.enable();
+        CaseSourceText6Control.setValidators(Validators.required);
         CaseSouce6TypeControl?.enable();
       } else {
-        CaseSouce6textControl?.disable();
-        CaseSouce6textControl?.setValue('');
+        CaseSourceText6Control?.disable();
+        CaseSourceText6Control?.setValue('');
         CaseSouce6TypeControl?.disable();
         CaseSouce6TypeControl?.setValue(null);
       }
-      CaseSouce6textControl?.updateValueAndValidity();
+      CaseSourceText6Control?.updateValueAndValidity();
       CaseSouce6TypeControl?.updateValueAndValidity();
     });
 
@@ -476,7 +503,7 @@ export class ChildCaseModifyComponent implements OnInit {
     });
 
     // 監聽 FDataSource
-    this.Form.get('FDataSource').valueChanges.subscribe((checked: any) => {
+    this.Form.get('isFDataSource').valueChanges.subscribe((checked: any) => {
       if (checked) {
         this.Form.controls['FatherName'].setValue(this.Form.controls['ContactName'].value);
         this.Form.controls['FatherIdno'].setValue(this.Form.controls['ContactIdno'].value);
@@ -487,7 +514,7 @@ export class ChildCaseModifyComponent implements OnInit {
     });
 
     // 監聽 MDataSource
-    this.Form.get('MDataSource').valueChanges.subscribe((checked: any) => {
+    this.Form.get('isMDataSource').valueChanges.subscribe((checked: any) => {
       if (checked) {
         this.Form.controls['MotherName'].setValue(this.Form.controls['ContactName'].value);
         this.Form.controls['MotherIdno'].setValue(this.Form.controls['ContactIdno'].value);
@@ -507,17 +534,11 @@ export class ChildCaseModifyComponent implements OnInit {
       return Promise.resolve({}); // 直接回傳空物件
     }
 
-    const data_import = {
-      CaseID,
-    };
-
     return new Promise((resolve, reject) => {
-      this.childCaseService.searchCaseData(data_import).subscribe({
+      this.childCaseService.getCaseInfo(CaseID).subscribe({
         next: (response: any) => {
-          if (response && response.length > 0) {
-            // 將陣列第一筆轉成物件回傳
-            const obj = { ...response[0] };
-            resolve(obj);
+          if (response) {
+            resolve(response);
           } else {
             resolve({});
           }
@@ -527,6 +548,23 @@ export class ChildCaseModifyComponent implements OnInit {
         }
       });
     });
+
+    // return new Promise((resolve, reject) => {
+    //   this.childCaseService.searchCaseData(data_import).subscribe({
+    //     next: (response: any) => {
+    //       if (response && response.length > 0) {
+    //         // 將陣列第一筆轉成物件回傳
+    //         const obj = { ...response[0] };
+    //         resolve(obj);
+    //       } else {
+    //         resolve({});
+    //       }
+    //     },
+    //     error: (error: any) => {
+    //       reject(error);
+    //     }
+    //   });
+    // });
   }
 
   async get_city_area_code() {
@@ -600,165 +638,12 @@ export class ChildCaseModifyComponent implements OnInit {
 
 
   //#region 按鈕相關功能
-  // async onAcceptCase() {
-  //   const formValues = this.Form.getRawValue();
-  //   // const requestData = { ...formValues };
-  //   let modeName = '更新';
-
-  //   const user = this.user_obj;
-
-  //   // 轉換日期格式
-  //   // if (formValues.BirthDay) {
-  //   //   formValues.BirthDay = dayjs(formValues.BirthDay).format('YYYY-MM-DD');
-  //   // }
-  //   // if (formValues.getCaseDate) {
-  //   //   formValues.getCaseDate = dayjs(formValues.getCaseDate).format('YYYY-MM-DD');
-  //   // }
-
-  //   // 檢查年齡是否超過3歲
-  //   if (formValues.BirthDay) {
-  //     const birthDate = dayjs(formValues.BirthDay);
-  //     const today = dayjs();
-  //     const age = today.diff(birthDate, 'year');
-  //     if (age > 3 || (age === 3 && today.isAfter(birthDate.add(3, 'year')))) {
-  //       await this.sweetAlertService.showError('幼兒已超過3歲不可收案');
-  //       return;
-  //     }
-  //   }
-
-  //   // 表單驗證失敗則跳出
-  //   if (!this.Form.valid) {
-  //     const invalidFields = Object.keys(this.Form.controls)
-  //       .filter(key => {
-  //         const control = this.Form.controls[key];
-  //         return control.enabled && control.hasError('required');
-  //       });
-
-  //     const fieldNames: { [key: string]: string } = {
-  //       KidsName: '幼兒姓名',
-  //       ChildIdno: '幼兒身分證',
-  //       ChildSex: '幼兒性別',
-  //       parity: '是否為多胞胎',
-  //       parity_num: '同胎次序',
-  //       BirthDay: '出生日期',
-  //       getCaseDate: '收案日期',
-  //       ContactName: '聯絡人姓名',
-  //       ContactIdno: '聯絡人身分證字號',
-  //       Relation: '關係',
-  //       RelationOther: '關係(說明)',
-  //       SingleFile: '通知函(新生兒轉介卡)',
-  //       ContactTel: '聯絡電話',
-  //       LivingCityCode: '居住縣市',
-  //       LivingAreaCode: '居住區域',
-  //       LivingAdressZip: '郵政區號',
-  //       LivingAdress: '詳細地址',
-  //       FatherName: '父親姓名',
-  //       FatherIdno: '父親身分證字號',
-  //       FDirections: '無法取得父親資料原因',
-  //       MotherName: '母親姓名',
-  //       MotherIdno: '母親身分證字號',
-  //       MDirections: '無法取得母親資料原因',
-  //       TransMedicalInstitutionCode: '轉介院所醫事機構代碼',
-  //       TransDoctorName: '轉介院所醫師姓名',
-  //       CaseType: '個案身分別',
-  //       CaseTypeRadio: '指定收案類別',
-  //       // CaseSouce3text: '其他中央主管機關指定收案(請說明)',
-  //       CaseSouce4text: '地方衛生局指定收案(請說明)',
-  //       CaseSouce6text: '社會安全網(請說明)',
-  //       Summary: '幼兒醫療史或健康相關說明',
-  //       Review: '行政審查結果',
-  //       IsReviewSend: '寄送通知信',
-  //       ReviewChk1: '通知函(新生兒轉介卡)未上傳/上傳有誤',
-  //       ReviewChk2: '基本資料誤植(身分證/生日/其他)',
-  //       ReviewChk2OtherText: '基本資料誤植(身分證/生日/其他)說明',
-  //       ReviewChkOther: '其他',
-  //       ReviewChkOtherText: '其他說明'
-  //     };
-
-  //     const missingFields = invalidFields.map(key => fieldNames[key] || key);
-  //     await this.sweetAlertService.showError(`請填寫以下欄位：<br>${missingFields.join('、')}`);
-  //     return;
-  //   }
-
-  //   try {
-  //     const data:any = {
-  //       Types: formValues.CaseType,
-  //       Name: formValues.KidsName,
-  //       BirthDay: formValues.BirthDay,
-  //       City: formValues.LivingCityCode,
-  //       Country: formValues.LivingAreaCode,
-  //       ZipCode: formValues.LivingAdressZip,
-  //       Address: formValues.LivingAdress,
-  //       ContactName: formValues.ContactName,
-  //       ContactTel: formValues.ContactTel,
-  //       ContactTypes: formValues.Relation,
-  //       ContactDirections: formValues.RelationOther,
-  //       NoId: formValues.noChildIdno,
-  //       ScCode: formValues.ChildIdno,
-  //       ModifyDate: new Date(),
-  //       ModifyUserID: user.account_id,
-  //       ModifyUserName: user.username,
-  //       GetCaseDate: formValues.getCaseDate,
-  //       GuardianScCode: formValues.ContactIdno,
-  //       MID: formValues.OrganSno,
-  //       Review: formValues.Review,
-  //       ReviewChk1: formValues.ReviewChk1,
-  //       ReviewChk2: formValues.ReviewChk2,
-  //       ReviewChkOther: formValues.ReviewChkOther,
-  //       ReviewChk2OtherText: formValues.ReviewChk2OtherText,
-  //       ReviewChkOtherText: formValues.ReviewChkOtherText,
-  //       Sex: formValues.ChildSex,
-  //       FDataSource: formValues.FDataSource,
-  //       FatherName: formValues.FatherName,
-  //       FatherScCode: formValues.FatherIdno,
-  //       FDirections: formValues.Fdirections,
-  //       MDataSource: formValues.MDataSource,
-  //       MotherName: formValues.MotherName,
-  //       MotherScCode: formValues.MotherIdno,
-  //       MDirections: formValues.Mdirections,
-  //       MultipleBirths: formValues.parity,
-  //       Fetus: formValues.parity_num,
-  //       IsAccept: formValues.IsAccept,
-  //       TransMedicalInstitutionCode: formValues.TransMedicalInstitutionCode,
-  //       TransDoctorName: formValues.TransDoctorName,
-  //       Types_Sub: formValues.CaseTypeRadio,
-  //       TypeSub6Group: formValues.CaseSouce6Type,
-  //     }
-
-  //     if (this.mode === 'add') {
-  //       data.CreateUserID = user?.account_id,
-  //       data.CreateDate = new Date(),
-  //       data.CreateUserName = user.username
-  //     }
-
-
-  //     // ✅ 呼叫 API 傳送到後端
-  //     const requestDataArray = [data]; // 如果有多筆可以調整為多筆
-  //     await firstValueFrom(this.childCaseService.updateCaseInfo(requestDataArray));
-
-
-  //     await this.sweetAlertService.showSuccess('資料儲存成功');
-  //     this.router.navigateByUrl('/childCaseManagement');
-  //   } catch (error) {
-  //     console.error('更新失敗', error);
-  //     await this.sweetAlertService.showError('資料儲存失敗，請稍後再試');
-  //   }
-  // }
-
   async onAcceptCase() {
     const formValues = this.Form.getRawValue();
     // const requestData = { ...formValues };
     let modeName = '更新';
 
     const user = this.user_obj;
-
-    // 轉換日期格式
-    if (formValues.BirthDay) {
-      formValues.BirthDay = dayjs(formValues.BirthDay).format('YYYY-MM-DD');
-    }
-    if (formValues.getCaseDate) {
-      formValues.getCaseDate = dayjs(formValues.getCaseDate).format('YYYY-MM-DD');
-    }
 
     // 檢查年齡是否超過3歲
     if (formValues.BirthDay) {
@@ -771,6 +656,7 @@ export class ChildCaseModifyComponent implements OnInit {
       }
     }
 
+    //#region
     // 身分證檢查
     // const childIdno = this.Form.get('ChildIdno');
     // const contactIdno = this.Form.get('ContactIdno');
@@ -798,6 +684,7 @@ export class ChildCaseModifyComponent implements OnInit {
     //   await this.sweetAlertService.showError(errorMsg);
     //   return;
     // }
+    //#endregion
 
     // 表單驗證失敗則跳出
     if (!this.Form.valid) {
@@ -819,7 +706,7 @@ export class ChildCaseModifyComponent implements OnInit {
         ContactIdno: '聯絡人身分證字號',
         Relation: '關係',
         RelationOther: '關係(說明)',
-        SingleFile: '通知函(新生兒轉介卡)',
+        ReferralFile: '通知函(新生兒轉介卡)',
         ContactTel: '聯絡電話',
         LivingCityCode: '居住縣市',
         LivingAreaCode: '居住區域',
@@ -835,9 +722,9 @@ export class ChildCaseModifyComponent implements OnInit {
         TransDoctorName: '轉介院所醫師姓名',
         CaseType: '個案身分別',
         CaseTypeRadio: '指定收案類別',
-        // CaseSouce3text: '其他中央主管機關指定收案(請說明)',
-        CaseSouce4text: '地方衛生局指定收案(請說明)',
-        CaseSouce6text: '社會安全網(請說明)',
+        // CaseSourceText3: '其他中央主管機關指定收案(請說明)',
+        CaseSourceText4: '地方衛生局指定收案(請說明)',
+        CaseSourceText6: '社會安全網(請說明)',
         Summary: '幼兒醫療史或健康相關說明',
         Review: '行政審查結果',
         IsReviewSend: '寄送通知信',
@@ -854,34 +741,116 @@ export class ChildCaseModifyComponent implements OnInit {
     }
 
     try {
-      // ✅ 加入登入者資料
-      formValues.ModifyUserName = this.user_obj?.username ?? '';
-      formValues.ModifyDT = new Date();
-      formValues.ModifyUserID = this.user_obj?.account_id ?? '';
-      formValues.CaseID = this.ChildCaseData.CaseID ?? '';
-
-      if (this.mode === 'add') {
-        formValues.AcceptHospCode = this.user_obj?.userHospcode ?? '';
-        formValues.AcceptHospsName = this.user_obj?.userHospsName ?? '';
-        formValues.AcceptDocAccount = this.user_obj?.useraccount ?? '';
-        formValues.AcceptDocName = this.user_obj?.username ?? '';
-        formValues.AcceptHospCityCode = this.user_obj?.userCitycode ?? '';
-        formValues.CreateUserName = this.user_obj?.username ?? '';
-        formValues.CreateDT = new Date();
-        formValues.CreateUserID = this.user_obj?.account_id ?? '';
-        formValues.CaseID = '';
+      const data: any = {
+        // FormsHead Data
+        CaseID: this.ori_data.CaseID,
+        Types: formValues.CaseType,
+        Name: formValues.KidsName,
+        BirthDay: formValues.BirthDay,
+        City: formValues.LivingCityCode,
+        Country: formValues.LivingAreaCode,
+        ZipCode: formValues.LivingAdressZip,
+        Address: formValues.LivingAdress,
+        ContactName: formValues.ContactName,
+        ContactTel: formValues.ContactTel,
+        ContactTypes: formValues.Relation,
+        ContactDirections: formValues.RelationOther,
+        NoId: !!formValues.noChildIdno,
+        ScCode: formValues.ChildIdno,
+        ModifyDate: new Date(),
+        ModifyUserID: user.account_id,
+        ModifyUserName: user.username,
+        GetCaseDate: formValues.getCaseDate,
+        GuardianScCode: formValues.ContactIdno,
+        Review: formValues.Review,
+        ReviewChk1: !!formValues.ReviewChk1,
+        ReviewChk2: !!formValues.ReviewChk2,
+        ReviewChkOther: formValues.ReviewChkOther,
+        ReviewChk2OtherText: formValues.ReviewChk2OtherText,
+        ReviewChkOtherText: formValues.ReviewChkOtherText,
+        Sex: formValues.ChildSex,
+        isFDataSource: !!formValues.isFDataSource,
+        FatherName: formValues.FatherName,
+        FatherScCode: formValues.FatherIdno,
+        FDirections: formValues.Fdirections,
+        isMDataSource: !!formValues.isMDataSource,
+        MotherName: formValues.MotherName,
+        MotherScCode: formValues.MotherIdno,
+        MDirections: formValues.Mdirections,
+        MultipleBirths: String(formValues.parity),
+        Fetus: String(formValues.parity_num),
+        IsAccept: !!formValues.IsAccept,
+        TransMedicalInstitutionCode: formValues.TransMedicalInstitutionCode,
+        TransDoctorName: formValues.TransDoctorName,
+        Types_Sub: formValues.CaseTypeRadio,
+        TypeSub6Group: formValues.CaseSouce6Type,
+        // Child Data
+        CaseSourceText3: formValues.CaseSourceText3,
+        CaseSourceText4: formValues.CaseSourceText4,
+        CaseSourceText6: formValues.CaseSourceText6,
+        Summary: formValues.Summary,
+        //  Module_File & Module_Image Data
+        WebControlID: 'FormHead'
       }
 
+      // 存入通知函檔案
+      if (this.ReferralPrefile && this.ReferralPrefile.length > 0) {
+        const filedata = this.ReferralPrefile[0];
+        const fileResponse = await firstValueFrom(this.commonApiService.uploadReferralFile(filedata));
+
+        // 處理檔案上傳回傳訊息
+        if (fileResponse.success) {
+          data.RefFileName = fileResponse.fileName;
+          data.RefDescription = this.refDescription;
+          data.RefSort = 0;
+          data.oldRefFileID = this.refFileID;
+
+          // 移除舊檔
+          const oldFileName = this.Form.get('ReferralFileName')?.value
+          if (oldFileName) {
+            await firstValueFrom(this.commonApiService.deleteReferralFile(oldFileName));
+          }
+        }
+      }
+
+      // 存入線上簽名檔
+      if (this.signatureUrl) {
+        // 上傳新簽名
+        const response = await firstValueFrom(this.commonApiService.uploadSignature(this.signatureUrl));
+
+        // 處理檔案上傳回傳訊息
+        if (response.success) {
+          data.SigFileName = response.fileName;
+          data.SigDescription = this.sigDescription;
+          data.SigSort = 0;
+          data.oldSigFileID = this.sigFileID
+
+          // 移除舊檔
+          if (this.sigFileName) {
+            await firstValueFrom(this.commonApiService.deleteSignature(this.sigFileName));
+          }
+        }
+      }
+
+      if (this.mode === 'add') {
+        data.CreateUserID = user?.account_id,
+          data.CreateDate = new Date(),
+          data.CreateUserName = user.username,
+          data.OwnerID = user?.account_id,
+          data.MID = user?.unit_id
+      }
+
+
       // ✅ 呼叫 API 傳送到後端
-      const requestDataArray = [formValues]; // 如果有多筆可以調整為多筆
+      const requestDataArray = [data]; // 如果有多筆可以調整為多筆
       await firstValueFrom(this.childCaseService.updateCaseInfo(requestDataArray));
 
 
       await this.sweetAlertService.showSuccess('資料儲存成功');
       this.router.navigateByUrl('/childCaseManagement');
     } catch (error) {
-      console.error('更新失敗', error);
-      await this.sweetAlertService.showError('資料儲存失敗，請稍後再試');
+      console.error('檔案上傳或資料儲存失敗:', error);
+      await this.sweetAlertService.showError('檔案上傳或資料儲存失敗');
     }
   }
 
@@ -935,42 +904,50 @@ export class ChildCaseModifyComponent implements OnInit {
     });
 
     dialogRef.afterClosed().subscribe(async (result: string | null) => {
+
       if (result) {
-        // 先刪除舊簽名檔
-        if (this.signatureFileName) {
-          await this.commonApiService.deleteSignature(this.signatureFileName).toPromise();
-        }
-        // 上傳新簽名
-        const response = await this.commonApiService.uploadSignature(result).toPromise();
-        this.signatureFileName = response.fileName; // 後端回傳檔名
-        this.signatureDataUrl = `/admin/uploads/signature/${this.signatureFileName}`; // 預覽用路徑
-        // 存到 Form
-        this.Form.get('SignatureFile')?.setValue(this.signatureFileName);
+        this.signatureUrl = result;
       }
     });
   }
 
-  async onFileChange(event: Event): Promise<void> {
-    const input = event.target as HTMLInputElement;
-    if (input.files && input.files.length > 0) {
-      const file = input.files[0];
-      try {
-        // 先刪除舊檔案
-        if (this.uploadedFileName) {
-          await this.commonApiService.deleteReferralFile(this.uploadedFileName).toPromise();
-        }
-        // 再上傳新檔案
-        const response = await this.commonApiService.uploadReferralFile(file).toPromise();
-        const savedFileName = response.fileName;
-        this.uploadedFileName = savedFileName;
-        this.Form.get('SingleFile')?.setValue(savedFileName);
-      } catch (error) {
-        this.uploadedFileName = '';
-        this.sweetAlertService.showError('檔案上傳失敗，請確認檔案格式或稍後再試');
-      }
-    } else {
-      this.uploadedFileName = '';
+  ReferralPrefile: any;
+  onFileChange(e: any) {
+    const is_type = e.target.files[0].type;
+
+    if (!['application/pdf', 'image/png', 'image/jpg', 'image/jpeg', 'image/gif', 'image/bmp'].includes(is_type)) {
+      this.sweetAlertService.showAlert('error', '失敗', '不支援的格式類型');
+      return;
     }
+
+    if (e.target.files.length > 0) {
+      this.ReferralPrefile = e.target.files;
+      this.tempReferralName = this.ReferralPrefile[0].name;
+    }
+  }
+
+  getFilePath(fileName: string | null | undefined): string {
+    if (!fileName || fileName.trim() === '') {
+      return ''; // 或者返回預設路徑
+    }
+
+    const imageExtensions = ['.png', '.jpg', '.jpeg', '.gif', '.bmp'];
+    const lastDotIndex = fileName.lastIndexOf('.');
+
+    // 如果沒有找到 "." 或檔名結構不合預期，直接返回預設路徑
+    if (lastDotIndex === -1) {
+      console.warn('File has no extension:', fileName);
+      return `/admin/uploads/referralcard/File/${fileName}`;
+    }
+
+    const fileExtension = fileName.slice(lastDotIndex).toLowerCase();
+
+    if (imageExtensions.includes(fileExtension)) {
+      return `/admin/uploads/referralcard/Image/${fileName}`;
+    }
+
+    // 預設為 PDF 的路徑
+    return `/admin/uploads/referralcard/File/${fileName}`;
   }
 
   filesDownload(id: string) {

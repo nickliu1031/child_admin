@@ -49,8 +49,8 @@
           <div class="form_item">
             <div class="item-name required-field">＊是否為多胞胎</div>
             <mat-radio-group formControlName="parity" class="form-control">
-              <mat-radio-button value="1">是</mat-radio-button>
-              <mat-radio-button value="0">否</mat-radio-button>
+              <mat-radio-button value="2">是</mat-radio-button>
+              <mat-radio-button value="1">否</mat-radio-button>
             </mat-radio-group>
           </div>
           <!-- 出生日期 -->
@@ -63,8 +63,17 @@
           <!-- 同胎次序 -->
           <div class="form_item">
             <div class="item-name parity-label required-field">＊同胎次序</div>
-            <input type="number" formControlName="parity_num" class="form-control"
-              [value]="Form.get('parity_num').value === '0' ? '' : Form.get('parity_num').value">
+            <input type="number" min="1" max="99" [disabled]="!Form.get('parity_num')?.enabled"
+              formControlName="parity_num" style="max-width:100px;" />
+            <!-- 錯誤訊息顯示區塊 -->
+            <div class="error-message" *ngIf="Form.get('parity_num')?.touched && Form.get('parity_num')?.invalid">
+              <span *ngIf="Form.get('parity_num')?.hasError('required')">請輸入同胎次序</span>
+              <span *ngIf="Form.get('parity_num')?.hasError('min')">同胎次序不可小於 1</span>
+              <span *ngIf="Form.get('parity_num')?.hasError('max')">同胎次序不可大於 99</span>
+            </div>
+            <!-- <input type="text" formControlName="parity_num" class="form-control"> -->
+            <!-- <input formControlName="parity_num" class="form-control"
+              [value]="Form.get('parity_num').value === '0' ? '' : Form.get('parity_num').value"> -->
           </div>
           <!-- 收案日期 -->
           <div class="form_item">
@@ -101,28 +110,39 @@
             <input type="text" formControlName="RelationOther" class="form-control long"
               placeholder="選擇監護人、主責社工、其他，需填寫說明">
           </div>
+
           <!-- 通知函(新生兒轉介卡) 上傳欄位 -->
           <div class="form_item">
-            <div class="item-name required-field">＊通知函<br>(新生兒轉介卡)</div>
+            <div class="item-name required-field">＊通知函</div>
 
             <!-- 上傳區塊 -->
-            <div class="upload-section">
-              <button type="button" class="upload-btn" (click)="fileInput.click()">選擇上傳檔案</button>
+            <div style="display: flex; flex-direction: column;">
+              <div style="display: flex; align-items: center;">
+                <div class="upload-section">
+                  <button type="button" class="upload-btn" (click)="fileInput.click()">選擇上傳檔案</button>
+                </div>
 
-              <!-- 僅在尚未上傳檔案時顯示提示 -->
-              <div class="upload-hint" *ngIf="!uploadedFileName" style="margin-top: 4px; color: #888; font-size: 13px;">
-                請上傳 png、jpg、jpeg、gif、bmp、pdf
+                <input #fileInput type="file" (change)="onFileChange($event)" style="display: none;" />
+
+                <div class="uploaded-file-name" style="margin-left: 15px;">
+                  {{ tempReferralName ? '' : '未選擇任何檔案' }}
+                  <span *ngIf="tempReferralName" style="cursor: pointer;">
+                    {{ tempReferralName }}
+                  </span>
+                </div>
+                <div *ngIf="refDescription" class="uploaded-file-name" style="margin-left: 15px;">
+                  <a *ngIf="this.Form.get('ReferralFileName')?.value"
+                    [href]="getFilePath(this.Form.get('ReferralFileName')?.value)" target="_blank"
+                    style="color: #1976d2; text-decoration: underline; cursor: pointer;">
+                    {{ refDescription }}
+                  </a>
+                </div>
               </div>
-            </div>
 
-            <input #fileInput type="file" (change)="onFileChange($event)" style="display: none;" />
-
-            <div *ngIf="uploadedFileName" class="uploaded-file-name" style="margin-left: 15px;">
-              已上傳檔案：
-              <a href="/admin/uploads/referralcard/{{ uploadedFileName }}" target="_blank"
-                style="color: #1976d2; text-decoration: underline; cursor: pointer;">
-                {{ uploadedFileName }}
-              </a>
+              <!-- 檔案格式提示移至此處 -->
+              <div class="upload-hint" style="color: #888; font-size: 13px;">
+                請上傳 png、jpg、jpeg、gif、bmp、pdf<br>(若持新生兒轉介卡，請將轉介卡附於通知函一併上傳，並填寫下方「新生兒轉介」相關欄位)
+              </div>
             </div>
           </div>
           <!-- 聯絡電話 -->
@@ -152,7 +172,7 @@
               <mat-icon class="section-icon">arrow_drop_down</mat-icon>
               <span>
                 <label class="simple-checkbox">
-                  <mat-checkbox formControlName="FDataSource" class="father-same-contact-checkbox">
+                  <mat-checkbox formControlName="isFDataSource" class="father-same-contact-checkbox">
                     <span class="father-same-contact-text">同聯絡人資料</span>
                   </mat-checkbox>
                   <mat-checkbox formControlName="noFatherIdno" class="father-same-contact-checkbox">
@@ -185,7 +205,7 @@
               <mat-icon class="section-icon">arrow_drop_down</mat-icon>
               <span>
                 <label class="simple-checkbox">
-                  <mat-checkbox formControlName="MDataSource">
+                  <mat-checkbox formControlName="isMDataSource">
                     <span class="father-same-contact-text">同聯絡人資料</span>
                   </mat-checkbox>
                   <mat-checkbox formControlName="noMotherIdno" class="father-same-contact-checkbox">
@@ -248,11 +268,12 @@
           <div class="form_item">
             <div class="item-name">簽名檔</div>
             <button type="button" class="upload-btn" (click)="openSignaturePad()">線上簽名</button>
-            <div *ngIf="signatureDataUrl" style="margin-left: 16px;">
-              <img [src]="signatureDataUrl" alt="簽名預覽" style="max-height: 50px; border: 1px solid #ccc;" />
-              <div style="font-size: 13px; color: #888; margin-top: 4px;">
-                檔名：{{ Form.get('SignatureFile').value }}
-              </div>
+
+            <div *ngIf="signatureUrl" style="margin-left: 16px;">
+              <img [src]="signatureUrl" alt="簽名預覽" style="max-height: 50px; border: 1px solid #ccc;" />
+            </div>
+            <div *ngIf="oldsignatureUrl && !signatureUrl" style="margin-left: 16px;">
+              <img [src]="oldsignatureUrl" alt="簽名預覽" style="max-height: 50px; border: 1px solid #ccc;" />
             </div>
           </div>
 
@@ -288,17 +309,17 @@
           <!-- 其他中央主管機關指定收案(請說明) -->
           <!-- <div class="form_item">
             <div class="item-name">其他中央主管機關<br>指定收案</div>
-            <input type="text" formControlName="CaseSouce3text" class="form-control" placeholder="請說明">
+            <input type="text" formControlName="CaseSourceText3" class="form-control" placeholder="請說明">
           </div> -->
           <!-- 地方衛生局指定收案(請說明) -->
           <div class="form_item">
             <div class="item-name">地方衛生局指定<br>收案</div>
-            <input type="text" formControlName="CaseSouce4text" class="form-control" placeholder="請說明">
+            <input type="text" formControlName="CaseSourceText4" class="form-control" placeholder="請說明">
           </div>
           <!-- 社會安全網(請說明) -->
           <div class="form_item">
             <div class="item-name">社會安全網</div>
-            <input type="text" formControlName="CaseSouce6text" class="form-control" placeholder="請說明">
+            <input type="text" formControlName="CaseSourceText6" class="form-control" placeholder="請說明">
           </div>
           <!-- 幼兒醫療史或健康相關說明 -->
           <div class="form_item">

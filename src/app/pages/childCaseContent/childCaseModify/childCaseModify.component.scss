@@ -362,6 +362,12 @@ form {
   white-space: pre-line !important;
 }
 
+.error-message {
+  color: #af4df1;
+  font-weight: bold;
+  margin-left: 5px;
+}
+
 /* =========================================
  * Angular Material 樣式覆蓋
  * ========================================= */
