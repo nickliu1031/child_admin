@@ -17,10 +17,10 @@ export class ChildCaseContentComponent implements OnInit {
     private router: Router
   ) {
     this.router.events
-    .pipe(filter(event => event instanceof NavigationEnd))
-    .subscribe(() => {
-      this.mode = this.route.snapshot.queryParams['mode'] || 'edit';
-    });
+      .pipe(filter(event => event instanceof NavigationEnd))
+      .subscribe(() => {
+        this.mode = this.route.snapshot.queryParams['mode'] || 'edit';
+      });
   }
 
   ngOnInit(): void {
@@ -37,14 +37,14 @@ export class ChildCaseContentComponent implements OnInit {
     return this.router.url.includes('childCaseModify');
   }
 
-  // 預防保健紀錄
+  // 個案管理紀錄
   showTab2(): boolean {
-    return this.router.url.includes('preventiveCare');
+    return this.router.url.includes('caseMgmtRecord');
   }
 
-  // 居家訪視紀錄單
+  // 預防保健紀錄
   showTab3(): boolean {
-    return this.router.url.includes('homeVisitRecord');
+    return this.router.url.includes('preventiveCare');
   }
 
   // 個案通報轉介單
@@ -52,10 +52,11 @@ export class ChildCaseContentComponent implements OnInit {
     return this.router.url.includes('caseReport');
   }
 
-  // 個案管理紀錄
+  // 居家訪視紀錄單
   showTab5(): boolean {
-    return this.router.url.includes('caseMgmtRecord');
+    return this.router.url.includes('homeVisitRecord');
   }
+
 
   goModify(mode: string) {
     this.router.navigate(['/childCaseContent/childCaseModify'], { queryParams: { mode: mode } });

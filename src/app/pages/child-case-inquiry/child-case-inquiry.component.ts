@@ -286,7 +286,7 @@ export class ChildCaseInquiryComponent {
 
   printBlankForm() {
     // 1. 清空所有填寫欄位（只保留題目與表頭）
-    this.Form.reset(); // 這樣所有欄位都會清空
+    // this.Form.reset(); // 這樣所有欄位都會清空
 
     // 2. 呼叫瀏覽器列印
     setTimeout(() => {

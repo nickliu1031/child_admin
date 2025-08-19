@@ -103,12 +103,12 @@ code[class*="language-"] ::selection {
   text-shadow: none;
   background: #b3d4fc;
 }
-@media print {
+/* @media print {
   code[class*="language-"],
   pre[class*="language-"] {
     text-shadow: none;
   }
-}
+} */
 /* Code blocks */
 pre[class*="language-"] {
   padding: 1em;
@@ -230,7 +230,7 @@ div.mce-footnotes hr {
 div.mce-footnotes li > a.mce-footnotes-backlink {
   text-decoration: none;
 }
-@media print {
+/* @media print {
   sup.mce-footnote a {
     color: black;
     text-decoration: none;
@@ -242,7 +242,7 @@ div.mce-footnotes li > a.mce-footnotes-backlink {
   div.mce-footnotes li > a.mce-footnotes-backlink {
     display: none;
   }
-}
+} */
 /* stylelint-disable selector-type-no-unknown */
 tiny-math-block {
   display: flex;
@@ -308,11 +308,11 @@ tiny-math-inline {
   page-break-before: always;
   width: 100%;
 }
-@media print {
+/* @media print {
   .mce-pagebreak {
     border: 0;
   }
-}
+} */
 .tiny-pageembed .mce-shim {
   background: url(data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7);
   height: 100%;

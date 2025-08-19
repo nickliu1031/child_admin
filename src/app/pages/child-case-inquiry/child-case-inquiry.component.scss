@@ -337,6 +337,7 @@
     color: #fff !important;
   }
 }
+
 // .print_button {
 //   display: flex;
 //   align-items: center;
@@ -467,12 +468,37 @@
   color: white;
 }
 
+
+@page {
+  // size: A4 portrait;
+  // margin: 10mm 8mm 10mm 8mm; // 可依需求調整
+
+  size: A4 portrait;
+  margin: 0.5cm;
+  orphans: 4;
+  widows: 2;
+}
+
 // 列印專用
 @media print {
-  @page {
-    size: A4 portrait;
-    margin: 10mm 8mm 10mm 8mm; // 可依需求調整
-  }
+
+  // body {
+  //   overflow: auto !important;
+  // }
+
+  // body * {
+  //   visibility: hidden;
+  // }
+
+  // .print_content,
+  // .print_content * {
+  //   visibility: visible !important;
+  // }
+
+
+  // app-child-case-inquiry, app-child-case-inquiry * {
+  //   visibility: visible;
+  // }
 
   html,
   body {
@@ -481,8 +507,9 @@
     min-width: 0;
     margin: 0;
     padding: 10px;
-    zoom: 1 !important;
+    // zoom: 1 !important;
     /* 讓瀏覽器不要自動縮放 */
+    overflow: hidden !important;
   }
 
   .mat-dialog-container,
@@ -580,6 +607,7 @@
   // 隱藏 radio、checkbox、select、日期選擇器
   input[type="radio"],
   input[type="checkbox"],
+  input[type="textarea"],
   select,
   .mat-datepicker-toggle,
   .mat-datepicker-content,
@@ -587,9 +615,9 @@
     display: none !important;
   }
 
-  [formGroupName="view_object"] {
-    display: none !important;
-  }
+  // [formGroupName="view_object"] {
+  //   display: none !important;
+  // }
 
   .button-container {
     display: none !important;

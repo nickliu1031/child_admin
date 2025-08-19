@@ -1,2 +1,15 @@
 /* You can add global styles to this file, and also import other style files */
 @import "./assets/scss/app.scss";
+
+@media print {
+  .custom-dialog {
+    zoom: 0.85;
+    --mat-dialog-container-max-width: 100%;
+    width: 100% !important;
+    height: 100% !important;
+    max-height: 100% !important;
+    .mat-mdc-dialog-surface {
+      overflow: hidden !important;
+    }
+  }
+}
