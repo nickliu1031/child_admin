@@ -141,6 +141,30 @@ export class CommonApiService {
   get_courses(data_import: any): Observable<any> {
     return this.http.post<any>(`/admin/api/credit/get_courses`, data_import);
   }
+
+  ssoUrl = '';
+  /**
+   * 產生 SSO URL
+   * @param params 物件包含 firstName, lastName, username, email, courseId
+   * @returns Observable<any>
+   */
+  generateSsoUrl(params: {
+    firstName: string;
+    lastName: string;
+    username: string;
+    email: string;
+  }): Observable<any> {
+    const formData = new FormData();
+    formData.append('firstName', params.firstName);
+    formData.append('lastName', params.lastName);
+    formData.append('username', params.username);
+    formData.append('email', params.email);
+
+    const key = '7Te8E5iXja2BtDsnCSAbe3CF';
+    const url = `https://docforkids.elearning.mohw.gov.tw/api/sso/generate-url?key=${key}`;
+
+    return this.http.post<any>(url, formData);
+  }
   //#endregion
 
   //#region 影片

@@ -6,6 +6,8 @@ import { filter } from 'rxjs/operators';
 import { MatDialog } from '@angular/material/dialog';
 import { NgZone } from '@angular/core';
 
+import { CommonApiService } from './providers/services/common-api.service';
+
 @Component({
   selector: 'app-root',
   templateUrl: './app.component.html',
@@ -25,12 +27,19 @@ export class AppComponent implements OnInit {
     private appInitializationService: AppInitializationService,
     private router: Router,
     private matDialog: MatDialog,
+    private commonApiService: CommonApiService,
     private ngZone: NgZone
   ) {
   }
 
   async ngOnInit() {
+    this.listenForLoginEvents()
     await this.authService.get_storage_usr();
+    const user = this.authService.get_usr_obj();
+    if (Object.keys(user).length) {
+      this.getSsoUrl(user);
+    }
+
     this.appInitializationService.appInitialized();
     this.start.set(true);
 
@@ -58,6 +67,35 @@ export class AppComponent implements OnInit {
   ngOnDestroy() {
     this.clearIdleWatcher();
   }
+
+  listenForLoginEvents() {
+    window.addEventListener('app:getSsoUrl', async (evt: any) => {
+      const user = this.authService.get_usr_obj();
+      if (Object.keys(user).length) {
+        this.getSsoUrl(user);
+      }
+    });
+  }
+
+  getSsoUrl(user: any) {
+    // 取得教育訓練連結
+    const ssoParams = {
+      firstName: user.useraccount,
+      lastName: user.useraccount,
+      username: user.useraccount,
+      email: user.email,
+    };
+    // 請確認已注入 CommonApiService
+    this.commonApiService.generateSsoUrl(ssoParams).subscribe({
+      next: (res) => {
+        this.commonApiService.ssoUrl = res.loginUrl;
+      },
+      error: (err) => {
+        console.error('SSO URL 取得失敗:', err);
+      }
+    });
+  }
+
 
   // 開始監聽使用者活動事件，並啟動閒置倒數計時
   startIdleWatcher() {
