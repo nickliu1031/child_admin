@@ -213,7 +213,7 @@
       <mat-icon class="icon_style">laptop</mat-icon>
       <span>網站功能維護</span>
       <mat-icon class="icon_style" *ngIf="!isAccountMenuOpen8">expand_more</mat-icon>
-      <mat-icon class="icon_style"*ngIf="isAccountMenuOpen8">expand_less</mat-icon>
+      <mat-icon class="icon_style" *ngIf="isAccountMenuOpen8">expand_less</mat-icon>
     </div>
 
 
@@ -278,7 +278,7 @@
 
     <div class="sub-menu" *ngIf="isAccountMenuOpen9">
       <ul>
-        <!-- <li><a>● 教育訓練列表</a></li> -->
+        <li><a (click)="openNewWindow()" style="cursor: pointer;">● 教育訓練連結</a></li>
         <li><a [routerLink]="['/creditsearch']">● 學分查詢</a></li>
       </ul>
     </div>

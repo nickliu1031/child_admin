@@ -4,6 +4,7 @@ import { AuthService } from '../auth/auth.service';
 import { Router } from '@angular/router';
 import { AppInitializationService } from '../../providers/services/app-initialization';
 import { OrganService } from '../../providers/services/organ.service';
+import { CommonApiService } from '../../providers/services/common-api.service';
 import { distinctUntilChanged, filter } from 'rxjs';
 
 // 介面定義
@@ -44,7 +45,8 @@ export class SidebarPageComponent implements OnInit {
     private authService: AuthService,
     private router: Router,
     private appInitializationService: AppInitializationService,
-    private organService: OrganService
+    private organService: OrganService,
+    private commonApiService: CommonApiService,
   ) { }
 
   ngOnInit(): void {
@@ -73,7 +75,9 @@ export class SidebarPageComponent implements OnInit {
       }
     });
   }
-
+  openNewWindow() {
+    window.open(this.commonApiService.ssoUrl, 'blank')
+  }
   // ngOnInit(): void {
   //   // 🔔 訂閱使用者資訊，一旦變更就重新處理權限
   //   this.authService.getUserObservable().subscribe(user => {
