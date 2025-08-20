@@ -690,7 +690,27 @@ label {
   /* 禁用狀態下的指標樣式 */
 }
 
+// 送審按鈕
+.sendreview-button {
+  background-color: #ef6b79;
+  color: white;
+  padding: 10px 20px;
+  border: none;
+  cursor: pointer;
+  font-size: 16px;
+  border-radius: 4px;
+  min-width: 104px;
+}
+
+.sendreview-button:disabled {
+  background-color: #ddd;
+  /* 禁用狀態下的背景顏色 */
+  cursor: not-allowed;
+  /* 禁用狀態下的指標樣式 */
+}
+
 // 滑鼠懸停透明度
+.sendreview-button:hover,
 .delete-button:hover,
 .save-button:hover,
 .accept-button:hover,
@@ -1133,5 +1153,16 @@ mat-select.mat-select-disabled .mat-select-trigger {
       -webkit-overflow-scrolling: touch;
       max-height: 85vh;
     }
+  }
+}
+
+/* =========================================
+ * 滑鼠游標懸浮文字顯示框
+ * ========================================= */
+.mdc-tooltip {
+  .mdc-tooltip__surface {
+    --mdc-plain-tooltip-supporting-text-size: 18px;
+    max-width: 290px;
+    --mdc-plain-tooltip-supporting-text-line-height: 22px;
   }
 }

@@ -479,26 +479,13 @@
   widows: 2;
 }
 
+// input[type="checkbox"] {
+//   width: 24px;
+//   height: 24px;
+// }
+
 // 列印專用
 @media print {
-
-  // body {
-  //   overflow: auto !important;
-  // }
-
-  // body * {
-  //   visibility: hidden;
-  // }
-
-  // .print_content,
-  // .print_content * {
-  //   visibility: visible !important;
-  // }
-
-
-  // app-child-case-inquiry, app-child-case-inquiry * {
-  //   visibility: visible;
-  // }
 
   html,
   body {
@@ -586,6 +573,10 @@
     padding-right: 0;
   }
 
+  .textarea-height {
+    min-height: 40px;
+  }
+
   th,
   td {
     word-break: break-all;
@@ -606,13 +597,17 @@
 
   // 隱藏 radio、checkbox、select、日期選擇器
   input[type="radio"],
-  input[type="checkbox"],
-  input[type="textarea"],
+  // input[type="checkbox"],
+  textarea,
   select,
   .mat-datepicker-toggle,
   .mat-datepicker-content,
   .mat-calendar {
     display: none !important;
+  }
+
+  select {
+    appearance: none !important;
   }
 
   // [formGroupName="view_object"] {

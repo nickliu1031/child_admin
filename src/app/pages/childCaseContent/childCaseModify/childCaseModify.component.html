@@ -63,17 +63,13 @@
           <!-- 同胎次序 -->
           <div class="form_item">
             <div class="item-name parity-label required-field">＊同胎次序</div>
-            <input type="number" min="1" max="99" [disabled]="!Form.get('parity_num')?.enabled"
-              formControlName="parity_num" style="max-width:100px;" />
+            <input type="number" min="1" max="99" formControlName="parity_num" style="max-width:100px;" />
             <!-- 錯誤訊息顯示區塊 -->
             <div class="error-message" *ngIf="Form.get('parity_num')?.touched && Form.get('parity_num')?.invalid">
               <span *ngIf="Form.get('parity_num')?.hasError('required')">請輸入同胎次序</span>
               <span *ngIf="Form.get('parity_num')?.hasError('min')">同胎次序不可小於 1</span>
               <span *ngIf="Form.get('parity_num')?.hasError('max')">同胎次序不可大於 99</span>
             </div>
-            <!-- <input type="text" formControlName="parity_num" class="form-control"> -->
-            <!-- <input formControlName="parity_num" class="form-control"
-              [value]="Form.get('parity_num').value === '0' ? '' : Form.get('parity_num').value"> -->
           </div>
           <!-- 收案日期 -->
           <div class="form_item">
@@ -341,8 +337,8 @@
             <div class="form_item">
               <div class="item-name required-field">＊行政審查結果</div>
               <mat-radio-group formControlName="Review" class="form-control">
-                <mat-radio-button value="1">通過</mat-radio-button>
-                <mat-radio-button value="0">不通過</mat-radio-button>
+                <mat-radio-button value="2">通過</mat-radio-button>
+                <mat-radio-button value="3">不通過</mat-radio-button>
                 <mat-checkbox formControlName="IsReviewSend">寄送通知信</mat-checkbox>
               </mat-radio-group>
             </div>
@@ -351,7 +347,7 @@
             <div class="form_item"></div>
 
             <!-- 行政審查說明 -->
-            <div *ngIf="Form.get('Review').value === '0'" class="item-name"
+            <div *ngIf="Form.get('Review').value === '3'" class="item-name"
               style="padding-left: 10px; padding-bottom: 5px; color: #209DA8;">
               <span>經行政審查，以下資料待確認，請盡速補件：</span>
             </div>
@@ -361,7 +357,7 @@
             <div class="form_item"></div>
 
             <!-- 通知函(新生兒轉介卡)未上傳/上傳有誤 -->
-            <div *ngIf="Form.get('Review').value === '0'" class="form_item"
+            <div *ngIf="Form.get('Review').value === '3'" class="form_item"
               style="display: flex; align-items: center; gap: 8px;">
               <mat-checkbox formControlName="ReviewChk1">通知函(新生兒轉介卡)未上傳/上傳有誤</mat-checkbox>
             </div>
@@ -370,7 +366,7 @@
             <div class="form_item"></div>
 
             <!-- 基本資料誤植(身分證/生日/其他) -->
-            <div *ngIf="Form.get('Review').value === '0'" class="form_item"
+            <div *ngIf="Form.get('Review').value === '3'" class="form_item"
               style="display: flex; align-items: center; gap: 8px;">
               <mat-checkbox formControlName="ReviewChk2">基本資料誤植(身分證/生日/其他)</mat-checkbox>
               <input type="text " formControlName="ReviewChk2OtherText" class="form-control" placeholder="請說明">
@@ -380,7 +376,7 @@
             <div class="form_item"></div>
 
             <!-- 其他 -->
-            <div *ngIf="Form.get('Review').value === '0'" class="form_item"
+            <div *ngIf="Form.get('Review').value === '3'" class="form_item"
               style="display: flex; align-items: center; gap: 8px;">
               <mat-checkbox formControlName="ReviewChkOther">其他</mat-checkbox>
               <input type="text" formControlName="ReviewChkOtherText" class="form-control" placeholder="請說明">
@@ -421,7 +417,10 @@
 
 
         <div class="form-group button-group">
-          <button size="medium" type="button" (click)="onAcceptCase()" class="accept-button">儲存資料
+          <button *ngIf="showReviewButton()" size="medium" type="button" (click)="onAcceptCase('1')"
+            class="sendreview-button">行政審查重新送審
+          </button>
+          <button size="medium" type="button" (click)="onAcceptCase('0')" class="accept-button">儲存資料
           </button>
           <button *ngIf="mode === 'edit'" size="medium" type="button" (click)="onDelete()" class="delete-button">刪除資料
           </button>

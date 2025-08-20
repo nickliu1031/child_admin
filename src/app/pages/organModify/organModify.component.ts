@@ -416,12 +416,16 @@ export class OrganModifyComponent implements OnInit {
       }
     }
 
+    if (this.mode === 'edit') {
+      requestData.OrganSno = this.ori_data.OrganSno;
+    }
+
     this.loadingService.OpenLoading();
 
     try {
       // 設定 OrganRole，並移除不必要的欄位
       requestData.OrganRole = requestData.OrganLevel ? '2' : '1';
-      ['UserName', 'CreateUserName', 'ModifyUserName'].forEach(field => delete requestData[field]);
+      ['CreateUserName', 'ModifyUserName'].forEach(field => delete requestData[field]);
       await firstValueFrom(this.organService.organ_update(requestData));
 
       //發送成功訊息
