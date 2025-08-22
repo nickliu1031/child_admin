@@ -8,7 +8,7 @@
     <div class="table-header">
       <mat-icon class="icon_style">search</mat-icon>
       <span>查詢條件</span>
-      <button class="export-function" (click)="isADSearchBtn()"
+      <button *ngIf="user_obj?.ProcessUnit !== '0'" class="export-function" (click)="isADSearchBtn()"
         [ngClass]="isADSearch === '0' ? 'btn-isADSearch' : 'btn-noADSearch'">
         {{ isADSearch === '0' ? '跨縣市個案查詢' : '轄區個案查詢' }}
       </button>
@@ -21,10 +21,14 @@
           <form [formGroup]="Form">
             <div class="form_item_schedule">
               <mat-radio-group formControlName="schedule">
-                <mat-radio-button value="pending">
+                <mat-radio-button value="1">
                   <span class="schedule-label">
-                    今年度「計畫」期程： {{ careStart }} ~
+                    今年度「計畫」期程：
+                    <span class="date-text">{{ careStart }} ~</span>
                   </span>
+                  <!-- <span class="schedule-label">
+                    今年度「計畫」期程： {{ careStart }} ~
+                  </span> -->
                   <mat-form-field class="schedule-select">
                     <mat-select formControlName="careEnd">
                       <mat-option [value]="today">目前系統時間</mat-option>
@@ -33,20 +37,19 @@
                   </mat-form-field>
                 </mat-radio-button>
 
-                <mat-radio-button value="over3NotClosed">已滿三歲未結案(所有)</mat-radio-button>
-                <mat-radio-button value="customPeriod">其他照護期程(自行設定)：
-                  <input matInput class="custom-date-input" [matDatepicker]="other_sdate_datepicker" placeholder="年/月/日"
-                    formControlName="other_sdate">
-                  <mat-datepicker-toggle matSuffix [for]="other_sdate_datepicker"></mat-datepicker-toggle>
-                  <mat-datepicker #other_sdate_datepicker></mat-datepicker>
+                <mat-radio-button value="2">已滿三歲未結案(所有)</mat-radio-button>
+                <mat-radio-button value="3">其他照護期程(自行設定)：
+                  <input matInput class="custom-date-input" [matDatepicker]="GetCaseStart_datepicker"
+                    placeholder="年/月/日" formControlName="GetCaseStart">
+                  <mat-datepicker-toggle matSuffix [for]="GetCaseStart_datepicker"></mat-datepicker-toggle>
+                  <mat-datepicker #GetCaseStart_datepicker></mat-datepicker>
                   <span style="padding: 0 10px;">～</span>
-                  <input matInput class="custom-date-input" [matDatepicker]="other_edate_datepicker" placeholder="年/月/日"
-                    formControlName="other_edate">
-                  <mat-datepicker-toggle matSuffix [for]="other_edate_datepicker"></mat-datepicker-toggle>
-                  <mat-datepicker #other_edate_datepicker></mat-datepicker>
+                  <input matInput class="custom-date-input" [matDatepicker]="GetCaseEnd_datepicker" placeholder="年/月/日"
+                    formControlName="GetCaseEnd">
+                  <mat-datepicker-toggle matSuffix [for]="GetCaseEnd_datepicker"></mat-datepicker-toggle>
+                  <mat-datepicker #GetCaseEnd_datepicker></mat-datepicker>
                   <span class="custom-period-note">(收案紀錄之區間設定)</span>
                 </mat-radio-button>
-
               </mat-radio-group>
             </div>
 
@@ -327,15 +330,15 @@
 
             <div class="form_item">
               <div class="item-name">收案日期</div>
-              <input matInput [matDatepicker]="getCase_sdate_datepicker" placeholder="年/月/日"
-                formControlName="getCase_sdate" name="getCase_sdate">
-              <mat-datepicker-toggle matSuffix [for]="getCase_sdate_datepicker"></mat-datepicker-toggle>
-              <mat-datepicker #getCase_sdate_datepicker></mat-datepicker>
+              <input matInput [matDatepicker]="GetCaseStart_datepicker" placeholder="年/月/日"
+                formControlName="GetCaseStart" name="GetCaseStart">
+              <mat-datepicker-toggle matSuffix [for]="GetCaseStart_datepicker"></mat-datepicker-toggle>
+              <mat-datepicker #GetCaseStart_datepicker></mat-datepicker>
               <span style="padding: 0 10px;">~</span>
-              <input matInput [matDatepicker]="getCase_edate_datepicker" placeholder="年/月/日"
-                formControlName="getCase_edate" name="getCase_edate">
-              <mat-datepicker-toggle matSuffix [for]="getCase_edate_datepicker"></mat-datepicker-toggle>
-              <mat-datepicker #getCase_edate_datepicker></mat-datepicker>
+              <input matInput [matDatepicker]="GetCaseEnd_datepicker" placeholder="年/月/日"
+                formControlName="GetCaseEnd" name="GetCaseEnd">
+              <mat-datepicker-toggle matSuffix [for]="GetCaseEnd_datepicker"></mat-datepicker-toggle>
+              <mat-datepicker #GetCaseEnd_datepicker></mat-datepicker>
             </div>
 
           </form>

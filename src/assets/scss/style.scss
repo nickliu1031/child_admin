@@ -384,6 +384,8 @@ label {
   cursor: pointer;
 }
 
+
+
 .export-function:hover {
   background-color: rgba(0, 139, 139, 0.774);
   /* 背景變淺 */
@@ -528,10 +530,13 @@ label {
       font-weight: 400;
       font-style: normal;
       font-size: 16px;
+
+      // 加上 hover 效果
+      &:hover {
+        background-color: rgba(79, 201, 218, 0.8);
+      }
     }
   }
-
-
 }
 
 .checkbox-group {
@@ -1068,12 +1073,19 @@ ng-select .ng-option {
 }
 
 /* =========================================
+ * CSS 變數定義
+ * ========================================= */
+:root {
+  --disabled-background-color: #f9f9f9;
+}
+
+/* =========================================
  * 選擇器與輸入框新增禁用符號
  * ========================================= */
 input:disabled,
 select:disabled,
 textarea:disabled {
-  background-color: #efefef;
+  background-color: var(--disabled-background-color) !important;
   /* 背景變深灰 */
   cursor: not-allowed !important;
   /* 滑鼠游標顯示禁止符號 */
@@ -1082,24 +1094,40 @@ textarea:disabled {
 // mat-select 設定
 mat-select.mat-select-disabled .mat-select-trigger {
   cursor: not-allowed !important;
+  background-color: var(--disabled-background-color !important);
 }
 
 .mat-form-field-disabled .mat-select-arrow-wrapper {
   cursor: not-allowed !important;
 }
 
-.mat-form-field-disabled mat-select {
+/* 針對整個 mat-form-field 禁用狀態 */
+.mat-form-field-disabled {
   cursor: not-allowed !important;
 }
 
-// .mat-form-field-disabled {
-//   cursor: not-allowed !important;
-// }
+/* 確保 mat-select 的容器也有正確的背景色和游標 */
+.mat-form-field-disabled .mat-select-container,
+.mat-form-field-disabled .mat-select-trigger {
+  background-color: var(--disabled-background-color) !important;
+  cursor: not-allowed !important;
+}
+
+/* mat-mdc-text-field-wrapper 禁用狀態背景色 */
+.mat-form-field-disabled .mat-mdc-text-field-wrapper {
+  background-color: var(--disabled-background-color) !important;
+  cursor: not-allowed !important;
+}
+
+.mat-form-field-disabled mat-select {
+  cursor: not-allowed !important;
+  background-color: var(--disabled-background-color) !important;
+}
 
 // ng-select 設定
 .ng-select.ng-select-disabled {
   cursor: not-allowed !important;
-  background-color: #f9f9f9 !important;
+  background-color: var(--disabled-background-color) !important;
 }
 
 /* 確保下拉箭頭和其他元素都顯示禁止符號 */

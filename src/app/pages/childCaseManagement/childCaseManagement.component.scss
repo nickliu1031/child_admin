@@ -278,3 +278,11 @@ label {
 .btn-noADSearch:hover {
   opacity: 0.8;
 }
+
+.schedule-label {
+  .date-text {
+    font-size: 17px; /* 或使用 18px, 20px 等固定大小 */
+    padding-right: 8px;
+    color: black;
+  }
+}

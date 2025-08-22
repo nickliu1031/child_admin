@@ -1,5 +1,5 @@
 import { NgModule } from '@angular/core';
-import { RouterModule, Routes } from '@angular/router';
+import { RouterModule, Routes, PreloadAllModules, RouteReuseStrategy } from '@angular/router';
 import { LoginComponent } from './pages/login/login.component';
 import { DashboardComponent } from './pages/dashboard/dashboard.component';
 import { DashboardBureauComponent } from './pages/dashboard-Bureau/dashboard-Bureau.component';
@@ -63,6 +63,7 @@ import { BirthNotificationComponent } from './pages/BirthNotification/BirthNotif
 import { CaseReportComponent } from './pages/childCaseContent/caseReport/caseReport.component';
 import { CaseMgmtRecordComponent } from './pages/childCaseContent/caseMgmtRecord/caseMgmtRecord.component'
 import { ChildHealthRecordComponent } from './pages/child-health-record/child-health-record.component'
+import { RouterStrategy } from './routecache';
 
 
 
@@ -162,7 +163,10 @@ const routes: Routes = [
 
 @NgModule({
   imports: [RouterModule.forRoot(routes)],
-  exports: [RouterModule]
+  exports: [RouterModule],
+  providers: [
+    {provide:RouteReuseStrategy,useClass:RouterStrategy} //路由不銷毀，保留頁面資訊
+  ]
 })
 export class AppRoutingModule { }
 

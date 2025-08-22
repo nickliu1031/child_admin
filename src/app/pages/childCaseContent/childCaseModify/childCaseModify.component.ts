@@ -902,16 +902,16 @@ export class ChildCaseModifyComponent implements OnInit {
 
   back() {
     // 清空表單
-    if (this.Form) {
-      this.Form.reset();
-    }
+    // if (this.Form) {
+    //   this.Form.reset();
+    // }
 
     // 清空暫存資料
-    this.ori_data = null;
-    this.ori_data_save = null;
+    // this.ori_data = null;
+    // this.ori_data_save = null;
 
     // 清除Storge資料
-    this.childCaseService.clearChildCaseInfo();
+    // this.childCaseService.clearChildCaseInfo();
 
     // 導航回 /organManagement
     this.router.navigateByUrl('/childCaseManagement');
