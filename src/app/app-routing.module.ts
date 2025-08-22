@@ -164,9 +164,9 @@ const routes: Routes = [
 @NgModule({
   imports: [RouterModule.forRoot(routes)],
   exports: [RouterModule],
-  providers: [
-    {provide:RouteReuseStrategy,useClass:RouterStrategy} //路由不銷毀，保留頁面資訊
-  ]
+  // providers: [
+  //   {provide:RouteReuseStrategy,useClass:RouterStrategy} //路由不銷毀，保留頁面資訊
+  // ]
 })
 export class AppRoutingModule { }
 
