@@ -147,7 +147,6 @@ export class ChildCaseManagementComponent implements OnInit {
     this.Form.get('schedule')?.valueChanges.subscribe((value: string) => {
       const GetCaseStartControl = this.Form.get('GetCaseStart');
       const GetCaseEndControl = this.Form.get('GetCaseEnd');
-      const caseEndControl = this.Form.get('caseEnd');
 
       if (value === '2') {
         this.disableSearchFields();

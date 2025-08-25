@@ -15,6 +15,7 @@ import { BindingModifyComponent } from '../../components/binding_modify/binding_
 import { MatDialog } from '@angular/material/dialog';
 import { ChildCaseService } from './../../providers/services/child-case.service';
 import { IdNumberValidator } from '../../providers/services/verification.service';
+import dayjs from 'dayjs';
 
 interface CodeDtl {
   name: string;
@@ -299,30 +300,50 @@ export class DashboardComponent implements OnInit {
     } else {
       // 身分證有值 → 檢查格式
       noChildIdno = false;
-      if (childIdnoControl?.hasError('invalidIdNumber')) {
-        await this.sweetAlertService.showWarning('身分證格式錯誤，請重新輸入');
-        return;
-      }
+      // if (childIdnoControl?.hasError('invalidIdNumber')) {
+      //   await this.sweetAlertService.showWarning('身分證格式錯誤，請重新輸入');
+      //   return;
+      // }
     }
 
     const data_import = {
       noChildIdno: noChildIdno,
       childIdno: childIdno,
-      birthDay: birthDay
+      birthDay: birthDay,
+      doctorid: this.user_obj.account_id,
+      unit_id: this.user_obj.unit_id
     };
 
     try {
-      const isReceived = await lastValueFrom(this.childCaseService.checkCaseReceived(data_import));
+      const result: any = await lastValueFrom(this.childCaseService.checkCaseReceived(data_import));
 
-      if (isReceived) {
-        await this.sweetAlertService.showWarning('此幼兒已有收案紀錄');
+      if (result.received) {
+        await this.sweetAlertService.showWarning(result.message); // 用物件裡的 message
       } else {
         this.childCaseService.clearChildCaseInfo();
+        this.childCaseService.setChildCaseInfo({
+          ChildIdno: childIdno,
+          BirthDay: birthDay
+          // BirthDay: birthDay ? dayjs(birthDay).format('YYYY/MM/DD') : ''
+        });
         this.router.navigate(['/childCaseContent/childCaseModify'], { queryParams: { mode: 'add' } });
       }
     } catch (error) {
       await this.sweetAlertService.showError('查詢時發生錯誤，請稍後再試');
     }
+
+    // try {
+    //   const isReceived = await lastValueFrom(this.childCaseService.checkCaseReceived(data_import));
+
+    //   if (isReceived) {
+    //     await this.sweetAlertService.showWarning('此幼兒已有收案紀錄');
+    //   } else {
+    //     this.childCaseService.clearChildCaseInfo();
+    //     this.router.navigate(['/childCaseContent/childCaseModify'], { queryParams: { mode: 'add' } });
+    //   }
+    // } catch (error) {
+    //   await this.sweetAlertService.showError('查詢時發生錯誤，請稍後再試');
+    // }
   }
 
 

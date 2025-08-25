@@ -110,9 +110,18 @@ export class ChildCaseModifyComponent implements OnInit {
           this.ori_data = await this.get_data();
           this.ori_data_save = { ...this.ori_data };
         } else {
-          // 新增模式：ori_data 給空物件，init 會清空欄位
-          this.ori_data = {};
-          this.ori_data_save = {};
+          const CaseInfo = this.childCaseService.getChildCaseInfo()
+          if (CaseInfo) {
+            // 重複收案查詢開啟新單帶入身分證跟生日
+            this.ori_data = {
+              ChildIdno: CaseInfo.ChildIdno,
+              BirthDay: CaseInfo.BirthDay
+            }
+          } else {
+            // 新增模式：ori_data 給空物件，init 會清空欄位
+            this.ori_data = {};
+            this.ori_data_save = {};
+          }
         }
 
         // 頁籤狀態
