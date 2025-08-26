@@ -36,6 +36,198 @@
               <div class="form-column">
                 <div class="form-item">
                   <div class="item-name">訪視日期:</div>
+                  <input matInput [matDatepicker]="VisitDate_datepicker" placeholder="西元年/月/日"
+                    formControlName="VisitDate" class="input_noborder">
+                  <mat-datepicker-toggle matSuffix [for]="VisitDate_datepicker"></mat-datepicker-toggle>
+                  <mat-datepicker #VisitDate_datepicker></mat-datepicker>
+
+                </div>
+                <div class="form-item">
+                  <div class="item-name">訪視距離:</div>
+                  <select class="input_noborder" formControlName="VisitDistance">
+                    <option class="item_option" value="" selected></option>
+                    <option class="item_option" *ngFor="let item of VISIT_DISTANCE_LIST" [value]="item.value">
+                      {{item.name}}</option>
+                  </select>
+                </div>
+                <div class="form-item">
+                  <div class="item-name">備註:</div>
+                  <textarea class="input_noborder" formControlName="note" rows="3"></textarea>
+                </div>
+              </div>
+            </div>
+
+            <ng-container class="page-break" formGroupName="questionAnswers">
+              <table class="form_question page-break">
+                <thead class="thead_title">
+                  <tr>
+                    <th rowspan="2">編號</th>
+                    <th rowspan="2">類別</th>
+                    <th rowspan="2">問題</th>
+                    <th colspan="4">是否有題目所列的行為、物件、措施?</th>
+                  </tr>
+                  <tr>
+                    <th>是</th>
+                    <th>否</th>
+                    <th>不確定</th>
+                    <th>不適合</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr *ngFor="let q of flatQuestions; let i = index">
+                    <td>{{ i + 1 }}</td>
+                    <td>{{ q.category }}</td>
+                    <td style="text-align: left;">
+                      {{ q.subject }}
+                      <div *ngIf="q.images.length > 0" class="question-images" style="margin-top: 6px;">
+                        <img *ngFor="let img of q.images" [src]="img" alt="安全標章"
+                          style="height: 80px; margin-right: 6px;" />
+                      </div>
+                    </td>
+                    <td><input type="radio" [formControlName]="'question_' + i" value="yes"></td>
+                    <td><input type="radio" [formControlName]="'question_' + i" value="no"></td>
+                    <td><input type="radio" [formControlName]="'question_' + i" value="tbd"></td>
+                    <td><input type="radio" [formControlName]="'question_' + i" value="na"></td>
+
+                    <ng-template #textAnswer>
+                      <td colspan="4">
+                        <textarea class="Remarks_Column" [formControlName]="'question_' + i" rows="3"></textarea>
+                      </td>
+                    </ng-template>
+                  </tr>
+                  <tr>
+                    <td class="td_title" colspan="2">請填寫勾選不適用題項的原因
+                      <div class="form-item">
+                        <div class="item-name">{{ visitData?.remarkInfo?.title }}</div>
+                      </div>
+                    </td>
+                    <td colspan="5">
+                      <div class="form-item">
+                        <textarea class="Remarks_Column" formControlName="remarks"></textarea>
+                      </div>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </ng-container>
+            <!-- <div class="page-break" formGroupName="view_object"> -->
+            <div class="page-break" formGroupName="view_object">
+              <table class="form_question">
+                <thead>
+                  <tr>
+                    <th>本次訪視項目</th>
+                    <th>訪視紀錄/說明</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td>
+                      <input type="checkbox" formControlName="Development">
+                      身長發育
+                    </td>
+                    <td>
+                      <textarea class="Remarks_Visit" formControlName="DevelopmentTxt"></textarea>
+                    </td>
+                  </tr>
+                  <tr>
+                    <td>
+                      <input type="checkbox" formControlName="Nutrition">
+                      攝食營養
+                    </td>
+                    <td>
+                      <textarea class="Remarks_Visit" formControlName="NutritionTxt"></textarea>
+                    </td>
+                  </tr>
+                  <tr>
+                    <td>
+                      <input type="checkbox" formControlName="Behavior">
+                      行為發展
+                    </td>
+                    <td>
+                      <textarea class="Remarks_Visit" formControlName="BehaviorTxt"></textarea>
+                    </td>
+                  </tr>
+                  <tr>
+                    <td>
+                      <input type="checkbox" formControlName="ParentChild">
+                      親子關係
+                    </td>
+                    <td>
+                      <textarea class="Remarks_Visit" formControlName="ParentChildTxt"></textarea>
+                    </td>
+                  </tr>
+                  <tr>
+                    <td>
+                      <input type="checkbox" formControlName="Safety">
+                      環境安全
+                    </td>
+                    <td>
+                      <textarea class="Remarks_Visit" formControlName="SafetyTxt"></textarea>
+                    </td>
+                  </tr>
+                  <tr>
+                    <td>備註</td>
+                    <td>
+                      <textarea class="Remarks_Visit" formControlName="Method"></textarea>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="button-container">
+              <button class="accept-button" (click)="onSave()">儲存</button>
+              <button class="back-button" (click)="onClose()" style="margin-left:5px;">取消</button>
+            </div>
+          </form>
+        </div>
+      </ng-container>
+    </div>
+    <div *ngSwitchCase="'2'">
+    </div>
+    <div *ngSwitchDefault>
+      no tabs
+    </div>
+  </ng-container>
+</div>
+
+<!-- <div class="title" *ngIf="Form">
+  <h3>{{ Form.get('VisitTitle')?.value }}</h3>
+  <div class="title-buttons">
+    <button mat-raised-button (click)="printBlankForm()" class="print-button">
+      列印空白表單
+    </button>
+    <button mat-icon-button (click)="onClose()" class="close-button" aria-label="關閉">
+      <mat-icon>close</mat-icon>
+    </button>
+  </div>
+</div>
+
+<div class="content print_content">
+  <ng-container [ngSwitch]="tabs">
+    <div *ngSwitchCase="'1'">
+      <ng-container *ngIf="start">
+        <div class="child-form">
+          <form *ngIf="Form" [formGroup]="Form">
+            <div class="form-row">
+              <div class="form-column">
+                <div class="form-item">
+                  <div class="item-name">兒童姓名:</div>
+                  <input class="input_noborder" type="text" [readOnly]="true" formControlName="KidsName">
+                </div>
+                <div class="form-item">
+                  <div class="item-name">身分證字號:</div>
+                  <input class="input_noborder" type="text" [readOnly]="true" formControlName="ChildIdno">
+                </div>
+                <div class="form-item">
+                  <div class="item-name">出生日期:</div>
+                  <input class="input_noborder" type="text" [readOnly]="true" formControlName="BirthDay">
+                </div>
+              </div>
+            </div>
+            <div class="form-row visit-date-row">
+              <div class="form-column">
+                <div class="form-item">
+                  <div class="item-name">訪視日期:</div>
                   <input matInput [matDatepicker]="VisitDate_datepicker" placeholder="西元年/月/日" formControlName="VisitDate"
                     class="input_noborder">
                   <mat-datepicker-toggle matSuffix [for]="VisitDate_datepicker"></mat-datepicker-toggle>
@@ -85,7 +277,6 @@
                       </div>
                     </td>
 
-                    <!-- ✅ 如果不是文字題，顯示 radio 選項 -->
                     <ng-container *ngIf="q.type !== 'text'; else textAnswer">
                       <td><label><input type="radio" [formControlName]="'question_' + i" value="yes" /></label></td>
                       <td><label><input type="radio" [formControlName]="'question_' + i" value="no" /></label></td>
@@ -93,7 +284,6 @@
                       <td><label><input type="radio" [formControlName]="'question_' + i" value="na" /></label></td>
                     </ng-container>
 
-                    <!-- ✅ 如果是 type=text，顯示 textarea -->
                     <ng-template #textAnswer>
                       <td colspan="4">
                         <textarea class="Remarks_Column" [formControlName]="'question_' + i" rows="3"></textarea>
@@ -152,4 +342,4 @@
       no tabs
     </div>
   </ng-container>
-</div>
+</div> -->

@@ -8,6 +8,11 @@ import { SweetAlertService } from './../../providers/services/sweetalert.service
 import { Validators } from '@angular/forms';
 import dayjs from 'dayjs';
 
+interface FlatQuestion {
+  category: string;
+  subject: string;
+  images: string[];
+}
 
 @Component({
   selector: 'app-child-case-inquiry',
@@ -24,7 +29,10 @@ export class ChildCaseInquiryComponent {
 
   VISIT_DISTANCE_LIST = [];
 
+  visitquest: any;
   visitData: any = null;
+  flatQuestions: any;
+
 
   //表單類別
   Form!: FormGroup;
@@ -48,15 +56,25 @@ export class ChildCaseInquiryComponent {
 
     if (this.data.mode === 'add') {
       // ➕ 新增：取得空白表單
-      const visit: any = await this.get_visit_form();
-      this.visitData = visit[0];
+      // const visit: any = await this.get_visit_form();
+      // this.visitData = visit[0];
+
+      this.visitquest = await this.get_visit_question();
+      this.flatQuestions = this.getFlatQuestions(this.visitquest);
+      this.Form = this.initForm(this.flatQuestions);
+
     } else if (this.data.mode === 'edit') {
       // ✏️ 編輯：直接用傳入的資料
+      // this.visitData = this.data.FormItem;
+
       this.visitData = this.data.FormItem;
+      this.flatQuestions = this.getFlatQuestions(this.visitData);
+      this.Form = this.initForm(this.flatQuestions);
     }
 
     // 建立表單
-    this.Form = this.initForm(this.visitData);
+    // this.Form = this.initForm(this.visitData);
+    // this.Form = this.initForm(this.visitquest);
 
     // 取得下拉選單等共用資料
     await Promise.all([
@@ -82,15 +100,49 @@ export class ChildCaseInquiryComponent {
   // 欄位訂閱
   form_change() {
     // ✅ 根據出生與訪視日，自動更新標題
-    const title = this.getVisitTitle(
-      this.Form.get('BirthDay')?.value,
-      this.Form.get('VisitDate')?.value
-    );
-    this.Form.get('VisitTitle')?.setValue(title);
+    // const title = this.getVisitTitle(
+    //   this.Form.get('BirthDay')?.value,
+    //   this.Form.get('VisitDate')?.value
+    // );
+    // this.Form.get('VisitTitle')?.setValue(title);
+
+    if (this.visitquest) {
+      this.Form.get('VisitTitle')?.setValue(this.visitquest.Title);
+    }
   }
 
   //#region 取得資料
   // 取得訪視表單
+  async get_visit_question() {
+    const BirthDay = this.data.BirthDay;
+    const VisitDate = this.data.VisitDate;
+    let VisitTypes: any;
+
+    if (BirthDay && VisitDate) {
+      VisitTypes = this.getVisitTypes(
+        BirthDay,
+        VisitDate
+      );
+    }
+
+
+
+    return new Promise((resolve, reject) => {
+      this.childCaseService.getVisitQuestion({ Types: VisitTypes }).subscribe({
+        next: (response: any) => {
+          if (response) {
+            resolve(response); // 直接回傳整個陣列
+          } else {
+            resolve({}); // 若不是陣列就回傳空陣列
+          }
+        },
+        error: (error: any) => {
+          reject(error);
+        }
+      });
+    });
+  }
+
   async get_visit_form() {
 
     const data_import = {
@@ -114,22 +166,18 @@ export class ChildCaseInquiryComponent {
   }
 
   // 載入訪視表單
-  private initForm(data: any): FormGroup {
-    // ✅ 問題問答區：根據 required 加上 Validators.required
-    const questionControls: { [key: string]: any } = {};
-    data.questions.forEach((q: any, i: number) => {
-      questionControls['question_' + i] = [q.answer ?? '', q.required ? Validators.required : []];
-    });
-    questionControls['remarks'] = [data.remarkInfo?.answer ?? ''];
+  private initForm(flatQuestions: FlatQuestion[]): FormGroup {
+    // 防呆
+    if (!Array.isArray(flatQuestions)) {
+      flatQuestions = [];
+    }
 
-    // ✅ 勾選區（check_items）
-    const viewObjControl: { [key: string]: FormGroup } = data.check_items.reduce((acc: any, item: any) => {
-      acc[item.key] = this.fb.group({
-        checked: [item.checked],
-        remarks: [item.remarks]
-      });
-      return acc;
-    }, {});
+    // 問題勾選
+    const questionControls: { [key: string]: any } = {};
+    flatQuestions.forEach((q, i) => {
+      questionControls['question_' + i] = [''];
+    });
+    questionControls['remarks'] = [''];
 
     return this.fb.group({
       CaseID: [''],
@@ -140,14 +188,79 @@ export class ChildCaseInquiryComponent {
       VisitDate: ['', Validators.required],
       VisitDistance: ['', Validators.required],
       note: [''],
-
-      // 問答區
       questionAnswers: this.fb.group(questionControls),
-
-      // 勾選項目區
-      view_object: this.fb.group(viewObjControl)
+      Development: [false],
+      DevelopmentTxt: [''],
+      Nutrition: [false],
+      NutritionTxt: [''],
+      Behavior: [false],
+      BehaviorTxt: [''],
+      ParentChild: [false],
+      ParentChildTxt: [''],
+      Safety: [false],
+      SafetyTxt: [''],
+      Method: ['']
+      // 如果要勾選區，view_object: this.fb.group(...)
     });
   }
+
+
+  getFlatQuestions(data: any): FlatQuestion[] {
+    const result: FlatQuestion[] = [];
+    if (!data?.questions) return result;
+
+    data.questions.forEach((group: any) => {
+      group.Cell_List.forEach((cell: any) => {
+        const images = cell.ImgBox
+          ? cell.ImgBox.split(':,:')
+            .filter((img: string) => !!img)
+            .map((img: string) => `./assets/images/QualifiedMark/${img}`)
+          : [];
+        result.push({
+          category: group.QuestionCategory?.Category || '',
+          subject: cell.Subject || '',
+          images: images,
+        });
+      });
+    });
+
+    return result;
+  }
+
+  // private initForm(data: any): FormGroup {
+  //   // ✅ 問題問答區：根據 required 加上 Validators.required
+  //   const questionControls: { [key: string]: any } = {};
+  //   data.questions.forEach((q: any, i: number) => {
+  //     questionControls['question_' + i] = [q.answer ?? '', q.required ? Validators.required : []];
+  //   });
+  //   questionControls['remarks'] = [data.remarkInfo?.answer ?? ''];
+
+  //   // ✅ 勾選區（check_items）
+  //   const viewObjControl: { [key: string]: FormGroup } = data.check_items.reduce((acc: any, item: any) => {
+  //     acc[item.key] = this.fb.group({
+  //       checked: [item.checked],
+  //       remarks: [item.remarks]
+  //     });
+  //     return acc;
+  //   }, {});
+
+  //   return this.fb.group({
+  //     CaseID: [''],
+  //     VisitTitle: [''],
+  //     ChildIdno: [''],
+  //     KidsName: [''],
+  //     BirthDay: [''],
+  //     VisitDate: ['', Validators.required],
+  //     VisitDistance: ['', Validators.required],
+  //     note: [''],
+
+  //     // 問答區
+  //     questionAnswers: this.fb.group(questionControls),
+
+  //     // 勾選項目區
+  //     view_object: this.fb.group(viewObjControl)
+  //   });
+  // }
 
   get_code_id(code_id: string) {
     const data_import = {
@@ -178,6 +291,20 @@ export class ChildCaseInquiryComponent {
   }
 
   // 取得訪視單名稱
+  getVisitTypes(birthDay: string, visitDate: string): string {
+    const birth = dayjs(birthDay);
+    const visit = dayjs(visitDate);
+    const diffMonth = visit.diff(birth, 'month', true);
+
+    if (diffMonth >= 0 && diffMonth < 4) {
+      return 'Visit01';
+    } else if (diffMonth >= 4 && diffMonth < 18) {
+      return 'Visit02';
+    } else {
+      return 'Visit03';
+    }
+  }
+
   getVisitTitle(birthDay: string, visitDate: string): string {
     const birth = dayjs(birthDay);
     const visit = dayjs(visitDate);

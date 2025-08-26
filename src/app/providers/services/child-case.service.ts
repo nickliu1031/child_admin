@@ -54,6 +54,11 @@ export class ChildCaseService {
   //#endregion
 
   //#region 訪視表
+  getVisitQuestion(data_import: any): Observable<any> {
+    const data = this.http.post<any>(`/admin/api/kids-case-base/getVisitQuestion`, data_import);
+    return data
+  }
+
   getVisitForm(data_import: any): Observable<any[]> {
     const data = this.http.post<any[]>(`/admin/api/kids-case-base/getVisitForm`, data_import);
     return data

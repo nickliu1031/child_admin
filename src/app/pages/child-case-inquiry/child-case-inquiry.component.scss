@@ -468,6 +468,17 @@
   color: white;
 }
 
+// 調整勾選框的大小
+input[type="radio"] {
+  transform: scale(1.5); /* 放大 1.5 倍，可依需求調整 */
+  margin-right: 6px;     /* 可加點間距 */
+}
+
+input[type="checkbox"] {
+  transform: scale(1.5); /* 將大小放大 1.5 倍，可依需求調整倍數 */
+  margin-right: 8px;     /* 可自行加間距 */
+}
+
 
 @page {
   // size: A4 portrait;

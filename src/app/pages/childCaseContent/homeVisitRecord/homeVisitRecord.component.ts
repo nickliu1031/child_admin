@@ -143,11 +143,12 @@ export class HomeVisitRecordComponent implements OnInit {
     let selectedDate: string | null = null;
 
     while (true) {
-      const { isConfirmed, value } = await this.sweetAlertService.showDatePicker('請選擇訪視日期', '訪視日期');
+      // const { isConfirmed, value } = await this.sweetAlertService.showDatePicker('請選擇訪視日期', '訪視日期');
 
-      if (!isConfirmed || !value) return; // 使用者取消
+      // if (!isConfirmed || !value) return; // 使用者取消
 
-      const date = dayjs(value).format('YYYY-MM-DD');
+      // const date = dayjs(value).format('YYYY-MM-DD');
+      const date = dayjs(new Date()).format('YYYY-MM-DD');
 
       if (visitDates.includes(date)) {
         await this.sweetAlertService.showWarning('該訪視日期已存在，請重新選擇');
@@ -170,9 +171,9 @@ export class HomeVisitRecordComponent implements OnInit {
       panelClass: 'custom-dialog',
       data: {
         mode: 'add',
-        KidsName,
-        ChildIdno,
-        BirthDay,
+        // KidsName,
+        // ChildIdno,
+        // BirthDay,
         VisitDate: selectedDate
       }
     }).afterClosed().subscribe(result => {
@@ -191,9 +192,9 @@ export class HomeVisitRecordComponent implements OnInit {
       panelClass: 'custom-dialog',
       data: {
         mode: 'edit',
-        KidsName,
-        ChildIdno,
-        BirthDay,
+        // KidsName,
+        // ChildIdno,
+        // BirthDay,
         FormItem: item
       }
     }).afterClosed().subscribe(result => {
