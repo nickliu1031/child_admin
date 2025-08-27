@@ -588,6 +588,8 @@ export class ChildCaseManagementComponent implements OnInit {
     //保存childCase資料
     this.childCaseService.setChildCaseInfo({
       CaseID: item.CaseID,
+      MID: item.MID,
+      OwnerID: item.OwnerID,
       ChildIdno: item.ChildIdno,
       KidsName: item.KidsName,
       BirthDay: item.BirthDay ? dayjs(item.BirthDay).format('YYYY/MM/DD') : ''

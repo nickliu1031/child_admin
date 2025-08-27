@@ -44,7 +44,7 @@
                 </div>
                 <div class="form-item">
                   <div class="item-name">訪視距離:</div>
-                  <select class="input_noborder" formControlName="VisitDistance">
+                  <select class="input_noborder" formControlName="Distance">
                     <option class="item_option" value="" selected></option>
                     <option class="item_option" *ngFor="let item of VISIT_DISTANCE_LIST" [value]="item.value">
                       {{item.name}}</option>
@@ -52,7 +52,7 @@
                 </div>
                 <div class="form-item">
                   <div class="item-name">備註:</div>
-                  <textarea class="input_noborder" formControlName="note" rows="3"></textarea>
+                  <textarea class="input_noborder" formControlName="DistanceMemo" rows="3"></textarea>
                 </div>
               </div>
             </div>
@@ -84,10 +84,10 @@
                           style="height: 80px; margin-right: 6px;" />
                       </div>
                     </td>
-                    <td><input type="radio" [formControlName]="'question_' + i" value="yes"></td>
-                    <td><input type="radio" [formControlName]="'question_' + i" value="no"></td>
-                    <td><input type="radio" [formControlName]="'question_' + i" value="tbd"></td>
-                    <td><input type="radio" [formControlName]="'question_' + i" value="na"></td>
+                    <td><input type="radio" [formControlName]="q.code" value="True"></td>
+                    <td><input type="radio" [formControlName]="q.code" value="False"></td>
+                    <td><input type="radio" [formControlName]="q.code" value="Uncertain"></td>
+                    <td><input type="radio" [formControlName]="q.code" value="NA"></td>
 
                     <ng-template #textAnswer>
                       <td colspan="4">
@@ -103,7 +103,7 @@
                     </td>
                     <td colspan="5">
                       <div class="form-item">
-                        <textarea class="Remarks_Column" formControlName="remarks"></textarea>
+                        <textarea class="Remarks_Column" formControlName="NotApplicableText"></textarea>
                       </div>
                     </td>
                   </tr>
@@ -111,7 +111,7 @@
               </table>
             </ng-container>
             <!-- <div class="page-break" formGroupName="view_object"> -->
-            <div class="page-break" formGroupName="view_object">
+            <div class="page-break">
               <table class="form_question">
                 <thead>
                   <tr>

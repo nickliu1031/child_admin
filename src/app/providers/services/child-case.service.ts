@@ -69,10 +69,14 @@ export class ChildCaseService {
     return data
   }
 
-  updateVisitForm(data_import: any): Observable<any[]> {
-    const data = this.http.post<any[]>(`/admin/api/kids-case-base/updateVisitForm`, data_import);
+  updateVisitForm(data_import: any): Observable<any> {
+    const data = this.http.post<any>(`/admin/api/kids-case-base/updateVisitForm`, data_import);
     return data
   }
+  // updateVisitForm(data_import: any): Observable<any[]> {
+  //   const data = this.http.post<any[]>(`/admin/api/kids-case-base/updateVisitForm`, data_import);
+  //   return data
+  // }
 
   deleteVisitForm(CaseID: string, VisitID: string): Observable<boolean> {
     return this.http.post<boolean>(`/admin/api/kids-case-base/deleteVisitForm`, {

@@ -12,6 +12,7 @@ interface FlatQuestion {
   category: string;
   subject: string;
   images: string[];
+  code: string;
 }
 
 @Component({
@@ -90,7 +91,7 @@ export class ChildCaseInquiryComponent {
       this.Form.patchValue(this.visitData);
     } else if (this.data.mode === 'add') {
       this.Form.get('VisitDate')?.setValue(this.data.VisitDate);
-      this.Form.get('VisitDistance')?.setValue('1');
+      this.Form.get('Distance')?.setValue('1');
     }
 
     // 訂閱表單變化
@@ -125,8 +126,6 @@ export class ChildCaseInquiryComponent {
       );
     }
 
-
-
     return new Promise((resolve, reject) => {
       this.childCaseService.getVisitQuestion({ Types: VisitTypes }).subscribe({
         next: (response: any) => {
@@ -143,52 +142,53 @@ export class ChildCaseInquiryComponent {
     });
   }
 
-  async get_visit_form() {
+  // async get_visit_form() {
 
-    const data_import = {
-      mode: this.data.mode
-    };
+  //   const data_import = {
+  //     mode: this.data.mode
+  //   };
 
-    return new Promise((resolve, reject) => {
-      this.childCaseService.getVisitForm(data_import).subscribe({
-        next: (response: any) => {
-          if (Array.isArray(response)) {
-            resolve(response); // 直接回傳整個陣列
-          } else {
-            resolve([]); // 若不是陣列就回傳空陣列
-          }
-        },
-        error: (error: any) => {
-          reject(error);
-        }
-      });
-    });
-  }
+  //   return new Promise((resolve, reject) => {
+  //     this.childCaseService.getVisitForm(data_import).subscribe({
+  //       next: (response: any) => {
+  //         if (Array.isArray(response)) {
+  //           resolve(response); // 直接回傳整個陣列
+  //         } else {
+  //           resolve([]); // 若不是陣列就回傳空陣列
+  //         }
+  //       },
+  //       error: (error: any) => {
+  //         reject(error);
+  //       }
+  //     });
+  //   });
+  // }
 
   // 載入訪視表單
   private initForm(flatQuestions: FlatQuestion[]): FormGroup {
-    // 防呆
     if (!Array.isArray(flatQuestions)) {
       flatQuestions = [];
     }
 
-    // 問題勾選
+    // 問題群組
     const questionControls: { [key: string]: any } = {};
-    flatQuestions.forEach((q, i) => {
-      questionControls['question_' + i] = [''];
+    flatQuestions.forEach(q => {
+      // 假設每個 q 都有獨一無二的 code
+      questionControls[q.code] = [''];
     });
-    questionControls['remarks'] = [''];
+    questionControls['NotApplicableText'] = [''];
 
+    // 其他欄位
     return this.fb.group({
-      CaseID: [''],
+      questionAnswers: this.fb.group(questionControls),
+      // 其他欄位...
       VisitTitle: [''],
       ChildIdno: [''],
       KidsName: [''],
       BirthDay: [''],
       VisitDate: ['', Validators.required],
-      VisitDistance: ['', Validators.required],
-      note: [''],
-      questionAnswers: this.fb.group(questionControls),
+      Distance: ['', Validators.required],
+      DistanceMemo: [''],
       Development: [false],
       DevelopmentTxt: [''],
       Nutrition: [false],
@@ -200,10 +200,8 @@ export class ChildCaseInquiryComponent {
       Safety: [false],
       SafetyTxt: [''],
       Method: ['']
-      // 如果要勾選區，view_object: this.fb.group(...)
     });
   }
-
 
   getFlatQuestions(data: any): FlatQuestion[] {
     const result: FlatQuestion[] = [];
@@ -220,47 +218,13 @@ export class ChildCaseInquiryComponent {
           category: group.QuestionCategory?.Category || '',
           subject: cell.Subject || '',
           images: images,
+          code: cell.Code
         });
       });
     });
 
     return result;
   }
-
-  // private initForm(data: any): FormGroup {
-  //   // ✅ 問題問答區：根據 required 加上 Validators.required
-  //   const questionControls: { [key: string]: any } = {};
-  //   data.questions.forEach((q: any, i: number) => {
-  //     questionControls['question_' + i] = [q.answer ?? '', q.required ? Validators.required : []];
-  //   });
-  //   questionControls['remarks'] = [data.remarkInfo?.answer ?? ''];
-
-  //   // ✅ 勾選區（check_items）
-  //   const viewObjControl: { [key: string]: FormGroup } = data.check_items.reduce((acc: any, item: any) => {
-  //     acc[item.key] = this.fb.group({
-  //       checked: [item.checked],
-  //       remarks: [item.remarks]
-  //     });
-  //     return acc;
-  //   }, {});
-
-  //   return this.fb.group({
-  //     CaseID: [''],
-  //     VisitTitle: [''],
-  //     ChildIdno: [''],
-  //     KidsName: [''],
-  //     BirthDay: [''],
-  //     VisitDate: ['', Validators.required],
-  //     VisitDistance: ['', Validators.required],
-  //     note: [''],
-
-  //     // 問答區
-  //     questionAnswers: this.fb.group(questionControls),
-
-  //     // 勾選項目區
-  //     view_object: this.fb.group(viewObjControl)
-  //   });
-  // }
 
   get_code_id(code_id: string) {
     const data_import = {
@@ -326,43 +290,81 @@ export class ChildCaseInquiryComponent {
   onSave(): void {
     if (!this.requiredCheck()) return;
 
-    const rawForm = this.Form.getRawValue();
+    const formValue = this.Form.getRawValue();
     const CaseInfo = this.childCaseService.getChildCaseInfo()
 
-    const formData = {
-      CaseID: CaseInfo.CaseID,
-      VisitID: this.visitData.VisitID,
-      VisitTitle: rawForm.VisitTitle,
-      ChildIdno: rawForm.ChildIdno,
-      KidsName: rawForm.KidsName,
-      BirthDay: rawForm.BirthDay,
-      VisitDate: rawForm.VisitDate,
-      VisitDistance: rawForm.VisitDistance,
-      note: rawForm.note,
+    // 取得原始資料
+    const { questionAnswers, ...rest } = formValue;
 
-      templateId: this.visitData.templateId,
-      title: this.visitData.title,
-      questions: this.visitData.questions.map((q: any, i: string) => ({
-        ...q,
-        answer: rawForm.questionAnswers['question_' + i] ?? ''
-      })),
-      remarkInfo: {
-        title: this.visitData.remarkInfo?.title ?? '請填寫勾選不適用題項的原因',
-        answer: rawForm.questionAnswers.remarks ?? ''
-      },
-      check_items: this.visitData.check_items.map((q: any) => ({
-        key: q.key,
-        label: q.label,
-        checked: rawForm.view_object?.[q.key]?.checked ?? false,
-        remarks: rawForm.view_object?.[q.key]?.remarks ?? ''
-      }))
-    };
+    // 將 NotApplicableText 取出，剩下的題目單獨存到新變數
+    const { NotApplicableText, ...pureAnswers } = questionAnswers;
 
-    this.childCaseService.updateVisitForm([formData]).subscribe({
-      next: () => {
-        this.sweetAlertService.showSuccess('訪視表儲存成功');
-        // this.dialogRef.close(); // ✅ 儲存成功後關閉 dialog
-        this.dialogRef.close('refresh');
+    // 答案格式整理
+    const Answer = Object.entries(pureAnswers).map(([key, value]) => {
+      if (value === "NA") {
+        return {
+          QuestionCode: key,
+          Option: "",
+          IsOpenObjectCell: "",
+          Uncertain: "True"
+        };
+      } else {
+        return {
+          QuestionCode: key,
+          Option: value,
+          IsOpenObjectCell: "",
+          Uncertain: "null"
+        };
+      }
+    });
+
+    // 表 QuestionMatch 的資料
+    const questionMatch = {
+      UserID: this.CaseInfo.CaseID,
+      QID: this.visitquest.ID,
+      Answer: JSON.stringify(Answer),
+      CreateDate: new Date(),
+      IsLock: null,
+      VisitDate: formValue.VisitDate,
+      QTypes: this.visitquest.Types,
+      NotApplicableText: NotApplicableText,
+      Distance: formValue.Distance,
+      DistanceMemo: formValue.DistanceMemo
+    }
+
+    // 表 HomeCare 的資料
+    const homeCare = {
+      PrincipalID: this.CaseInfo.CaseID,
+      Method: formValue.Method,
+      ExcuteDate: formValue.VisitDate,
+      CreateDate: new Date(),
+      QID: this.visitquest.ID,
+      MID: this.CaseInfo.MID,
+      Development: formValue.Development,
+      DevelopmentTxt: formValue.DevelopmentTxt,
+      Nutrition: formValue.Nutrition,
+      NutritionTxt: formValue.NutritionTxt,
+      Behavior: formValue.Behavior,
+      BehaviorTxt: formValue.BehaviorTxt,
+      ParentChild: formValue.ParentChild,
+      ParentChildTxt: formValue.ParentChildTxt,
+      Safety: formValue.Safety,
+      SafetyTxt: formValue.SafetyTxt
+    }
+
+    const data_import = {
+      questionMatch,
+      homeCare
+    }
+
+    this.childCaseService.updateVisitForm(data_import).subscribe({
+      next: (res) => {
+        if (res.success) {
+          this.sweetAlertService.showSuccess('訪視表儲存成功');
+          this.dialogRef.close('refresh');
+        } else {
+          this.sweetAlertService.showError('訪視表儲存失敗');
+        }
       },
       error: () => this.sweetAlertService.showError('訪視表儲存失敗')
     });

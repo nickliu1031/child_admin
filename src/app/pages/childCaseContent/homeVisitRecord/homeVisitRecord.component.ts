@@ -101,22 +101,24 @@ export class HomeVisitRecordComponent implements OnInit {
   }
 
   async refresh_data() {
-    this.caseList = await this.get_data() as any[];
-    this.data = this.caseList.flatMap(item => item.visitForm ?? []);
+    // this.caseList = await this.get_data() as any[];
+    this.data = await this.get_data() as any[];
+    // this.data = this.caseList.flatMap(item => item.visitForm ?? []);
   }
 
   getChildInfo(): void {
     if (!this.ChildCaseData) return;
+    const { KidsName, ChildIdno, BirthDay } = this.ChildCaseData;
 
-    const { KidsName, ChildIdno, BirthDay: rawBirthDay } = this.ChildCaseData;
+    // const { KidsName, ChildIdno, BirthDay: rawBirthDay } = this.ChildCaseData;
 
-    if (!rawBirthDay) return;
+    // if (!rawBirthDay) return;
 
-    const date = new Date(rawBirthDay);
-    const yyyy = date.getFullYear();
-    const mm = String(date.getMonth() + 1).padStart(2, '0');
-    const dd = String(date.getDate()).padStart(2, '0');
-    const BirthDay = `${yyyy}-${mm}-${dd}`;
+    // const date = new Date(rawBirthDay);
+    // const yyyy = date.getFullYear();
+    // const mm = String(date.getMonth() + 1).padStart(2, '0');
+    // const dd = String(date.getDate()).padStart(2, '0');
+    // const BirthDay = `${yyyy}-${mm}-${dd}`;
 
     this.childInfoForm.patchValue(
       { KidsName, ChildIdno, BirthDay },
@@ -143,12 +145,12 @@ export class HomeVisitRecordComponent implements OnInit {
     let selectedDate: string | null = null;
 
     while (true) {
-      // const { isConfirmed, value } = await this.sweetAlertService.showDatePicker('請選擇訪視日期', '訪視日期');
+      const { isConfirmed, value } = await this.sweetAlertService.showDatePicker('請選擇訪視日期', '訪視日期');
 
-      // if (!isConfirmed || !value) return; // 使用者取消
+      if (!isConfirmed || !value) return; // 使用者取消
 
-      // const date = dayjs(value).format('YYYY-MM-DD');
-      const date = dayjs(new Date()).format('YYYY-MM-DD');
+      const date = dayjs(value).format('YYYY-MM-DD');
+      // const date = dayjs(new Date()).format('YYYY-MM-DD');
 
       if (visitDates.includes(date)) {
         await this.sweetAlertService.showWarning('該訪視日期已存在，請重新選擇');
@@ -184,17 +186,12 @@ export class HomeVisitRecordComponent implements OnInit {
   }
 
   onEdit(item: any): void {
-    const { KidsName, ChildIdno, BirthDay } = this.childInfoForm.value;
-
     this.dialog.open(ChildCaseInquiryComponent, {
       width: '90vw',
       maxHeight: '90vh',
       panelClass: 'custom-dialog',
       data: {
         mode: 'edit',
-        // KidsName,
-        // ChildIdno,
-        // BirthDay,
         FormItem: item
       }
     }).afterClosed().subscribe(result => {
