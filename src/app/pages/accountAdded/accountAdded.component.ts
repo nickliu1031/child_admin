@@ -262,11 +262,14 @@ export class AccountAddedComponent implements OnInit {
 
     if (this.mode === 'add') {
       switch (organRole) {
+        case '0':
+          this.filteredUserRoleList = fullList.filter(item => ['1', '2'].includes(item.value));
+          break;
         case '1':
           if (user.role_type === '3') {
             this.filteredUserRoleList = fullList.filter(item => ['4'].includes(item.value));
-          } else {
-
+          } else if (user.role_type === '1' || user.role_type === '2') {
+            this.filteredUserRoleList = fullList.filter(item => ['3', '4'].includes(item.value));
           }
           break;
         case '2':
@@ -276,6 +279,8 @@ export class AccountAddedComponent implements OnInit {
             this.filteredUserRoleList = fullList.filter(item => ['5', '6'].includes(item.value));
           } else if (user.role_type === '5') {
             this.filteredUserRoleList = fullList.filter(item => ['6', '7'].includes(item.value));
+          } else if (user.role_type === '1' || user.role_type === '2') {
+            this.filteredUserRoleList = fullList.filter(item => ['5', '6', '7'].includes(item.value));
           }
           break;
         default:
@@ -292,6 +297,7 @@ export class AccountAddedComponent implements OnInit {
         this.filteredUserRoleList = fullList;
       }
     }
+    console.log(this.filteredUserRoleList);
   }
 
   // 基本資料 Title 套用 RoleType Name

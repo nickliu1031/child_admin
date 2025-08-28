@@ -110,9 +110,18 @@ export class ChildCaseModifyComponent implements OnInit {
           this.ori_data = await this.get_data();
           this.ori_data_save = { ...this.ori_data };
         } else {
-          // 新增模式：ori_data 給空物件，init 會清空欄位
-          this.ori_data = {};
-          this.ori_data_save = {};
+          const CaseInfo = this.childCaseService.getChildCaseInfo()
+          if (CaseInfo) {
+            // 重複收案查詢開啟新單帶入身分證跟生日
+            this.ori_data = {
+              ChildIdno: CaseInfo.ChildIdno,
+              BirthDay: CaseInfo.BirthDay
+            }
+          } else {
+            // 新增模式：ori_data 給空物件，init 會清空欄位
+            this.ori_data = {};
+            this.ori_data_save = {};
+          }
         }
 
         // 頁籤狀態
@@ -172,6 +181,7 @@ export class ChildCaseModifyComponent implements OnInit {
     TransMedicalInstitutionCode: [{ value: '', disabled: false }], // 轉介院所醫事機構代碼
     TransDoctorName: [{ value: '', disabled: false }], // 轉介院所醫師姓名
     SignatureFileName: [{ value: '', disabled: false }], // 線上簽名
+
     CaseType: [{ value: '', disabled: false }, Validators.required], // 個案身分別
     CaseTypeRadio: [{ value: [], disabled: true }], // 指定收案類別
     CaseSouce6Type: [{ value: null, disabled: true }], // 社會安全網類型
@@ -196,12 +206,12 @@ export class ChildCaseModifyComponent implements OnInit {
   });
 
   async form_item_init() {
+    const user = this.user_obj;
+
     if (!this.ori_data) return;
 
     // 先使用 patchValue 來更新整個表單
     this.Form.patchValue(this.ori_data, { emitEvent: false });
-
-    console.log(this.Form.get('CaseTypeRadio')?.value);
 
     // 更新noChildIdno
     if (this.Form.get('noChildIdno')?.value === true) {
@@ -256,26 +266,21 @@ export class ChildCaseModifyComponent implements OnInit {
       this.oldsignatureUrl = `/admin/uploads/signature/${this.sigFileName}`;
     }
 
+    if (this.ori_data.ReviewChk2) {
+      this.Form.get('ReviewChk2OtherText').enable();
+    }
 
-
-    const user = this.user_obj;
+    if (this.ori_data.ReviewChkOther) {
+      this.Form.get('ReviewChkOtherText').enable();
+    }
 
     if (!this.ori_data.LivingAreaCode) {
       this.Form.controls['LivingAreaCode'].setValue(null, { emitEvent: false });
     }
 
-    // 處理特定字段的邏輯，如城市和區域的關聯
+    // 初始化居住地區域列表
     if (this.ori_data.LivingCityCode) {
       this.LivingAreaCode_list = this.cityAreaB.filter((option1: any) => option1.areaCode.slice(0, 2) === this.ori_data.LivingCityCode);
-      if (user.role_type === '3' || user.role_type === '5') {
-        this.Form.controls['LivingCityCode'].disable();
-      }
-    } else {
-      if (user.role_type === '3' || user.role_type === '5') {
-        this.Form.controls['LivingCityCode'].disable();
-        this.Form.controls['LivingCityCode'].setValue(user.userCitycode);
-        this.LivingAreaCode_list = this.cityAreaB.filter((option1: any) => option1.areaCode.slice(0, 2) === user.userCitycode);
-      }
     }
 
     // 個案身分別-指定收案選單
@@ -315,6 +320,18 @@ export class ChildCaseModifyComponent implements OnInit {
       CaseSourceText6Control?.setValue('');
       CaseSouce6TypeControl?.disable();
       CaseSouce6TypeControl?.setValue(null);
+    }
+
+    // 停用身分類別區塊欄位(擺最後)
+    if (user.ProcessUnit === '2') {
+      if (this.mode === 'edit') {
+        this.Form.get('CaseType')?.disable();
+        this.Form.get('CaseTypeRadio')?.disable();
+        this.Form.get('CaseSouce6Type')?.disable();
+        // this.Form.get('CaseSourceText3')?.disable();
+        this.Form.get('CaseSourceText6')?.disable();
+        this.Form.get('Summary')?.disable();
+      }
     }
   }
 
@@ -638,10 +655,8 @@ export class ChildCaseModifyComponent implements OnInit {
 
 
   //#region 按鈕相關功能
-  async onAcceptCase() {
+  async onAcceptCase(reSendReveiw: string) {
     const formValues = this.Form.getRawValue();
-    // const requestData = { ...formValues };
-    let modeName = '更新';
 
     const user = this.user_obj;
 
@@ -769,6 +784,8 @@ export class ChildCaseModifyComponent implements OnInit {
         ReviewChk2OtherText: formValues.ReviewChk2OtherText,
         ReviewChkOtherText: formValues.ReviewChkOtherText,
         Sex: formValues.ChildSex,
+        noMotherIdno: !!formValues.noMotherIdno,
+        noFatherIdno: !!formValues.noFatherIdno,
         isFDataSource: !!formValues.isFDataSource,
         FatherName: formValues.FatherName,
         FatherScCode: formValues.FatherIdno,
@@ -791,6 +808,19 @@ export class ChildCaseModifyComponent implements OnInit {
         Summary: formValues.Summary,
         //  Module_File & Module_Image Data
         WebControlID: 'FormHead'
+      }
+
+      // 行政審查重新送審
+      if (reSendReveiw === '1') {
+        data.Review = '1';
+      }
+
+      // 清除不同意資料
+      if (formValues.Review === '2') {
+        data.ReviewChk1 = false,
+          data.ReviewChk2 = false,
+          data.ReviewChkOtherText = '',
+          data.ReviewChk2OtherText = ''
       }
 
       // 存入通知函檔案
@@ -881,16 +911,16 @@ export class ChildCaseModifyComponent implements OnInit {
 
   back() {
     // 清空表單
-    if (this.Form) {
-      this.Form.reset();
-    }
+    // if (this.Form) {
+    //   this.Form.reset();
+    // }
 
     // 清空暫存資料
-    this.ori_data = null;
-    this.ori_data_save = null;
+    // this.ori_data = null;
+    // this.ori_data_save = null;
 
     // 清除Storge資料
-    this.childCaseService.clearChildCaseInfo();
+    // this.childCaseService.clearChildCaseInfo();
 
     // 導航回 /organManagement
     this.router.navigateByUrl('/childCaseManagement');
@@ -968,6 +998,15 @@ export class ChildCaseModifyComponent implements OnInit {
       window.open(file.downloadUrl, '_blank'); // 用新分頁開啟 PDF
     }
   }
+
+  showReviewButton(): boolean {
+    // 檢查 Review 欄位是否為 '3'
+    const isReview3 = this.Form.get('Review').value === '3';
+    // 檢查 roleType 是否為 '5'、'6' 或 '7'
+    const isRoleValid = ['5', '6', '7'].includes(this.roleType);
+    // 兩個條件都要同時成立才回傳 true
+    return isReview3 && isRoleValid;
+  }
   //#endregion
 
   //#region 其他功能
@@ -996,7 +1035,7 @@ export class ChildCaseModifyComponent implements OnInit {
   }
 
   getCaseTypeTooltip(): string {
-    const selectedValues = this.Form?.get('caseTypeRadio')?.value;
+    const selectedValues = this.Form?.get('CaseTypeRadio')?.value;
     if (!selectedValues || selectedValues.length === 0) {
       return '尚未選擇';
     }

@@ -1,4 +1,5 @@
 import { Component, OnInit } from '@angular/core';
+import { MatTooltipModule } from '@angular/material/tooltip';
 import { FormBuilder, FormControl, Validators } from '@angular/forms';
 import { CommonApiService } from '../../providers/services/common-api.service';
 import { CommonService } from '../../providers/services/common.service';
@@ -45,6 +46,7 @@ interface CodeDtl {
 export class ChildCaseManagementComponent implements OnInit {
   searchMode: string = 'A'; // 預設完整查詢
   roleType: string = '';
+  isADSearch: string = '0'; // 0.轄區查詢 1.跨縣市查詢
 
   cityAreaA: CityArea[] = [];
   cityAreaB: CityArea[] = [];
@@ -60,6 +62,9 @@ export class ChildCaseManagementComponent implements OnInit {
   CASE_SOURCE_list: CodeDtl[] = [];
   REVIEW_STATUS_list: CodeDtl[] = [];
   TRACKING_LIST_list: CodeDtl[] = [];
+  CLOSED_STATUS_list: CodeDtl[] = [];
+  CHILD_AGE_list: CodeDtl[] = [];
+  TRACKING_LIST_BUREAU_list: CodeDtl[] = [];
 
   user_obj: any = {};
 
@@ -100,10 +105,13 @@ export class ChildCaseManagementComponent implements OnInit {
 
       this.form_change()
 
+      // 查詢下拉清單
       this.get_code_id('CASE_SOURCE');
       this.get_code_id('REVIEW_STATUS');
       this.get_code_id('TRACKING_LIST');
-
+      this.get_code_id('CLOSED_STATUS');
+      this.get_code_id('CHILD_AGE');
+      this.get_code_id('TRACKING_LIST_BUREAU');
     });
   }
 
@@ -124,21 +132,31 @@ export class ChildCaseManagementComponent implements OnInit {
   }
 
   form_change() {
-    this.Form.get('schedule')?.valueChanges.subscribe((value: string) => {
-      if (value === 'over3NotClosed') {
-        this.disableSearchFields();
-      } else {
-        this.enableSearchFields();
-      }
-    });
-
+    // 個案身分別
     this.Form.get('CaseType')?.valueChanges.subscribe((value: string) => {
       const CaseTypeRadioControl = this.Form.get('CaseTypeRadio');
-      if (value === '0') {
+      if (value === '2') {
         CaseTypeRadioControl?.enable();   // 啟用多選
       } else {
         CaseTypeRadioControl?.disable();  // 關閉並清空
         CaseTypeRadioControl?.setValue([]);
+      }
+    });
+
+    // 計畫期程區間
+    this.Form.get('schedule')?.valueChanges.subscribe((value: string) => {
+      const GetCaseStartControl = this.Form.get('GetCaseStart');
+      const GetCaseEndControl = this.Form.get('GetCaseEnd');
+
+      if (value === '2') {
+        this.disableSearchFields();
+      } else {
+        this.enableSearchFields();
+      }
+
+      if (value !== '3') {
+        GetCaseStartControl?.setValue('');
+        GetCaseEndControl?.setValue('');
       }
     });
   }
@@ -146,7 +164,7 @@ export class ChildCaseManagementComponent implements OnInit {
 
   //#region 欄位功能
   Form: any = this.formBuilder.group({
-    schedule: '',
+    schedule: '1',
     careEnd: this.newDay,
     other_sdate: '',
     other_edate: '',
@@ -157,17 +175,49 @@ export class ChildCaseManagementComponent implements OnInit {
     age: '',
     caseEndStatus: '',
     CaseType: '',
+    closedStatus: '',
     reviewStatus: '',
     caseTracking: '',
-    CaseTypeRadio: new FormControl({ value: [], disabled: true }), // 初始為 disabled
-    getCase_sdate: '',
-    getCase_edate: '',
+    caseTracking_b: '',
+    CaseTypeRadio: { value: [], disabled: true },
+    // CaseTypeRadio: new FormControl({ value: [], disabled: true }), // 初始為 disabled
+    GetCaseStart: '',
+    GetCaseEnd: '',
   });
+
+  FromClear() {
+    // 重置整個表單
+    this.Form.reset();
+
+    // 重新設定 city_area_a 的值
+    this.Form.patchValue({
+      schedule: '1',
+      careEnd: this.newDay,
+      other_sdate: '',
+      other_edate: '',
+      ChildIdno: '',
+      BirthDay: '',
+      doctorname: '',
+      hospname: '',
+      age: '',
+      caseEndStatus: '',
+      reviewStatus: '',
+      caseTracking: '',
+      caseTracking_b: '',
+      CaseType: '',
+      closedStatus: '',
+      CaseTypeRadio: [],
+      // CaseTypeRadio: new FormControl({ value: [], disabled: true }), // 初始為 disabled
+      GetCaseStart: '',
+      GetCaseEnd: '',
+    });
+
+    // 清空搜尋結果
+    this.data = [];
+  }
 
   disableSearchFields() {
     const fields = [
-      'other_sdate',
-      'other_edate',
       'ChildIdno',
       'BirthDay',
       'doctorname',
@@ -176,7 +226,9 @@ export class ChildCaseManagementComponent implements OnInit {
       'caseEndStatus',
       'CaseType',
       'reviewStatus',
-      'caseTracking'
+      'caseTracking',
+      'caseTracking_b',
+      'closedStatus',
     ];
 
     fields.forEach(field => this.Form.get(field)?.disable());
@@ -184,8 +236,6 @@ export class ChildCaseManagementComponent implements OnInit {
 
   enableSearchFields() {
     const fields = [
-      'other_sdate',
-      'other_edate',
       'ChildIdno',
       'BirthDay',
       'doctorname',
@@ -194,7 +244,9 @@ export class ChildCaseManagementComponent implements OnInit {
       'caseEndStatus',
       'CaseType',
       'reviewStatus',
-      'caseTracking'
+      'caseTracking',
+      'caseTracking_b',
+      'closedStatus',
     ];
 
     fields.forEach(field => this.Form.get(field)?.enable());
@@ -337,32 +389,22 @@ export class ChildCaseManagementComponent implements OnInit {
     this.loadingService.CloseLoading();
   }
 
-  FromClear() {
-    // 重置整個表單
-    this.Form.reset();
 
-    // 重新設定 city_area_a 的值
-    this.Form.patchValue({
-      schedule: '',
-      careEnd: this.newDay,
-      other_sdate: '',
-      other_edate: '',
-      ChildIdno: '',
-      BirthDay: '',
-      doctorname: '',
-      hospname: '',
-      age: '',
-      caseEndStatus: '',
-      CaseType: '',
-      reviewStatus: '',
-      caseTracking: '',
-      CaseTypeRadio: new FormControl({ value: [], disabled: true }), // 初始為 disabled
-      application_sdate: '',
-      application_edate: '',
-    });
 
-    // 清空搜尋結果
-    this.data = [];
+  getReviewStatusTooltip(item: any): string {
+    let message = '';
+    if (item.Review === '3') {
+      if (item.ReviewChk1) {
+        message += '通知函(新生兒轉介卡)未上傳/上傳有誤';
+      }
+      if (item.ReviewChk2) {
+        if (message !== '') {
+          message += '、';
+        }
+        message += '基本資料誤植(身分證/生日/其他)';
+      }
+    }
+    return message;
   }
   //#endregion
 
@@ -391,6 +433,12 @@ export class ChildCaseManagementComponent implements OnInit {
           this.REVIEW_STATUS_list = list;
         } else if (code_id === 'TRACKING_LIST') {
           this.TRACKING_LIST_list = list;
+        } else if (code_id === 'CLOSED_STATUS') {
+          this.CLOSED_STATUS_list = list;
+        } else if (code_id === 'CHILD_AGE') {
+          this.CHILD_AGE_list = list;
+        } else if (code_id === 'TRACKING_LIST_BUREAU') {
+          this.TRACKING_LIST_BUREAU_list = list;
         }
       },
       (error) => {
@@ -419,7 +467,10 @@ export class ChildCaseManagementComponent implements OnInit {
 
   //#region 資料整理
   get custom(): string {
-    return `${this.lastYear}/9/30`;
+    const lastYear = this.newDay.getFullYear();
+    const month = '09';
+    const day = '30';
+    return `${lastYear}/${month}/${day}`;
   }
 
   get today(): Date {
@@ -428,7 +479,9 @@ export class ChildCaseManagementComponent implements OnInit {
 
   get careStart(): string {
     const lastYear = this.newDay.getFullYear() - 1;
-    return `${lastYear}/10/1`;
+    const month = '10';
+    const day = '01';
+    return `${lastYear}/${month}/${day}`; // 例如：2024-10-01
   }
 
   formatToTWDate(dateStr: string): string {
@@ -443,15 +496,6 @@ export class ChildCaseManagementComponent implements OnInit {
   getCaseTypeName(value: string): string {
     let match = this.CASE_SOURCE_All.find(opt => opt.value === value);
     return match ? match.name : '指定收案';
-  }
-
-  getReviewStatusName(value: string): string {
-    if (value === '0') {
-      return '重新送審';
-    } else if (value === '1') {
-      return '審查通過';
-    }
-    return '';
   }
 
   getAgeString(value: string) {
@@ -471,20 +515,43 @@ export class ChildCaseManagementComponent implements OnInit {
     const user = this.user_obj;
 
     // 檢查日期區間
-    if (form_values.getCase_sdate && form_values.getCase_edate) {
-      if (new Date(form_values.getCase_sdate) > new Date(form_values.getCase_edate)) {
+    if (form_values.GetCaseStart && form_values.GetCaseEnd) {
+      if (new Date(form_values.GetCaseStart) > new Date(form_values.GetCaseEnd)) {
         this.sweetAlertService.showError('起始日期不能大於結束日期');
         return;
       }
     }
 
+    // 給予GetCaseDate的查詢區間(衛生局)
+    if (this.searchMode === 'A') {
+      if (form_values.schedule === '1') {
+        const careend = this.Form.get('careEnd').value;
+        const todayTWFormat = this.formatToTWDate(this.today.toISOString().split('T')[0]);
+        const careendTWFormat = this.formatToTWDate(careend);
+
+        if (careendTWFormat === todayTWFormat) {
+          form_values.GetCaseEnd = this.today;
+        } else {
+          form_values.GetCaseEnd = new Date(this.custom);
+        }
+        form_values.GetCaseStart = new Date(this.careStart);
+      } else if (form_values.schedule === '2') {
+        form_values.caseTracking_b = '1';
+        delete form_values.GetCaseStart;
+        delete form_values.GetCaseEnd;
+      }
+      delete form_values.careEnd;
+    }
+
     // 根據角色設定查詢條件
-    if (user.role_type === '4' || user.role_type === '3') {
-      form_values.City = user.userCitycode;
-    } else if (user.role_type === '5') {
-      form_values.MID = user.unit_id;
-    } else if (user.role_type === '6' || user.role_type === '7') {
-      form_values.OwnerID = user.account_id;
+    if (this.isADSearch === '0') {
+      if (user.role_type === '4' || user.role_type === '3') {
+        form_values.City = user.userCitycode;
+      } else if (user.role_type === '5') {
+        form_values.MID = user.unit_id;
+      } else if (user.role_type === '6' || user.role_type === '7') {
+        form_values.OwnerID = user.account_id;
+      }
     }
 
     this.loadingService.OpenLoading();
@@ -540,25 +607,6 @@ export class ChildCaseManagementComponent implements OnInit {
     });
   }
 
-  async onCaseEndClick() {
-    // 送出前顯示確認對話框
-    const result = await this.sweetAlertService.showConfirm(
-      '結案確認',
-      '請問您確定要結案嗎？'
-    );
-
-    if (result.isConfirmed) {
-      const user = this.user_obj;
-
-      const data_import = {
-        GetEndDate: new Date(),
-        ModifyUserName: user.username
-      };
-      console.log('結案送出:', data_import)
-      // this.childCaseService.updateChildCase(data_import)
-    }
-  }
-
   openDocJobs(item: any) {
     const birth = item.BirthDay;
     const age = this.getAgeString(birth); // 你已有這函式
@@ -577,7 +625,11 @@ export class ChildCaseManagementComponent implements OnInit {
     });
   }
 
-
+  isADSearchBtn() {
+    this.isADSearch = this.isADSearch === '1' ? '0' : '1';
+    this.router.navigateByUrl('/childCaseManagement');
+    this.FromClear();
+  }
 
   //#endregion
 

@@ -65,7 +65,6 @@ export class OrganAccountAddedComponent implements OnInit {
     this.accountData = this.accountService.getAccountInfo();
     this.organData = this.organService.getOrganInfo();
 
-
     this.appInitializationService.onAppInitialized().subscribe(async () => {
       try {
         this.loadingService.OpenLoading();
@@ -82,9 +81,10 @@ export class OrganAccountAddedComponent implements OnInit {
         }
 
         // 初始化表單
-        if (this.organData) {
-          await this.form_item_init();
-        }
+        await this.form_item_init();
+        // if (this.organData) {
+        //   await this.form_item_init();
+        // }
 
         // 設定表單監聽
         this.form_change();
@@ -130,13 +130,19 @@ export class OrganAccountAddedComponent implements OnInit {
   async form_item_init() {
     // 如果是新增帳號，就清除比表單資料
     if (this.mode === 'add') {
-      const OrganName = this.organData.OrganName;
+      if (this.organData) {
+        const OrganName = this.organData.OrganName;
 
-      this.FromClear();
-      this.Form.get('organname')?.enable({ emitEvent: false });
-      this.Form.get('organname')?.setValue(OrganName);
-      this.Form.get('organname')?.disable({ emitEvent: false });
-
+        this.FromClear();
+        this.Form.get('organname')?.enable({ emitEvent: false });
+        this.Form.get('organname')?.setValue(OrganName);
+        this.Form.get('organname')?.disable({ emitEvent: false });
+      } else {
+        const user = this.user_obj;
+        if (user.role_type === '1' || user.role_type === '2') {
+          this.Form.get('organname')?.enable({ emitEvent: false });
+        }
+      }
     } else if (this.mode === 'edit') {
       const patchData = {
         ...this.ori_data,
@@ -327,9 +333,27 @@ export class OrganAccountAddedComponent implements OnInit {
   async onAcceptCase() {
     const formValues = this.Form.getRawValue();
     const user = this.user_obj;
-    const OrganCode = this.organData.OrganCode;
-    const OrganSno = this.organData.OrganSno;
 
+    let OrganSno: any = '';
+    let OrganCode: any = '';
+
+    if (this.organData) {
+      OrganCode = this.organData.OrganCode;
+      OrganSno = this.organData.OrganSno;
+    } else {
+      const OrganName = this.Form.get('organname')?.value;
+      const organdataArr: any[] = await firstValueFrom(this.commonApiService.get_organcode_by_organname({ OrganName }));
+      this.organData = organdataArr[0];
+      OrganSno = this.organData.OrganSno;
+      OrganCode = this.organData.OrganCode;
+
+      this.organService.setOrganInfo({
+        OrganName: this.organData.OrganName,
+        OrganCode: this.organData.OrganCode,
+        OrganSno: this.organData.OrganSno,
+        OrganRole: this.organData.OrganRole
+      });
+    }
 
     let modeName = '更新';
 

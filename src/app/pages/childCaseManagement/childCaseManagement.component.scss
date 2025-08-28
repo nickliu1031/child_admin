@@ -231,9 +231,9 @@ label {
 }
 
 // 無身分證文字顯示
-.no-id-text {
+.red-text {
   color: #f14747;
-  font-size: 14px;
+  font-size: 16px;
 }
 
 // 幼兒年齡按鈕
@@ -264,3 +264,25 @@ label {
   }
 }
 
+// 跨區查詢按鈕
+.btn-isADSearch {
+  background-color: #eb5858;
+  color: #fff;
+}
+.btn-noADSearch {
+  background-color: #3d950d;
+  color: #fff;
+}
+
+.btn-isADSearch:hover,
+.btn-noADSearch:hover {
+  opacity: 0.8;
+}
+
+.schedule-label {
+  .date-text {
+    font-size: 17px; /* 或使用 18px, 20px 等固定大小 */
+    padding-right: 8px;
+    color: black;
+  }
+}

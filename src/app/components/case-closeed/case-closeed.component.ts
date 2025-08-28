@@ -23,12 +23,11 @@ interface CodeDtl {
 })
 export class CaseCloseedComponent {
   CaseEndDate: string = this.getTodayDate();
+  CaseEndReason: string = '';
+  CaseEndSummary: string = '';
 
   item: any;
   mode: string;
-
-  CaseEndReason: string = '';
-  CaseEndSummary: string = '';
 
   refDescription: string = '通知函(新生兒轉介卡)';
 
@@ -80,13 +79,13 @@ export class CaseCloseedComponent {
         ContactName: this.ori_data.ContactName,
         ContactIdno: this.ori_data.ContactIdno,
         ContactTel: this.ori_data.ContactTel,
-        CaseEndDate: this.ori_data.CaseEndDate,
-        CaseEndReason: this.ori_data.CaseEndReason,
-        CaseEndSummary: this.ori_data.CaseEndSummary
       }
 
-      if (this.mode === '2'){
-        this.CaseEndDate = '';
+      if (this.mode === '2') {
+        // this.CaseEndDate = this.ori_data.CaseEndDate;
+        this.CaseEndDate = this.ori_data.CaseEndDate.substring(0, 10);
+        this.CaseEndReason = this.ori_data.CaseEndReason;
+        this.CaseEndSummary = this.ori_data.CaseEndSummary;
       }
 
       // 取得縣市地區
@@ -189,7 +188,7 @@ export class CaseCloseedComponent {
       await firstValueFrom(this.childCaseService.updateChildInfo(requestDataArray));
 
       await this.sweetAlertService.showSuccess('資料變更成功');
-      this.onClose()
+      this.dialogRef.close('refresh');
     } catch (error) {
       console.error('更新失敗', error);
       await this.sweetAlertService.showError('資料變更失敗，請稍後再試');
@@ -214,6 +213,8 @@ export class CaseCloseedComponent {
   }
 
   getFullAddress(): string {
+    if (!this.ori_data) return '';
+
     const city = this.cityAreaA.find(a => a.areaCode === this.ori_data.LivingCityCode)?.areaName || '';
     const area = this.cityAreaB.find(b => b.areaCode === this.ori_data.LivingAreaCode)?.areaName || '';
     return `${city}${area}${this.ori_data.LivingAdress || ''}`;
