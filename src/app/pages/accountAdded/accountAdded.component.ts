@@ -5,7 +5,7 @@ import { CommonApiService } from '../../providers/services/common-api.service';
 import { AuthService } from '../auth/auth.service';
 import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { ParentApplyService } from '../../providers/services/parent-apply.service';
-import { ActivatedRoute, Router } from '@angular/router';
+import { ActivatedRoute, NavigationEnd, Router } from '@angular/router';
 import { LoadingService } from '../../providers/services/loading.service';
 import { AppInitializationService } from '../../providers/services/app-initialization';
 import { SweetAlertService } from '../../providers/services/sweetalert.service';

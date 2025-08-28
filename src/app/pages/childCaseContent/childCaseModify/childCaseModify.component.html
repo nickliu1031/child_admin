@@ -347,7 +347,7 @@
             <div class="form_item"></div>
 
             <!-- 行政審查說明 -->
-            <div *ngIf="Form.get('Review').value === '3'" class="item-name"
+            <div class="item-name"
               style="padding-left: 10px; padding-bottom: 5px; color: #209DA8;">
               <span>經行政審查，以下資料待確認，請盡速補件：</span>
             </div>
@@ -357,7 +357,7 @@
             <div class="form_item"></div>
 
             <!-- 通知函(新生兒轉介卡)未上傳/上傳有誤 -->
-            <div *ngIf="Form.get('Review').value === '3'" class="form_item"
+            <div class="form_item"
               style="display: flex; align-items: center; gap: 8px;">
               <mat-checkbox formControlName="ReviewChk1">通知函(新生兒轉介卡)未上傳/上傳有誤</mat-checkbox>
             </div>
@@ -366,7 +366,7 @@
             <div class="form_item"></div>
 
             <!-- 基本資料誤植(身分證/生日/其他) -->
-            <div *ngIf="Form.get('Review').value === '3'" class="form_item"
+            <div class="form_item"
               style="display: flex; align-items: center; gap: 8px;">
               <mat-checkbox formControlName="ReviewChk2">基本資料誤植(身分證/生日/其他)</mat-checkbox>
               <input type="text " formControlName="ReviewChk2OtherText" class="form-control" placeholder="請說明">
@@ -376,7 +376,7 @@
             <div class="form_item"></div>
 
             <!-- 其他 -->
-            <div *ngIf="Form.get('Review').value === '3'" class="form_item"
+            <div class="form_item"
               style="display: flex; align-items: center; gap: 8px;">
               <mat-checkbox formControlName="ReviewChkOther">其他</mat-checkbox>
               <input type="text" formControlName="ReviewChkOtherText" class="form-control" placeholder="請說明">

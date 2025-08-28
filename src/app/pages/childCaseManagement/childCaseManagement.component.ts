@@ -600,6 +600,11 @@ export class ChildCaseManagementComponent implements OnInit {
   }
 
   onClosed(item: any, mode: string) {
+    if (item.Review === '3' || item.Review === '4') {
+      this.sweetAlertService.showError('審查狀態「尚未通過 及 重新送審」者，不可結案');
+      return
+    }
+
     this.dialog.open(CaseCloseedComponent, {
       panelClass: 'closed_form_dialog',
       data: {

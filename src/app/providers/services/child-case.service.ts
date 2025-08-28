@@ -69,6 +69,11 @@ export class ChildCaseService {
     return data
   }
 
+  getVisitAnswer(data_import: any): Observable<any[]> {
+    const data = this.http.post<any[]>(`/admin/api/kids-case-base/getVisitAnswer`, data_import);
+    return data
+  }
+
   updateVisitForm(data_import: any): Observable<any> {
     const data = this.http.post<any>(`/admin/api/kids-case-base/updateVisitForm`, data_import);
     return data

@@ -1,5 +1,6 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { Injectable } from '@angular/core';
+import dayjs from 'dayjs';
 import Swal from 'sweetalert2';
 
 @Injectable({
@@ -122,9 +123,9 @@ export class SweetAlertService {
   async showDatePicker(
     title: string = '請選擇日期',
     label: string = '日期', // ✅ 新增參數：輸入欄位標籤
+    defaultDate: string = dayjs(new Date()).format('YYYY-MM-DD'), // 'YYYY-MM-DD'
     confirmText: string = '確認',
     cancelText: string = '取消',
-    defaultDate?: string, // 'YYYY-MM-DD'
   ) {
     return await Swal.fire({
       title,

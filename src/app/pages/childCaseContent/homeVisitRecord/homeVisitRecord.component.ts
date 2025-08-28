@@ -150,7 +150,6 @@ export class HomeVisitRecordComponent implements OnInit {
       if (!isConfirmed || !value) return; // 使用者取消
 
       const date = dayjs(value).format('YYYY-MM-DD');
-      // const date = dayjs(new Date()).format('YYYY-MM-DD');
 
       if (visitDates.includes(date)) {
         await this.sweetAlertService.showWarning('該訪視日期已存在，請重新選擇');
@@ -161,21 +160,12 @@ export class HomeVisitRecordComponent implements OnInit {
       break;
     }
 
-    const { KidsName, ChildIdno, BirthDay } = this.childInfoForm.value;
-
-    const newItem = {
-      VisitDate: selectedDate,
-    };
-
     this.dialog.open(ChildCaseInquiryComponent, {
       width: '90vw',
       maxHeight: '90vh',
       panelClass: 'custom-dialog',
       data: {
         mode: 'add',
-        // KidsName,
-        // ChildIdno,
-        // BirthDay,
         VisitDate: selectedDate
       }
     }).afterClosed().subscribe(result => {

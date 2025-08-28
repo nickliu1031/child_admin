@@ -34,6 +34,9 @@ export class ChildCaseInquiryComponent {
   visitData: any = null;
   flatQuestions: any;
 
+  HC_Answer: any;
+  QM_Answer: any;
+
 
   //表單類別
   Form!: FormGroup;
@@ -56,26 +59,20 @@ export class ChildCaseInquiryComponent {
     this.CaseInfo = this.childCaseService.getChildCaseInfo();
 
     if (this.data.mode === 'add') {
-      // ➕ 新增：取得空白表單
-      // const visit: any = await this.get_visit_form();
-      // this.visitData = visit[0];
-
+      // 帶入題目
       this.visitquest = await this.get_visit_question();
       this.flatQuestions = this.getFlatQuestions(this.visitquest);
       this.Form = this.initForm(this.flatQuestions);
 
     } else if (this.data.mode === 'edit') {
-      // ✏️ 編輯：直接用傳入的資料
-      // this.visitData = this.data.FormItem;
-
-      this.visitData = this.data.FormItem;
-      this.flatQuestions = this.getFlatQuestions(this.visitData);
+      // 帶入題目
+      this.visitquest = await this.get_visit_question();
+      this.flatQuestions = this.getFlatQuestions(this.visitquest);
       this.Form = this.initForm(this.flatQuestions);
-    }
 
-    // 建立表單
-    // this.Form = this.initForm(this.visitData);
-    // this.Form = this.initForm(this.visitquest);
+      // 取得答案]
+      this.visitData = await this.get_visit_answer(this.data.FormItem);
+    }
 
     // 取得下拉選單等共用資料
     await Promise.all([
@@ -88,7 +85,19 @@ export class ChildCaseInquiryComponent {
     }
 
     if (this.data.mode === 'edit') {
-      this.Form.patchValue(this.visitData);
+      const { Answer, ...QMAnswer } = this.visitData.QM_Answer;
+
+      this.QM_Answer = QMAnswer;
+      this.HC_Answer = this.visitData.HC_Answer;
+      const pureAnswers = this.toPureAnswers(this.visitData.QM_Answer.Answer);
+
+      pureAnswers['NotApplicableText'] = this.QM_Answer.NotApplicableText;
+
+      this.Form.patchValue(this.QM_Answer);
+      this.Form.patchValue(this.HC_Answer);
+      // 塞進 questionAnswers 子表單
+      this.Form.get('questionAnswers')?.patchValue(pureAnswers);
+
     } else if (this.data.mode === 'add') {
       this.Form.get('VisitDate')?.setValue(this.data.VisitDate);
       this.Form.get('Distance')?.setValue('1');
@@ -100,13 +109,6 @@ export class ChildCaseInquiryComponent {
 
   // 欄位訂閱
   form_change() {
-    // ✅ 根據出生與訪視日，自動更新標題
-    // const title = this.getVisitTitle(
-    //   this.Form.get('BirthDay')?.value,
-    //   this.Form.get('VisitDate')?.value
-    // );
-    // this.Form.get('VisitTitle')?.setValue(title);
-
     if (this.visitquest) {
       this.Form.get('VisitTitle')?.setValue(this.visitquest.Title);
     }
@@ -142,27 +144,26 @@ export class ChildCaseInquiryComponent {
     });
   }
 
-  // async get_visit_form() {
+  async get_visit_answer(item: any) {
+    if (!item.QMID && !item.HCID) {
+      return [];
+    }
 
-  //   const data_import = {
-  //     mode: this.data.mode
-  //   };
-
-  //   return new Promise((resolve, reject) => {
-  //     this.childCaseService.getVisitForm(data_import).subscribe({
-  //       next: (response: any) => {
-  //         if (Array.isArray(response)) {
-  //           resolve(response); // 直接回傳整個陣列
-  //         } else {
-  //           resolve([]); // 若不是陣列就回傳空陣列
-  //         }
-  //       },
-  //       error: (error: any) => {
-  //         reject(error);
-  //       }
-  //     });
-  //   });
-  // }
+    return new Promise((resolve, reject) => {
+      this.childCaseService.getVisitAnswer({ QMID: item.QMID, HCID: item.HCID }).subscribe({
+        next: (response: any) => {
+          if (response) {
+            resolve(response); // 直接回傳整個物件
+          } else {
+            resolve({}); // 若不是陣列就回傳空物件
+          }
+        },
+        error: (error: any) => {
+          reject(error);
+        }
+      });
+    });
+  }
 
   // 載入訪視表單
   private initForm(flatQuestions: FlatQuestion[]): FormGroup {
@@ -286,21 +287,23 @@ export class ChildCaseInquiryComponent {
   }
   //#endregion
 
-  //#region 按鈕功能
-  onSave(): void {
-    if (!this.requiredCheck()) return;
+  //#region 資料處理
+  toPureAnswers(answerArray: any[]): Record<string, string> {
+    const pureAnswers: Record<string, string> = {};
 
-    const formValue = this.Form.getRawValue();
-    const CaseInfo = this.childCaseService.getChildCaseInfo()
+    answerArray.forEach(item => {
+      if (item.Uncertain === "True") {
+        pureAnswers[item.QuestionCode] = "NA";
+      } else {
+        pureAnswers[item.QuestionCode] = item.Option || ""; // 若 Option 為空值就回傳空字串
+      }
+    });
 
-    // 取得原始資料
-    const { questionAnswers, ...rest } = formValue;
+    return pureAnswers;
+  }
 
-    // 將 NotApplicableText 取出，剩下的題目單獨存到新變數
-    const { NotApplicableText, ...pureAnswers } = questionAnswers;
-
-    // 答案格式整理
-    const Answer = Object.entries(pureAnswers).map(([key, value]) => {
+  toAnswerArray(pureAnswers: Record<string, string>) {
+    return Object.entries(pureAnswers).map(([key, value]) => {
       if (value === "NA") {
         return {
           QuestionCode: key,
@@ -317,9 +320,27 @@ export class ChildCaseInquiryComponent {
         };
       }
     });
+  }
+  //#endregion
+
+  //#region 按鈕功能
+  onSave(): void {
+    if (!this.requiredCheck()) return;
+
+    const formValue = this.Form.getRawValue();
+
+    // 取得原始資料
+    const { questionAnswers, ...rest } = formValue;
+
+    // 將 NotApplicableText 取出，剩下的題目單獨存到新變數
+    const { NotApplicableText, ...pureAnswers } = questionAnswers;
+
+    // 答案格式整理
+    const Answer = this.toAnswerArray(pureAnswers);
 
     // 表 QuestionMatch 的資料
-    const questionMatch = {
+    let questionMatch = {
+      ID: this.QM_Answer?.ID ?? null,
       UserID: this.CaseInfo.CaseID,
       QID: this.visitquest.ID,
       Answer: JSON.stringify(Answer),
@@ -333,7 +354,8 @@ export class ChildCaseInquiryComponent {
     }
 
     // 表 HomeCare 的資料
-    const homeCare = {
+    let homeCare = {
+      ID: this.HC_Answer?.ID ?? null,
       PrincipalID: this.CaseInfo.CaseID,
       Method: formValue.Method,
       ExcuteDate: formValue.VisitDate,
@@ -350,6 +372,14 @@ export class ChildCaseInquiryComponent {
       ParentChildTxt: formValue.ParentChildTxt,
       Safety: formValue.Safety,
       SafetyTxt: formValue.SafetyTxt
+    }
+
+    if (!homeCare.ID) {
+      delete homeCare.ID;
+    }
+
+    if (!questionMatch.ID) {
+      delete questionMatch.ID;
     }
 
     const data_import = {
