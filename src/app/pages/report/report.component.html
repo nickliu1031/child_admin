@@ -1,0 +1,487 @@
+<ng-container *ngIf="start">
+
+  @switch (report_id) {
+  @case ('R01') {
+  <mat-card>
+    <mat-card-header>
+      <mat-card-title>{{ report_name }}</mat-card-title>
+    </mat-card-header>
+
+    <div class="table-header">
+      <mat-icon class="icon_style">search</mat-icon>
+      <span>查詢條件</span>
+    </div>
+
+    <div class="user-search-container">
+      <div class="search-form">
+        <form [formGroup]="Form">
+
+          <div class="form_item_schedule">
+            <mat-radio-group formControlName="schedule">
+              <mat-radio-button value="pending">
+                <span class="schedule-label">
+                  今年度照護期程(預設)： {{ careStart }} ~
+                </span>
+                <mat-form-field class="schedule-select">
+                  <mat-select formControlName="careEnd">
+                    <mat-option [value]="today">目前系統時間</mat-option>
+                    <mat-option [value]="custom">{{ custom }}</mat-option>
+                  </mat-select>
+                </mat-form-field>
+              </mat-radio-button>
+              <mat-radio-button value="customPeriod">其他照護期程(收案期間)：
+                <input matInput class="custom-date-input" [matDatepicker]="other_sdate_datepicker" placeholder="年/月/日"
+                  formControlName="other_sdate">
+                <mat-datepicker-toggle matSuffix [for]="other_sdate_datepicker"></mat-datepicker-toggle>
+                <mat-datepicker #other_sdate_datepicker></mat-datepicker>
+                <span style="padding: 0 10px;">～</span>
+                <input matInput class="custom-date-input" [matDatepicker]="other_edate_datepicker" placeholder="年/月/日"
+                  formControlName="other_edate">
+                <mat-datepicker-toggle matSuffix [for]="other_edate_datepicker"></mat-datepicker-toggle>
+                <mat-datepicker #other_edate_datepicker></mat-datepicker>
+              </mat-radio-button>
+
+            </mat-radio-group>
+          </div>
+
+          <div class="form_item">
+            <div class="item-name">醫師機構代碼</div>
+            <input placeholder="EX:醫事機構代碼" formControlName="OrganName" name="OrganName">
+          </div>
+
+          <div class="form_item">
+            <div class="item-name">關鍵字(醫師證號/醫師名稱)</div>
+            <input placeholder="EX醫師證號/醫師名稱" formControlName="doc_name" name="doc_name">
+          </div>
+
+        </form>
+      </div>
+      <div class="button-container">
+        <button mat-raised-button color="primary" (click)="get_report()">匯出</button>
+      </div>
+    </div>
+
+  </mat-card>
+  }
+  @case ('R02') {
+  <mat-card>
+    <mat-card-header>
+      <mat-card-title>{{ report_name }}</mat-card-title>
+    </mat-card-header>
+
+    <div class="table-header">
+      <mat-icon class="icon_style">search</mat-icon>
+      <span>查詢條件</span>
+    </div>
+
+    <div class="user-search-container">
+      <div class="search-form">
+        <form [formGroup]="Form">
+
+          <div class="form_item_schedule">
+            <mat-radio-group formControlName="schedule">
+              <mat-radio-button value="pending">
+                <span class="schedule-label">
+                  今年度照護期程(預設)： {{ careStart }} ~
+                </span>
+                <mat-form-field class="schedule-select">
+                  <mat-select formControlName="careEnd">
+                    <mat-option [value]="today">目前系統時間</mat-option>
+                    <mat-option [value]="custom">{{ custom }}</mat-option>
+                  </mat-select>
+                </mat-form-field>
+              </mat-radio-button>
+              <mat-radio-button value="customPeriod">結案日期區間：
+                <input matInput class="custom-date-input" [matDatepicker]="other_sdate_datepicker" placeholder="年/月/日"
+                  formControlName="other_sdate">
+                <mat-datepicker-toggle matSuffix [for]="other_sdate_datepicker"></mat-datepicker-toggle>
+                <mat-datepicker #other_sdate_datepicker></mat-datepicker>
+                <span style="padding: 0 10px;">～</span>
+                <input matInput class="custom-date-input" [matDatepicker]="other_edate_datepicker" placeholder="年/月/日"
+                  formControlName="other_edate">
+                <mat-datepicker-toggle matSuffix [for]="other_edate_datepicker"></mat-datepicker-toggle>
+                <mat-datepicker #other_edate_datepicker></mat-datepicker>
+              </mat-radio-button>
+
+            </mat-radio-group>
+          </div>
+
+          <div class="form_item">
+            <div class="item-name">醫師機構代碼</div>
+            <input placeholder="EX:醫事機構代碼" formControlName="OrganName" name="OrganName">
+          </div>
+
+          <div class="form_item">
+            <div class="item-name">關鍵字(醫師證號/醫師名稱)</div>
+            <input placeholder="EX醫師證號/醫師名稱" formControlName="doc_name" name="doc_name">
+          </div>
+
+        </form>
+      </div>
+      <div class="button-container">
+        <button mat-raised-button color="primary" (click)="get_report()">匯出</button>
+      </div>
+    </div>
+
+  </mat-card>
+  }
+  @case ('R03') {
+  <mat-card>
+    <mat-card-header>
+      <mat-card-title>{{ report_name }}</mat-card-title>
+    </mat-card-header>
+
+    <div class="table-header">
+      <mat-icon class="icon_style">search</mat-icon>
+      <span>查詢條件</span>
+    </div>
+
+    <div class="user-search-container">
+      <div class="search-form">
+        <form [formGroup]="Form">
+
+          <div class="form_item_schedule">
+            <mat-radio-group formControlName="schedule">
+              <mat-radio-button value="pending">
+                <span class="schedule-label">
+                  今年度照護期程(預設)： {{ careStart }} ~
+                </span>
+                <mat-form-field class="schedule-select">
+                  <mat-select formControlName="careEnd">
+                    <mat-option [value]="today">目前系統時間</mat-option>
+                    <mat-option [value]="custom">{{ custom }}</mat-option>
+                  </mat-select>
+                </mat-form-field>
+              </mat-radio-button>
+              <mat-radio-button value="customPeriod">其他照護期程(收案期間)
+                <input matInput class="custom-date-input" [matDatepicker]="other_sdate_datepicker" placeholder="年/月/日"
+                  formControlName="other_sdate">
+                <mat-datepicker-toggle matSuffix [for]="other_sdate_datepicker"></mat-datepicker-toggle>
+                <mat-datepicker #other_sdate_datepicker></mat-datepicker>
+                <span style="padding: 0 10px;">～</span>
+                <input matInput class="custom-date-input" [matDatepicker]="other_edate_datepicker" placeholder="年/月/日"
+                  formControlName="other_edate">
+                <mat-datepicker-toggle matSuffix [for]="other_edate_datepicker"></mat-datepicker-toggle>
+                <mat-datepicker #other_edate_datepicker></mat-datepicker>
+              </mat-radio-button>
+
+            </mat-radio-group>
+          </div>
+
+        </form>
+      </div>
+      <div class="button-container">
+        <button mat-raised-button color="primary" (click)="get_report()">匯出</button>
+      </div>
+    </div>
+
+  </mat-card>
+  }
+  @case ('R04') {
+  <mat-card>
+    <mat-card-header>
+      <mat-card-title>{{ report_name }}</mat-card-title>
+    </mat-card-header>
+
+    <div class="table-header">
+      <mat-icon class="icon_style">search</mat-icon>
+      <span>查詢條件</span>
+    </div>
+
+    <div class="user-search-container">
+      <div class="search-form">
+        <form [formGroup]="Form">
+
+          <div class="form_item_schedule">
+            <mat-radio-group formControlName="schedule">
+              <mat-radio-button value="pending">
+                <span class="schedule-label">
+                  今年度照護期程(預設)： {{ careStart }} ~
+                </span>
+                <mat-form-field class="schedule-select">
+                  <mat-select formControlName="careEnd">
+                    <mat-option [value]="today">目前系統時間</mat-option>
+                    <mat-option [value]="custom">{{ custom }}</mat-option>
+                  </mat-select>
+                </mat-form-field>
+              </mat-radio-button>
+              <mat-radio-button value="customPeriod">其他照護期程(收案期間)：
+                <input matInput class="custom-date-input" [matDatepicker]="other_sdate_datepicker" placeholder="年/月/日"
+                  formControlName="other_sdate">
+                <mat-datepicker-toggle matSuffix [for]="other_sdate_datepicker"></mat-datepicker-toggle>
+                <mat-datepicker #other_sdate_datepicker></mat-datepicker>
+                <span style="padding: 0 10px;">～</span>
+                <input matInput class="custom-date-input" [matDatepicker]="other_edate_datepicker" placeholder="年/月/日"
+                  formControlName="other_edate">
+                <mat-datepicker-toggle matSuffix [for]="other_edate_datepicker"></mat-datepicker-toggle>
+                <mat-datepicker #other_edate_datepicker></mat-datepicker>
+              </mat-radio-button>
+
+            </mat-radio-group>
+          </div>
+
+          <div class="form_item">
+            <div class="item-name">醫師機構代碼</div>
+            <input placeholder="EX:醫事機構代碼" formControlName="OrganName" name="OrganName">
+          </div>
+
+          <div class="form_item">
+            <div class="item-name">關鍵字(醫師證號/醫師名稱)</div>
+            <input placeholder="EX醫師證號/醫師名稱" formControlName="doc_name" name="doc_name">
+          </div>
+
+        </form>
+      </div>
+      <div class="button-container">
+        <button mat-raised-button color="primary" (click)="get_report()">匯出</button>
+      </div>
+    </div>
+
+  </mat-card>
+  }
+  @case ('R05') {
+  <mat-card>
+    <mat-card-header>
+      <mat-card-title>{{ report_name }}</mat-card-title>
+    </mat-card-header>
+
+    <div class="table-header">
+      <mat-icon class="icon_style">search</mat-icon>
+      <span>查詢條件</span>
+    </div>
+
+    <div class="user-search-container">
+      <div class="search-form">
+        <form [formGroup]="Form">
+
+          <div class="form_item_schedule">
+            <mat-radio-group formControlName="schedule">
+              <mat-radio-button value="pending">
+                <span class="schedule-label">
+                  今年度照護期程(預設)： {{ careStart }} ~
+                </span>
+                <mat-form-field class="schedule-select">
+                  <mat-select formControlName="careEnd">
+                    <mat-option [value]="today">目前系統時間</mat-option>
+                    <mat-option [value]="custom">{{ custom }}</mat-option>
+                  </mat-select>
+                </mat-form-field>
+              </mat-radio-button>
+              <mat-radio-button value="customPeriod">其他照護期程(收案期間)：
+                <input matInput class="custom-date-input" [matDatepicker]="other_sdate_datepicker" placeholder="年/月/日"
+                  formControlName="other_sdate">
+                <mat-datepicker-toggle matSuffix [for]="other_sdate_datepicker"></mat-datepicker-toggle>
+                <mat-datepicker #other_sdate_datepicker></mat-datepicker>
+                <span style="padding: 0 10px;">～</span>
+                <input matInput class="custom-date-input" [matDatepicker]="other_edate_datepicker" placeholder="年/月/日"
+                  formControlName="other_edate">
+                <mat-datepicker-toggle matSuffix [for]="other_edate_datepicker"></mat-datepicker-toggle>
+                <mat-datepicker #other_edate_datepicker></mat-datepicker>
+              </mat-radio-button>
+
+            </mat-radio-group>
+          </div>
+
+          <div class="form_item">
+            <div class="item-name">醫師機構代碼</div>
+            <input placeholder="EX:醫事機構代碼" formControlName="OrganName" name="OrganName">
+          </div>
+
+          <div class="form_item">
+            <div class="item-name">關鍵字(醫師證號/醫師名稱)</div>
+            <input placeholder="EX醫師證號/醫師名稱" formControlName="doc_name" name="doc_name">
+          </div>
+
+        </form>
+      </div>
+      <div class="button-container">
+        <button mat-raised-button color="primary" (click)="get_report()">匯出</button>
+      </div>
+    </div>
+
+  </mat-card>
+  }
+  @case ('R06') {
+  <mat-card>
+    <mat-card-header>
+      <mat-card-title>{{ report_name }}</mat-card-title>
+    </mat-card-header>
+
+    <div class="table-header">
+      <mat-icon class="icon_style">search</mat-icon>
+      <span>查詢條件</span>
+    </div>
+
+    <div class="user-search-container">
+      <div class="search-form">
+        <form [formGroup]="Form">
+          <div class="form_item_schedule">
+            <mat-radio-group formControlName="schedule">
+              <mat-radio-button value="pending">
+                <span class="schedule-label">
+                  今年度照護期程(預設)： {{ careStart }} ~
+                </span>
+                <mat-form-field class="schedule-select">
+                  <mat-select formControlName="careEnd">
+                    <mat-option [value]="today">目前系統時間</mat-option>
+                    <mat-option [value]="custom">{{ custom }}</mat-option>
+                  </mat-select>
+                </mat-form-field>
+              </mat-radio-button>
+              <mat-radio-button value="customPeriod">其他照護期程(自行設定)：
+                <input matInput class="custom-date-input" [matDatepicker]="other_sdate_datepicker" placeholder="年/月/日"
+                  formControlName="other_sdate">
+                <mat-datepicker-toggle matSuffix [for]="other_sdate_datepicker"></mat-datepicker-toggle>
+                <mat-datepicker #other_sdate_datepicker></mat-datepicker>
+                <span style="padding: 0 10px;">～</span>
+                <input matInput class="custom-date-input" [matDatepicker]="other_edate_datepicker" placeholder="年/月/日"
+                  formControlName="other_edate">
+                <mat-datepicker-toggle matSuffix [for]="other_edate_datepicker"></mat-datepicker-toggle>
+                <mat-datepicker #other_edate_datepicker></mat-datepicker>
+
+                <span class="custom-period-note">(收案紀錄之區間設定)</span>
+              </mat-radio-button>
+
+            </mat-radio-group>
+          </div>
+
+          <div class="form_item">
+            <div class="item-name">醫師機構代碼</div>
+            <input placeholder="EX:醫事機構代碼" formControlName="OrganName" name="OrganName">
+          </div>
+
+          <div class="form_item">
+            <div class="item-name">關鍵字(醫師證號/醫師名稱)</div>
+            <input placeholder="EX醫師證號/醫師名稱" formControlName="doc_name" name="doc_name">
+          </div>
+
+        </form>
+      </div>
+      <div class="button-container">
+        <button mat-raised-button color="primary" (click)="get_report()">匯出</button>
+      </div>
+    </div>
+
+  </mat-card>
+  }
+  @case ('R07') {
+  <mat-card>
+    <mat-card-header>
+      <mat-card-title>{{ report_name }}</mat-card-title>
+    </mat-card-header>
+
+    <div class="table-header">
+      <mat-icon class="icon_style">search</mat-icon>
+      <span>查詢條件</span>
+    </div>
+
+    <div class="user-search-container">
+      <div class="search-form">
+        <form [formGroup]="Form">
+          <div class="form_item">
+            (匯出對象：於照護期程*起日*未滿三歲之個案)
+          </div>
+          <div class="form_item_schedule">
+            <mat-radio-group formControlName="schedule">
+              <mat-radio-button value="pending">
+                <span class="schedule-label">
+                  今年度照護期程(預設起日)： {{ careStart }}
+                </span>
+              </mat-radio-button>
+              <mat-radio-button value="customPeriod">其他照護期程(其他起日)：
+                <input matInput class="custom-date-input" [matDatepicker]="other_sdate_datepicker" placeholder="年/月/日"
+                  formControlName="other_sdate">
+                <mat-datepicker-toggle matSuffix [for]="other_sdate_datepicker"></mat-datepicker-toggle>
+                <mat-datepicker #other_sdate_datepicker></mat-datepicker>
+              </mat-radio-button>
+
+            </mat-radio-group>
+          </div>
+
+        </form>
+      </div>
+      <div class="button-container">
+        <button mat-raised-button color="primary" (click)="get_report()">匯出</button>
+      </div>
+    </div>
+
+  </mat-card>
+  }
+  @case ('R08') {
+  <mat-card>
+    <mat-card-header>
+      <mat-card-title>{{ report_name }}</mat-card-title>
+    </mat-card-header>
+
+    <div class="table-header">
+      <mat-icon class="icon_style">search</mat-icon>
+      <span>查詢條件</span>
+    </div>
+
+    <div class="user-search-container">
+      <div class="search-form">
+        <form [formGroup]="Form">
+
+          <div class="form_item">
+
+            <div class="item-name">收案期間</div>
+            <input matInput class="custom-date-input" [matDatepicker]="other_sdate_datepicker" placeholder="年/月/日"
+              formControlName="other_sdate">
+            <mat-datepicker-toggle matSuffix [for]="other_sdate_datepicker"></mat-datepicker-toggle>
+            <mat-datepicker #other_sdate_datepicker></mat-datepicker>
+            <span style="padding: 0 10px;">～</span>
+            <input matInput class="custom-date-input" [matDatepicker]="other_edate_datepicker" placeholder="年/月/日"
+              formControlName="other_edate">
+            <mat-datepicker-toggle matSuffix [for]="other_edate_datepicker"></mat-datepicker-toggle>
+            <mat-datepicker #other_edate_datepicker></mat-datepicker>
+          </div>
+
+        </form>
+      </div>
+      <div class="button-container">
+        <button mat-raised-button color="primary" (click)="get_report()">匯出</button>
+      </div>
+    </div>
+
+  </mat-card>
+  }
+  @case ('R09') {
+  <mat-card>
+    <mat-card-header>
+      <mat-card-title>{{ report_name }}</mat-card-title>
+    </mat-card-header>
+
+    <div class="table-header">
+      <mat-icon class="icon_style">search</mat-icon>
+      <span>查詢條件</span>
+    </div>
+
+    <div class="user-search-container">
+      <div class="search-form">
+        <form [formGroup]="Form">
+
+          <div class="form_item">
+            <div class="item-name">醫師機構代碼</div>
+            <input placeholder="EX:醫事機構代碼" formControlName="OrganName" name="OrganName">
+          </div>
+
+          <div class="form_item">
+            <div class="item-name">關鍵字(醫師證號/醫師名稱)</div>
+            <input placeholder="EX醫師證號/醫師名稱" formControlName="doc_name" name="doc_name">
+          </div>
+
+        </form>
+      </div>
+      <div class="button-container">
+        <button mat-raised-button color="primary" (click)="get_report()">匯出</button>
+      </div>
+    </div>
+
+  </mat-card>
+  }
+  @default {
+  沒有報表
+  }
+  }
+
+</ng-container>

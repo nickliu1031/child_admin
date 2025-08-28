@@ -64,7 +64,7 @@ import { CaseReportComponent } from './pages/childCaseContent/caseReport/caseRep
 import { CaseMgmtRecordComponent } from './pages/childCaseContent/caseMgmtRecord/caseMgmtRecord.component'
 import { ChildHealthRecordComponent } from './pages/child-health-record/child-health-record.component'
 
-
+import { ReportComponent } from './pages/report/report.component'
 
 const routes: Routes = [
   { path: 'login', component: LoginComponent },
@@ -118,6 +118,7 @@ const routes: Routes = [
   { path: 'case-base', component: CaseBaseComponent, canActivate: [AuthGuard] },
   { path: 'case-query', component: CaseQueryComponent, canActivate: [AuthGuard] },
   { path: 'prophylaxis-record', component: ProphylaxisRecordComponent, canActivate: [AuthGuard] },
+  { path: 'report/:id', component: ReportComponent, canActivate: [AuthGuard] },
 
   {
     path: 'organContent',

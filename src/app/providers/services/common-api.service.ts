@@ -134,7 +134,7 @@ export class CommonApiService {
     return this.http.post<any>(`/admin/api/account/addDoctorData`, data_import);
   }
 
-  //#endregion 教育訓練
+  //#region 教育訓練
   get_credit(data_import: any): Observable<any> {
     return this.http.post<any>(`/admin/api/credit/get_credit`, data_import);
   }
@@ -197,6 +197,30 @@ export class CommonApiService {
   }
   //#endregion
 
+  //#region 報表
+  async get_report(data_import: any): Promise<any> {
+    return this.http
+      .post('/admin/api/report/' + 'get_report', data_import, {
+        observe: 'response',
+        responseType: 'blob',
+      })
+      .toPromise()
+      .then((res: any) => {
+        const blob = new Blob([res.body!], {
+          type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+        });
+
+        const contentDisposition = res.headers.get('Content-Disposition');
+        const match = contentDisposition?.match(/filename="(.+)"/);
+        const filename = match?.[1] ? decodeURIComponent(match[1]) : 'report.xlsx';
+
+        const link = document.createElement('a');
+        link.href = window.URL.createObjectURL(blob);
+        link.download = filename;
+        link.click();
+      });
+  }
+  //#endregion
 
   //#region 檔案上傳功能
   uploadReferralFile(file: File): Observable<any> {
