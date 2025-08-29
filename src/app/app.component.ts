@@ -21,6 +21,7 @@ export class AppComponent implements OnInit {
   activityEvents = ['mousemove', 'keydown', 'click', 'touchstart'];
   http: any;
   dialog: any;
+  fiveMinInterval: any;
 
   constructor(
     private authService: AuthService,
@@ -38,6 +39,13 @@ export class AppComponent implements OnInit {
     const user = this.authService.get_usr_obj();
     if (Object.keys(user).length) {
       this.getSsoUrl(user);
+      // 啟動 5 分鐘定時器
+      this.fiveMinInterval = setInterval(() => {
+        const usr = this.authService.get_usr_obj();
+        if (Object.keys(usr).length) {
+          this.getSsoUrl(usr);
+        }
+      }, 60 * 1000)
     }
 
     this.appInitializationService.appInitialized();

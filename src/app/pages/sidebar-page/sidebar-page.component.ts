@@ -76,7 +76,8 @@ export class SidebarPageComponent implements OnInit {
     });
   }
   openNewWindow() {
-    window.open(this.commonApiService.ssoUrl, 'blank')
+    window.open(this.commonApiService.ssoUrl, 'blank');
+    window.dispatchEvent(new CustomEvent('app:getSsoUrl'));
   }
   // ngOnInit(): void {
   //   // 🔔 訂閱使用者資訊，一旦變更就重新處理權限
