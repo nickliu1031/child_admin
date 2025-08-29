@@ -262,6 +262,44 @@ export class AuthService {
     this.userSubject.next(usr); // 🔔 通知訂閱者有新使用者資料
   }
 
+  // get_usr_obj() {
+  //   console.log('=== get_usr_obj 調試信息 ===');
+  //   console.log('調用 get_usr_obj');
+  //   console.log('this.user_obj 當前值:', this.user_obj);
+  //   console.log('this.user_obj 類型:', typeof this.user_obj);
+  //   console.log('this.user_obj 是否為 Promise:', this.user_obj instanceof Promise);
+  //   console.log('this.user_obj 構造函數:', this.user_obj?.constructor?.name);
+
+  //   this.checkAndSetProcessUnit();
+
+  //   console.log('checkAndSetProcessUnit 後的 this.user_obj:', this.user_obj);
+  //   console.log('准备返回的值類型:', typeof this.user_obj);
+  //   console.log('准备返回的值是否為 Promise:', this.user_obj instanceof Promise);
+
+  //   const result = this.user_obj;
+  //   console.log('實際返回值:', result);
+  //   console.log('實際返回值類型:', typeof result);
+  //   console.log('實際返回值是否為 Promise:', result instanceof Promise);
+  //   console.log('=== get_usr_obj 調試結束 ===');
+
+  //   return result;
+  // }
+
+  // private checkAndSetProcessUnit() {
+  //   console.log('=== checkAndSetProcessUnit 調試信息 ===');
+  //   console.log('檢查前 this.user_obj:', this.user_obj);
+  //   console.log('this.user_obj?.ProcessUnit:', this.user_obj?.ProcessUnit);
+  //   console.log('this.user_obj?.unit_id:', this.user_obj?.unit_id);
+
+  //   if (!this.user_obj.ProcessUnit && this.user_obj.unit_id === 0) {
+  //     this.user_obj.ProcessUnit = '0';
+  //     console.log('設定 ProcessUnit 為 "0"');
+  //   }
+
+  //   console.log('檢查後 this.user_obj:', this.user_obj);
+  //   console.log('=== checkAndSetProcessUnit 調試結束 ===');
+  // }
+
   get_usr_obj() {
     this.checkAndSetProcessUnit();
     return this.user_obj;

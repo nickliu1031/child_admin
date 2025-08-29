@@ -51,31 +51,114 @@ export class SidebarPageComponent implements OnInit {
     private sweetAlertService: SweetAlertService,
   ) { }
 
-  ngOnInit(): void {
-    // ✅ 動態監聽登入使用者變更（首次或切換帳號皆會觸發）
-    this.authService.getUserObservable()
-      .pipe(
-        filter(user => !!user), // 過濾 null
-        distinctUntilChanged()  // 避免同一個 user 重複觸發
-      )
-      .subscribe(user => {
-        this.user_obj = user;
-        this.ProcessUnit = user.ProcessUnit || '0';
-        this.updatePermissions(user);
-      });
+  // ngOnInit(): void {
+  //   // ✅ 動態監聽登入使用者變更（首次或切換帳號皆會觸發）
+  //   this.authService.getUserObservable()
+  //     .pipe(
+  //       filter(user => !!user), // 過濾 null
+  //       distinctUntilChanged()  // 避免同一個 user 重複觸發
+  //     )
+  //     .subscribe(user => {
+  //       this.user_obj = user;
+  //       this.ProcessUnit = user.ProcessUnit || '0';
+  //       this.updatePermissions(user);
+  //     });
 
-    // ✅ 系統初始化完成時額外處理（如首次登入、重新整理）
+  //   // ✅ 系統初始化完成時額外處理（如首次登入、重新整理）
+  //   this.appInitializationService.onAppInitialized().subscribe(async () => {
+  //     this.listenForLoginEvents();
+
+  //     const user = this.authService.get_usr_obj();
+  //     if (user) {
+  //       this.user_obj = user;
+  //       this.ProcessUnit = user.ProcessUnit || '0';
+  //       await this.checkLoginStatus();
+  //       this.updatePermissions(user);
+  //     }
+  //   });
+  // }
+
+  ngOnInit(): void {
+    // 先等待系統初始化完成
     this.appInitializationService.onAppInitialized().subscribe(async () => {
+
       this.listenForLoginEvents();
 
-      const user = this.authService.get_usr_obj();
-      if (user) {
-        this.user_obj = user;
-        this.ProcessUnit = user.ProcessUnit || '0';
-        await this.checkLoginStatus();
-        this.updatePermissions(user);
+      try {
+        // 使用 await 等待 Promise 完成
+        const user = await this.authService.get_usr_obj();
+
+        if (user && typeof user === 'object' && !Array.isArray(user)) {
+          this.user_obj = user;
+          this.ProcessUnit = user.ProcessUnit || '0';
+
+          await this.checkLoginStatus();
+          await this.updatePermissions(user);
+        } else {
+          await this.handleUserNotFound();
+        }
+      } catch (error) {
+        await this.handleUserNotFound();
       }
+
+      // 然後訂閱後續的用戶變更
+      this.authService.getUserObservable()
+        .pipe(distinctUntilChanged())
+        .subscribe(async userObservable => {
+
+          try {
+            // 檢查是否也是 Promise
+            const user = userObservable instanceof Promise ? await userObservable : userObservable;
+
+            if (user && typeof user === 'object' && !Array.isArray(user)) {
+              this.user_obj = user;
+              this.ProcessUnit = user.ProcessUnit || '0';
+              await this.updatePermissions(user);
+            } else {
+              // 處理登出情況
+              this.user_obj = {};
+              this.ProcessUnit = '0';
+              this.permissions = {};
+            }
+          } catch (error) {
+            this.user_obj = {};
+            this.ProcessUnit = '0';
+            this.permissions = {};
+          }
+        });
     });
+  }
+
+  private async handleUserNotFound(): Promise<void> {
+    // 嘗試從其他地方取得用戶資料
+    const token = localStorage.getItem('token') || sessionStorage.getItem('token');
+    console.log('Token 存在:', !!token);
+
+    if (token) {
+      console.log('嘗試延遲重新取得用戶資料...');
+
+      // 多次重試
+      for (let i = 0; i < 5; i++) {
+        await new Promise(resolve => setTimeout(resolve, 300 * (i + 1))); // 遞增延遲
+
+        try {
+          const retryUser = await this.authService.get_usr_obj();
+          console.log(`第 ${i + 1} 次重試取得的用戶資料:`, retryUser);
+
+          if (retryUser && typeof retryUser === 'object' && !Array.isArray(retryUser)) {
+            this.user_obj = retryUser;
+            this.ProcessUnit = retryUser.ProcessUnit || '0';
+            await this.checkLoginStatus();
+            await this.updatePermissions(retryUser);
+            return; // 成功後退出
+          }
+        } catch (error) {
+          console.log(`第 ${i + 1} 次重試失敗:`, error);
+        }
+      }
+
+      console.log('所有重試都失敗，可能需要重新登入');
+    }
   }
 
   openNewWindow() {
@@ -171,7 +254,13 @@ export class SidebarPageComponent implements OnInit {
 
   private async updatePermissions(user: any): Promise<void> {
     const roleType = user?.role_type;
-    if (!roleType) return;
+    if (!roleType) {
+      // 清空權限
+      Object.keys(this.permissions).forEach(key => {
+        this.permissions[key] = false;
+      });
+      return;
+    }
 
     const permissionsToCheck = [
       { path: '/organManagement', key: 'organManagement' },
@@ -186,10 +275,35 @@ export class SidebarPageComponent implements OnInit {
       { path: '/dashboard-Bureau', key: 'dashboard-Bureau' },
     ];
 
-    for (const { path, key } of permissionsToCheck) {
-      await this.loadPermissions(path, roleType, key);
-    }
+    // 使用 Promise.all 並行處理所有權限檢查
+    await Promise.all(
+      permissionsToCheck.map(({ path, key }) =>
+        this.loadPermissions(path, roleType, key)
+      )
+    );
   }
+
+  // private async updatePermissions(user: any): Promise<void> {
+  //   const roleType = user?.role_type;
+  //   if (!roleType) return;
+
+  //   const permissionsToCheck = [
+  //     { path: '/organManagement', key: 'organManagement' },
+  //     { path: '/accountManagement', key: 'accountManagement' },
+  //     { path: '/bindingManagement', key: 'bindingManagement' },
+  //     { path: '/parentsapplyAdmin', key: 'parentsapplyAdmin' },
+  //     { path: '/parentsapplyHB', key: 'parentsapplyHB' },
+  //     { path: '/parentsapply', key: 'parentsapply' },
+  //     { path: '/birthnotification', key: 'nationlists' },
+  //     { path: '/videos', key: 'maintain' },
+  //     { path: '/dashboard', key: 'dashboard' },
+  //     { path: '/dashboard-Bureau', key: 'dashboard-Bureau' },
+  //   ];
+
+  //   for (const { path, key } of permissionsToCheck) {
+  //     await this.loadPermissions(path, roleType, key);
+  //   }
+  // }
 
 
   // async loadPermissions(path: string, roletype: string, key: string): Promise<void> {
