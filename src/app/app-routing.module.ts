@@ -59,79 +59,81 @@ import { ChildCaseContentComponent } from './pages/childCaseContent/childCaseCon
 import { ChildCaseModifyComponent } from './pages/childCaseContent/childCaseModify/childCaseModify.component';
 import { PreventiveCareComponent } from './pages/childCaseContent/preventiveCare/preventiveCare.component';
 import { HomeVisitRecordComponent } from './pages/childCaseContent/homeVisitRecord/homeVisitRecord.component';
+import { CaseOverviewComponent } from './pages/childCaseContent/caseOverview/caseOverview.component'
 import { BirthNotificationComponent } from './pages/BirthNotification/BirthNotification.component';
 import { CaseReportComponent } from './pages/childCaseContent/caseReport/caseReport.component';
 import { CaseMgmtRecordComponent } from './pages/childCaseContent/caseMgmtRecord/caseMgmtRecord.component'
 import { ChildHealthRecordComponent } from './pages/child-health-record/child-health-record.component'
+
 import { RouterStrategy } from './routecache';
 
 
 
 const routes: Routes = [
   { path: 'login', component: LoginComponent },
-  { path: 'useraccount', component: UseracCountComponent, canActivate: [AuthGuard], data: {noReuse: true} },
-  { path: 'useraccountcontent/:id', component: UseraccountcontentComponent, canActivate: [AuthGuard], data: {noReuse: true} },
-  { path: 'adduseraccountcontent', component: UseraccountcontentComponent, canActivate: [AuthGuard], data: {noReuse: true} },
-  { path: 'hospitalorgan', component: HospitalOrganComponent, canActivate: [AuthGuard], data: {noReuse: true} },
-  { path: 'dashboard', component: DashboardComponent, canActivate: [AuthGuard], data: {noReuse: true} },
-  { path: 'dashboard-Bureau', component: DashboardBureauComponent, canActivate: [AuthGuard], data: {noReuse: true} },
+  { path: 'useraccount', component: UseracCountComponent, canActivate: [AuthGuard], data: { noReuse: true } },
+  { path: 'useraccountcontent/:id', component: UseraccountcontentComponent, canActivate: [AuthGuard], data: { noReuse: true } },
+  { path: 'adduseraccountcontent', component: UseraccountcontentComponent, canActivate: [AuthGuard], data: { noReuse: true } },
+  { path: 'hospitalorgan', component: HospitalOrganComponent, canActivate: [AuthGuard], data: { noReuse: true } },
+  { path: 'dashboard', component: DashboardComponent, canActivate: [AuthGuard], data: { noReuse: true } },
+  { path: 'dashboard-Bureau', component: DashboardBureauComponent, canActivate: [AuthGuard], data: { noReuse: true } },
   { path: 'parentsapply', component: ParentsApplyComponent, canActivate: [AuthGuard] },
   { path: 'parentsapplyHB', component: ParentsApplyHBComponent, canActivate: [AuthGuard] },
   { path: 'parentsapplyAdmin', component: ParentsApplyAdminComponent, canActivate: [AuthGuard] },
-  { path: 'parentsapplycontent/:ContacCaseNO', component: ParentsApplycontentComponent, canActivate: [AuthGuard], data: {noReuse: true} },
-  { path: 'parentsApplyContentHB/:ContacCaseNO', component: ParentsApplycontentHBComponent, canActivate: [AuthGuard], data: {noReuse: true} },
-  { path: 'parentsApplyContentAdmin/:ContacCaseNO', component: ParentsApplycontentAdminComponent, canActivate: [AuthGuard], data: {noReuse: true} },
+  { path: 'parentsapplycontent/:ContacCaseNO', component: ParentsApplycontentComponent, canActivate: [AuthGuard], data: { noReuse: true } },
+  { path: 'parentsApplyContentHB/:ContacCaseNO', component: ParentsApplycontentHBComponent, canActivate: [AuthGuard], data: { noReuse: true } },
+  { path: 'parentsApplyContentAdmin/:ContacCaseNO', component: ParentsApplycontentAdminComponent, canActivate: [AuthGuard], data: { noReuse: true } },
   { path: 'childCaseManagement', component: ChildCaseManagementComponent, canActivate: [AuthGuard] },
-  { path: 'kidCaseBase', component: KidCaseBaseComponent, canActivate: [AuthGuard], data: {noReuse: true} },
-  { path: 'kidCaseBaseContent/:id', component: KidCaseBaseContentComponent, canActivate: [AuthGuard], data: {noReuse: true} },
-  { path: 'addkidCaseBaseContent', component: KidCaseBaseContentComponent, canActivate: [AuthGuard], data: {noReuse: true} },
-  { path: 'role', component: RoleComponent, canActivate: [AuthGuard], data: {noReuse: true} },
-  { path: 'navbar', component: NavbarComponent, canActivate: [AuthGuard], data: {noReuse: true} },
-  { path: 'navbarContent/:id', component: NavbarContentComponent, canActivate: [AuthGuard], data: {noReuse: true} },
-  { path: 'addnavbarContent', component: NavbarContentComponent, canActivate: [AuthGuard], data: {noReuse: true} },
-  { path: 'news', component: NewsComponent, data: {noReuse: true} },
-  { path: 'newsContent/:id', component: NewsContentComponent, data: {noReuse: true} },
-  { path: 'addnewsContent', component: NewsContentComponent, data: {noReuse: true} },
-  { path: 'program', component: ProgramComponent, canActivate: [AuthGuard], data: {noReuse: true} },
-  { path: 'programContent/:id', component: ProgramContentComponent, canActivate: [AuthGuard], data: {noReuse: true} },
-  { path: 'addprogramContent', component: ProgramContentComponent, canActivate: [AuthGuard], data: {noReuse: true} },
-  { path: 'pgroup', component: PgroupComponent, canActivate: [AuthGuard], data: {noReuse: true} },
-  { path: 'pgroupContent/:id', component: PgroupContentComponent, canActivate: [AuthGuard], data: {noReuse: true} },
-  { path: 'addpgroupContent', component: PgroupContentComponent, canActivate: [AuthGuard], data: {noReuse: true} },
-  { path: 'roleContent/:id', component: RoleContentComponent, canActivate: [AuthGuard], data: {noReuse: true} },
-  { path: 'addroleContent', component: RoleContentComponent, canActivate: [AuthGuard], data: {noReuse: true} },
-  { path: 'cityContact', component: CityContactComponent, canActivate: [AuthGuard], data: {noReuse: true} },
-  { path: 'parentsdownload', component: ParentsDownloadComponent, canActivate: [AuthGuard], data: {noReuse: true} },
+  { path: 'kidCaseBase', component: KidCaseBaseComponent, canActivate: [AuthGuard], data: { noReuse: true } },
+  { path: 'kidCaseBaseContent/:id', component: KidCaseBaseContentComponent, canActivate: [AuthGuard], data: { noReuse: true } },
+  { path: 'addkidCaseBaseContent', component: KidCaseBaseContentComponent, canActivate: [AuthGuard], data: { noReuse: true } },
+  { path: 'role', component: RoleComponent, canActivate: [AuthGuard], data: { noReuse: true } },
+  { path: 'navbar', component: NavbarComponent, canActivate: [AuthGuard], data: { noReuse: true } },
+  { path: 'navbarContent/:id', component: NavbarContentComponent, canActivate: [AuthGuard], data: { noReuse: true } },
+  { path: 'addnavbarContent', component: NavbarContentComponent, canActivate: [AuthGuard], data: { noReuse: true } },
+  { path: 'news', component: NewsComponent, data: { noReuse: true } },
+  { path: 'newsContent/:id', component: NewsContentComponent, data: { noReuse: true } },
+  { path: 'addnewsContent', component: NewsContentComponent, data: { noReuse: true } },
+  { path: 'program', component: ProgramComponent, canActivate: [AuthGuard], data: { noReuse: true } },
+  { path: 'programContent/:id', component: ProgramContentComponent, canActivate: [AuthGuard], data: { noReuse: true } },
+  { path: 'addprogramContent', component: ProgramContentComponent, canActivate: [AuthGuard], data: { noReuse: true } },
+  { path: 'pgroup', component: PgroupComponent, canActivate: [AuthGuard], data: { noReuse: true } },
+  { path: 'pgroupContent/:id', component: PgroupContentComponent, canActivate: [AuthGuard], data: { noReuse: true } },
+  { path: 'addpgroupContent', component: PgroupContentComponent, canActivate: [AuthGuard], data: { noReuse: true } },
+  { path: 'roleContent/:id', component: RoleContentComponent, canActivate: [AuthGuard], data: { noReuse: true } },
+  { path: 'addroleContent', component: RoleContentComponent, canActivate: [AuthGuard], data: { noReuse: true } },
+  { path: 'cityContact', component: CityContactComponent, canActivate: [AuthGuard], data: { noReuse: true } },
+  { path: 'parentsdownload', component: ParentsDownloadComponent, canActivate: [AuthGuard], data: { noReuse: true } },
   { path: 'organManagement', component: OrganManagementComponent, canActivate: [AuthGuard] },
   { path: 'accountManagement', component: AccountManagementComponent, canActivate: [AuthGuard] },
   { path: 'bindingManagement', component: BindingManagementComponent, canActivate: [AuthGuard] },
   { path: 'child-case-inquiry', component: ChildCaseInquiryComponent },
-  { path: 'case-view-list', component: CaseViewListComponent, data: {noReuse: true} },
-  { path: 'case-referral', component: CaseReferralComponent, data: {noReuse: true} },
+  { path: 'case-view-list', component: CaseViewListComponent, data: { noReuse: true } },
+  { path: 'case-referral', component: CaseReferralComponent, data: { noReuse: true } },
   { path: 'announcementManagement', component: AnnouncementManagementComponent },
   { path: 'oldCaseManagement', component: OldCaseManagementComponent },
   { path: 'creditsearch', component: CreditSearchComponent, canActivate: [AuthGuard] },
   { path: 'videos', component: VideosComponent, canActivate: [AuthGuard] },
-  { path: 'birthnotification', component: BirthNotificationComponent, canActivate: [AuthGuard], data: {noReuse: true} },
-  { path: 'childHealthRecord', component: ChildHealthRecordComponent, data: {noReuse: true} },
+  { path: 'birthnotification', component: BirthNotificationComponent, canActivate: [AuthGuard], data: { noReuse: true } },
+  { path: 'childHealthRecord', component: ChildHealthRecordComponent, data: { noReuse: true } },
   // { path: 'organDoctorCheck', component: OrganAccountCheckComponent, canActivate: [AuthGuard] },
   // { path: 'organAccountAdded', component: OrganAccountAddedComponent, canActivate: [AuthGuard] },
-  { path: 'case-base', component: CaseBaseComponent, canActivate: [AuthGuard], data: {noReuse: true} },
-  { path: 'case-query', component: CaseQueryComponent, canActivate: [AuthGuard], data: {noReuse: true} },
-  { path: 'prophylaxis-record', component: ProphylaxisRecordComponent, canActivate: [AuthGuard], data: {noReuse: true} },
+  { path: 'case-base', component: CaseBaseComponent, canActivate: [AuthGuard], data: { noReuse: true } },
+  { path: 'case-query', component: CaseQueryComponent, canActivate: [AuthGuard], data: { noReuse: true } },
+  { path: 'prophylaxis-record', component: ProphylaxisRecordComponent, canActivate: [AuthGuard], data: { noReuse: true } },
 
   {
     path: 'organContent',
     component: OrganContentComponent,
     children: [
       { path: '', redirectTo: 'organModify', pathMatch: 'full' }, // 添加默認重定向
-      { path: 'organModify', component: OrganModifyComponent, data: {noReuse: true} },  // 醫療院所資料編輯/新增
-      { path: 'organAccountList', component: OrganAccountListComponent, data: {noReuse: true} },  // 人員資料
-      { path: 'organDoctorCheck', component: OrganAccountCheckComponent, data: {noReuse: true} },  // 檢查醫師帳號
-      { path: 'organAccountAdded', component: OrganAccountAddedComponent, data: {noReuse: true} }, // 新增帳戶表單
+      { path: 'organModify', component: OrganModifyComponent, data: { noReuse: true } },  // 醫療院所資料編輯/新增
+      { path: 'organAccountList', component: OrganAccountListComponent, data: { noReuse: true } },  // 人員資料
+      { path: 'organDoctorCheck', component: OrganAccountCheckComponent, data: { noReuse: true } },  // 檢查醫師帳號
+      { path: 'organAccountAdded', component: OrganAccountAddedComponent, data: { noReuse: true } }, // 新增帳戶表單
 
     ],
-    data: {noReuse: true},
+    data: { noReuse: true },
     canActivate: [AuthGuard]
   },
   {
@@ -139,13 +141,14 @@ const routes: Routes = [
     component: ChildCaseContentComponent,
     children: [
       { path: '', redirectTo: 'childCaseModify', pathMatch: 'full' }, // 添加默認重定向
-      { path: 'childCaseModify', component: ChildCaseModifyComponent, data: {noReuse: true} },  // 幼兒基本資料
-      { path: 'preventiveCare', component: PreventiveCareComponent, data: {noReuse: true} },  // 預防保健紀錄
-      { path: 'homeVisitRecord', component: HomeVisitRecordComponent, data: {noReuse: true} },  // 居家訪視紀錄單
-      { path: 'caseReport', component: CaseReportComponent, data: {noReuse: true} }, // 個案通報轉介單
-      { path: 'caseMgmtRecord', component: CaseMgmtRecordComponent, data: {noReuse: true} }, // 個案管理紀錄
+      { path: 'childCaseModify', component: ChildCaseModifyComponent, data: { noReuse: true } },  // 幼兒基本資料
+      { path: 'caseOverview', component: CaseOverviewComponent, data: { noReuse: true } },  // 個案總覽
+      { path: 'preventiveCare', component: PreventiveCareComponent, data: { noReuse: true } },  // 預防保健紀錄
+      { path: 'homeVisitRecord', component: HomeVisitRecordComponent, data: { noReuse: true } },  // 居家訪視紀錄單
+      { path: 'caseReport', component: CaseReportComponent, data: { noReuse: true } }, // 個案通報轉介單
+      { path: 'caseMgmtRecord', component: CaseMgmtRecordComponent, data: { noReuse: true } }, // 個案管理紀錄
     ],
-    data: {noReuse: true},
+    data: { noReuse: true },
     canActivate: [AuthGuard]
   },
   {
@@ -153,10 +156,10 @@ const routes: Routes = [
     component: AccountContentComponent,
     children: [
       { path: '', redirectTo: 'accountAdded', pathMatch: 'full' }, // 添加默認重定向
-      { path: 'accountAdded', component: AccountAddedComponent, data: {noReuse: true} },  // 新增使用者
+      { path: 'accountAdded', component: AccountAddedComponent, data: { noReuse: true } },  // 新增使用者
 
     ],
-    data: {noReuse: true},
+    data: { noReuse: true },
     canActivate: [AuthGuard]
   },
   { path: '', redirectTo: '/login', pathMatch: 'full' },

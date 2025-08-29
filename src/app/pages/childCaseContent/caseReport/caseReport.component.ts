@@ -144,7 +144,7 @@ export class CaseReportComponent implements OnInit {
 
       // 合併多個標題
       const titleText = visibleTitles.map((t: any) => t.text).join(' / ');
-      lines.push(`${titleText}-${date}`);
+      lines.push(`${date} - ${titleText}`);
     });
 
     return lines.join('<br>'); // 多筆跳行顯示

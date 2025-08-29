@@ -192,7 +192,7 @@
               <td>{{ i + 1 }}</td>
               <td>{{ item.KidsName }}</td>
               <td matTooltip="{{ getReviewStatusTooltip(item) }}">
-                <span [ngClass]="item.Review === '3' ? 'red-text' : ''">
+                <span [ngClass]="item.Review === '3' ? 'red-point-text' : ''">
                   {{ item.reviewStatusDesc }}
                 </span>
               </td>
@@ -206,7 +206,7 @@
                   {{ item.ChildIdno | maskId }}
                 </ng-container>
                 <ng-template #noId>
-                  <span class="red-text">[幼兒暫無身分證]</span>
+                  <span class="red-point-text">[幼兒暫無身分證]</span>
                 </ng-template>
               </td>
               <td>{{ getCaseTypeName(item.CaseType) }}</td>
@@ -236,7 +236,7 @@
                   </div>
                 </ng-template>
               </td>
-              <td *ngIf="isADSearch === '1'">{{ item.AcceptHospsCity }}</td>
+              <td *ngIf="isADSearch === '1'" class="green-point-text">{{ item.AcceptHospsCity }}</td>
             </tr>
           </tbody>
           <ng-template #noData>
@@ -387,7 +387,7 @@
               <td>{{ i + 1 }}</td>
               <td>{{ item.KidsName }}</td>
               <td matTooltip="{{ getReviewStatusTooltip(item) }}">
-                <span [ngClass]="item.Review === '3' ? 'red-text' : ''">
+                <span [ngClass]="item.Review === '3' ? 'red-point-text' : ''">
                   {{ item.reviewStatusDesc }}
                 </span>
               </td>
@@ -401,7 +401,7 @@
                   {{ item.ChildIdno | maskId }}
                 </ng-container>
                 <ng-template #noId>
-                  <span class="red-text">[幼兒暫無身分證]</span>
+                  <span class="red-point-text">[幼兒暫無身分證]</span>
                 </ng-template>
               </td>
               <td>{{ getCaseTypeName(item.CaseType) }}</td>

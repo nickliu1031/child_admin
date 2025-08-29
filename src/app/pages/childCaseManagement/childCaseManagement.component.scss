@@ -50,7 +50,21 @@ th:last-child {
 
 td:last-child {
   box-shadow: -1px 0px 0px 1px #ecf3f7;
+
   /* 只保留左邊的間隙顏色 */
+
+}
+
+/* =========================================
+ * 文字風格
+ * ========================================= */
+.red-point-text {
+  color: #f14747 !important;
+  font-size: 16px;
+}
+
+.green-point-text {
+  color: #4da71b !important;
 }
 
 /* =========================================
@@ -230,11 +244,7 @@ label {
   margin-left: 10px;
 }
 
-// 無身分證文字顯示
-.red-text {
-  color: #f14747;
-  font-size: 16px;
-}
+
 
 // 幼兒年齡按鈕
 .clickable-age {

@@ -83,6 +83,7 @@ import { PreventiveCareComponent } from './pages/childCaseContent/preventiveCare
 import { HomeVisitRecordComponent } from './pages/childCaseContent/homeVisitRecord/homeVisitRecord.component';
 import { CaseReportComponent } from './pages/childCaseContent/caseReport/caseReport.component';
 import { CaseMgmtRecordComponent } from './pages/childCaseContent/caseMgmtRecord/caseMgmtRecord.component'
+import { CaseOverviewComponent } from './pages/childCaseContent/caseOverview/caseOverview.component'
 
 
 // import { GuardService } from './guard/guard.service';
@@ -90,6 +91,8 @@ import { AuthGuard } from './pages/auth/auth.guard';
 import { AppInitializationService } from './providers/services/app-initialization';
 import { DateAdapter, MAT_DATE_FORMATS, MAT_DATE_LOCALE, NativeDateAdapter } from '@angular/material/core';
 import { Injectable } from '@angular/core'; // 新增這行導入 Injectable
+import { RouteReuseStrategy } from '@angular/router';
+import { RouterStrategy } from './routecache';
 
 import { AccountManagementComponent } from './pages/accountManagement/accountManagement.component';
 import { AccountContentComponent } from './pages/accountContent/accountContent.component';
@@ -222,6 +225,7 @@ export const CUSTOM_DATE_FORMATS = {
     BirthNotificationComponent,
     CaseReportComponent,
     CaseMgmtRecordComponent,
+    CaseOverviewComponent,
     MaskIdPipe
   ],
   imports: [
@@ -270,7 +274,8 @@ export const CUSTOM_DATE_FORMATS = {
         restoreFocus: true,      // 關閉後恢復焦點
         closeOnNavigation: true  // 導航時自動關閉
       }
-    }
+    },
+    { provide: RouteReuseStrategy, useClass: RouterStrategy }
   ],
   bootstrap: [AppComponent]
 })

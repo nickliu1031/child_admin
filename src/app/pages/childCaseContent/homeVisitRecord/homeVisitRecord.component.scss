@@ -39,6 +39,13 @@ form {
   flex-flow: column;
 }
 
+/* =========================================
+ * 文字風格
+ * ========================================= */
+.red-point-text {
+  color: #f14747 !important;
+  font-size: 16px;
+}
 
 /* =========================================
  * 區域相關樣式
@@ -321,7 +328,7 @@ td:last-child {
     background-color: #fff;
     color: #444;
     padding: 8px 16px;
-    border: none;
+    border-right: 1px solid #ecf3f7;
   }
 }
 

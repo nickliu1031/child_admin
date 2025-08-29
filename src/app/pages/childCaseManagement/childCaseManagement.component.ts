@@ -3,11 +3,10 @@ import { MatTooltipModule } from '@angular/material/tooltip';
 import { FormBuilder, FormControl, Validators } from '@angular/forms';
 import { CommonApiService } from '../../providers/services/common-api.service';
 import { CommonService } from '../../providers/services/common.service';
-import { ParentApplyService } from '../../providers/services/parent-apply.service';
 import { CityArea } from '../../../models/city-area.model';
 import { LoadingService } from '../../providers/services/loading.service';
-import { finalize } from 'rxjs/operators';
-import { Router } from '@angular/router';
+import { filter, finalize } from 'rxjs/operators';
+import { NavigationEnd, Router } from '@angular/router';
 import { AppInitializationService } from '../../providers/services/app-initialization';
 import { AuthService } from '../../pages/auth/auth.service';
 import { ExportToExcelService } from '../../providers/services/json-to-excel.service';
@@ -19,6 +18,7 @@ import { CaseCloseedComponent } from '../../components/case-closeed/case-closeed
 import { MatDialog } from '@angular/material/dialog';
 import { BreakpointObserver, Breakpoints } from '@angular/cdk/layout';
 import dayjs from 'dayjs';
+import { ActivatedRoute } from '@angular/router';
 
 interface CaseItem {
   ReviewStatus: string;
@@ -75,7 +75,6 @@ export class ChildCaseManagementComponent implements OnInit {
     private router: Router,
     private commonApiService: CommonApiService,
     private commonService: CommonService,
-    private parentApplyService: ParentApplyService,
     private loadingService: LoadingService,
     private appInitializationService: AppInitializationService,
     private authService: AuthService,
@@ -86,6 +85,7 @@ export class ChildCaseManagementComponent implements OnInit {
     private accountService: AccountService,
     private dialog: MatDialog,
     private breakpointObserver: BreakpointObserver,
+    private route: ActivatedRoute,
   ) { }
 
   start = false;
@@ -103,7 +103,17 @@ export class ChildCaseManagementComponent implements OnInit {
       // 根據角色決定查詢模式
       this.tabSwitch();
 
-      this.form_change()
+      this.form_change();
+
+      // 讀取查詢條件
+      const queryStr: any = sessionStorage.getItem('ChildCaseQuery');
+      if (queryStr) {
+        // 自動查詢
+        this.onSearchByQuery(queryStr);
+
+        // 清掉 storage，避免重複查詢
+        sessionStorage.removeItem('ChildCaseQuery')
+      }
 
       // 查詢下拉清單
       this.get_code_id('CASE_SOURCE');
@@ -183,6 +193,7 @@ export class ChildCaseManagementComponent implements OnInit {
     // CaseTypeRadio: new FormControl({ value: [], disabled: true }), // 初始為 disabled
     GetCaseStart: '',
     GetCaseEnd: '',
+    NoId: ''
   });
 
   FromClear() {
@@ -210,6 +221,7 @@ export class ChildCaseManagementComponent implements OnInit {
       // CaseTypeRadio: new FormControl({ value: [], disabled: true }), // 初始為 disabled
       GetCaseStart: '',
       GetCaseEnd: '',
+      NoId: ''
     });
 
     // 清空搜尋結果
@@ -542,6 +554,97 @@ export class ChildCaseManagementComponent implements OnInit {
       }
       delete form_values.careEnd;
     }
+
+    // 根據角色設定查詢條件
+    if (this.isADSearch === '0') {
+      if (user.role_type === '4' || user.role_type === '3') {
+        form_values.City = user.userCitycode;
+      } else if (user.role_type === '5') {
+        form_values.MID = user.unit_id;
+      } else if (user.role_type === '6' || user.role_type === '7') {
+        form_values.OwnerID = user.account_id;
+      }
+    }
+
+    this.loadingService.OpenLoading();
+
+    this.childCaseService.searchCaseData(form_values)
+      .pipe(finalize(() => {
+        this.loadingService.CloseLoading();
+      }))
+      .subscribe({
+        next: (response: any) => {
+          this.data = response; // 將查詢結果賦值到 data 中，顯示在表格內
+        },
+        error: (error) => {
+          console.error('查詢失敗:', error);
+        }
+      });
+  }
+
+  onSearchByQuery(queryStr: string): void {
+    const form_values = this.Form.getRawValue();
+    const user = this.user_obj;
+    const queryObj = JSON.parse(queryStr);
+
+    // 滿三歲未結案(提醒醫師要結案)
+    // if (queryObj.caseTracking) {
+    //   form_values.caseTracking = queryObj.caseTracking
+    //   this.Form.controls['caseTracking'].setValue(form_values.caseTracking);
+    // }
+    if (queryObj.caseTracking) {
+      form_values.caseTracking = queryObj.caseTracking
+      this.Form.patchValue({ caseTracking: queryObj.caseTracking }, { emitEvent: false });
+    }
+
+    // 收案滿月幼兒身分證仍為空白
+    // if (queryObj.NoId) {
+    //   form_values.NoId = queryObj.NoId
+    //   this.Form.controls['NoId'].setValue(form_values.NoId);
+    // }
+    if (queryObj.NoId) {
+      form_values.NoId = queryObj.NoId
+      this.Form.patchValue({ NoId: queryObj.NoId }, { emitEvent: false });
+    }
+
+    // 審查狀態
+    // if (queryObj.reviewStatus) {
+    //   form_values.reviewStatus = queryObj.reviewStatus
+    //   this.Form.controls['reviewStatus'].setValue(form_values.reviewStatus);
+    // }
+    if (queryObj.reviewStatus) {
+      form_values.reviewStatus = queryObj.reviewStatus
+      this.Form.patchValue({ reviewStatus: queryObj.reviewStatus }, { emitEvent: false });
+    }
+
+    // 檢查日期區間
+    // if (form_values.GetCaseStart && form_values.GetCaseEnd) {
+    //   if (new Date(form_values.GetCaseStart) > new Date(form_values.GetCaseEnd)) {
+    //     this.sweetAlertService.showError('起始日期不能大於結束日期');
+    //     return;
+    //   }
+    // }
+
+    // 給予GetCaseDate的查詢區間(衛生局)
+    // if (this.searchMode === 'A') {
+    //   if (form_values.schedule === '1') {
+    //     const careend = this.Form.get('careEnd').value;
+    //     const todayTWFormat = this.formatToTWDate(this.today.toISOString().split('T')[0]);
+    //     const careendTWFormat = this.formatToTWDate(careend);
+
+    //     if (careendTWFormat === todayTWFormat) {
+    //       form_values.GetCaseEnd = this.today;
+    //     } else {
+    //       form_values.GetCaseEnd = new Date(this.custom);
+    //     }
+    //     form_values.GetCaseStart = new Date(this.careStart);
+    //   } else if (form_values.schedule === '2') {
+    //     form_values.caseTracking_b = '1';
+    //     delete form_values.GetCaseStart;
+    //     delete form_values.GetCaseEnd;
+    //   }
+    //   delete form_values.careEnd;
+    // }
 
     // 根據角色設定查詢條件
     if (this.isADSearch === '0') {

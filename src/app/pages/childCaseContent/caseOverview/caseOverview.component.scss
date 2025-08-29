@@ -1,0 +1,324 @@
+/* =========================================
+ * 頁面頭部樣式
+ * ========================================= */
+nb-card-header {
+  background-color: #44839e;
+  color: #ffffff;
+}
+
+/* =========================================
+ * 表單基本樣式
+ * ========================================= */
+.form_item .item-name {
+  width: 140px !important;
+}
+
+.form-container {
+  padding: 10px;
+  background-color: #ecf3f7;
+  /* 調整背景顏色，使其與圖片中的顏色類似 */
+  border-radius: 8px;
+}
+
+.formcontent-container {
+  margin: 0;
+}
+
+label {
+  display: block;
+  margin-bottom: 5px;
+  color: #209da8;
+  font-weight: bold;
+}
+
+nbInput {
+  --input-basic-background-color: white;
+}
+
+form {
+  flex-flow: column;
+}
+
+/* =========================================
+ * 區域相關樣式
+ * ========================================= */
+.area_title {
+  display: flex;
+  align-items: center;
+  font-weight: bold;
+  color: dimgray;
+  padding-bottom: 13px;
+}
+
+.change_data_title {
+  margin-top: 20px;
+  /* 只影響異動資料 */
+}
+
+.area_content {
+  display: flex;
+  flex-wrap: wrap;
+  background-color: rgb(247 247 247);
+  border-radius: 6px;
+  padding: 10px 20px 10px 20px;
+  border-top: 3px solid #a6a8a9;
+  box-shadow: 4px 4px 10px rgba(0, 0, 0, 0.2);
+}
+
+/* =========================================
+ * 文字風格
+ * ========================================= */
+.red-point-text {
+  color: #f14747 !important;
+  font-size: 16px;
+}
+
+/* =========================================
+ * 按鈕樣式
+ * ========================================= */
+/* 按鈕置中顯示 */
+.button-group {
+  display: flex;
+  justify-content: flex-start;
+  gap: 6px;
+  padding-top: 12px;
+}
+
+.full-width {
+  width: 100%;
+}
+
+/* =========================================
+ * 頁籤樣式
+ * ========================================= */
+/* 頁籤按鈕樣式 */
+.buttons {
+  display: flex;
+  margin-bottom: 20px;
+}
+
+.tab-btn {
+  padding: 10px 20px;
+  // background-color: #f5f5f5;
+  cursor: pointer;
+  border-radius: 4px 4px 0 0;
+  transition: all 0.3s ease;
+  font-size: 16px;
+  border: 1px solid #ccc;
+  background-color: #fff;
+}
+
+.buttons .tab-btn.active {
+  // background-color: #fff;
+  background-color: #3fa4bf;
+  border-bottom-color: #fff;
+  color: white;
+  font-weight: bold;
+}
+
+.tab2 {
+  border-left: none;
+  /* 移除第二個按鈕的左邊框 */
+}
+
+.content {
+  border: 1px solid #ccc;
+  border-radius: 0 4px 4px 4px;
+  min-height: 300px;
+  position: relative;
+  top: -21px;
+  /* 內容區域向上移動1px */
+  z-index: 1;
+  /* 確保內容區在按鈕下方但可見 */
+}
+
+/* =========================================
+ * 表格樣式
+ * ========================================= */
+.table {
+  width: 100%;
+  text-align: center;
+  // color: #070707;
+
+  color: #616161;
+  padding: 12px 20px 20px 20px;
+  border-radius: 10px;
+  overflow: hidden;
+  border-collapse: separate;
+  border-spacing: 2px;
+}
+
+th {
+  vertical-align: middle;
+
+  background-color: #c2d8e7;
+  font-size: bolder;
+  // border: 1px;
+  padding: 8px;
+  // box-shadow: 0 0 0 1px white;
+}
+
+td {
+  vertical-align: middle;
+  max-width: 200px;
+  // border: 2px;
+  padding: 8px;
+  background-color: #f5f5f5;
+  // box-shadow: 0 0 0 1px #ecf3f7;
+}
+
+// th:first-child {
+//   box-shadow: 1px 0px 0px 1px white;
+//   /* 只保留右邊的間隙顏色 */
+// }
+
+// td:first-child {
+//   box-shadow: 1px 0px 0px 1px white;
+//   /* 只保留右邊的間隙顏色 */
+// }
+
+// th:last-child {
+//   box-shadow: -1px 0px 0px 1px white;
+//   /* 只保留左邊的間隙顏色 */
+// }
+
+// td:last-child {
+//   box-shadow: -1px 0px 0px 1px white;
+//   /* 只保留左邊的間隙顏色 */
+// }
+
+.table-section {
+  background-color: #ecf3f7;
+  height: 100%;
+}
+
+// .table tbody tr:hover td {
+//   background-color: #cceeff;
+//   /* 滑鼠移過去時變色 */
+//   transition: background-color 0.3s ease;
+// }
+
+.case-report-table tr td.form-cell:nth-child(2) {
+  text-align: left;
+  padding-left: 18px;
+}
+
+/* =========================================
+ * 搜索及輸入組件樣式
+ * ========================================= */
+.monitor-function-title {
+  grid-column: span 2; // 標題跨兩欄
+  font-size: 18px;
+  font-weight: bold;
+  color: #333;
+  margin-bottom: 4px;
+  padding-left: 10px;
+  width: 100%;
+  margin-left: 22px;
+}
+
+.monitor-function-title.case-mgmt {
+  border-left: 5px solid #71c5d3;
+}
+
+.monitor-function-title.preventive-care {
+  border-left: 5px solid #1ecd59;
+}
+
+.monitor-function-title.case-report {
+  border-left: 5px solid #dd7676;
+}
+
+.monitor-function-title.home-visit {
+  border-left: 5px solid #bbb14b;
+}
+
+/* =========================================
+ * Angular Material 樣式覆蓋
+ * ========================================= */
+::ng-deep .mat-mdc-form-field-subscript-wrapper {
+  display: none;
+}
+
+::ng-deep .mat-mdc-text-field-wrapper {
+  background-color: white !important;
+  height: 36px !important;
+}
+
+::ng-deep .mat-mdc-text-field-wrapper .mat-mdc-form-field-infix {
+  padding: 9px 0px;
+}
+
+/* =========================================
+ * 表格狀態文字顏色顯示
+ * ========================================= */
+.text-green {
+  color: #1eaf1e;
+  font-weight: bold;
+}
+
+.text-red {
+  color: #ef0000;
+  font-weight: bold;
+}
+
+.text-orange {
+  color: orange;
+  font-weight: bold;
+}
+
+.visit-info-table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  margin-bottom: 18px;
+
+  th {
+    background-color: #6ea0b5;
+    color: #fff;
+    font-weight: bold;
+    padding: 8px 16px;
+    min-width: 90px;
+    border: none;
+  }
+
+  td {
+    background-color: #fff;
+    color: #444;
+    padding: 8px 16px;
+    border-top: 1px solid #e3e3e3;
+    border-right: 1px solid #e3e3e3;
+    border-bottom: 2px solid white;
+  }
+}
+
+
+.scrollable-container {
+  max-height: 90vh;
+  overflow-y: auto;
+  padding: 16px 24px;
+}
+
+::ng-deep .custom-dialog .mat-dialog-container {
+  padding-left: 32px;
+  padding-right: 32px;
+  padding-top: 24px;
+  padding-bottom: 24px;
+  overflow-y: auto;
+  max-height: 90vh;
+}
+
+.monitor-table-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr; /* 一排兩個欄位 */
+  gap: 24px; /* 兩格之間間距，可依需求調整 */
+  margin-bottom: 24px;
+  padding: 20px;
+}
+
+.monitor-table-grid > div {
+  background: #fff;
+  border-radius: 8px; /* 圓角 */
+  box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+  padding: 16px;
+}

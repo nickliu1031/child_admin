@@ -1,6 +1,6 @@
 import { ChildCaseService } from './../../../providers/services/child-case.service';
 import { AccountService } from '../../../providers/services/account.service'
-import { Component, OnInit } from '@angular/core';
+import { Component, Injector, OnInit } from '@angular/core';
 import { FormBuilder, Validators } from '@angular/forms';
 import { CommonApiService } from '../../../providers/services/common-api.service';
 import { CityArea } from '../../../../models/city-area.model';
@@ -17,6 +17,8 @@ import { SignaturePadDialogComponent } from '../../../components/signature_pad/s
 import { IdNumberValidator } from '../../../providers/services/verification.service';
 import { DomSanitizer, SafeUrl } from '@angular/platform-browser';
 import dayjs from 'dayjs';
+import { RouteReuseStrategy } from '@angular/router';
+import { RouterStrategy } from '../../../routecache';
 
 @Component({
   selector: 'app-childCaseModify',
@@ -76,7 +78,8 @@ export class ChildCaseModifyComponent implements OnInit {
     private childCaseService: ChildCaseService,
     private accountService: AccountService,
     private dialog: MatDialog,
-    private sanitizer: DomSanitizer
+    private sanitizer: DomSanitizer,
+    private injector: Injector
   ) { }
 
   //#region 初始化
@@ -812,7 +815,7 @@ export class ChildCaseModifyComponent implements OnInit {
 
       // 行政審查重新送審
       if (reSendReveiw === '1') {
-        data.Review = '1';
+        data.Review = '4';
       }
 
       // 清除不同意資料
@@ -874,7 +877,6 @@ export class ChildCaseModifyComponent implements OnInit {
       // ✅ 呼叫 API 傳送到後端
       const requestDataArray = [data]; // 如果有多筆可以調整為多筆
       await firstValueFrom(this.childCaseService.updateCaseInfo(requestDataArray));
-
 
       await this.sweetAlertService.showSuccess('資料儲存成功');
       this.router.navigateByUrl('/childCaseManagement');

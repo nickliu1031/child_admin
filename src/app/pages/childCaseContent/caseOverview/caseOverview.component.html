@@ -1,0 +1,163 @@
+<div class="formcontent-form">
+  <mat-card class="table-section">
+    <table class="visit-info-table mb-3">
+      <tr>
+        <th>幼兒姓名</th>
+        <td>{{ childInfoForm.get('KidsName')?.value }}</td>
+
+        <th>身分證字號</th>
+        <td>
+          <span *ngIf="!childInfoForm.get('ChildIdno')?.value" class="red-point-text">
+            [幼兒暫無身分證]
+          </span>
+          <span *ngIf="childInfoForm.get('ChildIdno')?.value">
+            {{ childInfoForm.get('ChildIdno')?.value | maskId }}
+          </span>
+        </td>
+
+        <th>出生日期</th>
+        <td>{{ childInfoForm.get('BirthDay')?.value }}</td>
+
+        <th>幼兒年齡</th>
+        <td>{{ childInfoForm.get('Age')?.value }}</td>
+      </tr>
+    </table>
+
+    <div class="monitor-table-grid">
+      <!-- 個案管理紀錄 -->
+      <div>
+        <div class="monitor-function-title case-mgmt">個案管理紀錄</div>
+        <table class="table table-bordered">
+          <thead>
+            <tr>
+              <th>管理日期</th>
+              <th>管理方式</th>
+              <th>備註</th>
+            </tr>
+          </thead>
+          <tbody *ngIf="mgmtdata.length > 0; else noData">
+            <tr *ngFor="let item of mgmtdata">
+              <td [innerHTML]="item.mgmtformDate"></td>
+              <td [innerHTML]="item.mgmtformName"></td>
+              <td [innerHTML]="item.mgmtformRemark"></td>
+            </tr>
+          </tbody>
+          <ng-template #noData>
+            <string colspan="7" class="text-center">無資料</string>
+          </ng-template>
+        </table>
+      </div>
+
+      <!-- 預防保健紀錄 -->
+      <div>
+        <div class="monitor-function-title preventive-care">預防保健紀錄</div>
+        <table class="table table-bordered">
+          <thead>
+            <tr>
+              <th>0-2個月</th>
+              <th>2-4個月</th>
+              <th>4-10個月</th>
+              <th>10-1.5歲</th>
+              <th>1.5-2歲</th>
+              <th>2-3歲</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>
+                <div class="action-buttons">
+                  <button [class]="getBtnClass('1')">第一次</button>
+                </div>
+              </td>
+              <td>
+                <div class="action-buttons">
+                  <button [class]="getBtnClass('2')">第二次</button>
+                </div>
+              </td>
+              <td>
+                <div class="action-buttons">
+                  <button [class]="getBtnClass('3')">第三次</button>
+                </div>
+              </td>
+              <td>
+                <div class="action-buttons">
+                  <button [class]="getBtnClass('4')">第四次</button>
+                </div>
+              </td>
+              <td>
+                <div class="action-buttons">
+                  <button [class]="getBtnClass('5')">第五次</button>
+                </div>
+              </td>
+              <td>
+                <div class="action-buttons">
+                  <button [class]="getBtnClass('6')">第六次</button>
+                </div>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- 個案通報轉介單 -->
+      <div class="case-report-table">
+        <div class="monitor-function-title case-report">個案通報轉介單</div>
+        <table class="table table-bordered">
+          <thead>
+            <tr>
+              <!-- <th>轉介日期 - 醫療或社福需求項目</th> -->
+              <th>轉介日期</th>
+              <th>醫療或社福需求項目</th>
+            </tr>
+          </thead>
+          <tbody *ngIf="reportdata.length > 0; else noData">
+            <tr *ngFor="let item of reportdata">
+              <td class="form-cell" [innerHTML]="item.reportformDate"></td>
+              <td class="form-cell" [innerHTML]="item.reportformName"></td>
+            </tr>
+          </tbody>
+          <ng-template #noData>
+            <string colspan="7" class="text-center">無資料</string>
+          </ng-template>
+        </table>
+      </div>
+
+      <!-- 居家訪視紀錄單 -->
+      <div>
+        <div class="monitor-function-title home-visit">居家訪視紀錄單</div>
+        <table class="table table-bordered">
+          <thead>
+            <tr>
+              <th>訪視日期</th>
+              <th>表單名稱</th>
+            </tr>
+          </thead>
+          <tbody *ngIf="visitdata.length > 0; else noData">
+            <tr *ngFor="let item of visitdata">
+              <td>{{ item.VisitDate | date:'yyyy-MM-dd' }}</td>
+              <td>{{ item.VisitTitle }}</td>
+            </tr>
+          </tbody>
+          <ng-template #noData>
+            <string colspan="7" class="text-center">無資料</string>
+          </ng-template>
+        </table>
+      </div>
+    </div>
+  </mat-card>
+
+  <!-- 頁數切換 -->
+  <!-- <div class="pagination" *ngIf="pagedData?.length > 0">
+    <button (click)="goToFirstPage()" [disabled]="currentPage === 1">回第一頁</button>
+    <button (click)="prevPage()" [disabled]="currentPage === 1">上一頁</button>
+    <span *ngIf="totalPages"> 第 {{ currentPage }} 頁 / {{ totalPages }} 頁 </span>
+    <button (click)="nextPage()" [disabled]="currentPage >= totalPages">下一頁</button>
+    <button (click)="goToLastPage()" [disabled]="currentPage >= totalPages">最後一頁</button>
+  </div> -->
+
+  <div class="form-group button-group">
+    <button (click)="back()" class="back-button" type="button" size="medium">
+      關閉分頁
+    </button>
+  </div>
+</div>

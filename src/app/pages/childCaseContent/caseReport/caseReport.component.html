@@ -6,7 +6,14 @@
         <td>{{ childInfoForm.get('KidsName')?.value }}</td>
 
         <th>身分證字號</th>
-        <td>{{ childInfoForm.get('ChildIdno')?.value | maskId }}</td>
+        <td>
+          <span *ngIf="!childInfoForm.get('ChildIdno')?.value" class="red-point-text">
+            [幼兒暫無身分證]
+          </span>
+          <span *ngIf="childInfoForm.get('ChildIdno')?.value">
+            {{ childInfoForm.get('ChildIdno')?.value | maskId }}
+          </span>
+        </td>
 
         <th>出生日期</th>
         <td>{{ childInfoForm.get('BirthDay')?.value }}</td>
@@ -15,7 +22,7 @@
     <table class="table table-bordered">
       <thead>
         <tr>
-          <th>醫療或社福需求項目-轉介日期</th>
+          <th>轉介日期 - 醫療或社福需求項目</th>
           <th>檢閱</th>
         </tr>
       </thead>

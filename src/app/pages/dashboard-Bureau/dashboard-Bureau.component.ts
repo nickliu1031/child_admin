@@ -1,4 +1,4 @@
-import { Component, ElementRef, OnInit, ViewChild } from '@angular/core';
+import { Component, ElementRef, OnInit, ViewChild, Injector } from '@angular/core';
 import { FormBuilder, Validators } from '@angular/forms';
 import { CommonApiService } from '../../providers/services/common-api.service';
 import { CommonService } from '../../providers/services/common.service';
@@ -15,6 +15,8 @@ import { BindingModifyComponent } from '../../components/binding_modify/binding_
 import { MatDialog } from '@angular/material/dialog';
 import { ChildCaseService } from '../../providers/services/child-case.service';
 import { IdNumberValidator } from '../../providers/services/verification.service';
+import { RouteReuseStrategy } from '@angular/router';
+import { RouterStrategy } from '../../routecache';
 
 interface CodeDtl {
   name: string;
@@ -63,6 +65,7 @@ export class DashboardBureauComponent implements OnInit {
     private commonService: CommonService,
     private matDialog: MatDialog,
     private childCaseService: ChildCaseService,
+    private injector: Injector
   ) { }
 
   //#region 初始化
@@ -585,7 +588,36 @@ export class DashboardBureauComponent implements OnInit {
         return ''; // 預設無顏色
     }
   }
+  //#endregion
 
+  //#region 頁面導向
+  PageNavigation(Num: number) {
+    // 清除 RouterStrategy 快取
+    const reuseStrategy = this.injector.get(RouteReuseStrategy) as RouterStrategy;
+    reuseStrategy.clearAllCache();
+
+    if (Num === 1) {
+      // 滿三歲未結案(提醒醫師要結案)
+      sessionStorage.setItem('ChildCaseQuery', JSON.stringify({ caseTracking: '1' }));
+      this.router.navigate(['/childCaseManagement']);
+    } else if (Num === 2) {
+      // 收案滿月幼兒身分證仍為空白
+      sessionStorage.setItem('ChildCaseQuery', JSON.stringify({ NoId: true }));
+      this.router.navigate(['/childCaseManagement']);
+    } else if (Num === 3) {
+      // 待審查個案
+      sessionStorage.setItem('ChildCaseQuery', JSON.stringify({ reviewStatus: '1' }));
+      this.router.navigate(['/childCaseManagement']);
+    } else if (Num === 4) {
+      // 審查不通過
+      sessionStorage.setItem('ChildCaseQuery', JSON.stringify({ reviewStatus: '3' }));
+      this.router.navigate(['/childCaseManagement']);
+    } else if (Num === 5) {
+      // 重新審查
+      sessionStorage.setItem('ChildCaseQuery', JSON.stringify({ reviewStatus: '4' }));
+      this.router.navigate(['/childCaseManagement']);
+    }
+  }
   //#endregion
 
   //#region 頁數切換功能

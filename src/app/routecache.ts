@@ -75,4 +75,9 @@ export class RouterStrategy implements RouteReuseStrategy {
     return path
   }
 
+  // 清除快取方法
+  clearAllCache(): void {
+    this.storedRoutes = {};
+    this.storedData = {};
+  }
 }

@@ -19,7 +19,14 @@
         <tr>
           <td>1</td>
           <td>{{ childInfoForm.get('KidsName')?.value }}</td>
-          <td>{{ childInfoForm.get('ChildIdno')?.value | maskId }}</td>
+          <td>
+            <span *ngIf="!childInfoForm.get('ChildIdno')?.value" class="red-point-text">
+              [幼兒暫無身分證]
+            </span>
+            <span *ngIf="childInfoForm.get('ChildIdno')?.value">
+              {{ childInfoForm.get('ChildIdno')?.value | maskId }}
+            </span>
+          </td>
           <td>{{ childInfoForm.get('age')?.value }}</td>
           <td>
             <div class="action-buttons">

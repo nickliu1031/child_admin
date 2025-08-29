@@ -163,17 +163,17 @@ export class ChildCaseService {
   //#endregion
 
   //#region sessionStorage 存陣列
-  setChildCaseArray(data: any[]): void {
-    sessionStorage.setItem(this.childcaseStorageKey, JSON.stringify(data));
+  setChildCaseArray(data: any[], key: string): void {
+    sessionStorage.setItem(key, JSON.stringify(data));
   }
 
-  getChildCaseArray(): any[] {
-    const data = sessionStorage.getItem(this.childcaseStorageKey);
+  getChildCaseArray(key: string): any[] {
+    const data = sessionStorage.getItem(key);
     return data ? JSON.parse(data) : [];
   }
 
-  clearChildCaseArray(): void {
-    sessionStorage.removeItem(this.childcaseStorageKey);
+  clearChildCaseArray(key: string): void {
+    sessionStorage.removeItem(key);
   }
   //#endregion
 

@@ -110,16 +110,6 @@ export class HomeVisitRecordComponent implements OnInit {
     if (!this.ChildCaseData) return;
     const { KidsName, ChildIdno, BirthDay } = this.ChildCaseData;
 
-    // const { KidsName, ChildIdno, BirthDay: rawBirthDay } = this.ChildCaseData;
-
-    // if (!rawBirthDay) return;
-
-    // const date = new Date(rawBirthDay);
-    // const yyyy = date.getFullYear();
-    // const mm = String(date.getMonth() + 1).padStart(2, '0');
-    // const dd = String(date.getDate()).padStart(2, '0');
-    // const BirthDay = `${yyyy}-${mm}-${dd}`;
-
     this.childInfoForm.patchValue(
       { KidsName, ChildIdno, BirthDay },
       { emitEvent: false }

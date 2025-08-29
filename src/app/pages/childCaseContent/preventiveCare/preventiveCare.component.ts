@@ -107,7 +107,6 @@ export class PreventiveCareComponent implements OnInit {
         this.childCaseService.getHealthList({ CaseID: this.ChildCaseData.CaseID })
       );
       this.healthList = health_list ?? []; // 存到元件變數（可根據你目前使用邏輯調整）
-      console.log(this.healthList)
       return this.healthList
     } catch (error) {
       console.error('取得訪視資料失敗:', error);

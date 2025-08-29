@@ -46,11 +46,11 @@
           <div class="doctor-function-wrapper">
             <div class="childmgmt-block">
               <div class="childmgmt-function-title">個案管理</div>
-              <button class="func-button" type="button">滿三歲未結案<br>(提醒醫師要結案)</button>
-              <button class="func-button" type="button">尚無身分證字號</button>
-              <button class="func-button" type="button">待審查個案</button>
-              <button class="func-button" type="button">審查不通過</button>
-              <button class="func-button" type="button">重新審查</button>
+              <button class="func-button" type="button" (click)="PageNavigation(1)">滿三歲未結案<br>(提醒醫師要結案)</button>
+              <button class="func-button" type="button" (click)="PageNavigation(2)">尚無身分證字號</button>
+              <button class="func-button" type="button" (click)="PageNavigation(3)">待審查個案</button>
+              <button class="func-button" type="button" (click)="PageNavigation(4)">審查不通過</button>
+              <button class="func-button" type="button" (click)="PageNavigation(5)">重新審查</button>
               <div class="childmgmt-function-title">指定收案</div>
               <button class="func-button" type="button">周產期高風險孕產婦(兒)追蹤關懷計畫</button>
               <button class="func-button" type="button">其他中央主管機關指定收案</button>

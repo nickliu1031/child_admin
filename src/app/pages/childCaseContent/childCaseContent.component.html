@@ -8,22 +8,27 @@
     建立個案
   </button>
 
-  <button class="tab-btn tab2" [class.active]="isActive('caseMgmtRecord')" *ngIf="mode === 'edit'"
+  <button class="tab-btn tab2" [class.active]="isActive('caseOverview')" *ngIf="mode === 'edit'"
+    routerLink="caseOverview">
+    個案總覽
+  </button>
+
+  <button class="tab-btn tab3" [class.active]="isActive('caseMgmtRecord')" *ngIf="mode === 'edit'"
     routerLink="caseMgmtRecord">
     個案管理紀錄
   </button>
 
-  <button class="tab-btn tab3" [class.active]="isActive('preventiveCare')" *ngIf="mode === 'edit'"
+  <button class="tab-btn tab4" [class.active]="isActive('preventiveCare')" *ngIf="mode === 'edit'"
     routerLink="preventiveCare">
     預防保健紀錄
   </button>
 
-  <button class="tab-btn tab4" [class.active]="isActive('caseReport')" *ngIf="mode === 'edit'"
+  <button class="tab-btn tab5" [class.active]="isActive('caseReport')" *ngIf="mode === 'edit'"
     routerLink="caseReport">
     個案通報轉介單
   </button>
 
-  <button class="tab-btn tab5" [class.active]="isActive('homeVisitRecord')" *ngIf="mode === 'edit'"
+  <button class="tab-btn tab6" [class.active]="isActive('homeVisitRecord')" *ngIf="mode === 'edit'"
     routerLink="homeVisitRecord">
     居家訪視紀錄單
   </button>

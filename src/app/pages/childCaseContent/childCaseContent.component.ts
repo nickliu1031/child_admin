@@ -37,23 +37,28 @@ export class ChildCaseContentComponent implements OnInit {
     return this.router.url.includes('childCaseModify');
   }
 
-  // 個案管理紀錄
+  // 個案總覽
   showTab2(): boolean {
+    return this.router.url.includes('caseOverview');
+  }
+
+  // 個案管理紀錄
+  showTab3(): boolean {
     return this.router.url.includes('caseMgmtRecord');
   }
 
   // 預防保健紀錄
-  showTab3(): boolean {
+  showTab4(): boolean {
     return this.router.url.includes('preventiveCare');
   }
 
   // 個案通報轉介單
-  showTab4(): boolean {
+  showTab5(): boolean {
     return this.router.url.includes('caseReport');
   }
 
   // 居家訪視紀錄單
-  showTab5(): boolean {
+  showTab6(): boolean {
     return this.router.url.includes('homeVisitRecord');
   }
 
