@@ -77,6 +77,7 @@ export class SidebarPageComponent implements OnInit {
       }
     });
   }
+
   openNewWindow() {
     // 取得教育訓練連結
     const ssoParams = {

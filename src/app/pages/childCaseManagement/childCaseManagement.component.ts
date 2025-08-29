@@ -18,6 +18,7 @@ import { MatDialog } from '@angular/material/dialog';
 import { BreakpointObserver, Breakpoints } from '@angular/cdk/layout';
 import dayjs from 'dayjs';
 import { ActivatedRoute } from '@angular/router';
+import { CacheAware} from '../../cache-aware'
 
 interface CaseItem {
   ReviewStatus: string;
@@ -42,7 +43,7 @@ interface CodeDtl {
 
 })
 
-export class ChildCaseManagementComponent implements OnInit {
+export class ChildCaseManagementComponent implements OnInit, CacheAware {
   searchMode: string = 'A'; // 預設完整查詢
   roleType: string = '';
   isADSearch: string = '0'; // 0.轄區查詢 1.跨縣市查詢
@@ -122,6 +123,10 @@ export class ChildCaseManagementComponent implements OnInit {
       this.get_code_id('CHILD_AGE');
       this.get_code_id('TRACKING_LIST_BUREAU');
     });
+  }
+
+  onCacheAttach(): void {
+    this.onSearch();
   }
 
   tabSwitch() {
@@ -591,9 +596,9 @@ export class ChildCaseManagementComponent implements OnInit {
     //   form_values.caseTracking = queryObj.caseTracking
     //   this.Form.controls['caseTracking'].setValue(form_values.caseTracking);
     // }
-    if (queryObj.caseTracking) {
-      form_values.caseTracking = queryObj.caseTracking
-      this.Form.patchValue({ caseTracking: queryObj.caseTracking }, { emitEvent: false });
+    if (queryObj.caseTracking_b) {
+      form_values.caseTracking_b = queryObj.caseTracking_b
+      this.Form.patchValue({ caseTracking_b: queryObj.caseTracking_b }, { emitEvent: false });
     }
 
     // 收案滿月幼兒身分證仍為空白

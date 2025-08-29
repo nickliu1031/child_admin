@@ -70,7 +70,7 @@ import { RouterStrategy } from './routecache';
 import { ReportComponent } from './pages/report/report.component'
 
 const routes: Routes = [
-  { path: 'login', component: LoginComponent },
+  { path: 'login', component: LoginComponent, data: { noReuse: true } },
   { path: 'useraccount', component: UseracCountComponent, canActivate: [AuthGuard], data: { noReuse: true } },
   { path: 'useraccountcontent/:id', component: UseraccountcontentComponent, canActivate: [AuthGuard], data: { noReuse: true } },
   { path: 'adduseraccountcontent', component: UseraccountcontentComponent, canActivate: [AuthGuard], data: { noReuse: true } },

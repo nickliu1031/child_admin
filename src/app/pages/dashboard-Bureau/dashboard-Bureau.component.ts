@@ -598,7 +598,7 @@ export class DashboardBureauComponent implements OnInit {
 
     if (Num === 1) {
       // 滿三歲未結案(提醒醫師要結案)
-      sessionStorage.setItem('ChildCaseQuery', JSON.stringify({ caseTracking: '1' }));
+      sessionStorage.setItem('ChildCaseQuery', JSON.stringify({ caseTracking_b: '1' }));
       this.router.navigate(['/childCaseManagement']);
     } else if (Num === 2) {
       // 收案滿月幼兒身分證仍為空白

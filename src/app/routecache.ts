@@ -1,4 +1,12 @@
 import { ActivatedRouteSnapshot, DetachedRouteHandle, RouteReuseStrategy } from "@angular/router";
+import { ComponentRef } from '@angular/core';
+import { CacheAware } from './cache-aware';
+
+function getCompRefFromHandle(handle: DetachedRouteHandle | null): ComponentRef<any> | null {
+  // Angular 預設的 DetachedRouteHandle 是個包含 componentRef 的物件
+  const maybe: any = handle as any;
+  return maybe?.componentRef ?? null;
+}
 
 interface RouterStroageObject {
   snapshot: ActivatedRouteSnapshot;
@@ -32,6 +40,11 @@ export class RouterStrategy implements RouteReuseStrategy {
 如果shouldDetach方法返回true，会调用这个方法来保存页面。
    */
   store(route: ActivatedRouteSnapshot, handle: DetachedRouteHandle): void {
+
+    // 在真正存起來前，通知元件「即將被快取分離」
+    const compRef = getCompRefFromHandle(handle);
+    (compRef?.instance as CacheAware)?.onCacheDetach?.();
+
     // console.log('store的事件', 'route', route, 'handle', handle);
     const storedRoute: RouterStroageObject = {
       snapshot: route,
@@ -54,10 +67,20 @@ export class RouterStrategy implements RouteReuseStrategy {
 路由激活时获取保存的页面，如果返回null，则生成新页面
    */
   retrieve(route: ActivatedRouteSnapshot): DetachedRouteHandle | null {
-    if (!route.routeConfig || route.routeConfig.loadChildren || !this.storedRoutes[this.getRouteUrl(route)]) {
-      return null
+    const key = this.getRouteUrl(route);
+    const stored = this.storedRoutes[key];
+
+    if (!route.routeConfig || route.routeConfig.loadChildren || !stored) {
+      return null;
     }
-    return this.storedRoutes[this.getRouteUrl(route)].handle
+
+    const handle = stored.handle;
+    const compRef = getCompRefFromHandle(handle);
+
+    Promise.resolve().then(() => {
+      (compRef?.instance as CacheAware)?.onCacheAttach?.();
+    });
+    return handle
   }
 
   /**
@@ -80,4 +103,5 @@ export class RouterStrategy implements RouteReuseStrategy {
     this.storedRoutes = {};
     this.storedData = {};
   }
+
 }

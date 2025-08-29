@@ -23,6 +23,8 @@ export class ParentsApplyAdminComponent implements OnInit {
 
   data = [];
 
+  start = false;
+
   match_hosp_code_list = [];
   reserve_status_list = [];
   applyjoincontact_status_list = [];
@@ -55,43 +57,6 @@ export class ParentsApplyAdminComponent implements OnInit {
     private formBuilder: FormBuilder,
     private esxportToExcelService: ExportToExcelService,
   ) { }
-
-  start = false;
-
-  //頁數切換功能
-  pageSize = 10;  // 每頁顯示筆數
-  currentPage = 1;  // 目前頁碼
-
-  get totalPages() {
-    return this.data.length > 0 ? Math.ceil(this.data.length / this.pageSize) : 1;
-  }
-
-  prevPage() {
-    if (this.currentPage > 1) {
-      this.currentPage--;
-    }
-  }
-
-  nextPage() {
-    if (this.currentPage < this.totalPages) {
-      this.currentPage++;
-    }
-  }
-
-  goToFirstPage() {
-    this.currentPage = 1;  // 設定回到第1頁
-  }
-
-  goToLastPage() {
-    this.currentPage = this.totalPages;
-  }
-
-  get pagedData() {
-    if (!this.data || this.data.length === 0) return [];  // 如果 `data` 為空，返回空陣列
-    const startIndex = (this.currentPage - 1) * this.pageSize;
-    const endIndex = startIndex + this.pageSize;
-    return this.data.slice(startIndex, endIndex);
-  }
 
   ngOnInit(): void {
     this.appInitializationService.onAppInitialized().subscribe(async () => {
@@ -452,5 +417,40 @@ export class ParentsApplyAdminComponent implements OnInit {
     const day = date.getDate().toString().padStart(2, '0'); // 日期補0
 
     return `${year}/${month}/${day}`;
+  }
+
+  //頁數切換功能
+  pageSize = 10;  // 每頁顯示筆數
+  currentPage = 1;  // 目前頁碼
+
+  get totalPages() {
+    return this.data.length > 0 ? Math.ceil(this.data.length / this.pageSize) : 1;
+  }
+
+  prevPage() {
+    if (this.currentPage > 1) {
+      this.currentPage--;
+    }
+  }
+
+  nextPage() {
+    if (this.currentPage < this.totalPages) {
+      this.currentPage++;
+    }
+  }
+
+  goToFirstPage() {
+    this.currentPage = 1;  // 設定回到第1頁
+  }
+
+  goToLastPage() {
+    this.currentPage = this.totalPages;
+  }
+
+  get pagedData() {
+    if (!this.data || this.data.length === 0) return [];  // 如果 `data` 為空，返回空陣列
+    const startIndex = (this.currentPage - 1) * this.pageSize;
+    const endIndex = startIndex + this.pageSize;
+    return this.data.slice(startIndex, endIndex);
   }
 }
