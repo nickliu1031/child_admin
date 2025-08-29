@@ -1,5 +1,4 @@
 import { Component, OnInit } from '@angular/core';
-import { MatTooltipModule } from '@angular/material/tooltip';
 import { FormBuilder, FormControl, Validators } from '@angular/forms';
 import { CommonApiService } from '../../providers/services/common-api.service';
 import { CommonService } from '../../providers/services/common.service';
