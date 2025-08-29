@@ -3,6 +3,7 @@ import { SidebarService } from './sidebar-page.service';
 import { AuthService } from '../auth/auth.service';
 import { Router } from '@angular/router';
 import { AppInitializationService } from '../../providers/services/app-initialization';
+import { SweetAlertService } from '../../providers/services/sweetalert.service';
 import { OrganService } from '../../providers/services/organ.service';
 import { CommonApiService } from '../../providers/services/common-api.service';
 import { distinctUntilChanged, filter } from 'rxjs';
@@ -47,6 +48,7 @@ export class SidebarPageComponent implements OnInit {
     private appInitializationService: AppInitializationService,
     private organService: OrganService,
     private commonApiService: CommonApiService,
+    private sweetAlertService: SweetAlertService,
   ) { }
 
   ngOnInit(): void {
@@ -76,7 +78,22 @@ export class SidebarPageComponent implements OnInit {
     });
   }
   openNewWindow() {
-    window.open(this.commonApiService.ssoUrl, 'blank')
+    // 取得教育訓練連結
+    const ssoParams = {
+      firstName: this.user_obj.useraccount,
+      lastName: this.user_obj.useraccount,
+      username: this.user_obj.useraccount,
+      email: this.user_obj.email,
+    };
+    // 請確認已注入 CommonApiService
+    this.commonApiService.generateSsoUrl(ssoParams).subscribe({
+      next: (res) => {
+        window.open(res.loginUrl, 'blank');
+      },
+      error: async (err) => {
+        await this.sweetAlertService.showError('SSO URL 取得失敗:' + err.message);
+      }
+    });
   }
   // ngOnInit(): void {
   //   // 🔔 訂閱使用者資訊，一旦變更就重新處理權限
@@ -241,6 +258,7 @@ export class SidebarPageComponent implements OnInit {
   isAccountMenuOpen11 = false;
   isAccountMenuOpen12 = false;
   isAccountMenuOpen13 = false;
+  isAccountMenuOpen14 = false;
 
   toggleSidebar() {
     if (this.isSidebarVisible) {
@@ -261,6 +279,7 @@ export class SidebarPageComponent implements OnInit {
       this.isAccountMenuOpen11 = false;
       this.isAccountMenuOpen12 = false;
       this.isAccountMenuOpen13 = false;
+      this.isAccountMenuOpen14 = false;
     } else {
       // 若側邊欄目前是縮起的，則展開
       this.isSidebarVisible = true;
@@ -296,6 +315,7 @@ export class SidebarPageComponent implements OnInit {
     this.isAccountMenuOpen11 = false;
     this.isAccountMenuOpen12 = false;
     this.isAccountMenuOpen13 = false;
+    this.isAccountMenuOpen14 = false;
   }
 
   openMenu(item: string) {

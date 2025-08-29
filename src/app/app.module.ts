@@ -123,6 +123,8 @@ import { VideosEditComponent } from './pages/videos/videos_edit/videos_edit.comp
 
 import { BirthNotificationComponent } from './pages/BirthNotification/BirthNotification.component';
 
+import { ReportComponent } from './pages/report/report.component';
+
 // 自定義日期轉接器
 @Injectable() // 在這裡加上裝飾器
 export class CustomDateAdapter extends NativeDateAdapter {
@@ -226,7 +228,8 @@ export const CUSTOM_DATE_FORMATS = {
     CaseReportComponent,
     CaseMgmtRecordComponent,
     CaseOverviewComponent,
-    MaskIdPipe
+    MaskIdPipe,
+    ReportComponent
   ],
   imports: [
     IonicStorageModule.forRoot(),

@@ -67,7 +67,7 @@ import { ChildHealthRecordComponent } from './pages/child-health-record/child-he
 
 import { RouterStrategy } from './routecache';
 
-
+import { ReportComponent } from './pages/report/report.component'
 
 const routes: Routes = [
   { path: 'login', component: LoginComponent },
@@ -118,6 +118,10 @@ const routes: Routes = [
   { path: 'childHealthRecord', component: ChildHealthRecordComponent, data: { noReuse: true } },
   // { path: 'organDoctorCheck', component: OrganAccountCheckComponent, canActivate: [AuthGuard] },
   // { path: 'organAccountAdded', component: OrganAccountAddedComponent, canActivate: [AuthGuard] },
+  { path: 'case-base', component: CaseBaseComponent, canActivate: [AuthGuard] },
+  { path: 'case-query', component: CaseQueryComponent, canActivate: [AuthGuard] },
+  { path: 'prophylaxis-record', component: ProphylaxisRecordComponent, canActivate: [AuthGuard] },
+  { path: 'report/:id', component: ReportComponent, canActivate: [AuthGuard] },
   { path: 'case-base', component: CaseBaseComponent, canActivate: [AuthGuard], data: { noReuse: true } },
   { path: 'case-query', component: CaseQueryComponent, canActivate: [AuthGuard], data: { noReuse: true } },
   { path: 'prophylaxis-record', component: ProphylaxisRecordComponent, canActivate: [AuthGuard], data: { noReuse: true } },

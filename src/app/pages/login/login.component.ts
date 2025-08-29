@@ -176,7 +176,7 @@ export class LoginComponent implements OnInit {
           next: async (res: any) => {
             await this.authService.set_usr_obj(res);
             window.dispatchEvent(new CustomEvent('sidebar-page:updatemenu'));
-            window.dispatchEvent(new CustomEvent('app:getSsoUrl'));
+            
             // 導頁邏輯
             if (res.role_type) {
               if (['1', '2'].includes(res.role_type)) {
@@ -395,7 +395,7 @@ export class LoginComponent implements OnInit {
       next: async (res: any) => {
         await this.authService.set_usr_obj(res);
         window.dispatchEvent(new CustomEvent('sidebar-page:updatemenu'));
-        window.dispatchEvent(new CustomEvent('app:getSsoUrl'));
+        
 
         // 導頁邏輯
         if (res.role_type) {
@@ -456,7 +456,7 @@ export class LoginComponent implements OnInit {
       next: async (res: any) => {
         await this.authService.set_usr_obj(res);
         window.dispatchEvent(new CustomEvent('sidebar-page:updatemenu'));
-        window.dispatchEvent(new CustomEvent('app:getSsoUrl'));
+        
 
         // 導頁邏輯
         if (res.role_type) {
