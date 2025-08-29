@@ -35,19 +35,6 @@ export class AppComponent implements OnInit {
 
   async ngOnInit() {
     this.listenForLoginEvents()
-    await this.authService.get_storage_usr();
-    const user = this.authService.get_usr_obj();
-    if (Object.keys(user).length) {
-      this.getSsoUrl(user);
-      // 啟動 5 分鐘定時器
-      this.fiveMinInterval = setInterval(() => {
-        const usr = this.authService.get_usr_obj();
-        if (Object.keys(usr).length) {
-          this.getSsoUrl(usr);
-        }
-      }, 60 * 1000)
-    }
-
     this.appInitializationService.appInitialized();
     this.start.set(true);
 
@@ -77,33 +64,7 @@ export class AppComponent implements OnInit {
   }
 
   listenForLoginEvents() {
-    window.addEventListener('app:getSsoUrl', async (evt: any) => {
-      const user = this.authService.get_usr_obj();
-      if (Object.keys(user).length) {
-        this.getSsoUrl(user);
-      }
-    });
   }
-
-  getSsoUrl(user: any) {
-    // 取得教育訓練連結
-    const ssoParams = {
-      firstName: user.useraccount,
-      lastName: user.useraccount,
-      username: user.useraccount,
-      email: user.email,
-    };
-    // 請確認已注入 CommonApiService
-    this.commonApiService.generateSsoUrl(ssoParams).subscribe({
-      next: (res) => {
-        this.commonApiService.ssoUrl = res.loginUrl;
-      },
-      error: (err) => {
-        console.error('SSO URL 取得失敗:', err);
-      }
-    });
-  }
-
 
   // 開始監聽使用者活動事件，並啟動閒置倒數計時
   startIdleWatcher() {
