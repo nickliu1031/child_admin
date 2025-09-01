@@ -10,6 +10,7 @@ import { Router } from '@angular/router';
 import { AppInitializationService } from '../../providers/services/app-initialization';
 import { AuthService } from '../../pages/auth/auth.service';
 import { ExportToExcelService } from '../../providers/services/json-to-excel.service';
+import { CacheAware } from '../../cache-aware'
 
 @Component({
   selector: 'app-parents-apply-Admin',
@@ -17,7 +18,7 @@ import { ExportToExcelService } from '../../providers/services/json-to-excel.ser
   styleUrls: ['./parents-apply-Admin.component.scss'],
 
 })
-export class ParentsApplyAdminComponent implements OnInit {
+export class ParentsApplyAdminComponent implements OnInit, CacheAware {
   cityAreaA: CityArea[] = [];
   cityAreaB: CityArea[] = [];
 
@@ -189,6 +190,10 @@ export class ParentsApplyAdminComponent implements OnInit {
         console.error('查詢失敗:', error);
       }
     );
+  }
+
+  onCacheAttach(): void {
+    this.onSearch();
   }
 
   onSearch(): void {

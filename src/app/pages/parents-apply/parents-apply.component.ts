@@ -51,40 +51,7 @@ export class ParentsApplyComponent implements OnInit {
 
   start = false;
 
-  //頁數切換功能
-  pageSize = 10;  // 每頁顯示筆數
-  currentPage = 1;  // 目前頁碼
 
-  get totalPages() {
-    return this.data.length > 0 ? Math.ceil(this.data.length / this.pageSize) : 1;
-  }
-
-  prevPage() {
-    if (this.currentPage > 1) {
-      this.currentPage--;
-    }
-  }
-
-  nextPage() {
-    if (this.currentPage < this.totalPages) {
-      this.currentPage++;
-    }
-  }
-
-  goToFirstPage() {
-    this.currentPage = 1;  // 設定回到第1頁
-  }
-
-  goToLastPage() {
-    this.currentPage = this.totalPages;
-  }
-
-  get pagedData() {
-    if (!this.data || this.data.length === 0) return [];  // 如果 `data` 為空，返回空陣列
-    const startIndex = (this.currentPage - 1) * this.pageSize;
-    const endIndex = startIndex + this.pageSize;
-    return this.data.slice(startIndex, endIndex);
-  }
 
   ngOnInit(): void {
     this.appInitializationService.onAppInitialized().subscribe(async () => {
@@ -106,6 +73,16 @@ export class ParentsApplyComponent implements OnInit {
           this.match_hosp_city_area_b_list = this.cityAreaB;
           this.form_item_init();
           this.form_change()
+
+          // 讀取查詢條件
+          const queryStr: any = sessionStorage.getItem('ChildCaseQuery');
+          if (queryStr) {
+            // 自動查詢
+            this.onSearchByQuery(queryStr);
+
+            // 清掉 storage，避免重複查詢
+            sessionStorage.removeItem('ChildCaseQuery')
+          }
         },
         (error) => {
           console.error('Error fetching cityarea:', error);
@@ -115,6 +92,8 @@ export class ParentsApplyComponent implements OnInit {
       // 獲取選項清單
       this.get_code_id('CONTACT_STATUS');
       this.get_code_id('CASE_ACCEPT_LIST_STATUS');
+
+
     });
   }
 
@@ -130,6 +109,7 @@ export class ParentsApplyComponent implements OnInit {
     this.Form.controls['match_hosp_city_area_a'].setValue(user['userCitycode']);
     this.Form.controls['match_hosp_city_area_b'].setValue(user['userAreacode']);
     this.Form.controls['match_hosp_code'].setValue(user['userHospcode']);
+
   }
 
   form_change() {
@@ -197,6 +177,39 @@ export class ParentsApplyComponent implements OnInit {
 
   onSearch(): void {
     const form_values = this.Form.getRawValue();
+    form_values['ProcessUnit'] = this.user_obj['ProcessUnit'];
+    form_values['useraccount'] = this.user_obj['useraccount'];
+    form_values['role_type'] = this.user_obj['role_type'];
+    form_values['IsActive'] = ['1'];
+
+    // 呼叫 API 進行查詢
+    this.parentApplyService.search(form_values).subscribe(
+      (response: any) => {
+        this.data = response; // 將查詢結果賦值到 data 中，顯示在表格內
+      },
+      (error) => {
+        console.error('查詢失敗:', error);
+      }
+    );
+  }
+
+  onSearchByQuery(queryStr: string): void {
+    console.log('form before query:', this.Form.getRawValue());
+    const form_values = this.Form.getRawValue();
+    const queryObj = JSON.parse(queryStr);
+
+    // 家長申請媒合待收案
+    if (queryObj.ccase_status) {
+      // 若不是陣列，需強制轉成陣列
+      const ccaseStatusArr = Array.isArray(queryObj.ccase_status)
+        ? queryObj.ccase_status
+        : [queryObj.ccase_status];
+
+      form_values.ccase_status = ccaseStatusArr;
+      form_values.SEQ = queryObj.SEQ;
+      this.Form.patchValue({ ccase_status: ccaseStatusArr }, { emitEvent: false });
+    }
+
     form_values['ProcessUnit'] = this.user_obj['ProcessUnit'];
     form_values['useraccount'] = this.user_obj['useraccount'];
     form_values['role_type'] = this.user_obj['role_type'];
@@ -399,4 +412,40 @@ export class ParentsApplyComponent implements OnInit {
 
     return `${year}/${month}/${day}`;
   }
+
+  //#region 頁數切換功能
+  pageSize = 10;  // 每頁顯示筆數
+  currentPage = 1;  // 目前頁碼
+
+  get totalPages() {
+    return this.data.length > 0 ? Math.ceil(this.data.length / this.pageSize) : 1;
+  }
+
+  prevPage() {
+    if (this.currentPage > 1) {
+      this.currentPage--;
+    }
+  }
+
+  nextPage() {
+    if (this.currentPage < this.totalPages) {
+      this.currentPage++;
+    }
+  }
+
+  goToFirstPage() {
+    this.currentPage = 1;  // 設定回到第1頁
+  }
+
+  goToLastPage() {
+    this.currentPage = this.totalPages;
+  }
+
+  get pagedData() {
+    if (!this.data || this.data.length === 0) return [];  // 如果 `data` 為空，返回空陣列
+    const startIndex = (this.currentPage - 1) * this.pageSize;
+    const endIndex = startIndex + this.pageSize;
+    return this.data.slice(startIndex, endIndex);
+  }
+  //#endregion
 }

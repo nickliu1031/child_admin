@@ -663,10 +663,12 @@ export class DashboardComponent implements OnInit {
 
     if (Num === 1) {
       // 家長申請媒合待收案
-
+      sessionStorage.setItem('ChildCaseQuery', JSON.stringify({ ccase_status: '3', SEQ: [1, 2, 3] }));
+      this.router.navigate(['/parentsapply']);
     } else if (Num === 2) {
       // 衛生局指定個案待收案
-
+      sessionStorage.setItem('ChildCaseQuery', JSON.stringify({ ccase_status: '3', SEQ: [4] }));
+      this.router.navigate(['/parentsapply']);
     } else if (Num === 3) {
       // 滿三歲未結案(請自行結案)
       sessionStorage.setItem('ChildCaseQuery', JSON.stringify({ caseTracking: '1' }));
