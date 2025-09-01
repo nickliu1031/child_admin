@@ -348,6 +348,7 @@ export class DashboardComponent implements OnInit {
 
 
   onAdd() {
+    this.childCaseService.clearChildCaseInfo()
     this.router.navigate(['/childCaseContent/childCaseModify'], { queryParams: { mode: 'add' } });
   }
 

@@ -7,6 +7,69 @@
   </div>
 </div>
 
+<!-- <div class="content">
+  <div class="create_case_form">
+    <form *ngIf="Form" [formGroup]="Form">
+      <div class="form-row">
+        <ng-container formArrayName="referral_items">
+          <table class="form_table">
+            <thead>
+              <tr>
+                <th>醫療或社福需求項目</th>
+                <th>通報/轉介方式</th>
+                <th>通報/轉介日期</th>
+                <th>備註</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>牙齒塗氟</td>
+                <td></td>
+                <td></td>
+                <td>
+                  <textarea class="table-remark" formControlName="ToothMemo"></textarea>
+                </td>
+              </tr>
+              <tr>
+                <td>
+                  新生兒延長性黃疸<br>
+                  <input type="checkbox" formControlName="CheckJaundice4">
+                  出生後6個月停止追蹤
+                </td>
+                <td></td>
+                <td></td>
+                <td>
+                  <textarea class="table-remark" formControlName="JaundiceMemo"></textarea>
+                </td>
+              </tr>
+              <tr>
+                <td>行為發展</td>
+                <td></td>
+                <td></td>
+                <td>
+                  <textarea class="table-remark" formControlName="SDMemo"></textarea>
+                </td>
+              </tr>
+              <tr>
+                <td>親子關係</td>
+                <td></td>
+                <td></td>
+                <td>
+                  <textarea class="table-remark" formControlName="SuspectedMemo"></textarea>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+
+          <div class="button-container">
+            <button class="accept-button" type="button" (click)="onSave()">儲存</button>
+            <button class="back-button" type="button" (click)="onClose()" style="margin-left:5px;">取消</button>
+          </div>
+        </ng-container>
+      </div>
+    </form>
+  </div>
+</div> -->
 <div class="content">
   <div class="create_case_form">
     <form *ngIf="Form" [formGroup]="Form">
@@ -23,7 +86,6 @@
             </thead>
             <tbody>
               <tr *ngFor="let group of referralItems.controls; let i = index" [formGroupName]="i">
-                <!-- ✅ title -->
                 <td style="text-align:left">
                   <div formArrayName="title">
                     <div *ngFor="let titleGroup of group.get('title')['controls']; let j = index" [formGroupName]="j">
@@ -38,7 +100,6 @@
                   </div>
                 </td>
 
-                <!-- ✅ contain -->
                 <td style="text-align:left">
                   <div formArrayName="contain">
                     <div *ngFor="let containGroup of group.get('contain')['controls']; let j = index" [formGroupName]="j">
@@ -59,7 +120,6 @@
                   </div>
                 </td>
 
-                <!-- ✅ date -->
                 <td style="text-align:left">
                   <div formArrayName="date">
                     <div *ngFor="let dateCtrl of group.get('date')['controls']; let k = index">
@@ -68,7 +128,6 @@
                   </div>
                 </td>
 
-                <!-- ✅ remarks -->
                 <td style="text-align:left">
                   <textarea class="table-remark" rows="1" formControlName="remark"></textarea>
                 </td>

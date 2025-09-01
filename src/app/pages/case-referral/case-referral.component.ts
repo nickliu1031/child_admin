@@ -132,6 +132,15 @@ export class CaseReferralComponent {
   }
   //#endregion
 
+  //#region 欄位功能
+  // Form2: any = this.formBuilder.group({
+  //   ToothMemo: '',
+  //   JaundiceMemo: '',
+  //   SDMemo: '',
+  //   SuspectedMemo: '',
+  // });
+  //#endregion
+
   //#region 取得資料
   async getReferralForm() {
     const data_import = {
