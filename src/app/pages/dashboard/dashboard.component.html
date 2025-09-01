@@ -226,10 +226,10 @@
               <div class="doctor-function-title">收案與結案管理</div>
               <!-- <button class="func-button" type="button">團體衛教紀錄表</button> -->
               <!-- <button class="func-button" type="button" [routerLink]="'/creditsearch'">專責醫師教育訓練</button> -->
-              <button class="func-button" type="button" [routerLink]="'/creditsearch'">家長申請媒合待收案</button>
-              <button class="func-button" type="button" [routerLink]="'/creditsearch'">衛生局指定個案待收案</button>
-              <button class="func-button" type="button" [routerLink]="'/creditsearch'">滿三歲未結案(請自行結案)</button>
-              <button class="func-button" type="button" [routerLink]="'/creditsearch'">父母資料待後補</button>
+              <button class="func-button" type="button" (click)="PageNavigation(1)">家長申請媒合待收案</button>
+              <button class="func-button" type="button" (click)="PageNavigation(2)">衛生局指定個案待收案</button>
+              <button class="func-button" type="button" (click)="PageNavigation(3)">滿三歲未結案(請自行結案)</button>
+              <button class="func-button" type="button" (click)="PageNavigation(4)">父母資料待後補</button>
             </div>
 
           </div>

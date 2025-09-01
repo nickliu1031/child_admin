@@ -592,10 +592,10 @@ export class ChildCaseManagementComponent implements OnInit, CacheAware {
     const queryObj = JSON.parse(queryStr);
 
     // 滿三歲未結案(提醒醫師要結案)
-    // if (queryObj.caseTracking) {
-    //   form_values.caseTracking = queryObj.caseTracking
-    //   this.Form.controls['caseTracking'].setValue(form_values.caseTracking);
-    // }
+    if (queryObj.caseTracking) {
+      form_values.caseTracking = queryObj.caseTracking
+      this.Form.patchValue({ caseTracking: queryObj.caseTracking }, { emitEvent: false });
+    }
     if (queryObj.caseTracking_b) {
       form_values.caseTracking_b = queryObj.caseTracking_b
       this.Form.patchValue({ caseTracking_b: queryObj.caseTracking_b }, { emitEvent: false });

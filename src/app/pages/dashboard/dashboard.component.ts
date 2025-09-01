@@ -1,4 +1,4 @@
-import { Component, ElementRef, OnInit, ViewChild } from '@angular/core';
+import { Component, ElementRef, OnInit, ViewChild, Injector } from '@angular/core';
 import { FormBuilder, Validators } from '@angular/forms';
 import { CommonApiService } from '../../providers/services/common-api.service';
 import { CommonService } from '../../providers/services/common.service';
@@ -16,6 +16,8 @@ import { MatDialog } from '@angular/material/dialog';
 import { ChildCaseService } from './../../providers/services/child-case.service';
 import { IdNumberValidator } from '../../providers/services/verification.service';
 import dayjs from 'dayjs';
+import { RouteReuseStrategy } from '@angular/router';
+import { RouterStrategy } from '../../routecache';
 
 interface CodeDtl {
   name: string;
@@ -97,6 +99,7 @@ export class DashboardComponent implements OnInit {
     private commonService: CommonService,
     private matDialog: MatDialog,
     private childCaseService: ChildCaseService,
+    private injector: Injector
   ) { }
 
   //#region 初始化
@@ -348,7 +351,6 @@ export class DashboardComponent implements OnInit {
 
 
   onAdd() {
-    this.childCaseService.clearChildCaseInfo()
     this.router.navigate(['/childCaseContent/childCaseModify'], { queryParams: { mode: 'add' } });
   }
 
@@ -651,6 +653,30 @@ export class DashboardComponent implements OnInit {
     }
   }
 
+  //#endregion
+
+  //#region 頁面導向
+  PageNavigation(Num: number) {
+    // 清除 RouterStrategy 快取
+    const reuseStrategy = this.injector.get(RouteReuseStrategy) as RouterStrategy;
+    reuseStrategy.clearAllCache();
+
+    if (Num === 1) {
+      // 家長申請媒合待收案
+
+    } else if (Num === 2) {
+      // 衛生局指定個案待收案
+
+    } else if (Num === 3) {
+      // 滿三歲未結案(請自行結案)
+      sessionStorage.setItem('ChildCaseQuery', JSON.stringify({ caseTracking: '1' }));
+      this.router.navigate(['/childCaseManagement']);
+    } else if (Num === 4) {
+      // 父母資料待後補
+      sessionStorage.setItem('ChildCaseQuery', JSON.stringify({ caseTracking: '9' }));
+      this.router.navigate(['/childCaseManagement']);
+    }
+  }
   //#endregion
 
   //#region 頁數切換功能
