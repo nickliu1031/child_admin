@@ -32,6 +32,9 @@ export class ParentsApplyAdminComponent implements OnInit, CacheAware {
   ccase_status_list = [];
   case_kind = [];
 
+  city_area_b_list: any = [];
+  match_hosp_city_area_b_list: any = [];
+
   user_obj: any = {};
 
   // 下拉選項綁定的變數
@@ -59,6 +62,7 @@ export class ParentsApplyAdminComponent implements OnInit, CacheAware {
     private esxportToExcelService: ExportToExcelService,
   ) { }
 
+  //#region 初始化
   ngOnInit(): void {
     this.appInitializationService.onAppInitialized().subscribe(async () => {
       this.start = true;
@@ -86,6 +90,36 @@ export class ParentsApplyAdminComponent implements OnInit, CacheAware {
     });
   }
 
+  onCacheAttach(): void {
+    this.onSearch();
+  }
+  //#endregion
+
+  //#region 欄位定義
+  Form: any = this.formBuilder.group({
+    city_area_a: [null],
+    city_area_b: [null],
+    match_hosp_city_area_a: [null],
+    match_hosp_city_area_b: [null],
+    match_hosp_code: [null],
+    child_born_sdate: [''],
+    child_born_edate: [''],
+    application_status: [''],
+    application_sdate: [''],
+    application_edate: [''],
+    reserve_status: [[]],
+    ccase_status: [[]],
+    caseno: [''],
+    case_kind: [[]],
+    contact_tel: [''],
+    contact_email: [''],
+    parents_idno: [''],
+    mom_id: [''],
+    child_id: [''],
+    reason_query: [''],
+    IsActive: [''],
+  });
+
   form_item_init() {
     const user = this.authService.get_usr_obj();
     this.Form.controls['city_area_a'].setValue(user.userCitycode);
@@ -98,7 +132,6 @@ export class ParentsApplyAdminComponent implements OnInit, CacheAware {
       this.Form.controls['city_area_b'].setValue(null)
     });
 
-    //#region 家長媒合幼兒專責 醫療院所名稱
     this.Form.get('match_hosp_city_area_a').valueChanges.subscribe((option: any) => {
       this.match_hosp_city_area_b_list = this.cityAreaB.filter((option1: any) => option1.areaCode.slice(0, 2) === option);
       this.Form.controls['match_hosp_city_area_b'].setValue(null);
@@ -125,44 +158,55 @@ export class ParentsApplyAdminComponent implements OnInit, CacheAware {
         this.search_match_hosp_code();
       }
     });
-    //#endregion
   }
 
-  regex = {
-    clinc_code: /^[0-9]{1,5}$/,
-    nurse_code: /^[a-zA-Z0-9]{1,20}$/,
-    nurse_name: /^[\u4e00-\u9fa5]{1,50}$/,
-    nurse_name_eng: /^[a-zA-Z0-9 ]{1,100}$/,
-    older_first_age: /^[0-9]{1,3}$/
-  };
+  FromClear() {
+    // 重置整個表單
+    this.Form.reset();
 
-  Form: any = this.formBuilder.group({
-    city_area_a: [null],
-    city_area_b: [null],
-    match_hosp_city_area_a: [null],
-    match_hosp_city_area_b: [null],
-    match_hosp_code: [null],
-    child_born_sdate: [''],
-    child_born_edate: [''],
-    application_status: [''],
-    application_sdate: [''],
-    application_edate: [''],
-    reserve_status: [[]],
-    ccase_status: [[]],
-    caseno: [''],
-    case_kind: [[]],
-    contact_tel: [''],
-    contact_email: [''],
-    parents_idno: [''],
-    mom_id: [''],
-    child_id: [''],
-    reason_query: [''],
-    IsActive: [''],
-  });
+    // 重新設定 city_area_a 的值
+    this.Form.patchValue({
+      city_area_a: null,
+      city_area_b: null,
+      match_hosp_city_area_a: null,
+      match_hosp_city_area_b: null,
+      match_hosp_code: null,
+      child_born_sdate: '',
+      child_born_edate: '',
+      application_status: '',
+      application_sdate: '',
+      application_edate: '',
+      reserve_status: [],
+      ccase_status: [],
+      caseno: '',
+      case_kind: [],
+      contact_tel: '',
+      contact_email: '',
+      parents_idno: '',
+      mom_id: '',
+      child_id: '',
+      reason_query: '',
+      IsActive: [],
+    });
 
-  city_area_b_list: any = [];
-  match_hosp_city_area_b_list: any = [];
+    // 清空相關的列表
+    this.match_hosp_code_list = [];
 
+    // 清空搜尋結果
+    this.data = [];
+  }
+
+  formatToTWDate(dateStr: string): string {
+    const date = new Date(dateStr);
+    const year = date.getFullYear() - 1911; // 轉換成民國年
+    const month = (date.getMonth() + 1).toString().padStart(2, '0'); // 月份補0
+    const day = date.getDate().toString().padStart(2, '0'); // 日期補0
+
+    return `${year}/${month}/${day}`;
+  }
+  //#endregion
+
+  //#region 獲取資料功能
   get_code_id(code_id: string) {
     const data_import = {
       CODE_ID: code_id,
@@ -192,10 +236,25 @@ export class ParentsApplyAdminComponent implements OnInit, CacheAware {
     );
   }
 
-  onCacheAttach(): void {
-    this.onSearch();
-  }
+  search_match_hosp_code() {
+    const data_import = {
+      cityCode: this.Form.controls['match_hosp_city_area_a'].value,
+      areaCode: this.Form.controls['match_hosp_city_area_b'].value,
+      roleCode: this.Form.controls['match_hosp_role_code']?.value ?? '2'
+    };
 
+    this.commonApiService.get_hosp_list(data_import).subscribe(
+      (response: any) => {
+        this.match_hosp_code_list = response; // 將查詢結果賦值到 data 中，顯示在表格內
+      },
+      (error) => {
+        console.error('查詢失敗:', error);
+      }
+    );
+  }
+  //#endregion
+
+  //#region 按鈕相關功能
   onSearch(): void {
     const form_values = this.Form.getRawValue();
     form_values['ProcessUnit'] = this.user_obj['ProcessUnit'];
@@ -215,21 +274,14 @@ export class ParentsApplyAdminComponent implements OnInit, CacheAware {
     );
   }
 
-  search_match_hosp_code() {
-    const data_import = {
-      cityCode: this.Form.controls['match_hosp_city_area_a'].value,
-      areaCode: this.Form.controls['match_hosp_city_area_b'].value,
-      roleCode: this.Form.controls['match_hosp_role_code']?.value ?? '2'
-    };
-
-    this.commonApiService.get_hosp_list(data_import).subscribe(
-      (response: any) => {
-        this.match_hosp_code_list = response; // 將查詢結果賦值到 data 中，顯示在表格內
-      },
-      (error) => {
-        console.error('查詢失敗:', error);
-      }
-    );
+  nav(item: any) {
+    const ContacCaseNO = item.ContacCaseNO;
+    const CaseVerifyCode = item.CaseVerifyCode;
+    const obj = {
+      ContacCaseNO: ContacCaseNO,
+      CaseVerifyCode: CaseVerifyCode
+    }
+    this.router.navigate(['/parentsApplyContentAdmin/' + ContacCaseNO], { state: obj });
   }
 
   toggleSelectAll(event: any) {
@@ -368,63 +420,9 @@ export class ParentsApplyAdminComponent implements OnInit, CacheAware {
 
     this.loadingService.CloseLoading();
   }
+  //#endregion
 
-  FromClear() {
-    // 重置整個表單
-    this.Form.reset();
-
-    // 重新設定 city_area_a 的值
-    this.Form.patchValue({
-      city_area_a: null,
-      city_area_b: null,
-      match_hosp_city_area_a: null,
-      match_hosp_city_area_b: null,
-      match_hosp_code: null,
-      child_born_sdate: '',
-      child_born_edate: '',
-      application_status: '',
-      application_sdate: '',
-      application_edate: '',
-      reserve_status: [],
-      ccase_status: [],
-      caseno: '',
-      case_kind: [],
-      contact_tel: '',
-      contact_email: '',
-      parents_idno: '',
-      mom_id: '',
-      child_id: '',
-      reason_query: '',
-      IsActive: [],
-    });
-
-    // 清空相關的列表
-    this.match_hosp_code_list = [];
-
-    // 清空搜尋結果
-    this.data = [];
-  }
-
-  nav(item: any) {
-    const ContacCaseNO = item.ContacCaseNO;
-    const CaseVerifyCode = item.CaseVerifyCode;
-    const obj = {
-      ContacCaseNO: ContacCaseNO,
-      CaseVerifyCode: CaseVerifyCode
-    }
-    this.router.navigate(['/parentsApplyContentAdmin/' + ContacCaseNO], { state: obj });
-  }
-
-  formatToTWDate(dateStr: string): string {
-    const date = new Date(dateStr);
-    const year = date.getFullYear() - 1911; // 轉換成民國年
-    const month = (date.getMonth() + 1).toString().padStart(2, '0'); // 月份補0
-    const day = date.getDate().toString().padStart(2, '0'); // 日期補0
-
-    return `${year}/${month}/${day}`;
-  }
-
-  //頁數切換功能
+  //#region 頁數切換功能
   pageSize = 10;  // 每頁顯示筆數
   currentPage = 1;  // 目前頁碼
 
@@ -458,4 +456,5 @@ export class ParentsApplyAdminComponent implements OnInit, CacheAware {
     const endIndex = startIndex + this.pageSize;
     return this.data.slice(startIndex, endIndex);
   }
+  //#endregion
 }

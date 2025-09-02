@@ -10,6 +10,7 @@ import { ExportToExcelService } from '../../providers/services/json-to-excel.ser
 import { Router } from '@angular/router';
 import { AppInitializationService } from '../../providers/services/app-initialization';
 import { LoadingService } from '../../providers/services/loading.service';
+import { CacheAware } from '../../cache-aware'
 
 @Component({
   selector: 'app-parents-apply',
@@ -17,15 +18,19 @@ import { LoadingService } from '../../providers/services/loading.service';
   styleUrls: ['./parents-apply.component.scss'],
 
 })
-export class ParentsApplyComponent implements OnInit {
+export class ParentsApplyComponent implements OnInit, CacheAware {
   cityAreaA: CityArea[] = [];
   cityAreaB: CityArea[] = [];
-  //data = [];
-  data: any = [];
 
+  start = false;
+
+  data: any = [];
   match_hosp_code_list: any = [];
   reserve_status_list = [];
   ccase_status_list = [];
+
+  city_area_b_list: any = [];
+  match_hosp_city_area_b_list: any = [];
 
   // 下拉選項綁定的變數
   selectedCity = '0';
@@ -49,10 +54,7 @@ export class ParentsApplyComponent implements OnInit {
     private esxportToExcelService: ExportToExcelService,
   ) { }
 
-  start = false;
-
-
-
+  //#region 初始化
   ngOnInit(): void {
     this.appInitializationService.onAppInitialized().subscribe(async () => {
       this.start = true;
@@ -93,10 +95,34 @@ export class ParentsApplyComponent implements OnInit {
       this.get_code_id('CONTACT_STATUS');
       this.get_code_id('CASE_ACCEPT_LIST_STATUS');
 
-
     });
   }
 
+  onCacheAttach(): void {
+    this.onSearch();
+  }
+
+  //#endregion
+
+  //#region 欄位定義
+  Form: any = this.formBuilder.group({
+    city_area_a: [null],
+    city_area_b: [null],
+    match_hosp_city_area_a: [null],
+    match_hosp_city_area_b: [null],
+    match_hosp_code: [null],
+    child_born_sdate: [''],
+    child_born_edate: [''],
+    application_sdate: [''],
+    application_edate: [''],
+    parents_idno: ['', [TaiwanIDValidators.validateTaiwanID()]],
+    ccase_status: [[]],
+    caseno: [''],
+    reserve_status: [[]],
+    parity: [null],
+    parity_num: [''],
+    useraccount: [''],
+  });
 
   form_item_init() {
     const user = this.authService.get_usr_obj();
@@ -119,37 +145,38 @@ export class ParentsApplyComponent implements OnInit {
     });
   }
 
-  regex = {
-    clinc_code: /^[0-9]{1,5}$/,
-    nurse_code: /^[a-zA-Z0-9]{1,20}$/,
-    nurse_name: /^[\u4e00-\u9fa5]{1,50}$/,
-    nurse_name_eng: /^[a-zA-Z0-9 ]{1,100}$/,
-    older_first_age: /^[0-9]{1,3}$/
-  };
+  FromClear() {
+    // 重新設定 city_area_a 的值
+    this.Form.patchValue({
+      city_area_a: null,
+      city_area_b: null,
+      child_born_sdate: '',
+      child_born_edate: '',
+      application_sdate: '',
+      application_edate: '',
+      parents_idno: '',
+      caseno: '',
+      parity: null,
+      parity_num: '',
+      ccase_status: [],
+      reserve_status: [],
+    });
 
-  Form: any = this.formBuilder.group({
-    city_area_a: [null],
-    city_area_b: [null],
-    match_hosp_city_area_a: [null],
-    match_hosp_city_area_b: [null],
-    match_hosp_code: [null],
-    child_born_sdate: [''],
-    child_born_edate: [''],
-    application_sdate: [''],
-    application_edate: [''],
-    parents_idno: ['', [TaiwanIDValidators.validateTaiwanID()]],
-    ccase_status: [[]],
-    caseno: [''],
-    reserve_status: [[]],
-    parity: [null],
-    parity_num: [''],
-    useraccount: [''],
-  });
+    // 清空搜尋結果
+    this.data = [];
+  }
 
-  city_area_b_list: any = [];
-  match_hosp_city_area_b_list: any = [];
+  formatToTWDate(dateStr: string): string {
+    const date = new Date(dateStr);
+    const year = date.getFullYear() - 1911; // 轉換成民國年
+    const month = (date.getMonth() + 1).toString().padStart(2, '0'); // 月份補0
+    const day = date.getDate().toString().padStart(2, '0'); // 日期補0
 
+    return `${year}/${month}/${day}`;
+  }
+  //#endregion
 
+  //#region 獲取資料功能
   get_code_id(code_id: string) {
     const data_import = {
       CODE_ID: code_id,
@@ -174,7 +201,9 @@ export class ParentsApplyComponent implements OnInit {
       }
     );
   }
+  //#endregion
 
+  //#region 按鈕相關功能
   onSearch(): void {
     const form_values = this.Form.getRawValue();
     form_values['ProcessUnit'] = this.user_obj['ProcessUnit'];
@@ -223,21 +252,6 @@ export class ParentsApplyComponent implements OnInit {
         console.error('查詢失敗:', error);
       }
     );
-  }
-
-  toggleSelectAll(event: any) {
-    const checked = event.target.checked;
-
-    this.data.forEach((item: any) => {
-      if (checked) {
-        // 只有 CaseAcceptStatus 為 '2' 或 '3' 的項目才可以被選取
-        if (item.STATUS_DESC === '待簽署通知函' || item.STATUS_DESC === '同意收案') {
-          item.selected = checked;
-        }
-      } else {
-        item.selected = checked;
-      }
-    });
   }
 
   // 匯出excel表
@@ -382,35 +396,21 @@ export class ParentsApplyComponent implements OnInit {
     this.router.navigate(['/parentsapplycontent/' + ContacCaseNO], { state: obj });
   }
 
-  FromClear() {
-    // 重新設定 city_area_a 的值
-    this.Form.patchValue({
-      city_area_a: null,
-      city_area_b: null,
-      child_born_sdate: '',
-      child_born_edate: '',
-      application_sdate: '',
-      application_edate: '',
-      parents_idno: '',
-      caseno: '',
-      parity: null,
-      parity_num: '',
-      ccase_status: [],
-      reserve_status: [],
+  toggleSelectAll(event: any) {
+    const checked = event.target.checked;
+
+    this.data.forEach((item: any) => {
+      if (checked) {
+        // 只有 CaseAcceptStatus 為 '2' 或 '3' 的項目才可以被選取
+        if (item.STATUS_DESC === '待簽署通知函' || item.STATUS_DESC === '同意收案') {
+          item.selected = checked;
+        }
+      } else {
+        item.selected = checked;
+      }
     });
-
-    // 清空搜尋結果
-    this.data = [];
   }
-
-  formatToTWDate(dateStr: string): string {
-    const date = new Date(dateStr);
-    const year = date.getFullYear() - 1911; // 轉換成民國年
-    const month = (date.getMonth() + 1).toString().padStart(2, '0'); // 月份補0
-    const day = date.getDate().toString().padStart(2, '0'); // 日期補0
-
-    return `${year}/${month}/${day}`;
-  }
+  //#endregion
 
   //#region 頁數切換功能
   pageSize = 10;  // 每頁顯示筆數
