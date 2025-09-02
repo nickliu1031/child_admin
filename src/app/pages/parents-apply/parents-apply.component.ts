@@ -194,7 +194,6 @@ export class ParentsApplyComponent implements OnInit {
   }
 
   onSearchByQuery(queryStr: string): void {
-    console.log('form before query:', this.Form.getRawValue());
     const form_values = this.Form.getRawValue();
     const queryObj = JSON.parse(queryStr);
 
