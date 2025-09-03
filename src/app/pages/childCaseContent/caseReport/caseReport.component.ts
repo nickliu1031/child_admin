@@ -124,31 +124,59 @@ export class CaseReportComponent implements OnInit {
 
   async refresh_data() {
     this.caseList = await this.get_data() as any[];
-    this.data = this.caseList.flatMap(item => item.referralForm ?? []);
+    this.data = this.caseList.map(item => {
+      let titles: string[] = [];
 
-    // ✅ 針對每筆 referralForm 加上 formName
-    this.data.forEach(item => {
-      item.formName = this.getFormTitle(item.referral_items);
+      // 牙齒塗氟
+      if (item.ToothExcuteDate) {
+        titles.push(`${item.ToothExcuteDate} - 牙齒塗氟`);
+      }
+
+      // 新生兒延長性黃疸
+      if (item.JaundiceExcuteDate || item.CheckJaundice4) {
+        let dateDisplay = item.CheckJaundice4 ? "出生後6個月停止追蹤" : item.JaundiceExcuteDate;
+        titles.push(`${dateDisplay} - 新生兒延長性黃疸`);
+      }
+
+      // 疑似發展遲緩
+      if (item.SDExcuteDate) {
+        titles.push(`${item.SDExcuteDate} - 疑似發展遲緩`);
+      }
+
+      // 疑似脆弱家庭或無法聯繫/不當對待、疏忽
+      if (item.SuspectedExcuteDate) {
+        titles.push(`${item.SuspectedExcuteDate} - 疑似脆弱家庭或無法聯繫/不當對待、疏忽`);
+      }
+
+      // 換行符號處理成 <br>
+      const titleText = titles.join("\n");
+      const titleHtml = titleText.replace(/\n/g, '<br>');
+
+      return {
+        ...item,
+        titleText,
+        titleHtml
+      }
     });
   }
 
-  getFormTitle(items: any[]): string {
-    const lines: string[] = [];
+  // getFormTitle(items: any): string {
+  //   const lines: string[] = [];
 
-    items.forEach(item => {
-      const date = item.date?.[0]?.trim();
-      if (!date) return; // 無日期不處理
+  //   items.forEach(item => {
+  //     const date = item.date?.[0]?.trim();
+  //     if (!date) return; // 無日期不處理
 
-      const visibleTitles = (item.title ?? []).filter((t: any) => t.show === true);
-      if (visibleTitles.length === 0) return; // 無顯示項跳過
+  //     const visibleTitles = (item.title ?? []).filter((t: any) => t.show === true);
+  //     if (visibleTitles.length === 0) return; // 無顯示項跳過
 
-      // 合併多個標題
-      const titleText = visibleTitles.map((t: any) => t.text).join(' / ');
-      lines.push(`${date} - ${titleText}`);
-    });
+  //     // 合併多個標題
+  //     const titleText = visibleTitles.map((t: any) => t.text).join(' / ');
+  //     lines.push(`${date} - ${titleText}`);
+  //   });
 
-    return lines.join('<br>'); // 多筆跳行顯示
-  }
+  //   return lines.join('<br>'); // 多筆跳行顯示
+  // }
 
   getChildInfo(): void {
     if (!this.ChildCaseData) return;

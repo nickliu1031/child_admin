@@ -28,7 +28,8 @@
       </thead>
       <tbody *ngIf="pagedData.length > 0; else noData">
         <tr *ngFor="let item of pagedData">
-          <td class="form-cell" [innerHTML]="item.formName"></td>
+          <!-- <td class="form-cell" [innerHTML]="item.formName"></td> -->
+          <td class="form-cell" [innerHTML]="item.titleHtml"></td>
           <td>
             <div class="action-buttons">
               <button class="btn btn-edit" (click)="onEdit(item)">

@@ -1194,3 +1194,18 @@ mat-select.mat-select-disabled .mat-select-trigger {
     --mdc-plain-tooltip-supporting-text-line-height: 22px;
   }
 }
+
+/* =========================================
+ * SweetAlert文字排列
+ * ========================================= */
+.swal-min-width {
+  min-width: 512px;
+}
+
+.swal-text-left {
+  text-align: left !important;
+}
+
+.swal-text-center {
+  text-align: center !important;
+}

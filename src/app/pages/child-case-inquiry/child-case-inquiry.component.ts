@@ -70,7 +70,7 @@ export class ChildCaseInquiryComponent {
       this.flatQuestions = this.getFlatQuestions(this.visitquest);
       this.Form = this.initForm(this.flatQuestions);
 
-      // 取得答案]
+      // 取得答案
       this.visitData = await this.get_visit_answer(this.data.FormItem);
     }
 

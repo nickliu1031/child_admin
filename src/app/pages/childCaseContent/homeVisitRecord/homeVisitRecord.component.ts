@@ -181,26 +181,30 @@ export class HomeVisitRecordComponent implements OnInit {
     });
   }
 
-  async onDelete(VisitID: string): Promise<void> {
-    const CaseID = this.caseList[0].CaseID;
-
+  async onDelete(data: any): Promise<void> {
+    // 顯示刪除確認視窗
     const confirm = await this.sweetAlertService.showConfirm(
       '刪除確認',
       '確定要刪除這筆資料嗎？'
     );
 
+    // 使用者未確認則不執行後續動作
     if (!confirm.isConfirmed) return;
 
     try {
-      const result = await firstValueFrom(this.childCaseService.deleteVisitForm(CaseID, VisitID));
+      // 呼叫後端刪除 API
+      const result = await firstValueFrom(this.childCaseService.deleteVisitForm(data));
 
       if (result === true) {
+        // 刪除成功提示
         await this.sweetAlertService.showSuccess('資料刪除成功');
-        this.refresh_data(); // ✅ 建議確認這會重新載入訪視清單
+        this.refresh_data(); // 重新整理資料清單
       } else {
+        // 刪除失敗訊息
         await this.sweetAlertService.showError('刪除失敗，請稍後再試');
       }
     } catch (error) {
+      // 例外狀況提示
       console.error('刪除資料時發生錯誤:', error);
       await this.sweetAlertService.showError('刪除資料失敗，請稍後再試');
     }

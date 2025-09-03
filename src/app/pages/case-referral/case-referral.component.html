@@ -7,14 +7,15 @@
   </div>
 </div>
 
-<!-- <div class="content">
+<div class="content">
   <div class="create_case_form">
     <form *ngIf="Form" [formGroup]="Form">
       <div class="form-row">
-        <ng-container formArrayName="referral_items">
+        <ng-container>
           <table class="form_table">
             <thead>
               <tr>
+                <th>編號</th>
                 <th>醫療或社福需求項目</th>
                 <th>通報/轉介方式</th>
                 <th>通報/轉介日期</th>
@@ -23,37 +24,65 @@
             </thead>
             <tbody>
               <tr>
+                <td class="request-number">1</td>
                 <td>牙齒塗氟</td>
-                <td></td>
-                <td></td>
+                <td>轉介至牙科院所，診所/醫院名稱：
+                  <input type="text" class="table-input" formControlName="ToothMI" />
+                </td>
+                <td>
+                  <input type="date" class="table-date" formControlName="ToothExcuteDate" />
+                </td>
                 <td>
                   <textarea class="table-remark" formControlName="ToothMemo"></textarea>
                 </td>
               </tr>
               <tr>
-                <td>
-                  新生兒延長性黃疸<br>
-                  <input type="checkbox" formControlName="CheckJaundice4">
-                  出生後6個月停止追蹤
+                <td class="request-number">2</td>
+                <td>新生兒延長性黃疸<br>
+                  <input type="checkbox" formControlName="CheckJaundice4">出生後6個月停止追蹤
                 </td>
-                <td></td>
-                <td></td>
+                <td>轉介至：<br>
+                  <input type="checkbox" formControlName="CheckJaundice1">檢測之醫事檢驗所，名稱：
+                  <input type="text" class="table-input" formControlName="CheckJaundice1Txt" /><br>
+                  <input type="checkbox" formControlName="CheckJaundice2">檢測之醫療院所或兒童胃腸肝膽科門診，診所/醫院名稱：
+                  <input type="text" class="table-input" formControlName="CheckJaundice3Txt" /><br>
+                  <input type="checkbox" formControlName="SelfDetection">自行檢測<br>
+                  直接膽紅素(D-bil)：<input type="text" class="table-input" formControlName="DBil" /><br>
+                  直接(D-bil)/總膽紅素(T-bil)比值：<input type="text" class="table-input" formControlName="DTBil" />
+                </td>
+                <td>
+                  <input type="date" class="table-date" formControlName="JaundiceExcuteDate" />
+                </td>
                 <td>
                   <textarea class="table-remark" formControlName="JaundiceMemo"></textarea>
                 </td>
               </tr>
               <tr>
-                <td>行為發展</td>
-                <td></td>
-                <td></td>
+                <td class="request-number">3</td>
+                <td>疑似發展遲緩</td>
+                <td>
+                  <a href="https://system.sfaa.gov.tw/cecm/" target="_blank">通報至【發展遲緩兒童通報暨個案管理服務網】</a>
+                </td>
+                <td>
+                  <input type="date" class="table-date" formControlName="SDExcuteDate" />
+                </td>
                 <td>
                   <textarea class="table-remark" formControlName="SDMemo"></textarea>
                 </td>
               </tr>
               <tr>
-                <td>親子關係</td>
-                <td></td>
-                <td></td>
+                <td class="request-number">4</td>
+                <td>
+                  <input type="checkbox" formControlName="HighRisk">疑似脆弱家庭或無法聯繫<br>
+                  <input type="checkbox" formControlName="Negligence">疑似不當對待、疏忽
+                </td>
+                <td>
+                  <a href="https://ecare.mohw.gov.tw/" target="_blank">通報至【社會安全網-關懷ｅ起來】</a><br>
+                  案件編號：<input type="text" class="table-input" formControlName="ReportNum" /><br>
+                </td>
+                <td>
+                  <input type="date" class="table-date" formControlName="SuspectedExcuteDate" />
+                </td>
                 <td>
                   <textarea class="table-remark" formControlName="SuspectedMemo"></textarea>
                 </td>
@@ -69,8 +98,8 @@
       </div>
     </form>
   </div>
-</div> -->
-<div class="content">
+</div>
+<!-- <div class="content">
   <div class="create_case_form">
     <form *ngIf="Form" [formGroup]="Form">
       <div class="form-row">
@@ -143,4 +172,4 @@
       </div>
     </form>
   </div>
-</div>
+</div> -->

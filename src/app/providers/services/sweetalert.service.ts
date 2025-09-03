@@ -20,15 +20,30 @@ export class SweetAlertService {
   }
 
   // 錯誤提示
-  async showError(message: string) {
-    return await Swal.fire({
-      icon: 'error',
-      title: '錯誤',
-      html: message,
-      confirmButtonText: '確定',
-      heightAuto: false
-    });
-  }
+  // async showError(message: string) {
+  //   return await Swal.fire({
+  //     icon: 'error',
+  //     title: '錯誤',
+  //     html: message,
+  //     confirmButtonText: '確定',
+  //     heightAuto: false,
+  //     width: 'auto'
+  //   });
+  // }
+  async showError(message: string, align: 'left' | 'center' = 'center') {
+  return await Swal.fire({
+    icon: 'error',
+    title: '錯誤',
+    html: message,
+    confirmButtonText: '確定',
+    heightAuto: false,
+    width: 'auto',
+    customClass: {
+      popup: 'swal-min-width',
+      htmlContainer: align === 'left' ? 'swal-text-left' : 'swal-text-center'
+    }
+  });
+}
 
   // 警告提示
   async showWarning(message: string) {
