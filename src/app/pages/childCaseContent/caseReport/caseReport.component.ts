@@ -208,13 +208,19 @@ export class CaseReportComponent implements OnInit {
   }
 
   onEdit(item: any) {
+    // 移除不需要欄位
+    const newItem = { ...item };
+    delete newItem.reports;
+    delete newItem.titleText;
+    delete newItem.titleHtml;
+
     this.dialog.open(CaseReferralComponent, {
       width: '90vw',
       maxHeight: '90vh',
       panelClass: 'custom-dialog',
       data: {
         mode: 'edit',
-        FormItem: item
+        FormItem: newItem
       }
     }).afterClosed().subscribe(result => {
       if (result === 'refresh') {
@@ -266,31 +272,6 @@ export class CaseReportComponent implements OnInit {
       await this.sweetAlertService.showError('刪除資料失敗，請稍後再試');
     }
   }
-
-  // async onDelete(ReferralID: string): Promise<void> {
-    // const CaseID = this.caseList[0].CaseID;
-
-    // const confirm = await this.sweetAlertService.showConfirm(
-    //   '刪除確認',
-    //   '確定要刪除這筆資料嗎？'
-    // );
-
-    // if (!confirm.isConfirmed) return;
-
-    // try {
-    //   const result = await firstValueFrom(this.childCaseService.deleteReferralForm(CaseID, ReferralID));
-
-    //   if (result === true) {
-    //     await this.sweetAlertService.showSuccess('資料刪除成功');
-    //     this.refresh_data(); // ✅ 建議確認這會重新載入訪視清單
-    //   } else {
-    //     await this.sweetAlertService.showError('刪除失敗，請稍後再試');
-    //   }
-    // } catch (error) {
-    //   console.error('刪除資料時發生錯誤:', error);
-    //   await this.sweetAlertService.showError('刪除資料失敗，請稍後再試');
-    // }
-  // }
   //#endregion
 
   //#region 頁數切換功能

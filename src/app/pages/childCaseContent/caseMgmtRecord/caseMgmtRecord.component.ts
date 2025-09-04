@@ -335,7 +335,7 @@ export class CaseMgmtRecordComponent implements OnInit {
       panelClass: 'custom-dialog',
       data: {
         mode: 'add',
-        mgmtDate: selectedDate // ✅ 傳遞選好的日期（可選）
+        ManagementDate: selectedDate // ✅ 傳遞選好的日期（可選）
       }
     }).afterClosed().subscribe(result => {
       if (result === 'refresh') {

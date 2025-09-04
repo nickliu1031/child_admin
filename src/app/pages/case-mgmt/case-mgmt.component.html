@@ -11,7 +11,7 @@
   <div class="create_case_form">
     <form [formGroup]="Form">
       <div class="form-row">
-        <ng-container formArrayName="mgmt_items">
+        <ng-container>
           <table class="form_table">
             <thead>
               <tr>
@@ -20,34 +20,41 @@
               </tr>
             </thead>
             <tbody>
-              <tr *ngFor="let group of mgmt_items.controls; let i = index" [formGroupName]="i">
-                <!-- 顯示標題 -->
-                <td style="text-align:center; vertical-align: middle;">
-                  {{ group.get('title')?.value }}
+              <tr>
+                <td>管理方式(可複選)</td>
+                <td>
+                  <label>
+                    <input type="checkbox" [value]="'1'" (change)="onCheckboxChange($event)">門診
+                  </label>
+                  <br>
+                  <label>
+                    <input type="checkbox" [value]="'2'" (change)="onCheckboxChange($event)">電話
+                  </label>
+                  <br>
+                  <label>
+                    <input type="checkbox" [value]="'3'" (change)="onCheckboxChange($event)">簡訊
+                  </label>
+                  <br>
+                  <label>
+                    <input type="checkbox" [value]="'4'" (change)="onCheckboxChange($event)">多媒體
+                  </label>
+                  <br>
+                  <label>
+                    <input type="checkbox" [value]="'0'" (change)="onCheckboxChange($event)">其他
+                  </label>
+                  <input type="text" class="table-input" formControlName="OtherDescription" />
                 </td>
-
-                <!-- 顯示每個欄位 -->
-                <td style="text-align:left">
-                  <div formArrayName="contain">
-                    <div *ngFor="let sub of group.get('contain')['controls']; let j = index" [formGroupName]="j">
-                      <!-- checkbox 勾選框 -->
-                      <input class="table-checkbox" *ngIf="sub.get('checkbox')?.value" type="checkbox"
-                        formControlName="checked" />
-
-                      <!-- 顯示文字 -->
-                      <span [innerHTML]="sub.get('text')?.value"></span>
-
-                      <!-- input 輸入欄 -->
-                      <input class="table-input" *ngIf="sub.get('input')?.value" type="text" formControlName="answer" />
-
-                      <!-- 備註 textarea -->
-                      <textarea class="table-remark" *ngIf="sub.get('isremark')?.value" formControlName="remark"
-                        rows="1"></textarea>
-
-                      <!-- 日期欄位 -->
-                      <input class="table-date" *ngIf="sub.get('isdate')?.value" type="date" formControlName="date" />
-                    </div>
-                  </div>
+              </tr>
+              <tr>
+                <td>管理日期</td>
+                <td>
+                  <input type="date" class="table-date" formControlName="ManagementDate" />
+                </td>
+              </tr>
+              <tr>
+                <td>備註</td>
+                <td>
+                  <textarea class="table-remark" formControlName="Remarks"></textarea>
                 </td>
               </tr>
             </tbody>

@@ -125,7 +125,7 @@ export class ChildCaseService {
   }
 
   updateMgmtForm(data_import: any): Observable<any[]> {
-    const data = this.http.post<any[]>(`/admin/api/kids-case-base/updateMgmtForm`, data_import);
+    const data = this.http.post<any>(`/admin/api/kids-case-base/updateMgmtForm`, data_import);
     return data
   }
 

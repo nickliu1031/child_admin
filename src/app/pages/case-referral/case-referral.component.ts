@@ -17,12 +17,13 @@ import { combineLatest } from 'rxjs';
   styleUrl: './case-referral.component.scss',
 })
 export class CaseReferralComponent {
-  // Form: any;
   start = true;
   mode: string = '';
   CaseInfo: any;
   referralData: any = null;
   ReferralAnswer: any;
+  ori_data: any;
+  ori_data_save: any;
 
   user_obj: any = {};
 
@@ -39,57 +40,131 @@ export class CaseReferralComponent {
     @Inject(MAT_DIALOG_DATA) public data: any
   ) { }
 
+  //#region 初始化
   async ngOnInit() {
     this.start = true;
     this.CaseInfo = this.childCaseService.getChildCaseInfo();
 
     // 取得幼兒基本資料
     if (this.data.mode === 'edit') {
-      this.referralData = this.data.FormItem;
-    }
-
-    // 取得答案
-    if (this.data.FormItem) {
-      this.ReferralAnswer = await this.get_referral_answer(this.data.FormItem);
+      this.ori_data = this.data.FormItem;
+      this.ori_data_save = { ...this.ori_data };
+      // this.referralData = this.data.FormItem;
     }
 
     // 套用欄位邏輯
     this.form_change();
 
-    // ✅ 這裡再建立表單
-    // this.initForm();
+    // 初始化表單
+    this.form_item_init();
   }
 
-  //#region 欄位功能
-  Form: any = this.formBuilder.group({
-    //牙齒塗氟
-    ToothMI: [{ value: null, disabled: false }],
-    ToothExcuteDate: [{ value: null, disabled: false }],
-    ToothMemo: [{ value: null, disabled: false }],
+  async form_item_init() {
+    if (!this.ori_data) return;
 
-    //新生兒延長性黃疸
-    CheckJaundice4: [{ value: null, disabled: false }],
-    CheckJaundice1: [{ value: null, disabled: false }],
-    CheckJaundice1Txt: [{ value: null, disabled: true }],
-    CheckJaundice2: [{ value: null, disabled: false }],
-    CheckJaundice3Txt: [{ value: null, disabled: true }],
-    SelfDetection: [{ value: null, disabled: false }],
-    DBil: [{ value: null, disabled: false }],
-    DTBil: [{ value: null, disabled: false }],
-    JaundiceExcuteDate: [{ value: null, disabled: true }],
-    JaundiceMemo: [{ value: null, disabled: false }],
+    // 更新表單資料，並關閉 valueChanges 事件
+    this.Form.patchValue(this.ori_data, { emitEvent: false });
 
-    //疑似發展遲緩
-    SDExcuteDate: [{ value: null, disabled: false }],
-    SDMemo: [{ value: null, disabled: false }],
+    // 依據欄位內容，設定狀態
+    // 黃疸一
+    if (this.ori_data.CheckJaundice1) {
+      this.Form.get('CheckJaundice1Txt').setValidators([Validators.required]);
+      this.Form.get('CheckJaundice1Txt').enable();
+      this.Form.get('JaundiceExcuteDate').setValidators([Validators.required]);
+      this.Form.get('JaundiceExcuteDate').enable();
+    } else {
+      this.Form.get('CheckJaundice1Txt').clearValidators();
+      this.Form.get('CheckJaundice1Txt').disable();
+      this.Form.get('CheckJaundice1Txt').setValue(null);
 
-    //疑似脆弱家庭
-    HighRisk: [{ value: null, disabled: false }],
-    Negligence: [{ value: null, disabled: false }],
-    ReportNum: [{ value: null, disabled: true }],
-    SuspectedExcuteDate: [{ value: null, disabled: true }],
-    SuspectedMemo: [{ value: null, disabled: false }],
-  });
+      const CheckJaundice2 = this.ori_data.CheckJaundice2;
+      const SelfDetection = this.ori_data.SelfDetection;
+      if (!CheckJaundice2 && !SelfDetection) {
+        this.Form.get('JaundiceExcuteDate').clearValidators();
+        this.Form.get('JaundiceExcuteDate').disable();
+        this.Form.get('JaundiceExcuteDate').setValue(null);
+      }
+    }
+    this.Form.get('CheckJaundice1Txt').updateValueAndValidity();
+    this.Form.get('JaundiceExcuteDate').updateValueAndValidity();
+
+    // 黃疸二
+    if (this.ori_data.CheckJaundice2) {
+      this.Form.get('CheckJaundice3Txt').setValidators([Validators.required]);
+      this.Form.get('CheckJaundice3Txt').enable();
+      this.Form.get('JaundiceExcuteDate').setValidators([Validators.required]);
+      this.Form.get('JaundiceExcuteDate').enable();
+    } else {
+      this.Form.get('CheckJaundice3Txt').clearValidators();
+      this.Form.get('CheckJaundice3Txt').disable();
+      this.Form.get('CheckJaundice3Txt').setValue(null);
+
+      const CheckJaundice1 = this.ori_data.CheckJaundice1;
+      const SelfDetection = this.ori_data.SelfDetection;
+      if (!CheckJaundice1 && !SelfDetection) {
+        this.Form.get('JaundiceExcuteDate').clearValidators();
+        this.Form.get('JaundiceExcuteDate').disable();
+        this.Form.get('JaundiceExcuteDate').setValue(null);
+      }
+    }
+    this.Form.get('CheckJaundice3Txt').updateValueAndValidity();
+    this.Form.get('JaundiceExcuteDate').updateValueAndValidity();
+
+    // 自我檢測
+    if (this.ori_data.SelfDetection) {
+      this.Form.get('JaundiceExcuteDate').setValidators([Validators.required]);
+      this.Form.get('JaundiceExcuteDate').enable();
+    } else {
+      const CheckJaundice1 = this.ori_data.CheckJaundice1;
+      const CheckJaundice2 = this.ori_data.CheckJaundice2;
+      if (!CheckJaundice1 && !CheckJaundice2) {
+        this.Form.get('JaundiceExcuteDate').clearValidators();
+        this.Form.get('JaundiceExcuteDate').disable();
+        this.Form.get('JaundiceExcuteDate').setValue(null);
+      }
+    }
+    this.Form.get('JaundiceExcuteDate').updateValueAndValidity();
+
+    // 高風險
+    if (this.ori_data.HighRisk) {
+      this.Form.get('SuspectedExcuteDate').setValidators([Validators.required]);
+      this.Form.get('ReportNum').setValidators([Validators.required]);
+      this.Form.get('SuspectedExcuteDate').enable();
+      this.Form.get('ReportNum').enable();
+    } else {
+      const Negligence = this.ori_data.Negligence;
+      if (!Negligence) {
+        this.Form.get('ReportNum').clearValidators();
+        this.Form.get('ReportNum').disable();
+        this.Form.get('ReportNum').setValue(null);
+        this.Form.get('SuspectedExcuteDate').clearValidators();
+        this.Form.get('SuspectedExcuteDate').disable();
+        this.Form.get('SuspectedExcuteDate').setValue(null);
+      }
+    }
+    this.Form.get('SuspectedExcuteDate').updateValueAndValidity();
+    this.Form.get('ReportNum').updateValueAndValidity();
+
+    // 疏失
+    if (this.ori_data.Negligence) {
+      this.Form.get('SuspectedExcuteDate').setValidators([Validators.required]);
+      this.Form.get('ReportNum').setValidators([Validators.required]);
+      this.Form.get('SuspectedExcuteDate').enable();
+      this.Form.get('ReportNum').enable();
+    } else {
+      const HighRisk = this.ori_data.HighRisk;
+      if (!HighRisk) {
+        this.Form.get('ReportNum').clearValidators();
+        this.Form.get('ReportNum').disable();
+        this.Form.get('ReportNum').setValue(null);
+        this.Form.get('SuspectedExcuteDate').clearValidators();
+        this.Form.get('SuspectedExcuteDate').disable();
+        this.Form.get('SuspectedExcuteDate').setValue(null);
+      }
+    }
+    this.Form.get('SuspectedExcuteDate').updateValueAndValidity();
+    this.Form.get('ReportNum').updateValueAndValidity();
+  }
 
   form_change() {
     // 監聽 CheckJaundice1
@@ -208,57 +283,36 @@ export class CaseReferralComponent {
   }
   //#endregion
 
-  // 建立表單
-  // initForm() {
-  //   if (!this.referralData?.referral_items) {
-  //     console.error('referral_items 尚未初始化');
-  //     return;
-  //   }
+  //#region 欄位功能
+  Form: any = this.formBuilder.group({
+    //牙齒塗氟
+    ToothMI: [{ value: null, disabled: false }],
+    ToothExcuteDate: [{ value: null, disabled: false }],
+    ToothMemo: [{ value: null, disabled: false }],
 
-  //   const formGroups = this.referralData.referral_items.map((item: any) =>
-  //     this.formBuilder.group({
-  //       // ✅ 每個 title 為 FormGroup，允許 checked: true | null
-  //       title: this.formBuilder.array(
-  //         (item.title ?? []).map((t: any) =>
-  //           this.formBuilder.group({
-  //             text: [t.text || t], // 若為字串則直接存
-  //             checkbox: [!!t.checkbox],
-  //             input: [!!t.input],
-  //             checked: [t.hasOwnProperty('checked') ? t.checked : null],
-  //             show: [t.hasOwnProperty('show') ? t.show : null]
-  //           })
-  //         )
-  //       ),
+    //新生兒延長性黃疸
+    CheckJaundice4: [{ value: null, disabled: false }],
+    CheckJaundice1: [{ value: null, disabled: false }],
+    CheckJaundice1Txt: [{ value: null, disabled: true }],
+    CheckJaundice2: [{ value: null, disabled: false }],
+    CheckJaundice3Txt: [{ value: null, disabled: true }],
+    SelfDetection: [{ value: null, disabled: false }],
+    DBil: [{ value: null, disabled: false }],
+    DTBil: [{ value: null, disabled: false }],
+    JaundiceExcuteDate: [{ value: null, disabled: true }],
+    JaundiceMemo: [{ value: null, disabled: false }],
 
-  //       remark: [item.remark ?? ''],
+    //疑似發展遲緩
+    SDExcuteDate: [{ value: null, disabled: false }],
+    SDMemo: [{ value: null, disabled: false }],
 
-  //       date: this.formBuilder.array(
-  //         (item.date ?? []).map((d: string) => new FormControl(d))
-  //       ),
-
-  //       contain: this.formBuilder.array(
-  //         (item.contain ?? []).map((c: any) =>
-  //           this.formBuilder.group({
-  //             text: [c.text ?? ''],
-  //             checkbox: [!!c.checkbox],
-  //             input: [!!c.input],
-  //             link: [c.link ?? null],
-  //             answer: [c.answer ?? ''],
-  //             checked: [c.hasOwnProperty('checked') ? c.checked : null]
-  //           })
-  //         )
-  //       )
-  //     })
-  //   );
-
-  //   this.Form = this.formBuilder.group({
-  //     referral_items: this.formBuilder.array(formGroups)
-  //   });
-  // }
-
-  get referralItems(): FormArray {
-    return this.Form.get('referral_items') as FormArray;
-  }
+    //疑似脆弱家庭
+    HighRisk: [{ value: null, disabled: false }],
+    Negligence: [{ value: null, disabled: false }],
+    ReportNum: [{ value: null, disabled: true }],
+    SuspectedExcuteDate: [{ value: null, disabled: true }],
+    SuspectedMemo: [{ value: null, disabled: false }],
+  });
   //#endregion
 
   //#region 按鈕功能
@@ -301,8 +355,8 @@ export class CaseReferralComponent {
       CreateDate: new Date()
     };
 
-    if (this.ReferralAnswer) {
-      data_import.RFID = this.ReferralAnswer.RFID;
+    if (this.ori_data) {
+      data_import.RFID = this.ori_data.RFID;
     }
 
     let isMgmtRecord = false;
@@ -360,29 +414,6 @@ export class CaseReferralComponent {
     }
 
     return true;
-  }
-  //#endregion
-
-  //#region 取得資料
-  async get_referral_answer(item: any) {
-    if (!item.RFID) {
-      return [];
-    }
-
-    return new Promise((resolve, reject) => {
-      this.childCaseService.getVisitAnswer({ RFID: item.RFID }).subscribe({
-        next: (response: any) => {
-          if (response) {
-            resolve(response); // 直接回傳整個物件
-          } else {
-            resolve({}); // 若不是陣列就回傳空物件
-          }
-        },
-        error: (error: any) => {
-          reject(error);
-        }
-      });
-    });
   }
   //#endregion
 }

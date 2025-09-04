@@ -9,7 +9,7 @@
 
 <div class="content">
   <div class="create_case_form">
-    <form *ngIf="Form" [formGroup]="Form">
+    <form [formGroup]="Form">
       <div class="form-row">
         <ng-container>
           <table class="form_table">
@@ -99,77 +99,3 @@
     </form>
   </div>
 </div>
-<!-- <div class="content">
-  <div class="create_case_form">
-    <form *ngIf="Form" [formGroup]="Form">
-      <div class="form-row">
-        <ng-container formArrayName="referral_items">
-          <table class="form_table">
-            <thead>
-              <tr>
-                <th>醫療或社福需求項目</th>
-                <th>通報/轉介方式</th>
-                <th>通報/轉介日期</th>
-                <th>備註</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr *ngFor="let group of referralItems.controls; let i = index" [formGroupName]="i">
-                <td style="text-align:left">
-                  <div formArrayName="title">
-                    <div *ngFor="let titleGroup of group.get('title')['controls']; let j = index" [formGroupName]="j">
-                      <input *ngIf="titleGroup.get('checkbox')?.value"
-                             type="checkbox"
-                             formControlName="checked" />
-                      <span [innerHTML]="titleGroup.get('text')?.value || ''"></span>
-                      <input class="table-input"
-                             *ngIf="titleGroup.get('input')?.value"
-                             type="text" />
-                    </div>
-                  </div>
-                </td>
-
-                <td style="text-align:left">
-                  <div formArrayName="contain">
-                    <div *ngFor="let containGroup of group.get('contain')['controls']; let j = index" [formGroupName]="j">
-                      <input *ngIf="containGroup.get('checkbox')?.value"
-                             type="checkbox"
-                             formControlName="checked" />
-                      <span *ngIf="containGroup.get('link')?.value; else plainText">
-                        <a [href]="containGroup.get('link')?.value" target="_blank">{{ containGroup.get('text')?.value }}</a>
-                      </span>
-                      <ng-template #plainText>
-                        <span [innerHTML]="containGroup.get('text')?.value"></span>
-                      </ng-template>
-                      <input class="table-input"
-                             *ngIf="containGroup.get('input')?.value"
-                             type="text"
-                             formControlName="answer" />
-                    </div>
-                  </div>
-                </td>
-
-                <td style="text-align:left">
-                  <div formArrayName="date">
-                    <div *ngFor="let dateCtrl of group.get('date')['controls']; let k = index">
-                      <input class="table-date" type="date" [formControlName]="k">
-                    </div>
-                  </div>
-                </td>
-
-                <td style="text-align:left">
-                  <textarea class="table-remark" rows="1" formControlName="remark"></textarea>
-                </td>
-              </tr>
-            </tbody>
-          </table>
-
-          <div class="button-container">
-            <button class="accept-button" type="button" (click)="onSave()">儲存</button>
-            <button class="back-button" type="button" (click)="onClose()" style="margin-left:5px;">取消</button>
-          </div>
-        </ng-container>
-      </div>
-    </form>
-  </div>
-</div> -->
