@@ -44,7 +44,7 @@ export class CaseReportComponent implements OnInit {
 
   ChildCaseData: any;
 
-  caseList: any[] = [];
+  // caseList: any[] = [];
   referralList: any[] = [];
 
   constructor(
@@ -123,42 +123,93 @@ export class CaseReportComponent implements OnInit {
   }
 
   async refresh_data() {
-    this.caseList = await this.get_data() as any[];
-    this.data = this.caseList.map(item => {
-      let titles: string[] = [];
+    const caseList = await this.get_data() as any[];
+    this.data = caseList.map(item => {
+      let reports: { reportDate: string, reportTitle: string }[] = [];
 
       // 牙齒塗氟
       if (item.ToothExcuteDate) {
-        titles.push(`${item.ToothExcuteDate} - 牙齒塗氟`);
+        reports.push({
+          reportDate: item.ToothExcuteDate,
+          reportTitle: "牙齒塗氟"
+        });
       }
 
       // 新生兒延長性黃疸
       if (item.JaundiceExcuteDate || item.CheckJaundice4) {
         let dateDisplay = item.CheckJaundice4 ? "出生後6個月停止追蹤" : item.JaundiceExcuteDate;
-        titles.push(`${dateDisplay} - 新生兒延長性黃疸`);
+        reports.push({
+          reportDate: dateDisplay,
+          reportTitle: "新生兒延長性黃疸"
+        });
       }
 
       // 疑似發展遲緩
       if (item.SDExcuteDate) {
-        titles.push(`${item.SDExcuteDate} - 疑似發展遲緩`);
+        reports.push({
+          reportDate: item.SDExcuteDate,
+          reportTitle: "疑似發展遲緩"
+        });
       }
 
       // 疑似脆弱家庭或無法聯繫/不當對待、疏忽
       if (item.SuspectedExcuteDate) {
-        titles.push(`${item.SuspectedExcuteDate} - 疑似脆弱家庭或無法聯繫/不當對待、疏忽`);
+        reports.push({
+          reportDate: item.SuspectedExcuteDate,
+          reportTitle: "疑似脆弱家庭或無法聯繫/不當對待、疏忽"
+        });
       }
 
-      // 換行符號處理成 <br>
-      const titleText = titles.join("\n");
+      // 如果你仍然需要 titleText 與 titleHtml，可以從 reports 組合回來
+      const titleText = reports.map(r => `${r.reportDate} - ${r.reportTitle}`).join("\n");
       const titleHtml = titleText.replace(/\n/g, '<br>');
 
       return {
         ...item,
-        titleText,
-        titleHtml
+        reports,      // [{reportDate, reportTitle}, ...]
+        titleText,    // 字串格式
+        titleHtml     // html格式（如有需要）
       }
     });
   }
+
+  // async refresh_data() {
+  //   const caseList = await this.get_data() as any[];
+  //   this.data = caseList.map(item => {
+  //     let titles: string[] = [];
+
+  //     // 牙齒塗氟
+  //     if (item.ToothExcuteDate) {
+  //       titles.push(`${item.ToothExcuteDate} - 牙齒塗氟`);
+  //     }
+
+  //     // 新生兒延長性黃疸
+  //     if (item.JaundiceExcuteDate || item.CheckJaundice4) {
+  //       let dateDisplay = item.CheckJaundice4 ? "出生後6個月停止追蹤" : item.JaundiceExcuteDate;
+  //       titles.push(`${dateDisplay} - 新生兒延長性黃疸`);
+  //     }
+
+  //     // 疑似發展遲緩
+  //     if (item.SDExcuteDate) {
+  //       titles.push(`${item.SDExcuteDate} - 疑似發展遲緩`);
+  //     }
+
+  //     // 疑似脆弱家庭或無法聯繫/不當對待、疏忽
+  //     if (item.SuspectedExcuteDate) {
+  //       titles.push(`${item.SuspectedExcuteDate} - 疑似脆弱家庭或無法聯繫/不當對待、疏忽`);
+  //     }
+
+  //     // 換行符號處理成 <br>
+  //     const titleText = titles.join("\n");
+  //     const titleHtml = titleText.replace(/\n/g, '<br>');
+
+  //     return {
+  //       ...item,
+  //       titleText,
+  //       titleHtml
+  //     }
+  //   });
+  // }
 
   // getFormTitle(items: any): string {
   //   const lines: string[] = [];
@@ -244,28 +295,28 @@ export class CaseReportComponent implements OnInit {
   }
 
   async onDelete(ReferralID: string): Promise<void> {
-    const CaseID = this.caseList[0].CaseID;
+    // const CaseID = this.caseList[0].CaseID;
 
-    const confirm = await this.sweetAlertService.showConfirm(
-      '刪除確認',
-      '確定要刪除這筆資料嗎？'
-    );
+    // const confirm = await this.sweetAlertService.showConfirm(
+    //   '刪除確認',
+    //   '確定要刪除這筆資料嗎？'
+    // );
 
-    if (!confirm.isConfirmed) return;
+    // if (!confirm.isConfirmed) return;
 
-    try {
-      const result = await firstValueFrom(this.childCaseService.deleteReferralForm(CaseID, ReferralID));
+    // try {
+    //   const result = await firstValueFrom(this.childCaseService.deleteReferralForm(CaseID, ReferralID));
 
-      if (result === true) {
-        await this.sweetAlertService.showSuccess('資料刪除成功');
-        this.refresh_data(); // ✅ 建議確認這會重新載入訪視清單
-      } else {
-        await this.sweetAlertService.showError('刪除失敗，請稍後再試');
-      }
-    } catch (error) {
-      console.error('刪除資料時發生錯誤:', error);
-      await this.sweetAlertService.showError('刪除資料失敗，請稍後再試');
-    }
+    //   if (result === true) {
+    //     await this.sweetAlertService.showSuccess('資料刪除成功');
+    //     this.refresh_data(); // ✅ 建議確認這會重新載入訪視清單
+    //   } else {
+    //     await this.sweetAlertService.showError('刪除失敗，請稍後再試');
+    //   }
+    // } catch (error) {
+    //   console.error('刪除資料時發生錯誤:', error);
+    //   await this.sweetAlertService.showError('刪除資料失敗，請稍後再試');
+    // }
   }
   //#endregion
 

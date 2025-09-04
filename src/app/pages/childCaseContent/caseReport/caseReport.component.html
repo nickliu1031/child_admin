@@ -22,14 +22,23 @@
     <table class="table table-bordered">
       <thead>
         <tr>
-          <th>轉介日期 - 醫療或社福需求項目</th>
+          <th>轉介日期</th>
+          <th>醫療或社福需求項目</th>
           <th>檢閱</th>
         </tr>
       </thead>
       <tbody *ngIf="pagedData.length > 0; else noData">
         <tr *ngFor="let item of pagedData">
-          <!-- <td class="form-cell" [innerHTML]="item.formName"></td> -->
-          <td class="form-cell" [innerHTML]="item.titleHtml"></td>
+          <td class="form-cell" style="width: 200px;">
+            <div *ngFor="let report of item.reports">
+              {{ report.reportDate }}
+            </div>
+          </td>
+          <td class="form-cell">
+            <div *ngFor="let report of item.reports">
+              {{ report.reportTitle }}
+            </div>
+          </td>
           <td>
             <div class="action-buttons">
               <button class="btn btn-edit" (click)="onEdit(item)">

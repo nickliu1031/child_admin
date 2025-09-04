@@ -61,6 +61,8 @@ export class CaseOverviewComponent implements OnInit {
   mgmt_list: any[] = [];
   visitList: any[] = [];
   referralList: any[] = [];
+  caseList: any[] = [];
+
 
   constructor(
     private router: Router,
@@ -171,13 +173,7 @@ export class CaseOverviewComponent implements OnInit {
     this.visitdata = await this.getVisitData() as any[];
 
     // 個案通報轉介單
-    this.caseReferralList = await this.getReportData() as any[];
-    this.reportdata = this.caseReferralList.flatMap(item => item.referralForm ?? []);
-    this.reportdata.forEach(item => {
-      // item.reportformName = this.getReportTitle(item.referral_items);
-      item.reportformDate = this.getReportDate(item.referral_items);
-      item.reportformName = this.getReportTitle(item.referral_items);
-    });
+    this.reportdata = await this.getReportTitle();
   }
 
   getUserTypeName(): void {
@@ -275,40 +271,106 @@ export class CaseOverviewComponent implements OnInit {
   //#endregion
 
   //#region 個案通報轉介單
-  getReportDate(items: any[]): string {
-    const lines: string[] = [];
+  // async getReportTitle() {
+  //   const caseList = await this.getReportData() as any[];
+  //   this.data = caseList.map(item => {
+  //     let reports: { reportDate: string, reportTitle: string }[] = [];
 
-    items.forEach(item => {
-      const date = item.date?.[0]?.trim();
-      if (!date) return; // 無日期不處理
+  //     // 牙齒塗氟
+  //     if (item.ToothExcuteDate) {
+  //       reports.push({
+  //         reportDate: item.ToothExcuteDate,
+  //         reportTitle: "牙齒塗氟"
+  //       });
+  //     }
 
-      const visibleTitles = (item.title ?? []).filter((t: any) => t.show === true);
-      if (visibleTitles.length === 0) return; // 無顯示項跳過
+  //     // 新生兒延長性黃疸
+  //     if (item.JaundiceExcuteDate || item.CheckJaundice4) {
+  //       let dateDisplay = item.CheckJaundice4 ? "出生後6個月停止追蹤" : item.JaundiceExcuteDate;
+  //       reports.push({
+  //         reportDate: dateDisplay,
+  //         reportTitle: "新生兒延長性黃疸"
+  //       });
+  //     }
 
-      // 合併多個標題
-      const titleText = visibleTitles.map((t: any) => t.text).join(' / ');
-      lines.push(`${date}`);
+  //     // 疑似發展遲緩
+  //     if (item.SDExcuteDate) {
+  //       reports.push({
+  //         reportDate: item.SDExcuteDate,
+  //         reportTitle: "疑似發展遲緩"
+  //       });
+  //     }
+
+  //     // 疑似脆弱家庭或無法聯繫/不當對待、疏忽
+  //     if (item.SuspectedExcuteDate) {
+  //       reports.push({
+  //         reportDate: item.SuspectedExcuteDate,
+  //         reportTitle: "疑似脆弱家庭或無法聯繫/不當對待、疏忽"
+  //       });
+  //     }
+
+  //     // 如果你仍然需要 titleText 與 titleHtml，可以從 reports 組合回來
+  //     const titleText = reports.map(r => `${r.reportDate} - ${r.reportTitle}`).join("\n");
+  //     const titleHtml = titleText.replace(/\n/g, '<br>');
+
+  //     return {
+  //       ...item,
+  //       reports,      // [{reportDate, reportTitle}, ...]
+  //       titleText,    // 字串格式
+  //       titleHtml     // html格式（如有需要）
+  //     }
+  //   });
+  // }
+
+  async getReportTitle() {
+    const caseList = await this.getReportData() as any[];
+    return caseList.map(item => {
+      let reports: { reportDate: string, reportTitle: string }[] = [];
+
+      // 牙齒塗氟
+      if (item.ToothExcuteDate) {
+        reports.push({
+          reportDate: item.ToothExcuteDate,
+          reportTitle: "牙齒塗氟"
+        });
+      }
+
+      // 新生兒延長性黃疸
+      if (item.JaundiceExcuteDate || item.CheckJaundice4) {
+        let dateDisplay = item.CheckJaundice4 ? "出生後6個月停止追蹤" : item.JaundiceExcuteDate;
+        reports.push({
+          reportDate: dateDisplay,
+          reportTitle: "新生兒延長性黃疸"
+        });
+      }
+
+      // 疑似發展遲緩
+      if (item.SDExcuteDate) {
+        reports.push({
+          reportDate: item.SDExcuteDate,
+          reportTitle: "疑似發展遲緩"
+        });
+      }
+
+      // 疑似脆弱家庭或無法聯繫/不當對待、疏忽
+      if (item.SuspectedExcuteDate) {
+        reports.push({
+          reportDate: item.SuspectedExcuteDate,
+          reportTitle: "疑似脆弱家庭或無法聯繫/不當對待、疏忽"
+        });
+      }
+
+      // 如有需要，仍可保留 titleText 與 titleHtml
+      const titleText = reports.map(r => `${r.reportDate} - ${r.reportTitle}`).join("\n");
+      const titleHtml = titleText.replace(/\n/g, '<br>');
+
+      return {
+        ...item,
+        reports,      // [{reportDate, reportTitle}, ...]
+        titleText,    // 字串格式
+        titleHtml     // html格式（如有需要）
+      };
     });
-
-    return lines.join('<br>'); // 多筆跳行顯示
-  }
-
-  getReportTitle(items: any[]): string {
-    const lines: string[] = [];
-
-    items.forEach(item => {
-      const date = item.date?.[0]?.trim();
-      if (!date) return; // 無日期不處理
-
-      const visibleTitles = (item.title ?? []).filter((t: any) => t.show === true);
-      if (visibleTitles.length === 0) return; // 無顯示項跳過
-
-      // 合併多個標題
-      const titleText = visibleTitles.map((t: any) => t.text).join(' / ');
-      lines.push(`${titleText}`);
-    });
-
-    return lines.join('<br>'); // 多筆跳行顯示
   }
 
   async getReportData() {
@@ -331,6 +393,45 @@ export class CaseOverviewComponent implements OnInit {
       return this.referralList
     }
   }
+
+  // getReportTitle(items: any[]): string {
+  //   const lines: string[] = [];
+
+  //   items.forEach(item => {
+  //     const date = item.date?.[0]?.trim();
+  //     if (!date) return; // 無日期不處理
+
+  //     const visibleTitles = (item.title ?? []).filter((t: any) => t.show === true);
+  //     if (visibleTitles.length === 0) return; // 無顯示項跳過
+
+  //     // 合併多個標題
+  //     const titleText = visibleTitles.map((t: any) => t.text).join(' / ');
+  //     lines.push(`${titleText}`);
+  //   });
+
+  //   return lines.join('<br>'); // 多筆跳行顯示
+  // }
+
+  // async getReportData() {
+  //   // 原本的 case 資料
+  //   this.ChildCaseData = this.childCaseService.getChildCaseInfo();
+
+  //   if (!this.ChildCaseData?.CaseID) {
+  //     return;
+  //   }
+
+  //   try {
+  //     const referral_list = await firstValueFrom(
+  //       this.childCaseService.getReferralList({ CaseID: this.ChildCaseData.CaseID })
+  //     );
+  //     this.referralList = referral_list ?? []; // 存到元件變數（可根據你目前使用邏輯調整）
+  //     return this.referralList
+  //   } catch (error) {
+  //     console.error('取得訪視資料失敗:', error);
+  //     this.referralList = [];
+  //     return this.referralList
+  //   }
+  // }
 
   // getReportTitle(items: any[]): string {
   //   const lines: string[] = [];

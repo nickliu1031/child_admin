@@ -105,15 +105,22 @@
         <table class="table table-bordered">
           <thead>
             <tr>
-              <!-- <th>轉介日期 - 醫療或社福需求項目</th> -->
               <th>轉介日期</th>
               <th>醫療或社福需求項目</th>
             </tr>
           </thead>
           <tbody *ngIf="reportdata.length > 0; else noData">
             <tr *ngFor="let item of reportdata">
-              <td class="form-cell" [innerHTML]="item.reportformDate"></td>
-              <td class="form-cell" [innerHTML]="item.reportformName"></td>
+              <td class="form-cell">
+                <div *ngFor="let report of item.reports">
+                  {{ report.reportDate }}
+                </div>
+              </td>
+              <td class="form-cell">
+                <div *ngFor="let report of item.reports">
+                  {{ report.reportTitle }}
+                </div>
+              </td>
             </tr>
           </tbody>
           <ng-template #noData>
