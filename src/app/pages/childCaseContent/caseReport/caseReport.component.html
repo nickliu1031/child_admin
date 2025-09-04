@@ -29,7 +29,7 @@
       </thead>
       <tbody *ngIf="pagedData.length > 0; else noData">
         <tr *ngFor="let item of pagedData">
-          <td class="form-cell" style="width: 200px;">
+          <td class="form-cell">
             <div *ngFor="let report of item.reports">
               {{ report.reportDate }}
             </div>
@@ -44,7 +44,7 @@
               <button class="btn btn-edit" (click)="onEdit(item)">
                 <i class="fas fa-edit"></i> 編輯
               </button>
-              <button class="btn btn-delete" (click)="onDelete(item.ReferralID)">
+              <button class="btn btn-delete" (click)="onDelete(item)">
                 <i class="fas fa-ban"></i> 刪除
               </button>
             </div>

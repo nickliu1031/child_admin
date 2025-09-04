@@ -78,10 +78,6 @@ export class ChildCaseService {
     const data = this.http.post<any>(`/admin/api/kids-case-base/updateVisitForm`, data_import);
     return data
   }
-  // updateVisitForm(data_import: any): Observable<any[]> {
-  //   const data = this.http.post<any[]>(`/admin/api/kids-case-base/updateVisitForm`, data_import);
-  //   return data
-  // }
 
   deleteVisitForm(data_import: any): Observable<boolean> {
     return this.http.post<boolean>(`/admin/api/kids-case-base/deleteVisitForm`, data_import);
@@ -104,12 +100,16 @@ export class ChildCaseService {
     return data
   }
 
-  deleteReferralForm(CaseID: string, ReferralID: string): Observable<boolean> {
-    return this.http.post<boolean>(`/admin/api/kids-case-base/deleteReferralForm`, {
-      CaseID,
-      ReferralID
-    });
+  deleteReferralForm(data_import: any): Observable<boolean> {
+    return this.http.post<boolean>(`/admin/api/kids-case-base/deleteReferralForm`, data_import);
   }
+
+  // deleteReferralForm(CaseID: string, ReferralID: string): Observable<boolean> {
+  //   return this.http.post<boolean>(`/admin/api/kids-case-base/deleteReferralForm`, {
+  //     CaseID,
+  //     ReferralID
+  //   });
+  // }
 
   //#endregion
 

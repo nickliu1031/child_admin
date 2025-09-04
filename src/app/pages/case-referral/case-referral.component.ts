@@ -305,11 +305,29 @@ export class CaseReferralComponent {
       data_import.RFID = this.ReferralAnswer.RFID;
     }
 
+    let isMgmtRecord = false;
+    if (data_import.JaundiceExcuteDate || data_import.SuspectedExcuteDate) {
+      isMgmtRecord = true
+    }
+
 
     this.childCaseService.updatereferralForm(data_import).subscribe({
-      next: (response: any) => {
+      next: async (response: any) => {
         if (response) {
-          this.sweetAlertService.showSuccess('通報轉介單儲存成功');
+          if (isMgmtRecord && this.data.mode === 'add') {
+            const confirm = await this.sweetAlertService.showConfirm(
+              '新增確認',
+              '本次新增資料含「牙齒塗氟」或「新生兒延長性黃疸」轉介紀錄，請留意是否需新增『個案管理紀錄』！按否結束，按是跳到個案管理紀錄畫面');
+            if (confirm.isConfirmed) {
+              this.sweetAlertService.showSuccess('通報轉介單儲存成功');
+              this.router.navigate(['/childCaseContent/caseMgmtRecord']);
+            } else {
+              this.sweetAlertService.showSuccess('通報轉介單儲存成功');
+            }
+          } else {
+            this.sweetAlertService.showSuccess('通報轉介單儲存成功');
+          }
+
           this.dialogRef.close('refresh');
         } else {
           this.sweetAlertService.showError('通報轉介單儲存失敗');
@@ -346,27 +364,6 @@ export class CaseReferralComponent {
   //#endregion
 
   //#region 取得資料
-  // async getReferralForm() {
-  //   const data_import = {
-  //     mode: this.data.mode
-  //   };
-
-  //   return new Promise((resolve, reject) => {
-  //     this.childCaseService.getReferralForm(data_import).subscribe({
-  //       next: (response: any) => {
-  //         if (Array.isArray(response)) {
-  //           resolve(response); // 直接回傳整個陣列
-  //         } else {
-  //           resolve([]); // 若不是陣列就回傳空陣列
-  //         }
-  //       },
-  //       error: (error: any) => {
-  //         reject(error);
-  //       }
-  //     });
-  //   });
-  // }
-
   async get_referral_answer(item: any) {
     if (!item.RFID) {
       return [];

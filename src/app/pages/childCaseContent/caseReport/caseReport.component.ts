@@ -173,62 +173,6 @@ export class CaseReportComponent implements OnInit {
     });
   }
 
-  // async refresh_data() {
-  //   const caseList = await this.get_data() as any[];
-  //   this.data = caseList.map(item => {
-  //     let titles: string[] = [];
-
-  //     // 牙齒塗氟
-  //     if (item.ToothExcuteDate) {
-  //       titles.push(`${item.ToothExcuteDate} - 牙齒塗氟`);
-  //     }
-
-  //     // 新生兒延長性黃疸
-  //     if (item.JaundiceExcuteDate || item.CheckJaundice4) {
-  //       let dateDisplay = item.CheckJaundice4 ? "出生後6個月停止追蹤" : item.JaundiceExcuteDate;
-  //       titles.push(`${dateDisplay} - 新生兒延長性黃疸`);
-  //     }
-
-  //     // 疑似發展遲緩
-  //     if (item.SDExcuteDate) {
-  //       titles.push(`${item.SDExcuteDate} - 疑似發展遲緩`);
-  //     }
-
-  //     // 疑似脆弱家庭或無法聯繫/不當對待、疏忽
-  //     if (item.SuspectedExcuteDate) {
-  //       titles.push(`${item.SuspectedExcuteDate} - 疑似脆弱家庭或無法聯繫/不當對待、疏忽`);
-  //     }
-
-  //     // 換行符號處理成 <br>
-  //     const titleText = titles.join("\n");
-  //     const titleHtml = titleText.replace(/\n/g, '<br>');
-
-  //     return {
-  //       ...item,
-  //       titleText,
-  //       titleHtml
-  //     }
-  //   });
-  // }
-
-  // getFormTitle(items: any): string {
-  //   const lines: string[] = [];
-
-  //   items.forEach(item => {
-  //     const date = item.date?.[0]?.trim();
-  //     if (!date) return; // 無日期不處理
-
-  //     const visibleTitles = (item.title ?? []).filter((t: any) => t.show === true);
-  //     if (visibleTitles.length === 0) return; // 無顯示項跳過
-
-  //     // 合併多個標題
-  //     const titleText = visibleTitles.map((t: any) => t.text).join(' / ');
-  //     lines.push(`${date} - ${titleText}`);
-  //   });
-
-  //   return lines.join('<br>'); // 多筆跳行顯示
-  // }
-
   getChildInfo(): void {
     if (!this.ChildCaseData) return;
 
@@ -294,7 +238,36 @@ export class CaseReportComponent implements OnInit {
     });
   }
 
-  async onDelete(ReferralID: string): Promise<void> {
+  async onDelete(data: any): Promise<void> {
+    // 顯示刪除確認視窗
+    const confirm = await this.sweetAlertService.showConfirm(
+      '刪除確認',
+      '確定要刪除這筆資料嗎？'
+    );
+
+    // 使用者未確認則不執行後續動作
+    if (!confirm.isConfirmed) return;
+
+    try {
+      // 呼叫後端刪除 API
+      const result = await firstValueFrom(this.childCaseService.deleteReferralForm({ RFID: data.RFID }));
+
+      if (result === true) {
+        // 刪除成功提示
+        await this.sweetAlertService.showSuccess('資料刪除成功');
+        this.refresh_data(); // 重新整理資料清單
+      } else {
+        // 刪除失敗訊息
+        await this.sweetAlertService.showError('刪除失敗，請稍後再試');
+      }
+    } catch (error) {
+      // 例外狀況提示
+      console.error('刪除資料時發生錯誤:', error);
+      await this.sweetAlertService.showError('刪除資料失敗，請稍後再試');
+    }
+  }
+
+  // async onDelete(ReferralID: string): Promise<void> {
     // const CaseID = this.caseList[0].CaseID;
 
     // const confirm = await this.sweetAlertService.showConfirm(
@@ -317,7 +290,7 @@ export class CaseReportComponent implements OnInit {
     //   console.error('刪除資料時發生錯誤:', error);
     //   await this.sweetAlertService.showError('刪除資料失敗，請稍後再試');
     // }
-  }
+  // }
   //#endregion
 
   //#region 頁數切換功能
