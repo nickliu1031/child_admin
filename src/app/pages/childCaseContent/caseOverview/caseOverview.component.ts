@@ -120,7 +120,16 @@ export class CaseOverviewComponent implements OnInit {
   //#region 獲取資料功能
   getChildInfo(): void {
     if (!this.ChildCaseData) return;
-    const { KidsName, ChildIdno, BirthDay } = this.ChildCaseData;
+
+    const { KidsName, ChildIdno, BirthDay: rawBirthDay } = this.ChildCaseData;
+
+    if (!rawBirthDay) return;
+
+    const date = new Date(rawBirthDay);
+    const yyyy = date.getFullYear();
+    const mm = String(date.getMonth() + 1).padStart(2, '0');
+    const dd = String(date.getDate()).padStart(2, '0');
+    const BirthDay = `${yyyy}-${mm}-${dd}`;
 
     const Age = this.commonService.getAgeString(BirthDay)
 
@@ -161,13 +170,7 @@ export class CaseOverviewComponent implements OnInit {
 
   async refresh_data() {
     // 個案管理紀錄
-    this.caseMgmtList = await this.getMgmtData() as any[];
-    this.mgmtdata = this.caseMgmtList.flatMap(item => item.mgmt_form ?? []);
-    this.mgmtdata.forEach(item => {
-      item.mgmtformDate = this.getMgmtDate(item.mgmt_items);
-      item.mgmtformName = this.getMgmtTitle(item.mgmt_items);
-      item.mgmtformRemark = this.getMgmtRemark(item.mgmt_items);
-    });
+    this.mgmtdata = await this.getMgmtData() as any[];
 
     // 居家訪視紀錄單
     this.visitdata = await this.getVisitData() as any[];
@@ -217,56 +220,35 @@ export class CaseOverviewComponent implements OnInit {
       this.mgmt_list = mgmt_list ?? []; // 存到元件變數（可根據你目前使用邏輯調整）
       return this.mgmt_list
     } catch (error) {
-      console.error('取得訪視資料失敗:', error);
+      console.error('取得個案管理紀錄失敗:', error);
       this.mgmt_list = [];
       return this.mgmt_list
     }
   }
 
-  getMgmtDate(items: any[]): string {
-    const dateItem = items.find(item => item.title === '管理日期');
+  getFormTitle(item: any): string {
+    // 建立對應表
+    const methodMap: Record<string, string> = {
+      '1': '門診',
+      '2': '電話',
+      '3': '簡訊',
+      '4': '多媒體',
+      '0': '其他'
+    };
 
-    if (!dateItem || !Array.isArray(dateItem.contain)) {
-      return '';
+    // 轉換ManagementMethod
+    const methods = item.ManagementMethod
+      .split(',')
+      .map((key: string) => methodMap[key] || key)
+      .join('/');
+
+    // 組合結果
+    if (item.ManagementMethod.includes('0') && item.OtherDescription) {
+      // 有「其他」時要加描述
+      return `${methods}：${item.OtherDescription}`;
+    } else {
+      return methods;
     }
-
-    const dateContent = dateItem.contain.find((c: { isdate: any; }) => c.isdate);
-
-    return dateContent?.date?.trim() ?? '';
-  }
-
-  getMgmtTitle(items: any[]): string {
-    const targetTitle = '管理方式(可複選)';
-    const targetItem = items.find(item => item.title === targetTitle);
-
-    if (!targetItem || !Array.isArray(targetItem.contain)) {
-      return '';
-    }
-
-    // 取出有勾選的項目文字
-    const selectedTexts = targetItem.contain
-      .filter((c: { checked: boolean; }) => c.checked)
-      .map((c: { input: boolean; answer: string; text: string; }) => {
-        if (c.input && c.answer) {
-          // 其他項目填有文字時顯示「其他：內容」
-          return `其他：${c.answer}`;
-        }
-        return c.text?.replace('：', ''); // 去掉全形冒號（保持一致）
-      });
-
-    return selectedTexts.join('/');
-  }
-
-  getMgmtRemark(items: any[]): string {
-    const remarkItem = items.find(item => item.title === '備註');
-
-    if (!remarkItem || !Array.isArray(remarkItem.contain)) {
-      return '';
-    }
-
-    const remarkContent = remarkItem.contain.find((c: { isremark: boolean; }) => c.isremark);
-
-    return remarkContent?.remark?.trim() ?? '';
   }
   //#endregion
 

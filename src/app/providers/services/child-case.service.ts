@@ -114,11 +114,6 @@ export class ChildCaseService {
   //#endregion
 
   //#region 個案管理紀錄表
-  getMgmtForm(data_import: any): Observable<any[]> {
-    const data = this.http.post<any[]>(`/admin/api/kids-case-base/getMgmtForm`, data_import);
-    return data
-  }
-
   getMgmtList(data_import: any): Observable<any[]> {
     const data = this.http.post<any[]>(`/admin/api/kids-case-base/getMgmtList`, data_import);
     return data
@@ -129,11 +124,8 @@ export class ChildCaseService {
     return data
   }
 
-  deleteMgmtForm(CaseID: string, MgmtID: string): Observable<boolean> {
-    return this.http.post<boolean>(`/admin/api/kids-case-base/deleteMgmtForm`, {
-      CaseID,
-      MgmtID
-    });
+  deleteMgmtForm(data_import: any): Observable<boolean> {
+    return this.http.post<boolean>(`/admin/api/kids-case-base/deleteMgmtForm`, data_import);
   }
   //#endregion
 

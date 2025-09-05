@@ -37,9 +37,9 @@
           </thead>
           <tbody *ngIf="mgmtdata.length > 0; else noData">
             <tr *ngFor="let item of mgmtdata">
-              <td [innerHTML]="item.mgmtformDate"></td>
-              <td [innerHTML]="item.mgmtformName"></td>
-              <td [innerHTML]="item.mgmtformRemark"></td>
+              <td>{{ item.ManagementDate | date:'yyyy-MM-dd' }}</td>
+              <td>{{ getFormTitle(item) }}</td>
+              <td>{{ item.Remarks }}</td>
             </tr>
           </tbody>
           <ng-template #noData>

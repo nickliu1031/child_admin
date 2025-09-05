@@ -23,25 +23,11 @@
               <tr>
                 <td>管理方式(可複選)</td>
                 <td>
-                  <label>
-                    <input type="checkbox" [value]="'1'" (change)="onCheckboxChange($event)">門診
-                  </label>
-                  <br>
-                  <label>
-                    <input type="checkbox" [value]="'2'" (change)="onCheckboxChange($event)">電話
-                  </label>
-                  <br>
-                  <label>
-                    <input type="checkbox" [value]="'3'" (change)="onCheckboxChange($event)">簡訊
-                  </label>
-                  <br>
-                  <label>
-                    <input type="checkbox" [value]="'4'" (change)="onCheckboxChange($event)">多媒體
-                  </label>
-                  <br>
-                  <label>
-                    <input type="checkbox" [value]="'0'" (change)="onCheckboxChange($event)">其他
-                  </label>
+                  <input type="checkbox" formControlName="Type1">門診<br>
+                  <input type="checkbox" formControlName="Type2">電話<br>
+                  <input type="checkbox" formControlName="Type3">簡訊<br>
+                  <input type="checkbox" formControlName="Type4">多媒體<br>
+                  <input type="checkbox" formControlName="Type0">其他
                   <input type="text" class="table-input" formControlName="OtherDescription" />
                 </td>
               </tr>

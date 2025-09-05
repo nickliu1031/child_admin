@@ -122,7 +122,7 @@ export class CaseMgmtRecordComponent implements OnInit {
       this.mgmt_list = mgmt_list ?? []; // 存到元件變數（可根據你目前使用邏輯調整）
       return this.mgmt_list
     } catch (error) {
-      console.error('取得訪視資料失敗:', error);
+      console.error('取得個案管理紀錄失敗:', error);
       this.mgmt_list = [];
       return this.mgmt_list
     }
@@ -147,140 +147,39 @@ export class CaseMgmtRecordComponent implements OnInit {
     );
   }
 
-  async form_item_init() {
-
+  async refresh_data() {
+    // this.caseList = await this.get_data() as any[];
+    this.data = await this.get_data() as any[];
+    // this.data = this.caseList.flatMap(item => item.visitForm ?? []);
   }
 
-  get_code_id(code_id: string) {
-    const data_import = {
-      CODE_ID: code_id,
+  getFormTitle(item: any): string {
+    // 建立對應表
+    const methodMap: Record<string, string> = {
+      '1': '門診',
+      '2': '電話',
+      '3': '簡訊',
+      '4': '多媒體',
+      '0': '其他'
     };
 
-    return new Promise((resolve, reject) => {
-      this.commonApiService.get_code_id(data_import).subscribe(
-        (response: any) => {
-          const list = response.map((option: any) => {
-            return {
-              'name': option.codeDtlDesc,
-              'value': option.codeNo,
-            }
-          });
-          if (code_id === 'USER_ROLE_TYPE') {
-            this.UserRoleType_list = list;
-          } else if (code_id === 'ACCOUNT_STATUS') {
-            this.AccountStatus_list = list;
-          }
-          resolve('');
-        },
-        (error) => {
-          resolve('');
-          console.error('查詢失敗:', error);
-        }
-      );
-    });
-  }
+    // 轉換ManagementMethod
+    const methods = item.ManagementMethod
+      .split(',')
+      .map((key: string) => methodMap[key] || key)
+      .join('/');
 
-  async refresh_data() {
-    this.caseList = await this.get_data() as any[];
-    this.data = this.caseList.flatMap(item => item.mgmt_form ?? []);
-
-    // ✅ 針對每筆 referralForm 加上 formName
-    this.data.forEach(item => {
-      item.formDate = this.getFormDate(item.mgmt_items);
-      item.formName = this.getFormTitle(item.mgmt_items);
-      item.formRemark = this.getFormRemark(item.mgmt_items);
-    });
-  }
-
-  getFormDate(items: any[]): string {
-    const dateItem = items.find(item => item.title === '管理日期');
-
-    if (!dateItem || !Array.isArray(dateItem.contain)) {
-      return '';
+    // 組合結果
+    if (item.ManagementMethod.includes('0') && item.OtherDescription) {
+      // 有「其他」時要加描述
+      return `${methods}：${item.OtherDescription}`;
+    } else {
+      return methods;
     }
-
-    const dateContent = dateItem.contain.find((c: { isdate: any; }) => c.isdate);
-
-    return dateContent?.date?.trim() ?? '';
-  }
-
-  getFormTitle(items: any[]): string {
-    const targetTitle = '管理方式(可複選)';
-    const targetItem = items.find(item => item.title === targetTitle);
-
-    if (!targetItem || !Array.isArray(targetItem.contain)) {
-      return '';
-    }
-
-    // 取出有勾選的項目文字
-    const selectedTexts = targetItem.contain
-      .filter((c: { checked: boolean; }) => c.checked)
-      .map((c: { input: boolean; answer: string; text: string; }) => {
-        if (c.input && c.answer) {
-          // 其他項目填有文字時顯示「其他：內容」
-          return `其他：${c.answer}`;
-        }
-        return c.text?.replace('：', ''); // 去掉全形冒號（保持一致）
-      });
-
-    return selectedTexts.join('/');
-  }
-
-  getFormRemark(items: any[]): string {
-    const remarkItem = items.find(item => item.title === '備註');
-
-    if (!remarkItem || !Array.isArray(remarkItem.contain)) {
-      return '';
-    }
-
-    const remarkContent = remarkItem.contain.find((c: { isremark: boolean; }) => c.isremark);
-
-    return remarkContent?.remark?.trim() ?? '';
-  }
-
-  getUserTypeName(): void {
-    this.data = this.data.map((item) => {
-      const status = this.AccountStatus_list.find(status => status.value === item.status);
-      const statusName = status ? status.name : '-';
-
-      return {
-        ...item,
-        statusName
-      }
-    });
-  }
-
-  getAccountTypeName(): void {
-    this.data = this.data.map((item) => {
-      const role_type = this.UserRoleType_list.find(type => type.value === item.role_type);
-      const role_typeName = role_type ? role_type.name : '-';
-
-      return {
-        ...item,
-        role_typeName
-      }
-    });
   }
   //#endregion
 
   //#region 按鈕相關功能
-  addAccount() {
-    // this.router.navigate(['/organContent/organDoctorCheck']);
-    this.router.navigate(['/organContent/organAccountAdded'], { queryParams: { mode: 'add' } });
-  }
-
-  back() {
-
-    // 清空暫存資料
-    this.data = [];
-
-    // 清除Storge資料
-    this.childCaseService.clearChildCaseInfo();
-
-    // 導航回 /organManagement
-    this.router.navigateByUrl('/childCaseManagement');
-  }
-
   onEdit(item: any) {
     this.dialog.open(CaseMgmtComponent, {
       width: '90vw',
@@ -300,11 +199,7 @@ export class CaseMgmtRecordComponent implements OnInit {
   async onAdd(): Promise<void> {
     // 取得目前所有已存在的「管理日期」
     const existingDates = (this.data || [])
-      .map(d => {
-        const dateItem = (d.mgmt_items || []).find((item: { title: string; }) => item.title === '管理日期');
-        const rawDate = dateItem?.contain?.[0]?.date;
-        return rawDate ? dayjs(rawDate).format('YYYY-MM-DD') : null;
-      })
+      .map(d => d.ManagementDate ? dayjs(d.ManagementDate).format('YYYY-MM-DD') : null)
       .filter((d): d is string => !!d); // 過濾 null
 
     let selectedDate: string | null = null;
@@ -326,7 +221,7 @@ export class CaseMgmtRecordComponent implements OnInit {
     }
 
     const newItem = {
-      MgmtDate: selectedDate, // ✅ 如果你要傳到下一層，也可以加上
+      MgmtDate: selectedDate,
     };
 
     this.dialog.open(CaseMgmtComponent, {
@@ -335,7 +230,7 @@ export class CaseMgmtRecordComponent implements OnInit {
       panelClass: 'custom-dialog',
       data: {
         mode: 'add',
-        ManagementDate: selectedDate // ✅ 傳遞選好的日期（可選）
+        ManagementDate: selectedDate
       }
     }).afterClosed().subscribe(result => {
       if (result === 'refresh') {
@@ -344,30 +239,92 @@ export class CaseMgmtRecordComponent implements OnInit {
     });
   }
 
+  // async onAdd(): Promise<void> {
+  //   // 取得目前所有已存在的「管理日期」
+  //   const existingDates = (this.data || [])
+  //     .map(d => {
+  //       const dateItem = (d.mgmt_items || []).find((item: { title: string; }) => item.title === '管理日期');
+  //       const rawDate = dateItem?.contain?.[0]?.date;
+  //       return rawDate ? dayjs(rawDate).format('YYYY-MM-DD') : null;
+  //     })
+  //     .filter((d): d is string => !!d); // 過濾 null
 
-  async onDelete(MgmtID: string): Promise<void> {
-    const CaseID = this.caseList[0].CaseID;
+  //   let selectedDate: string | null = null;
 
+  //   while (true) {
+  //     const { isConfirmed, value } = await this.sweetAlertService.showDatePicker('請選擇管理日期', '管理日期');
+
+  //     if (!isConfirmed || !value) return; // 使用者取消
+
+  //     const date = dayjs(value).format('YYYY-MM-DD');
+
+  //     if (existingDates.includes(date)) {
+  //       await this.sweetAlertService.showWarning('該管理日期已存在，請重新選擇');
+  //       continue;
+  //     }
+
+  //     selectedDate = date;
+  //     break;
+  //   }
+
+  //   const newItem = {
+  //     MgmtDate: selectedDate, // ✅ 如果你要傳到下一層，也可以加上
+  //   };
+
+  //   this.dialog.open(CaseMgmtComponent, {
+  //     width: '90vw',
+  //     maxHeight: '90vh',
+  //     panelClass: 'custom-dialog',
+  //     data: {
+  //       mode: 'add',
+  //       ManagementDate: selectedDate // ✅ 傳遞選好的日期（可選）
+  //     }
+  //   }).afterClosed().subscribe(result => {
+  //     if (result === 'refresh') {
+  //       this.refresh_data();
+  //     }
+  //   });
+  // }
+
+  async onDelete(data: any): Promise<void> {
+    // 顯示刪除確認視窗
     const confirm = await this.sweetAlertService.showConfirm(
       '刪除確認',
       '確定要刪除這筆資料嗎？'
     );
 
+    // 使用者未確認則不執行後續動作
     if (!confirm.isConfirmed) return;
 
     try {
-      const result = await firstValueFrom(this.childCaseService.deleteMgmtForm(CaseID, MgmtID));
+      // 呼叫後端刪除 API
+      const result = await firstValueFrom(this.childCaseService.deleteMgmtForm({ CRID: data.CRID }));
 
       if (result === true) {
+        // 刪除成功提示
         await this.sweetAlertService.showSuccess('資料刪除成功');
-        this.refresh_data(); // ✅ 建議確認這會重新載入訪視清單
+        this.refresh_data(); // 重新整理資料清單
       } else {
+        // 刪除失敗訊息
         await this.sweetAlertService.showError('刪除失敗，請稍後再試');
       }
     } catch (error) {
+      // 例外狀況提示
       console.error('刪除資料時發生錯誤:', error);
       await this.sweetAlertService.showError('刪除資料失敗，請稍後再試');
     }
+  }
+
+  back() {
+
+    // 清空暫存資料
+    this.data = [];
+
+    // 清除Storge資料
+    this.childCaseService.clearChildCaseInfo();
+
+    // 導航回 /organManagement
+    this.router.navigateByUrl('/childCaseManagement');
   }
   //#endregion
 

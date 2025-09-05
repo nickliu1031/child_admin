@@ -48,14 +48,32 @@ export class CaseMgmtComponent {
     if (this.data.mode === 'edit') {
       this.ori_data = this.data.FormItem;
       this.ori_data_save = { ...this.ori_data };
-      // this.referralData = this.data.FormItem;
     }
 
     // 套用欄位邏輯
     // this.form_change();
 
     // 初始化表單
-    // this.form_item_init();
+    this.form_item_init();
+  }
+
+  async form_item_init() {
+    if (!this.ori_data) return;
+
+    const data = this.ori_data;
+    const formattedDate = new Date(data.ManagementDate).toISOString().slice(0, 10);
+    const methodArray = data.ManagementMethod ? data.ManagementMethod.split(',') : [];
+
+    this.Form.patchValue({
+      Type1: methodArray.includes('1'),
+      Type2: methodArray.includes('2'),
+      Type3: methodArray.includes('3'),
+      Type4: methodArray.includes('4'),
+      Type0: methodArray.includes('0'),
+      ManagementDate: formattedDate,
+      OtherDescription: data.OtherDescription,
+      Remarks: data.Remarks
+    });
   }
 
   setMgmtDate() {
@@ -68,42 +86,49 @@ export class CaseMgmtComponent {
 
   //#region 欄位功能
   Form: any = this.formBuilder.group({
+    Type1: [{ value: null, disabled: false }],
+    Type2: [{ value: null, disabled: false }],
+    Type3: [{ value: null, disabled: false }],
+    Type4: [{ value: null, disabled: false }],
+    Type0: [{ value: null, disabled: false }],
     ManagementDate: [{ value: null, disabled: false }, Validators.required],
     ManagementMethod: [{ value: null, disabled: false }, Validators.required],
     OtherDescription: [{ value: null, disabled: false }],
     Remarks: [{ value: null, disabled: false }]
   });
-
-  onCheckboxChange(event: any) {
-    const value = event.target.value;
-    if (event.target.checked) {
-      if (!this.selectedValues.includes(value)) {
-        this.selectedValues.push(value);
-      }
-    } else {
-      this.selectedValues = this.selectedValues.filter(v => v !== value);
-    }
-    // 存成字串
-    this.Form.get('ManagementMethod').setValue(this.selectedValues.join(','));
-  }
   //#endregion
 
   //#region 按鈕功能
   async onSave(): Promise<void> {
 
     const formValue = this.Form.getRawValue();
-    const MgmtMethod = this.Form.get('ManagementMethod')?.value;
-    const MgmtDate = this.Form.get('ManagementDate')?.value;
+
+    // 整合勾選的管理方式
+    const methodArray = [];
+    if (formValue.Type1) methodArray.push('1');
+    if (formValue.Type2) methodArray.push('2');
+    if (formValue.Type3) methodArray.push('3');
+    if (formValue.Type4) methodArray.push('4');
+    if (formValue.Type0) methodArray.push('0');
+    // 整合成字串
+    formValue.ManagementMethod = methodArray.join(',');
+
+    // 移除不要傳到後端的 checkbox 欄位
+    delete formValue.Type1;
+    delete formValue.Type2;
+    delete formValue.Type3;
+    delete formValue.Type4;
+    delete formValue.Type0;
 
     let errorMsg = "";
 
     // 管理方式檢查
-    if (!MgmtMethod) {
+    if (methodArray.length === 0) {
       errorMsg += "請至少勾選一項管理方式<br>";
     }
 
     // 日期檢查
-    if (!MgmtDate) {
+    if (!formValue.ManagementDate) {
       errorMsg += "管理日期為必填<br>";
     }
 
@@ -134,7 +159,7 @@ export class CaseMgmtComponent {
     }
 
     // 如果是編輯模式就帶入CRID
-    if (this.ori_data) {
+    if (this.data.mode === 'edit' && this.ori_data) {
       data_import.CRID = this.ori_data.CRID;
     }
 
@@ -155,99 +180,5 @@ export class CaseMgmtComponent {
   onClose(): void {
     this.dialogRef.close();
   }
-
-  //#region 取得資料
-  async getMgmtForm() {
-    const data_import = {
-      mode: this.data.mode
-    };
-
-    return new Promise((resolve, reject) => {
-      this.childCaseService.getMgmtForm(data_import).subscribe({
-        next: (response: any) => {
-          if (Array.isArray(response)) {
-            resolve(response); // 直接回傳整個陣列
-          } else {
-            resolve([]); // 若不是陣列就回傳空陣列
-          }
-        },
-        error: (error: any) => {
-          reject(error);
-        }
-      });
-    });
-  }
-
-
-
   //#endregion
-
-
-
-
-  // async onSave() {
-  //   const mgmtItems = this.mgmt_items.controls;
-
-  //   // 1. 找出「管理方式」區塊
-  //   const managementGroup = mgmtItems.find(
-  //     g => g.get('title')?.value === '管理方式(可複選)'
-  //   );
-
-  //   if (managementGroup) {
-  //     const contain = managementGroup.get('contain') as FormArray;
-  //     const checkedItems = contain.controls.filter(c => c.get('checked')?.value);
-
-  //     if (checkedItems.length === 0) {
-  //       await this.sweetAlertService.showWarning('請至少勾選一項管理方式');
-  //       return;
-  //     }
-
-  //     const otherItem = contain.controls.find(c =>
-  //       c.get('text')?.value.includes('其他')
-  //     );
-
-  //     if (otherItem && otherItem.get('checked')?.value && !otherItem.get('answer')?.value.trim()) {
-  //       await this.sweetAlertService.showWarning('請填寫「其他」的內容');
-  //       return;
-  //     }
-  //   }
-
-  //   // 2. 找出「管理日期」區塊
-  //   const dateGroup = mgmtItems.find(
-  //     g => g.get('title')?.value === '管理日期'
-  //   );
-
-  //   if (dateGroup) {
-  //     const dateControl = dateGroup.get('contain') as FormArray;
-  //     const dateItem = dateControl.controls.find(c => c.get('isdate')?.value);
-
-  //     if (!dateItem || !dateItem.get('date')?.value) {
-  //       await this.sweetAlertService.showWarning('請填寫管理日期');
-  //       return;
-  //     }
-  //   }
-
-  //   // ✅ 通過驗證，執行儲存邏輯
-  //   const rawForm = this.Form.getRawValue();
-  //   const CaseInfo = this.childCaseService.getChildCaseInfo()
-
-  //   const formData = {
-  //     ...rawForm,
-  //     CaseID: CaseInfo.CaseID, // ✅ 加入 CaseID
-  //     MgmtID: this.mgmtData.MgmtID ?? '',
-  //   };
-
-  //   this.childCaseService.updateMgmtForm([formData]).subscribe({
-  //     next: () => {
-  //       this.sweetAlertService.showSuccess('管理紀錄儲存成功');
-  //       this.dialogRef.close('refresh');
-  //     },
-  //     error: () => this.sweetAlertService.showError('管理紀錄儲存失敗')
-  //   });
-  // }
-
-
-
-  //#endregion
-
 }
