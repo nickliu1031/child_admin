@@ -891,13 +891,20 @@ export class ChildCaseModifyComponent implements OnInit {
 
     const confirm = await this.sweetAlertService.showConfirm(
       '刪除確認',
-      '是否確定刪除此筆幼兒資料？此操作將一併刪除其所有相關表單資料，無法復原。'
+      '是否確定刪除此筆個案資料？'
     );
 
     if (!confirm.isConfirmed) return;
 
     try {
-      const result = await firstValueFrom(this.childCaseService.deleteCaseData(CaseID));
+      const data_import = {
+        CaseID: CaseID,
+        ModifyUserID: this.user_obj.account_id,
+        ModifyDate: new Date(),
+        ModifyUserName: this.user_obj.username
+      };
+
+      const result = await firstValueFrom(this.childCaseService.deleteCaseData(data_import));
 
       if (result === true) {
         await this.sweetAlertService.showSuccess('資料刪除成功');
@@ -912,17 +919,11 @@ export class ChildCaseModifyComponent implements OnInit {
   }
 
   back() {
-    // 清空表單
-    // if (this.Form) {
-    //   this.Form.reset();
-    // }
-
     // 清空暫存資料
-    // this.ori_data = null;
-    // this.ori_data_save = null;
+    this.ori_data = [];
 
     // 清除Storge資料
-    // this.childCaseService.clearChildCaseInfo();
+    this.childCaseService.clearChildCaseInfo();
 
     // 導航回 /organManagement
     this.router.navigateByUrl('/childCaseManagement');

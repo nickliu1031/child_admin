@@ -35,8 +35,8 @@ export class ChildCaseService {
     return this.http.post<string>(`/admin/api/kids-case-base/updateChildInfo`, data_import);
   }
 
-  deleteCaseData(CaseID: string): Observable<boolean> {
-    return this.http.post<boolean>(`/admin/api/kids-case-base/deleteCaseData`, { CaseID });
+  deleteCaseData(data_import: any): Observable<boolean> {
+    return this.http.post<boolean>(`/admin/api/kids-case-base/deleteCaseData`, data_import);
   }
 
   getDocjobList(birthDay: string): Observable<any[]> {

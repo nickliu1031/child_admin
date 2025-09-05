@@ -192,8 +192,13 @@ export class HomeVisitRecordComponent implements OnInit {
     if (!confirm.isConfirmed) return;
 
     try {
+      const data_import = {
+        ... data,
+        ModifyDate: new Date()
+      };
+
       // 呼叫後端刪除 API
-      const result = await firstValueFrom(this.childCaseService.deleteVisitForm(data));
+      const result = await firstValueFrom(this.childCaseService.deleteVisitForm(data_import));
 
       if (result === true) {
         // 刪除成功提示

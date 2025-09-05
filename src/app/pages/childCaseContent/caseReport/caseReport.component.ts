@@ -255,8 +255,12 @@ export class CaseReportComponent implements OnInit {
     if (!confirm.isConfirmed) return;
 
     try {
+      const data_import = {
+        RFID: data.RFID
+      };
+
       // 呼叫後端刪除 API
-      const result = await firstValueFrom(this.childCaseService.deleteReferralForm({ RFID: data.RFID }));
+      const result = await firstValueFrom(this.childCaseService.deleteReferralForm(data_import));
 
       if (result === true) {
         // 刪除成功提示

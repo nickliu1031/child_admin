@@ -239,53 +239,6 @@ export class CaseMgmtRecordComponent implements OnInit {
     });
   }
 
-  // async onAdd(): Promise<void> {
-  //   // 取得目前所有已存在的「管理日期」
-  //   const existingDates = (this.data || [])
-  //     .map(d => {
-  //       const dateItem = (d.mgmt_items || []).find((item: { title: string; }) => item.title === '管理日期');
-  //       const rawDate = dateItem?.contain?.[0]?.date;
-  //       return rawDate ? dayjs(rawDate).format('YYYY-MM-DD') : null;
-  //     })
-  //     .filter((d): d is string => !!d); // 過濾 null
-
-  //   let selectedDate: string | null = null;
-
-  //   while (true) {
-  //     const { isConfirmed, value } = await this.sweetAlertService.showDatePicker('請選擇管理日期', '管理日期');
-
-  //     if (!isConfirmed || !value) return; // 使用者取消
-
-  //     const date = dayjs(value).format('YYYY-MM-DD');
-
-  //     if (existingDates.includes(date)) {
-  //       await this.sweetAlertService.showWarning('該管理日期已存在，請重新選擇');
-  //       continue;
-  //     }
-
-  //     selectedDate = date;
-  //     break;
-  //   }
-
-  //   const newItem = {
-  //     MgmtDate: selectedDate, // ✅ 如果你要傳到下一層，也可以加上
-  //   };
-
-  //   this.dialog.open(CaseMgmtComponent, {
-  //     width: '90vw',
-  //     maxHeight: '90vh',
-  //     panelClass: 'custom-dialog',
-  //     data: {
-  //       mode: 'add',
-  //       ManagementDate: selectedDate // ✅ 傳遞選好的日期（可選）
-  //     }
-  //   }).afterClosed().subscribe(result => {
-  //     if (result === 'refresh') {
-  //       this.refresh_data();
-  //     }
-  //   });
-  // }
-
   async onDelete(data: any): Promise<void> {
     // 顯示刪除確認視窗
     const confirm = await this.sweetAlertService.showConfirm(
@@ -297,8 +250,14 @@ export class CaseMgmtRecordComponent implements OnInit {
     if (!confirm.isConfirmed) return;
 
     try {
+      const data_import = {
+        CRID: data.CRID,
+        ModifyUserID: this.user_obj.account_id,
+        ModifyDate: new Date()
+      };
+
       // 呼叫後端刪除 API
-      const result = await firstValueFrom(this.childCaseService.deleteMgmtForm({ CRID: data.CRID }));
+      const result = await firstValueFrom(this.childCaseService.deleteMgmtForm(data_import));
 
       if (result === true) {
         // 刪除成功提示
