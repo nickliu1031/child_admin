@@ -6,6 +6,7 @@ import { AppInitializationService } from '../../providers/services/app-initializ
 import { SweetAlertService } from '../../providers/services/sweetalert.service';
 import { OrganService } from '../../providers/services/organ.service';
 import { CommonApiService } from '../../providers/services/common-api.service';
+import { list } from '../../providers/report_list';
 import { distinctUntilChanged, filter } from 'rxjs';
 
 // 介面定義
@@ -41,6 +42,7 @@ export class SidebarPageComponent implements OnInit {
 
   canShowHospitalManagement: boolean = false;
   permissions: { [key: string]: boolean } = {};
+  reports: any = [];
 
   constructor(private sidebarService: SidebarService,
     private authService: AuthService,
@@ -49,7 +51,9 @@ export class SidebarPageComponent implements OnInit {
     private organService: OrganService,
     private commonApiService: CommonApiService,
     private sweetAlertService: SweetAlertService,
-  ) { }
+  ) {
+    this.reports = list;
+  }
 
   // ngOnInit(): void {
   //   // ✅ 動態監聽登入使用者變更（首次或切換帳號皆會觸發）

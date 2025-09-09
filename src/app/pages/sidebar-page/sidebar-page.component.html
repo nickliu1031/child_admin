@@ -298,15 +298,9 @@
 
     <div class="sub-menu" *ngIf="isAccountMenuOpen14">
       <ul>
-        <li><a [routerLink]="['/report/R01']">收案總數總表</a></li>
-        <li><a [routerLink]="['/report/R02']">個案結案理由統計</a></li>
-        <li><a [routerLink]="['/report/R03']">各區院所醫師及收案數統計</a></li>
-        <li><a [routerLink]="['/report/R04']">個案管理細項統計</a></li>
-        <li><a [routerLink]="['/report/R05']">通報轉介及居家訪視個案名單</a></li>
-        <li><a [routerLink]="['/report/R06']">團體衛教資料表統計</a></li>
-        <li><a [routerLink]="['/report/R07']">指定收案媒合狀況統計</a></li>
-        <li><a [routerLink]="['/report/R08']">個案行政審查狀態統計表</a></li>
-        <li><a [routerLink]="['/report/R09']">醫師轉介綁定歷程</a></li>
+        <ng-container *ngFor="let item of reports">
+          <li><a [routerLink]="['/report/' + item['value']]">{{item['name']}}</a></li>
+        </ng-container>
       </ul>
     </div>
   </div>
