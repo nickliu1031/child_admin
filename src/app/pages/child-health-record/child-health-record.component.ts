@@ -25,11 +25,29 @@ export class ChildHealthRecordComponent {
   VISIT_DISTANCE_LIST = [];
 
   healthData: any = null;
+  AgeRange = '';
+  Questionslength: number = 0;
 
   //表單類別
-  Form!: FormGroup;
+  // Form!: FormGroup;
   today = new Date().toISOString().split('T')[0];
   form: any;
+
+  questions = [
+    {
+      "code": "1",
+      "text": "直著抱時，頸部已經挺直，且頭可左右自由轉動嗎？",
+      "checked": false,
+      "color": "#000000"
+    },
+    {
+      "code": "2",
+      "text": "俯臥時，會用兩隻前臂支撐將頭抬高至90度嗎？",
+      "checked": false,
+      "color": "#000000"
+    }
+  ]
+
 
   constructor(
     private router: Router,
@@ -57,7 +75,7 @@ export class ChildHealthRecordComponent {
     }
 
     // 建立表單
-    this.Form = this.initForm(this.healthData);
+    // this.Form = this.initForm(this.healthData);
 
     // 取得下拉選單等共用資料
     await Promise.all([
@@ -71,6 +89,13 @@ export class ChildHealthRecordComponent {
 
     if (this.data.mode === 'edit') {
       this.Form.patchValue(this.healthData);
+
+      this.getQuestionslength();
+
+
+
+
+      this.Form.get('Questions')?.setValue(this.questions);
     } else if (this.data.mode === 'add') {
       this.Form.get('VisitDate')?.setValue(this.data.healthData);
       this.Form.get('VisitDistance')?.setValue('1');
@@ -78,6 +103,8 @@ export class ChildHealthRecordComponent {
 
     // 訂閱表單變化
     this.form_change();
+
+
   }
 
   // 欄位訂閱
@@ -91,6 +118,16 @@ export class ChildHealthRecordComponent {
     // 計算年紀
     const age = this.getAgeString(this.Form.get('BirthDay')?.value);
     this.Form.get('age')?.setValue(age);
+  }
+
+  getQuestionslength() {
+    const q = this.questions.length
+
+    console.log(q)
+
+    this.Questionslength = 2 + q
+    console.log(this.Questionslength)
+
   }
 
   //#region 取得資料
@@ -116,6 +153,65 @@ export class ChildHealthRecordComponent {
       });
     });
   }
+
+  //#region 欄位功能
+  Form: any = this.fb.group({
+    FuncDate: [{ value: '', disabled: true }],
+    Name: [{ value: '', disabled: true }],
+    PersonalID: [{ value: '', disabled: true }],
+    Phone1: [{ value: '', disabled: true }],
+    Birthday: [{ value: '', disabled: true }],
+    Age: [{ value: '', disabled: true }],
+    PrematureYear: [{ value: '', disabled: true }],
+    PrematureMonth: [{ value: '', disabled: true }],
+    PrematureDate: [{ value: '', disabled: true }],
+    Sex: [{ value: '', disabled: true }],
+    Address: [{ value: '', disabled: true }],
+    Height: [{ value: '', disabled: true }],
+    HeightPercent: [{ value: '', disabled: true }],
+    Weight: [{ value: '', disabled: true }],
+    WeightPercent: [{ value: '', disabled: true }],
+    Head: [{ value: '', disabled: true }],
+    HeadPercent: [{ value: '', disabled: true }],
+    HealthResult: [{ value: '', disabled: false }],
+    GrowCheck: [{ value: '', disabled: false }],
+    GrowResult: [{ value: '', disabled: false }],
+    BodyCheck: [{ value: '', disabled: false }],
+    BodyResult: [{ value: '', disabled: false }],
+    DevelopCheck: [{ value: '', disabled: false }],
+    DevelopResult: [{ value: '', disabled: false }],
+    GrowType1: [{ value: null, disabled: false }],
+    GrowType2: [{ value: null, disabled: false }],
+    GrowType3: [{ value: null, disabled: false }],
+    GrowReason: [{ value: '', disabled: false }],
+    BobyType1: [{ value: null, disabled: false }],
+    BobyType1Text: [{ value: '', disabled: false }],
+    BobyType2: [{ value: null, disabled: false }],
+    BobyType3: [{ value: null, disabled: false }],
+    BobyType4: [{ value: null, disabled: false }],
+    BobyReason: [{ value: '', disabled: false }],
+    Question7: [{ value: null, disabled: false }],
+    Question8: [{ value: null, disabled: false }],
+    Question9: [{ value: null, disabled: false }],
+    Question10: [{ value: null, disabled: false }],
+    Question11: [{ value: null, disabled: false }],
+    Questions: [{ value: [], disabled: false }],
+    Col1: [{ value: null, disabled: false }],
+    Col2: [{ value: null, disabled: false }],
+    Col3: [{ value: null, disabled: false }],
+    Col4: [{ value: null, disabled: false }],
+    Col5: [{ value: null, disabled: false }],
+    Col6: [{ value: null, disabled: false }],
+    Col7: [{ value: null, disabled: false }],
+    Col8: [{ value: null, disabled: false }],
+    Col9: [{ value: null, disabled: false }],
+    Col10: [{ value: null, disabled: false }],
+    ICCode: [{ value: null, disabled: false }],
+    IC15Check: [{ value: null, disabled: false }],
+    ICCodeCheck: [{ value: null, disabled: false }],
+
+  });
+  //#endregion
 
   // 載入訪視表單
   initForm(data: any): FormGroup {

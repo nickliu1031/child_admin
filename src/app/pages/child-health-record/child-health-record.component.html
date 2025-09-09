@@ -16,137 +16,130 @@
 
 
             <div class="medical-form-block">
-              <!-- 就醫日期 -->
-              <div style="text-align: right;">就醫日期：{{ Form.get('DateOfVisit')?.value }}</div>
 
-              <!-- 基本資料 -->
+              <div style="text-align: right;">就醫日期：{{ Form.get('FuncDate')?.value }}</div>
+
+
               <table class="form_question">
                 <tr>
                   <th colspan="8" style="text-align: left;">基本資料</th>
                 </tr>
                 <tr>
                   <td class="td_title">姓名</td>
-                  <td>{{ Form.get('basicInfo.KidsName')?.value }}</td>
+                  <td>{{ Form.get('Name')?.value }}</td>
                   <td class="td_title">身分證字號</td>
-                  <td>{{ Form.get('basicInfo.ChildIdno')?.value }}</td>
+                  <td>{{ Form.get('PersonalID')?.value }}</td>
                   <td class="td_title">連絡電話</td>
-                  <td>{{ Form.get('basicInfo.phone')?.value }}</td>
+                  <td>{{ Form.get('Phone1')?.value }}</td>
                 </tr>
                 <tr>
                   <td class="td_title">出生日期</td>
                   <td>
-                    {{ Form.get('basicInfo.birthInfo.date')?.value }}<br />
-                    (年齡：{{ Form.get('basicInfo.birthInfo.age')?.value }})
+                    {{ Form.get('Birthday')?.value }}<br />
+                    (年齡：{{ Form.get('Age')?.value }})
                   </td>
                   <td class="td_title">早產兒</td>
                   <td>
                     矯正年齡：
-                    {{ Form.get('basicInfo.correctedAge.years')?.value || '_____' }} 歲
-                    {{ Form.get('basicInfo.correctedAge.months')?.value || '_____' }} 月<br />
+                    {{ Form.get('PrematureYear')?.value || '_____' }} 歲
+                    {{ Form.get('PrematureMonth')?.value || '_____' }} 月<br />
                     預產期：
-                    {{ Form.get('basicInfo.dueDate')?.value || '_____年_____月_____日' }}
+                    {{ Form.get('PrematureDate')?.value || '_____年_____月_____日' }}
                   </td>
                   <td class="td_title">性別</td>
                   <td>
-                    <mat-radio-group [value]="Form.get('basicInfo.gender')?.value" disabled>
-                      <mat-radio-button value="1">男</mat-radio-button>
-                      <mat-radio-button value="2">女</mat-radio-button>
-                    </mat-radio-group>
+                    <label>
+                      <input type="radio" formControlName="Sex" value="1" />
+                      男
+                    </label>
+                    <label>
+                      <input type="radio" formControlName="Sex" value="2" />
+                      女
+                    </label>
                   </td>
                 </tr>
                 <tr>
                   <td class="td_title">現住地址</td>
-                  <td colspan="5">{{ Form.get('basicInfo.address')?.value }}</td>
+                  <td colspan="5">{{ Form.get('Address')?.value }}</td>
                 </tr>
                 <tr>
                   <td class="td_title">身長/身高</td>
                   <td>
-                    {{ Form.get('basicInfo.growthMetrics.height.value')?.value }} 公分
-                    ({{ Form.get('basicInfo.growthMetrics.height.percentile')?.value }})
+                    {{ Form.get('Height')?.value }} 公分
+                    ({{ Form.get('HeightPercent')?.value }})
                   </td>
                   <td class="td_title">體重</td>
                   <td>
-                    {{ Form.get('basicInfo.growthMetrics.weight.value')?.value }} 公斤
-                    ({{ Form.get('basicInfo.growthMetrics.weight.percentile')?.value }})
+                    {{ Form.get('Weight')?.value }} 公斤
+                    ({{ Form.get('WeightPercent')?.value }})
                   </td>
                   <td class="td_title">頭圍</td>
                   <td>
-                    {{ Form.get('basicInfo.growthMetrics.headCircumference.value')?.value }} 公分
-                    ({{ Form.get('basicInfo.growthMetrics.headCircumference.percentile')?.value }})
+                    {{ Form.get('Head')?.value }} 公分
+                    ({{ Form.get('HeadPercent')?.value }})
                   </td>
                 </tr>
               </table>
 
-              <!-- 健康評估及建議措施 -->
+
               <table class="form_question">
                 <tr>
                   <th colspan="8" style="background: #faebd4; text-align: left;">健康評估及建議措施</th>
                 </tr>
                 <tr>
                   <td colspan="5">
-                    {{ Form.get('healthAssessment.remarks')?.value }}
                     <div style="margin-top: 8px; text-align: left;">
                       <label>
-                        <input type="checkbox" [checked]="Form.get('healthAssessment.normal')?.value" disabled />
+                        <input type="radio" formControlName="HealthResult" value="1" />
                         無明顯異常
                       </label>
                       <label style="margin-left: 10px;">
-                        <input type="checkbox" [checked]="Form.get('healthAssessment.attentionNeeded')?.value"
-                          disabled />
+                        <input type="radio" formControlName="HealthResult" value="2" />
                         需注意或異常項目
                       </label>
-                      <div style="margin-left: 20px;">
+                      <div style="margin-left: 144px;">
                         <div>
                           <label>
-                            <input type="checkbox" [checked]="Form.get('healthAssessment.growth.check')?.value"
-                              disabled />
+                            <input type="checkbox" formControlName="GrowCheck" />
                             生長評估：
-                          </label>
-                          <label>
-                            <input type="checkbox" [checked]="Form.get('healthAssessment.growth.follow')?.value"
-                              disabled />
-                            建議定期追蹤
-                          </label>
-                          <label>
-                            <input type="checkbox" [checked]="Form.get('healthAssessment.growth.refer')?.value"
-                              disabled />
-                            建議轉介
+                            <label>
+                              <input type="radio" formControlName="GrowResult" value="1" />
+                              建議定期追蹤
+                            </label>
+                            <label>
+                              <input type="radio" formControlName="GrowResult" value="2" />
+                              建議轉介，進一步檢查
+                            </label>
                           </label>
                         </div>
 
                         <div>
                           <label>
-                            <input type="checkbox" [checked]="Form.get('healthAssessment.growth.check')?.value"
-                              disabled />
+                            <input type="checkbox" formControlName="BodyCheck" />
                             身體檢查：
-                          </label>
-                          <label>
-                            <input type="checkbox" [checked]="Form.get('healthAssessment.growth.follow')?.value"
-                              disabled />
-                            建議定期追蹤
-                          </label>
-                          <label>
-                            <input type="checkbox" [checked]="Form.get('healthAssessment.growth.refer')?.value"
-                              disabled />
-                            建議轉介
+                            <label>
+                              <input type="radio" formControlName="BodyResult" value="1" />
+                              建議定期追蹤
+                            </label>
+                            <label>
+                              <input type="radio" formControlName="BodyResult" value="2" />
+                              建議轉介，進一步檢查
+                            </label>
                           </label>
                         </div>
 
                         <div>
                           <label>
-                            <input type="checkbox" [checked]="Form.get('healthAssessment.growth.check')?.value"
-                              disabled />
+                            <input type="checkbox" formControlName="DevelopCheck" />
                             發展評估：
-                          </label>
-                          <label>
-                            <input type="checkbox" [checked]="Form.get('healthAssessment.growth.follow')?.value"
-                              disabled />
-                            建議定期追蹤
-                          </label>
-                          <label>
-                            <input type="checkbox" [checked]="Form.get('healthAssessment.growth.refer')?.value"
-                              disabled />
-                            建議轉介
+                            <label>
+                              <input type="radio" formControlName="DevelopResult" value="1" />
+                              建議定期追蹤
+                            </label>
+                            <label>
+                              <input type="radio" formControlName="DevelopResult" value="2" />
+                              建議轉介，進一步檢查
+                            </label>
                           </label>
                         </div>
                       </div>
@@ -155,7 +148,7 @@
                 </tr>
               </table>
 
-              <!-- 需注意或異常項目 -->
+
               <table class="form_question">
                 <tr>
                   <th colspan="8" style="background: #faebd4; text-align: left;">需注意或異常項目</th>
@@ -164,13 +157,16 @@
                 <tr>
                   <td rowspan="1" class="td_title">生長評估</td>
                   <td colspan="6">
-                    <div class="dev-question-block">
-                      <label><input type="checkbox" [checked]="Form.get('abnormalFindings.growthIssues.height')?.value"
-                          disabled /> 身高問題</label>
-                      <label><input type="checkbox" [checked]="Form.get('abnormalFindings.growthIssues.weight')?.value"
-                          disabled style="margin-left: 16px;" /> 體重問題</label>
-                      <label><input type="checkbox" [checked]="Form.get('abnormalFindings.growthIssues.head')?.value"
-                          disabled style="margin-left: 16px;" /> 頭圍問題</label>
+                    <div class="dev-question-block" style="display: flex; gap: 16px;">
+                      <label>
+                        <input type="checkbox" formControlName="GrowType1" /> 身高問題
+                      </label>
+                      <label>
+                        <input type="checkbox" formControlName="GrowType2" /> 體重問題
+                      </label>
+                      <label>
+                        <input type="checkbox" formControlName="GrowType3" /> 頭圍問題
+                      </label>
                     </div>
                   </td>
                 </tr>
@@ -178,67 +174,78 @@
                 <tr>
                   <td rowspan="1" class="td_title">身體檢查</td>
                   <td colspan="5">
-                    <div class="dev-question-block">
+                    <div class="dev-question-block" style="display: flex; gap: 16px;">
                       <label>
-                        <input type="checkbox" [checked]="Form.get('abnormalFindings.bodyCheck.general.checked')?.value"
-                          disabled />
-                        一般檢查：{{ Form.get('abnormalFindings.bodyCheck.general.text')?.value || '____________' }}
+                        <input type="checkbox" formControlName="BobyType1" /> 一般檢查：{{
+                        Form.get('BodyGeneralReason')?.value
+                        || '____________' }}
                       </label>
-                      <label style="margin-left: 16px;">
-                        <input type="checkbox" [checked]="Form.get('abnormalFindings.bodyCheck.eye')?.value" disabled />
-                        眼睛檢查
+                      <label>
+                        <input type="checkbox" formControlName="BobyType2" /> 眼睛檢查
                       </label>
-                      <label style="margin-left: 16px;">
-                        <input type="checkbox" [checked]="Form.get('abnormalFindings.bodyCheck.hearing')?.value"
-                          disabled />
-                        對聲音反應
+                      <label>
+                        <input type="checkbox" formControlName="BobyType3" /> 對聲音反應
                       </label>
-                      <label style="margin-left: 16px;">
-                        <input type="checkbox" [checked]="Form.get('abnormalFindings.bodyCheck.mouth')?.value"
-                          disabled />
-                        口腔檢查
+                      <label>
+                        <input type="checkbox" formControlName="BobyType4" /> 口腔檢查
                       </label>
                     </div>
                   </td>
                 </tr>
 
-                <!-- 發展異常提項 -->
+
                 <tr>
-                  <td [attr.rowspan]="Form.get('abnormalFindings.developmentItems')?.value.length + 2" class="td_title">
+                  <td [attr.rowspan]="Questionslength" class="td_title">
                     發展異常提項
                   </td>
+                  <td colspan="6">
+                    <div style="display: flex; gap: 16px;">
+                      <label>
+                        <input type="checkbox" formControlName="Question7" /> 動作
+                      </label>
+                      <label>
+                        <input type="checkbox" formControlName="Question8" /> 語言
+                      </label>
+                      <label>
+                        <input type="checkbox" formControlName="Question9" /> 認知
+                      </label>
+                      <label>
+                        <input type="checkbox" formControlName="Question10" /> 社會情緒
+                      </label>
+                      <label>
+                        <input type="checkbox" formControlName="Question11" /> 其他
+                      </label>
+                    </div>
+                  </td>
+                </tr>
 
-                  <td colspan="6">
-                    <div style="display: flex; gap: 24px;">
-                      <label><input type="checkbox" disabled /> 動作</label>
-                      <label><input type="checkbox" disabled /> 語言</label>
-                      <label><input type="checkbox" disabled /> 認知</label>
-                      <label><input type="checkbox" disabled /> 社會情緒</label>
-                      <label><input type="checkbox" disabled /> 口腔檢查</label>
-                    </div>
-                  </td>
-                </tr>
-                <tr>
-                  <td colspan="6">
-                    <div style="display: flex; justify-content: space-between; align-items: center;">
-                      <div>家長記錄事項「發展狀況」選項</div>
-                      <div>異常</div>
-                    </div>
-                  </td>
-                </tr>
-                <tr *ngFor="let item of Form.get('abnormalFindings.developmentItems')?.value">
-                  <td colspan="6">
-                    <div style="display: flex; justify-content: space-between; align-items: center;">
-                      <div [ngStyle]="{ color: item.color }">
-                        {{ item.code }}. {{ item.text }}
+                <ng-container *ngIf="Form.get('Questions')?.value.length > 0">
+                  <tr>
+                    <td colspan="6">
+                      <div class="question-title">
+                        <div>
+                          {{AgeRange}}家長記錄事項「發展狀況」選項
+                        </div>
+                        <div style="margin-right: 5px;">異常</div>
                       </div>
-                      <div><input type="checkbox" [checked]="item.checked" disabled /></div>
-                    </div>
-                  </td>
-                </tr>
+                    </td>
+                  </tr>
+                  <tr *ngFor="let item of Form.get('Questions')?.value; let i = index">
+                    <td colspan="6">
+                      <div class="question">
+                        <div [ngStyle]="{ color: item.color }">
+                          {{ item.code }}. {{ item.text }}
+                        </div>
+                        <div style="margin-right: 10px;">
+
+                          <input type="checkbox" [formControlName]="'Col' + (i + 1)" />
+                        </div>
+                      </div>
+                    </td>
+                  </tr>
+                </ng-container>
               </table>
 
-              <!-- 健保卡 -->
               <table class="form_question">
                 <tr>
                   <th colspan="5" style="text-align: left;">健保卡</th>
@@ -246,13 +253,16 @@
                 <tr>
                   <td class="td_title">健保卡就醫序號</td>
                   <td>
-                    <label>
-                      <input type="checkbox" [checked]="Form.get('insurance.icType.ic15')?.value" disabled />
-                      IC 15(醫院)
+                    <label *ngIf="Form.get('ICCode')?.value === 'IC75'">
+                      <input type="checkbox" [checked]="Form.get('IC15Check')?.value" disabled />
+                      IC15(醫院)
                     </label>
-                    <label style="margin-left: 16px;">
-                      <input type="checkbox" [checked]="Form.get('insurance.icType.ic75')?.value" disabled />
-                      IC 75(診所)
+                    <label *ngIf="Form.get('ICCode')?.value === 'IC75'" style="margin-left: 16px;">
+                      <input type="checkbox" [checked]="Form.get('ICCodeCheck')?.value" disabled />
+                      {{ Form.get('ICCode')?.value }}(診所)
+                    </label>
+                    <label *ngIf="Form.get('ICCode')?.value !== 'IC75'">
+                      {{ Form.get('ICCode')?.value }}
                     </label>
                   </td>
                   <td class="td_title">特約醫事機構代碼</td>
@@ -260,10 +270,8 @@
                 </tr>
               </table>
 
-              <!-- 備註 -->
               <div style="text-align: left;">註:本記錄表填表方式請參照「兒童預防保健健檢查紀錄電子檔申報格式；並留存乙份於病歷」</div>
 
-              <!-- 關閉按鈕 -->
               <div class="button-container">
                 <button class="back-button" (click)="onClose()">關閉</button>
               </div>

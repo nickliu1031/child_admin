@@ -143,6 +143,14 @@ export class PreventiveCareComponent implements OnInit {
 
   //#region 按鈕相關功能
   onEdit(FormNo: any): void {
+    // 取得目前按鈕的 class
+    const btnClass = this.getBtnClass(FormNo);
+
+    // 只有綠色（btn btn-green）才可開啟 dialog
+    if (btnClass !== 'btn btn-green') {
+      // 灰色（btn btn-view）按鈕不能點開 dialog
+      return;
+    }
 
     // 遍歷所有 healthList 的 HealthForm，找到第一個符合 FormNo 的資料
     let formItem = {};

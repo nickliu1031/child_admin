@@ -210,6 +210,13 @@ export class CaseMgmtRecordComponent implements OnInit {
       if (!isConfirmed || !value) return; // 使用者取消
 
       const date = dayjs(value).format('YYYY-MM-DD');
+      const today = dayjs().format('YYYY-MM-DD');
+
+      // 新增：判斷選擇日期是否大於今日
+      if (date > today) {
+        await this.sweetAlertService.showWarning('選擇日期不可大於今日，請重新選擇');
+        continue;
+      }
 
       if (existingDates.includes(date)) {
         await this.sweetAlertService.showWarning('該管理日期已存在，請重新選擇');

@@ -59,13 +59,11 @@ export class ChildCaseInquiryComponent {
     this.CaseInfo = this.childCaseService.getChildCaseInfo();
 
     if (this.data.mode === 'add') {
-      // 帶入題目
       this.visitquest = await this.get_visit_question();
       this.flatQuestions = this.getFlatQuestions(this.visitquest);
       this.Form = this.initForm(this.flatQuestions);
 
     } else if (this.data.mode === 'edit') {
-      // 帶入題目
       this.visitquest = await this.get_visit_question();
       this.flatQuestions = this.getFlatQuestions(this.visitquest);
       this.Form = this.initForm(this.flatQuestions);
@@ -117,15 +115,12 @@ export class ChildCaseInquiryComponent {
   //#region 取得資料
   // 取得訪視表單
   async get_visit_question() {
-    const BirthDay = this.data.BirthDay;
-    const VisitDate = this.data.VisitDate;
+    // const BirthDay = this.visitquest.BirthDay;
+    const BirthDay = this.CaseInfo.BirthDay.replace(/\//g, '-'); // 轉成 yyyy-mm-dd
     let VisitTypes: any;
 
-    if (BirthDay && VisitDate) {
-      VisitTypes = this.getVisitTypes(
-        BirthDay,
-        VisitDate
-      );
+    if (BirthDay) {
+      VisitTypes = this.getVisitTypes(BirthDay);
     }
 
     return new Promise((resolve, reject) => {
@@ -256,10 +251,10 @@ export class ChildCaseInquiryComponent {
   }
 
   // 取得訪視單名稱
-  getVisitTypes(birthDay: string, visitDate: string): string {
+  getVisitTypes(birthDay: string): string {
     const birth = dayjs(birthDay);
-    const visit = dayjs(visitDate);
-    const diffMonth = visit.diff(birth, 'month', true);
+    const now = dayjs(); // 以今天為基準
+    const diffMonth = now.diff(birth, 'month', true); // 計算月齡（含小數）
 
     if (diffMonth >= 0 && diffMonth < 4) {
       return 'Visit01';
@@ -270,21 +265,21 @@ export class ChildCaseInquiryComponent {
     }
   }
 
-  getVisitTitle(birthDay: string, visitDate: string): string {
-    const birth = dayjs(birthDay);
-    const visit = dayjs(visitDate);
-    const diffMonth = visit.diff(birth, 'month', true);
+  // getVisitTitle(birthDay: string): string {
+  //   const birth = dayjs(birthDay);
+  //   const now = dayjs(); // 以今天為基準
+  //   const diffMonth = now.diff(birth, 'month', true); // 計算月齡（含小數）
 
-    if (diffMonth >= 0 && diffMonth < 4) {
-      return '新增幼兒安全健康諮詢/訪視表(第1次:0~4個月)';
-    } else if (diffMonth >= 4 && diffMonth < 18) {
-      return '新增幼兒安全健康諮詢/訪視表(第2次:4~18個月)';
-    } else if (diffMonth >= 18 && diffMonth < 36) {
-      return '新增幼兒安全健康諮詢/訪視表(第3次:1.5~3歲)';
-    } else {
-      return '其他年齡訪視表';
-    }
-  }
+  //   if (diffMonth >= 0 && diffMonth < 4) {
+  //     return '新增幼兒安全健康諮詢/訪視表(第1次:0~4個月)';
+  //   } else if (diffMonth >= 4 && diffMonth < 18) {
+  //     return '新增幼兒安全健康諮詢/訪視表(第2次:4~18個月)';
+  //   } else if (diffMonth >= 18 && diffMonth < 36) {
+  //     return '新增幼兒安全健康諮詢/訪視表(第3次:1.5~3歲)';
+  //   } else {
+  //     return '其他年齡訪視表';
+  //   }
+  // }
   //#endregion
 
   //#region 資料處理
