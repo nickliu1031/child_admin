@@ -16,6 +16,7 @@ import { firstValueFrom, lastValueFrom } from 'rxjs';
 import { MatDialog } from '@angular/material/dialog';
 import { ExportToExcelService } from '../../providers/services/json-to-excel.service';
 import { CommonService } from '../../providers/services/common.service';
+import { list } from '../../providers/report_list';
 
 interface CodeDtl {
   name: string;
@@ -44,44 +45,7 @@ export class ReportComponent implements OnInit {
   report_id: string = '';
   report_name: string = '';
 
-  reports = [
-    {
-      name: '收案總數總表',
-      value: 'R01'
-    },
-    {
-      name: '個案結案理由統計',
-      value: 'R02'
-    },
-    {
-      name: '各區院所醫師及收案數統計',
-      value: 'R03'
-    },
-    {
-      name: '個案管理細項統計',
-      value: 'R04'
-    },
-    {
-      name: '通報轉介及居家訪視個案名單',
-      value: 'R05'
-    },
-    {
-      name: '團體衛教資料表統計',
-      value: 'R06'
-    },
-    {
-      name: '指定收案媒合狀況統計',
-      value: 'R07'
-    },
-    {
-      name: '個案行政審查狀態統計表',
-      value: 'R08'
-    },
-    {
-      name: '醫師轉介綁定歷程',
-      value: 'R09'
-    }
-  ];
+  reports: any = []
 
   constructor(
     private fb: FormBuilder,
@@ -98,7 +62,9 @@ export class ReportComponent implements OnInit {
     private exportToExcelService: ExportToExcelService,
     private commonService: CommonService,
     private activatedRoute: ActivatedRoute,
-  ) { }
+  ) {
+    this.reports = list;
+  }
 
   //#region 初始化
   ngOnInit(): void {
