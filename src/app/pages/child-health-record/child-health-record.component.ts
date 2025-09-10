@@ -8,6 +8,7 @@ import { SweetAlertService } from './../../providers/services/sweetalert.service
 import { Validators } from '@angular/forms';
 import dayjs from 'dayjs';
 import { CommonService } from '../../providers/services/common.service'
+import { DomSanitizer, SafeHtml } from '@angular/platform-browser';
 
 @Component({
   selector: 'app-child-health-record',
@@ -35,18 +36,29 @@ export class ChildHealthRecordComponent {
 
   questions = [
     {
-      "code": "1",
-      "text": "直著抱時，頸部已經挺直，且頭可左右自由轉動嗎？",
-      "checked": false,
-      "color": "#000000"
+      code: "1",
+      text: "直著抱時，頸部已經挺直，且頭可左右自由轉動嗎？",
+      highlight: []
     },
     {
-      "code": "2",
-      "text": "俯臥時，會用兩隻前臂支撐將頭抬高至90度嗎？",
-      "checked": false,
-      "color": "#000000"
+      code: "2",
+      text: "俯臥時，會用兩隻前臂支撐將頭抬高至90度嗎？",
+      highlight: ["俯臥時"]
     }
   ]
+
+  // questions = [
+  //   {
+  //     "code": "1",
+  //     "text": "直著抱時，頸部已經挺直，且頭可左右自由轉動嗎？",
+  //     "highlight: []"
+  //   },
+  //   {
+  //     "code": "2",
+  //     "text": "俯臥時，會用兩隻前臂支撐將頭抬高至90度嗎？",
+  //     "highlight: []"
+  //   }
+  // ]
 
 
   constructor(
@@ -57,10 +69,12 @@ export class ChildHealthRecordComponent {
     private sweetAlertService: SweetAlertService,
     private fb: FormBuilder,
     private commonService: CommonService,
+    private sanitizer: DomSanitizer,
     private dialogRef: MatDialogRef<ChildHealthRecordComponent>,
     @Inject(MAT_DIALOG_DATA) public data: any
   ) { }
 
+  //#region 初始化
   async ngOnInit() {
     this.start = true;
     this.CaseInfo = this.childCaseService.getChildCaseInfo();
@@ -92,9 +106,6 @@ export class ChildHealthRecordComponent {
 
       this.getQuestionslength();
 
-
-
-
       this.Form.get('Questions')?.setValue(this.questions);
     } else if (this.data.mode === 'add') {
       this.Form.get('VisitDate')?.setValue(this.data.healthData);
@@ -104,55 +115,8 @@ export class ChildHealthRecordComponent {
     // 訂閱表單變化
     this.form_change();
 
-
   }
-
-  // 欄位訂閱
-  form_change() {
-    // 根據FormNO，自動更新標題
-    const formNo = this.healthData.FormNo
-
-    const title = this.getRecordTitle(formNo);
-    this.Form.get('RecordTitle')?.setValue(title);
-
-    // 計算年紀
-    const age = this.getAgeString(this.Form.get('BirthDay')?.value);
-    this.Form.get('age')?.setValue(age);
-  }
-
-  getQuestionslength() {
-    const q = this.questions.length
-
-    console.log(q)
-
-    this.Questionslength = 2 + q
-    console.log(this.Questionslength)
-
-  }
-
-  //#region 取得資料
-  // 取得訪視表單
-  async get_visit_form() {
-
-    const data_import = {
-      mode: this.data.mode
-    };
-
-    return new Promise((resolve, reject) => {
-      this.childCaseService.getVisitForm(data_import).subscribe({
-        next: (response: any) => {
-          if (Array.isArray(response)) {
-            resolve(response); // 直接回傳整個陣列
-          } else {
-            resolve([]); // 若不是陣列就回傳空陣列
-          }
-        },
-        error: (error: any) => {
-          reject(error);
-        }
-      });
-    });
-  }
+  //#endregion
 
   //#region 欄位功能
   Form: any = this.fb.group({
@@ -211,104 +175,47 @@ export class ChildHealthRecordComponent {
     ICCodeCheck: [{ value: null, disabled: false }],
 
   });
+
+  form_change() {
+    // 根據FormNO，自動更新標題
+    const formNo = this.healthData.FormNo
+
+    const title = this.getRecordTitle(formNo);
+    this.Form.get('RecordTitle')?.setValue(title);
+
+    // 計算年紀
+    const age = this.getAgeString(this.Form.get('BirthDay')?.value);
+    this.Form.get('age')?.setValue(age);
+  }
+
+  // 設定[發展異常提項]欄位跨越長度
+  getQuestionslength() {
+    const q = this.questions.length
+    this.Questionslength = 2 + q
+  }
   //#endregion
 
-  // 載入訪視表單
-  initForm(data: any): FormGroup {
-    return this.fb.group({
-      // 表頭標題
-      RecordTitle: [data.title ?? ''],
+  //#region 取得資料
+  // 取得訪視表單
+  async get_visit_form() {
 
-      // 就醫日期
-      DateOfVisit: [data.DateOfVisit ?? ''],
+    const data_import = {
+      mode: this.data.mode
+    };
 
-      // ✅ 基本資料
-      basicInfo: this.fb.group({
-        KidsName: [data.basicInfo?.KidsName ?? ''],
-        ChildIdno: [data.basicInfo?.ChildIdno ?? ''],
-        gender: [data.basicInfo?.gender ?? ''],
-        phone: [data.basicInfo?.phone ?? ''],
-        address: [data.basicInfo?.address ?? ''],
-        dueDate: [''], // 預產期目前無資料來源
-        birthInfo: this.fb.group({
-          date: [data.basicInfo?.birthInfo?.date ?? ''],
-          age: [data.basicInfo?.birthInfo?.age ?? '']
-        }),
-        correctedAge: this.fb.group({
-          years: [data.basicInfo?.correctedAge?.years ?? null],
-          months: [data.basicInfo?.correctedAge?.months ?? null]
-        }),
-        growthMetrics: this.fb.group({
-          height: this.fb.group({
-            value: [data.basicInfo?.growthMetrics?.height?.value ?? ''],
-            percentile: [data.basicInfo?.growthMetrics?.height?.percentile ?? '']
-          }),
-          weight: this.fb.group({
-            value: [data.basicInfo?.growthMetrics?.weight?.value ?? ''],
-            percentile: [data.basicInfo?.growthMetrics?.weight?.percentile ?? '']
-          }),
-          headCircumference: this.fb.group({
-            value: [data.basicInfo?.growthMetrics?.headCircumference?.value ?? ''],
-            percentile: [data.basicInfo?.growthMetrics?.headCircumference?.percentile ?? '']
-          })
-        })
-      }),
-
-      // ✅ 健康評估及建議措施
-      healthAssessment: this.fb.group({
-        remarks: [data.healthAssessment?.remarks ?? ''],
-        normal: [data.healthAssessment?.normal ?? false],
-        attentionNeeded: [data.healthAssessment?.attentionNeeded ?? false],
-        growth: this.fb.group({
-          check: [data.healthAssessment?.growth?.check ?? false],
-          follow: [data.healthAssessment?.growth?.follow ?? false],
-          refer: [data.healthAssessment?.growth?.refer ?? false]
-        }),
-        body: this.fb.group({
-          check: [data.healthAssessment?.body?.check ?? false],
-          follow: [data.healthAssessment?.body?.follow ?? false],
-          refer: [data.healthAssessment?.body?.refer ?? false]
-        }),
-        development: this.fb.group({
-          check: [data.healthAssessment?.development?.check ?? false],
-          follow: [data.healthAssessment?.development?.follow ?? false],
-          refer: [data.healthAssessment?.development?.refer ?? false]
-        })
-      }),
-
-      // ✅ 需注意或異常項目
-      abnormalFindings: this.fb.group({
-        growthIssues: this.fb.group({
-          height: [data.abnormalFindings?.growthIssues?.height ?? false],
-          weight: [data.abnormalFindings?.growthIssues?.weight ?? false],
-          head: [data.abnormalFindings?.growthIssues?.head ?? false]
-        }),
-        bodyCheck: this.fb.group({
-          general: this.fb.group({
-            checked: [data.abnormalFindings?.bodyCheck?.general?.checked ?? false],
-            text: [data.abnormalFindings?.bodyCheck?.general?.text ?? '']
-          }),
-          eye: [data.abnormalFindings?.bodyCheck?.eye ?? false],
-          hearing: [data.abnormalFindings?.bodyCheck?.hearing ?? false],
-          mouth: [data.abnormalFindings?.bodyCheck?.mouth ?? false]
-        }),
-        developmentItems: [data.abnormalFindings?.developmentItems ?? []]
-      }),
-
-      // ✅ 健保卡資料
-      insurance: this.fb.group({
-        icType: this.fb.group({
-          ic15: [data.insurance?.icType?.ic15 ?? false],
-          ic75: [data.insurance?.icType?.ic75 ?? false]
-        }),
-        orgCode: [data.insurance?.orgCode ?? '']
-      }),
-
-      // ✅ 其他欄位（如表單欄位）
-      CaseID: [data.HealthID ?? ''],
-      FormNo: [data.FormNo ?? ''],
-      VisitDate: [data.VisitOfDate ?? '', Validators.required],
-      VisitDistance: ['', Validators.required]
+    return new Promise((resolve, reject) => {
+      this.childCaseService.getVisitForm(data_import).subscribe({
+        next: (response: any) => {
+          if (Array.isArray(response)) {
+            resolve(response); // 直接回傳整個陣列
+          } else {
+            resolve([]); // 若不是陣列就回傳空陣列
+          }
+        },
+        error: (error: any) => {
+          reject(error);
+        }
+      });
     });
   }
 
@@ -339,10 +246,11 @@ export class ChildHealthRecordComponent {
       );
     });
   }
+  //#endregion
 
+  //#region 資料處理
   // 取得訪視單名稱
   getRecordTitle(formNo: string): string {
-
     if (formNo === '1') {
       return '第一次『0至2個月』兒童預防保健檢查紀錄表';
     } else if (formNo === '2') {
@@ -358,131 +266,31 @@ export class ChildHealthRecordComponent {
     } else {
       return '兒童預防保健檢查紀錄表';
     }
-
-    // const birth = dayjs(birthDay);
-    // const diffMonth = birth.isValid() ? dayjs().diff(birth, 'month', true) : 0;
-
-    // if (diffMonth >= 0 && diffMonth < 2) {
-    //   return '第一次『0至2個月』兒童預防保健檢查紀錄表';
-    // } else if (diffMonth >= 2 && diffMonth < 4) {
-    //   return '第二次『2至4個月』兒童預防保健檢查紀錄表';
-    // } else if (diffMonth >= 4 && diffMonth < 6) {
-    //   return '第三次『4至6個月』兒童預防保健檢查紀錄表';
-    // } else if (diffMonth >= 6 && diffMonth < 18) {
-    //   return '第四次『6至1.5歲』兒童預防保健檢查紀錄表';
-    // } else if (diffMonth >= 18 && diffMonth < 24) {
-    //   return '第五次『1.5至2歲』兒童預防保健檢查紀錄表';
-    // } else if (diffMonth >= 24 && diffMonth < 36) {
-    //   return '第六次『2至3歲』兒童預防保健檢查紀錄表';
-    // } else {
-    //   return '兒童預防保健檢查紀錄表';
-    // }
   }
-  //#endregion
 
-  //#region 按鈕功能
-  onSave(): void {
-    if (!this.requiredCheck()) return;
-
-    const rawForm = this.Form.getRawValue();
-    const CaseInfo = this.childCaseService.getChildCaseInfo()
-
-    const formData = {
-      CaseID: CaseInfo.CaseID,
-      VisitID: this.healthData.VisitID,
-      VisitTitle: rawForm.VisitTitle,
-      ChildIdno: rawForm.ChildIdno,
-      KidsName: rawForm.KidsName,
-      BirthDay: rawForm.BirthDay,
-      VisitDate: rawForm.VisitDate,
-      VisitDistance: rawForm.VisitDistance,
-      note: rawForm.note,
-
-      templateId: this.healthData.templateId,
-      title: this.healthData.title,
-      questions: this.healthData.questions.map((q: any, i: string) => ({
-        ...q,
-        answer: rawForm.questionAnswers['question_' + i] ?? ''
-      })),
-      remarkInfo: {
-        title: this.healthData.remarkInfo?.title ?? '請填寫勾選不適用題項的原因',
-        answer: rawForm.questionAnswers.remarks ?? ''
-      },
-      check_items: this.healthData.check_items.map((q: any) => ({
-        key: q.key,
-        label: q.label,
-        checked: rawForm.view_object?.[q.key]?.checked ?? false,
-        remarks: rawForm.view_object?.[q.key]?.remarks ?? ''
-      }))
-    };
-
-    this.childCaseService.updateVisitForm([formData]).subscribe({
-      next: () => {
-        this.sweetAlertService.showSuccess('訪視表儲存成功');
-        // this.dialogRef.close(); // ✅ 儲存成功後關閉 dialog
-        this.dialogRef.close('refresh');
-      },
-      error: () => this.sweetAlertService.showError('訪視表儲存失敗')
+  // 題目重點紅字
+  highlightText(text: string, highlights: string[]): SafeHtml {
+    if (!highlights || highlights.length === 0) return text;
+    let result = text;
+    highlights.forEach(word => {
+      const regex = new RegExp(word, 'g');
+      result = result.replace(regex, `<span style="color:red">${word}</span>`);
     });
+    return this.sanitizer.bypassSecurityTrustHtml(result);
   }
 
-  onClose(): void {
-    this.dialogRef.close();
-  }
-
-  // 檢查必填欄位
-  requiredCheck(): boolean {
-    this.Form.markAllAsTouched();
-
-    // ✅ 基本欄位驗證
-    if (this.Form.invalid) {
-      this.sweetAlertService.showWarning('請填寫所有必填欄位');
-      return false;
-    }
-
-    // ✅ 條件一：選 na 時要填 remarks
-    const questionGroup = this.Form.get('questionAnswers') as FormGroup;
-    const questionValues = questionGroup?.value ?? {};
-    const hasNA = Object.entries(questionValues).some(([key, value]) =>
-      key.startsWith('question_') && value === 'na'
-    );
-    const remarks = questionValues['remarks']?.trim();
-
-    if (hasNA && !remarks) {
-      this.sweetAlertService.showWarning('請填寫「不適用」的說明');
-      return false;
-    }
-
-    // ✅ 條件二：check_items 勾選時要填備註
-    const checkGroup = this.Form.get('view_object') as FormGroup;
-    const checkValues = checkGroup?.value ?? {};
-
-    const missingRemarks = Object.entries(checkValues).some(([key, val]: any) => {
-      return val.checked === true && (!val.remarks || val.remarks.trim() === '');
-    });
-
-    if (missingRemarks) {
-      this.sweetAlertService.showWarning('請填寫勾選項目的備註說明');
-      return false;
-    }
-
-    return true;
-  }
-
+  // 取得年紀
   getAgeString(value: string) {
     const age = this.commonService.getAgeString(value)
     return age;
   }
+  //#endregion
 
-  printBlankForm() {
-    // 1. 清空所有填寫欄位（只保留題目與表頭）
-    this.Form.reset(); // 這樣所有欄位都會清空
-
-    // 2. 呼叫瀏覽器列印
-    setTimeout(() => {
-      window.print();
-    }, 0);
+  //#region 按鈕功能
+  onClose(): void {
+    this.dialogRef.close();
   }
+
   //#endregion
 
   //#region 分頁按鈕

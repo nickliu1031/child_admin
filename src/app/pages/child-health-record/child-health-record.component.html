@@ -233,11 +233,11 @@
                   <tr *ngFor="let item of Form.get('Questions')?.value; let i = index">
                     <td colspan="6">
                       <div class="question">
-                        <div [ngStyle]="{ color: item.color }">
-                          {{ item.code }}. {{ item.text }}
+                        <div>
+                          <!-- {{ item.code }}. {{ item.text }} -->
+                          {{ item.code }}. <span [innerHTML]="item.text | highlight:item.highlight"></span>
                         </div>
                         <div style="margin-right: 10px;">
-
                           <input type="checkbox" [formControlName]="'Col' + (i + 1)" />
                         </div>
                       </div>
