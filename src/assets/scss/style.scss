@@ -778,9 +778,15 @@ label {
   color: white;
 }
 
-/* 檢視按鈕 */
+/* 正常按鈕 */
 .btn-green {
   background-color: #66bd13;
+  color: white;
+}
+
+/* 異常按鈕 */
+.btn-red {
+  background-color: #e75a3c;
   color: white;
 }
 

@@ -34,12 +34,14 @@ interface CaseItem {
 export class PreventiveCareComponent implements OnInit {
   start = false;
 
+  ori_data: any;
   user_obj: any = {};
   data: any[] = [];
   caseList: any[] = [];
 
   ChildCaseData: any;
-  healthList: any[] = [];
+  healthQuestion: any[] = [];
+  healthAnswer: any[] = [];
 
   constructor(
     private router: Router,
@@ -70,7 +72,7 @@ export class PreventiveCareComponent implements OnInit {
         this.user_obj = this.authService.get_usr_obj();
 
         // 取得表單資料
-        this.refresh_data();
+        this.ori_data = await this.get_data();
 
         // 更新表單資料
         this.updateChildInfo()
@@ -91,33 +93,22 @@ export class PreventiveCareComponent implements OnInit {
     ChildIdno: '',
     age: ''
   });
+
+  form_item_init() {
+
+  }
   //#endregion
 
   //#region 獲取資料功能
   async get_data() {
-    // 原本的 case 資料
-    this.ChildCaseData = this.childCaseService.getChildCaseInfo();
-
-    if (!this.ChildCaseData?.CaseID) {
-      return;
-    }
-
+    const CaseID = this.ChildCaseData.CaseID;
+    if (!CaseID) return [];
     try {
-      const health_list = await firstValueFrom(
-        this.childCaseService.getHealthList({ CaseID: this.ChildCaseData.CaseID })
-      );
-      this.healthList = health_list ?? []; // 存到元件變數（可根據你目前使用邏輯調整）
-      return this.healthList
+      const response = await firstValueFrom(this.childCaseService.getHealthAnswer({ FormHeadID: CaseID }));
+      return response || [];
     } catch (error) {
-      console.error('取得訪視資料失敗:', error);
-      this.healthList = [];
-      return this.healthList
+      return [];
     }
-  }
-
-  async refresh_data() {
-    this.caseList = await this.get_data() as any[];
-    this.data = this.caseList.flatMap(item => item.healthForm ?? []);
   }
 
   updateChildInfo(): void {
@@ -132,53 +123,22 @@ export class PreventiveCareComponent implements OnInit {
     this.data = [{ KidsName, ChildIdno, age }];
     this.childInfoForm.patchValue({ KidsName, ChildIdno, age }, { emitEvent: false });
   }
-
-  checkid(): boolean {
-    if (this.ChildCaseData.ChildIdno === 'A122004245') {
-      return true
-    }
-    return false
-  }
   //#endregion
 
   //#region 按鈕相關功能
-  onEdit(FormNo: any): void {
-    // 取得目前按鈕的 class
-    const btnClass = this.getBtnClass(FormNo);
+  onEdit(ICCode: string): void {
+    const HealthData = this.ori_data.find((x: { ICCode: string; }) => x.ICCode === ICCode);
 
-    // 只有綠色（btn btn-green）才可開啟 dialog
-    if (btnClass !== 'btn btn-green') {
-      // 灰色（btn btn-view）按鈕不能點開 dialog
-      return;
-    }
-
-    // 遍歷所有 healthList 的 HealthForm，找到第一個符合 FormNo 的資料
-    let formItem = {};
-    if (Array.isArray(this.healthList)) {
-      for (const caseObj of this.healthList) {
-        if (Array.isArray(caseObj.HealthForm)) {
-          const found = caseObj.HealthForm.find((item: any) => item.FormNo === FormNo);
-          if (found) {
-            formItem = found;
-            break;
-          }
-        }
-      }
-    }
+    if (!HealthData) return
 
     this.dialog.open(ChildHealthRecordComponent, {
       width: '60vw',
       maxHeight: '90vh',
       panelClass: 'custom-dialog',
       data: {
-        mode: 'edit',
-        FormItem: formItem
+        HealthData
       }
-    }).afterClosed().subscribe(result => {
-      if (result === 'refresh') {
-        this.refresh_data();
-      }
-    });
+    })
   }
 
   back() {
@@ -192,10 +152,21 @@ export class PreventiveCareComponent implements OnInit {
     this.router.navigateByUrl('/childCaseManagement');
   }
 
-  getBtnClass(no: string): string {
-    const healthForms = this.caseList && this.caseList.length > 0 ? (this.caseList[0].HealthForm || []) : [];
-    const formNos = healthForms.map((f: any) => f.FormNo);
-    return formNos.includes(no) ? 'btn btn-green' : 'btn btn-view';
+  // 按鈕顏色選擇
+  getBtnClass(ICCode: string): string {
+    if (!this.ori_data || !Array.isArray(this.ori_data)) {
+      return 'btn btn-view';
+    }
+    const item = this.ori_data.find(x => x.ICCode === ICCode);
+    if (!item) {
+      return 'btn btn-view';
+    } else {
+      if (item.HealthResult === '1') {
+        return 'btn btn-green';
+      } else {
+        return 'btn btn-red';
+      }
+    }
   }
   //#endregion
 

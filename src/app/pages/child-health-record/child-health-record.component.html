@@ -1,5 +1,5 @@
 <div class="title" *ngIf="Form">
-  <h3>{{ Form.get('RecordTitle')?.value }}</h3>
+  <h3>{{ RecordTitle }}</h3>
   <div class="title-buttons">
     <button mat-icon-button (click)="onClose()" class="close-button" aria-label="關閉">
       <mat-icon>close</mat-icon>
@@ -16,6 +16,7 @@
 
 
             <div class="medical-form-block">
+              <div class="mask"></div>
 
               <div style="text-align: right;">就醫日期：{{ Form.get('FuncDate')?.value }}</div>
 
@@ -49,12 +50,11 @@
                   <td class="td_title">性別</td>
                   <td>
                     <label>
-                      <input type="radio" formControlName="Sex" value="1" />
-                      男
+                      <input class="radio-no-gary" type="radio" formControlName="Sex" [value]="1" />男
                     </label>
+
                     <label>
-                      <input type="radio" formControlName="Sex" value="2" />
-                      女
+                      <input class="radio-no-gary" type="radio" formControlName="Sex" [value]="2" />女
                     </label>
                   </td>
                 </tr>
@@ -219,23 +219,22 @@
                   </td>
                 </tr>
 
-                <ng-container *ngIf="Form.get('Questions')?.value.length > 0">
+                <ng-container *ngIf="Questions.length > 0">
                   <tr>
                     <td colspan="6">
                       <div class="question-title">
                         <div>
-                          {{AgeRange}}家長記錄事項「發展狀況」選項
+                          {{ QuestionTitle }}家長記錄事項「發展狀況」選項
                         </div>
                         <div style="margin-right: 5px;">異常</div>
                       </div>
                     </td>
                   </tr>
-                  <tr *ngFor="let item of Form.get('Questions')?.value; let i = index">
+                  <tr *ngFor="let item of Questions; let i = index">
                     <td colspan="6">
                       <div class="question">
                         <div>
-                          <!-- {{ item.code }}. {{ item.text }} -->
-                          {{ item.code }}. <span [innerHTML]="item.text | highlight:item.highlight"></span>
+                          {{ item.code }}. <span [innerHTML]="highlightText(item.text, item.highlight)"></span>
                         </div>
                         <div style="margin-right: 10px;">
                           <input type="checkbox" [formControlName]="'Col' + (i + 1)" />
@@ -254,11 +253,11 @@
                   <td class="td_title">健保卡就醫序號</td>
                   <td>
                     <label *ngIf="Form.get('ICCode')?.value === 'IC75'">
-                      <input type="checkbox" [checked]="Form.get('IC15Check')?.value" disabled />
+                      <input type="checkbox" [checked]="Form.get('IC15Check')?.value" />
                       IC15(醫院)
                     </label>
                     <label *ngIf="Form.get('ICCode')?.value === 'IC75'" style="margin-left: 16px;">
-                      <input type="checkbox" [checked]="Form.get('ICCodeCheck')?.value" disabled />
+                      <input type="checkbox" [checked]="Form.get('ICCodeCheck')?.value" />
                       {{ Form.get('ICCode')?.value }}(診所)
                     </label>
                     <label *ngIf="Form.get('ICCode')?.value !== 'IC75'">
@@ -271,10 +270,9 @@
               </table>
 
               <div style="text-align: left;">註:本記錄表填表方式請參照「兒童預防保健健檢查紀錄電子檔申報格式；並留存乙份於病歷」</div>
-
-              <div class="button-container">
-                <button class="back-button" (click)="onClose()">關閉</button>
-              </div>
+            </div>
+            <div class="button-container">
+              <button class="back-button" (click)="onClose()">關閉</button>
             </div>
           </form>
         </div>

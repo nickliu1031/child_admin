@@ -393,3 +393,38 @@
   align-items: center;
   font-weight: bold;
 }
+
+// 設定欄位disable後文字顏色
+input[disabled],
+textarea[disabled],
+select[disabled] {
+  color: #000 !important;
+  background-color: #fff !important;
+  opacity: 1 !important;
+}
+
+label {
+  color: #000 !important;
+  font-weight: normal;
+}
+
+
+.radio-no-gary:disabled {
+  background-color: lightgray !important;
+  /* 修改加入按鈕在 disabled 狀態的背景顏色 */
+  color: white !important;
+  /* 修改文字顏色 */
+  cursor: not-allowed !important;
+  /* 修改滑鼠游標樣式 */
+}
+
+.medical-form-block {
+  position: relative;
+
+  .mask {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    z-index: 9999;
+  }
+}

@@ -1,7 +1,7 @@
 import { Component, Inject } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { CommonApiService } from '../../providers/services/common-api.service';
-import { FormBuilder, FormGroup } from '@angular/forms';
+import { FormBuilder, FormControl, FormGroup } from '@angular/forms';
 import { MatDialogRef, MAT_DIALOG_DATA } from '@angular/material/dialog';
 import { ChildCaseService } from './../../providers/services/child-case.service'
 import { SweetAlertService } from './../../providers/services/sweetalert.service'
@@ -22,44 +22,45 @@ export class ChildHealthRecordComponent {
   selectedTab = '';
   mode: string = '';
   CaseInfo: any;
-
   VISIT_DISTANCE_LIST = [];
-
-  healthData: any = null;
-  AgeRange = '';
+  ori_data: any;
   Questionslength: number = 0;
+  RecordTitle = '';
+  QuestionTitle = '';
+  Form!: FormGroup;
 
   //表單類別
   // Form!: FormGroup;
   today = new Date().toISOString().split('T')[0];
-  form: any;
+  // form: any;
 
-  questions = [
+  Questions = [
     {
       code: "1",
-      text: "直著抱時，頸部已經挺直，且頭可左右自由轉動嗎？",
-      highlight: []
+      text: "清醒時俯臥，是否能將頭稍微抬離床面",
+      highlight: ["清醒時"]
     },
     {
       code: "2",
-      text: "俯臥時，會用兩隻前臂支撐將頭抬高至90度嗎？",
+      text: "出現巨大聲音時，是否會驚嚇得手腳伸開或哭出來?",
+      highlight: []
+    },
+    {
+      code: "3",
+      text: "用手電筒照射寶寶的眼睛，他是否會眨眼?",
+      highlight: []
+    },
+    {
+      code: "4",
+      text: "在手邊搖動鈴鐺或其他會發出聲音的東西，事法會有反應(眨眼、驚嚇、忽然安靜下來、稍微轉頭等)?",
       highlight: ["俯臥時"]
+    },
+    {
+      code: "5",
+      text: "用手電筒照射眼睛，是法有角膜(黑眼球部分)混濁或白瞳孔嗎?",
+      highlight: ["用手電筒照射眼睛，是法有角膜(黑眼球部分)混濁或白瞳孔嗎?"]
     }
   ]
-
-  // questions = [
-  //   {
-  //     "code": "1",
-  //     "text": "直著抱時，頸部已經挺直，且頭可左右自由轉動嗎？",
-  //     "highlight: []"
-  //   },
-  //   {
-  //     "code": "2",
-  //     "text": "俯臥時，會用兩隻前臂支撐將頭抬高至90度嗎？",
-  //     "highlight: []"
-  //   }
-  // ]
-
 
   constructor(
     private router: Router,
@@ -79,137 +80,112 @@ export class ChildHealthRecordComponent {
     this.start = true;
     this.CaseInfo = this.childCaseService.getChildCaseInfo();
 
-    if (this.data.mode === 'add') {
-      // ➕ 新增：取得空白表單
-      const visit: any = await this.get_visit_form();
-      this.healthData = visit[0];
-    } else if (this.data.mode === 'edit') {
-      // ✏️ 編輯：直接用傳入的資料
-      this.healthData = this.data.FormItem;
-    }
-
     // 建立表單
-    // this.Form = this.initForm(this.healthData);
+    this.createForm();
 
-    // 取得下拉選單等共用資料
-    await Promise.all([
-      this.get_code_id('VISIT_DISTANCE')
-    ]);
+    // 取得資料
+    this.ori_data = this.data.HealthData;
 
-    // 填入共用個案資料
-    if (this.CaseInfo) {
-      this.Form.patchValue(this.CaseInfo);
-    }
-
-    if (this.data.mode === 'edit') {
-      this.Form.patchValue(this.healthData);
-
-      this.getQuestionslength();
-
-      this.Form.get('Questions')?.setValue(this.questions);
-    } else if (this.data.mode === 'add') {
-      this.Form.get('VisitDate')?.setValue(this.data.healthData);
-      this.Form.get('VisitDistance')?.setValue('1');
-    }
-
-    // 訂閱表單變化
-    this.form_change();
+    // 資料帶入
+    this.form_item_init();
 
   }
   //#endregion
 
   //#region 欄位功能
-  Form: any = this.fb.group({
-    FuncDate: [{ value: '', disabled: true }],
-    Name: [{ value: '', disabled: true }],
-    PersonalID: [{ value: '', disabled: true }],
-    Phone1: [{ value: '', disabled: true }],
-    Birthday: [{ value: '', disabled: true }],
-    Age: [{ value: '', disabled: true }],
-    PrematureYear: [{ value: '', disabled: true }],
-    PrematureMonth: [{ value: '', disabled: true }],
-    PrematureDate: [{ value: '', disabled: true }],
-    Sex: [{ value: '', disabled: true }],
-    Address: [{ value: '', disabled: true }],
-    Height: [{ value: '', disabled: true }],
-    HeightPercent: [{ value: '', disabled: true }],
-    Weight: [{ value: '', disabled: true }],
-    WeightPercent: [{ value: '', disabled: true }],
-    Head: [{ value: '', disabled: true }],
-    HeadPercent: [{ value: '', disabled: true }],
-    HealthResult: [{ value: '', disabled: false }],
-    GrowCheck: [{ value: '', disabled: false }],
-    GrowResult: [{ value: '', disabled: false }],
-    BodyCheck: [{ value: '', disabled: false }],
-    BodyResult: [{ value: '', disabled: false }],
-    DevelopCheck: [{ value: '', disabled: false }],
-    DevelopResult: [{ value: '', disabled: false }],
-    GrowType1: [{ value: null, disabled: false }],
-    GrowType2: [{ value: null, disabled: false }],
-    GrowType3: [{ value: null, disabled: false }],
-    GrowReason: [{ value: '', disabled: false }],
-    BobyType1: [{ value: null, disabled: false }],
-    BobyType1Text: [{ value: '', disabled: false }],
-    BobyType2: [{ value: null, disabled: false }],
-    BobyType3: [{ value: null, disabled: false }],
-    BobyType4: [{ value: null, disabled: false }],
-    BobyReason: [{ value: '', disabled: false }],
-    Question7: [{ value: null, disabled: false }],
-    Question8: [{ value: null, disabled: false }],
-    Question9: [{ value: null, disabled: false }],
-    Question10: [{ value: null, disabled: false }],
-    Question11: [{ value: null, disabled: false }],
-    Questions: [{ value: [], disabled: false }],
-    Col1: [{ value: null, disabled: false }],
-    Col2: [{ value: null, disabled: false }],
-    Col3: [{ value: null, disabled: false }],
-    Col4: [{ value: null, disabled: false }],
-    Col5: [{ value: null, disabled: false }],
-    Col6: [{ value: null, disabled: false }],
-    Col7: [{ value: null, disabled: false }],
-    Col8: [{ value: null, disabled: false }],
-    Col9: [{ value: null, disabled: false }],
-    Col10: [{ value: null, disabled: false }],
-    ICCode: [{ value: null, disabled: false }],
-    IC15Check: [{ value: null, disabled: false }],
-    ICCodeCheck: [{ value: null, disabled: false }],
+  createForm() {
+    const group: any = {
+      FuncDate: new FormControl({ value: '', disabled: false }),
+      Name: new FormControl({ value: '', disabled: false }),
+      PersonalID: new FormControl({ value: '', disabled: false }),
+      Phone1: new FormControl({ value: '', disabled: false }),
+      Birthday: new FormControl({ value: '', disabled: false }),
+      Age: new FormControl({ value: '', disabled: false }),
+      PrematureYear: new FormControl({ value: '', disabled: false }),
+      PrematureMonth: new FormControl({ value: '', disabled: false }),
+      PrematureDate: new FormControl({ value: '', disabled: false }),
+      Sex: new FormControl({ value: '', disabled: false }),
+      Address: new FormControl({ value: '', disabled: false }),
+      Height: new FormControl({ value: '', disabled: false }),
+      HeightPercent: new FormControl({ value: '', disabled: false }),
+      Weight: new FormControl({ value: '', disabled: false }),
+      WeightPercent: new FormControl({ value: '', disabled: false }),
+      Head: new FormControl({ value: '', disabled: false }),
+      HeadPercent: new FormControl({ value: '', disabled: false }),
+      HealthResult: new FormControl({ value: '', disabled: false }),
+      GrowCheck: new FormControl({ value: '', disabled: false }),
+      GrowResult: new FormControl({ value: '', disabled: false }),
+      BodyCheck: new FormControl({ value: '', disabled: false }),
+      BodyResult: new FormControl({ value: '', disabled: false }),
+      DevelopCheck: new FormControl({ value: '', disabled: false }),
+      DevelopResult: new FormControl({ value: '', disabled: false }),
+      GrowType1: new FormControl({ value: null, disabled: false }),
+      GrowType2: new FormControl({ value: null, disabled: false }),
+      GrowType3: new FormControl({ value: null, disabled: false }),
+      GrowReason: new FormControl({ value: '', disabled: false }),
+      BobyType1: new FormControl({ value: null, disabled: false }),
+      BobyType1Text: new FormControl({ value: '', disabled: false }),
+      BobyType2: new FormControl({ value: null, disabled: false }),
+      BobyType3: new FormControl({ value: null, disabled: false }),
+      BobyType4: new FormControl({ value: null, disabled: false }),
+      BobyReason: new FormControl({ value: '', disabled: false }),
+      Question7: new FormControl({ value: null, disabled: false }),
+      Question8: new FormControl({ value: null, disabled: false }),
+      Question9: new FormControl({ value: null, disabled: false }),
+      Question10: new FormControl({ value: null, disabled: false }),
+      Question11: new FormControl({ value: null, disabled: false }),
+      ICCode: new FormControl({ value: null, disabled: false }),
+      IC15Check: new FormControl({ value: null, disabled: false }),
+      ICCodeCheck: new FormControl({ value: null, disabled: false }),
 
-  });
+      Questions: new FormControl({ value: this.Questions, disabled: false }),
+    };
 
-  form_change() {
-    // 根據FormNO，自動更新標題
-    const formNo = this.healthData.FormNo
+    // 動態根據題目數量建立 Col1 ~ ColN
+    this.Questions.forEach((q, idx) => {
+      group['Col' + (idx + 1)] = new FormControl({ value: null, disabled: false });
+    });
 
-    const title = this.getRecordTitle(formNo);
-    this.Form.get('RecordTitle')?.setValue(title);
+    this.Form = new FormGroup(group);
 
-    // 計算年紀
-    const age = this.getAgeString(this.Form.get('BirthDay')?.value);
-    this.Form.get('age')?.setValue(age);
+    // 設定[發展異常提項]欄位跨越長度
+    const q = this.Questions.length
+    this.Questionslength = 2 + q
   }
 
-  // 設定[發展異常提項]欄位跨越長度
-  getQuestionslength() {
-    const q = this.questions.length
-    this.Questionslength = 2 + q
+  form_item_init() {
+    // 更新表單資料
+    this.Form.patchValue(this.ori_data, { emitEvent: false });
+
+    console.log(this.Form.get('Sex')?.value)
+
+    // 欄位全部鎖定
+    // this.Form.disable();
+
+    // 取得題目Title
+    const Birthday = this.CaseInfo.BirthDay
+    const Funcdate = this.ori_data.FuncDate
+    this.RecordTitle = this.getRecordTitle(Birthday, Funcdate)
+    this.QuestionTitle = this.getQuestionTitle(Birthday)
+
+    // 計算年紀
+    // const age = this.commonService.getAgeString(this.Form.get('Birthday')?.value)
+    // this.Form.get('Age')?.setValue(age);
   }
   //#endregion
 
   //#region 取得資料
-  // 取得訪視表單
-  async get_visit_form() {
-
-    const data_import = {
-      mode: this.data.mode
-    };
+  // 取得題目
+  async get_Health_question() {
+    const ICCode = this.ori_data.ICCode
 
     return new Promise((resolve, reject) => {
-      this.childCaseService.getVisitForm(data_import).subscribe({
+      this.childCaseService.getHealthQuestion({ ICCode: ICCode }).subscribe({
         next: (response: any) => {
-          if (Array.isArray(response)) {
+          if (response) {
             resolve(response); // 直接回傳整個陣列
           } else {
-            resolve([]); // 若不是陣列就回傳空陣列
+            resolve({}); // 若不是陣列就回傳空陣列
           }
         },
         error: (error: any) => {
@@ -218,53 +194,63 @@ export class ChildHealthRecordComponent {
       });
     });
   }
-
-  get_code_id(code_id: string) {
-    const data_import = {
-      CODE_ID: code_id,
-    };
-
-    return new Promise((resolve) => {
-      this.commonApiService.get_code_id(data_import).subscribe(
-        (response: any) => {
-          const list = response.map((option: any) => {
-            return {
-              'name': option.codeDtlDesc,
-              'value': option.codeNo,
-              'sub': option.codeValue
-            }
-          });
-          if (code_id === 'VISIT_DISTANCE') {
-            this.VISIT_DISTANCE_LIST = list;
-          }
-          resolve('');
-        },
-        (error) => {
-          resolve('');
-          console.error('查詢失敗:', error);
-        }
-      );
-    });
-  }
   //#endregion
 
   //#region 資料處理
   // 取得訪視單名稱
-  getRecordTitle(formNo: string): string {
-    if (formNo === '1') {
+  getRecordTitle(BirthDay: string, FuncDate: string): string {
+    if (!BirthDay) return '兒童預防保健檢查紀錄表';
+    // 假設 Birthday 格式為 "YYYY/MM/DD"
+    const today = new Date();
+    const [year, month, day] = BirthDay.split('/').map(Number);
+    const birthDate = new Date(year, month - 1, day);
+    // 計算已滿月齡
+    let months =
+      (today.getFullYear() - birthDate.getFullYear()) * 12 +
+      (today.getMonth() - birthDate.getMonth());
+    if (today.getDate() < birthDate.getDate()) {
+      months -= 1;
+    }
+    // 六次分組
+    if (months >= 0 && months <= 1) {
       return '第一次『0至2個月』兒童預防保健檢查紀錄表';
-    } else if (formNo === '2') {
+    } else if (months >= 2 && months <= 3) {
       return '第二次『2至4個月』兒童預防保健檢查紀錄表';
-    } else if (formNo === '3') {
-      return '第三次『4至6個月』兒童預防保健檢查紀錄表';
-    } else if (formNo === '4') {
-      return '第四次『6至1.5歲』兒童預防保健檢查紀錄表';
-    } else if (formNo === '5') {
+    } else if (months >= 4 && months <= 10) {
+      return '第三次『4至10個月』兒童預防保健檢查紀錄表';
+    } else if (months >= 11 && months <= 17) {
+      return '第四次『10個月至1.5歲』兒童預防保健檢查紀錄表';
+    } else if (months >= 18 && months <= 23) {
       return '第五次『1.5至2歲』兒童預防保健檢查紀錄表';
-    } else if (formNo === '6') {
+    } else if (months >= 24 && months <= 35) {
       return '第六次『2至3歲』兒童預防保健檢查紀錄表';
     } else {
       return '兒童預防保健檢查紀錄表';
+    }
+  }
+
+  getQuestionTitle(BirthDay: string): string {
+    if (!BirthDay) return '';
+    // 假設 Birthday 格式為 "YYYY/MM/DD"
+    const today = new Date();
+    const [year, month, day] = BirthDay.split('/').map(Number);
+    const birthDate = new Date(year, month - 1, day);
+    // 計算月齡
+    let months =
+      (today.getFullYear() - birthDate.getFullYear()) * 12 +
+      (today.getMonth() - birthDate.getMonth());
+    if (today.getDate() < birthDate.getDate()) {
+      months -= 1;
+    }
+    // 判斷標題
+    if (months >= 4 && months < 5) {
+      return '4-5個月';
+    } else if (months >= 6 && months < 8) {
+      return '6至8個月';
+    } else if (months >= 9 && months < 10) {
+      return '9至10個月';
+    } else {
+      return '';
     }
   }
 
@@ -279,11 +265,6 @@ export class ChildHealthRecordComponent {
     return this.sanitizer.bypassSecurityTrustHtml(result);
   }
 
-  // 取得年紀
-  getAgeString(value: string) {
-    const age = this.commonService.getAgeString(value)
-    return age;
-  }
   //#endregion
 
   //#region 按鈕功能

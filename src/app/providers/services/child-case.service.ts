@@ -134,6 +134,16 @@ export class ChildCaseService {
     const data = this.http.post<any[]>(`/admin/api/kids-case-base/getHealthList`, data_import);
     return data
   }
+
+  getHealthQuestion(data_import: any): Observable<any> {
+    const data = this.http.post<any>(`/admin/api/kids-case-base/getHealthQuestion`, data_import);
+    return data
+  }
+
+  getHealthAnswer(data_import: any): Observable<any> {
+    const data = this.http.post<any>(`/admin/api/kids-case-base/getHealthAnswer`, data_import);
+    return data
+  }
   //#endregion
 
   //#region sessionStorage 存字串

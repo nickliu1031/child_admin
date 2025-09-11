@@ -136,10 +136,10 @@ export class SidebarPageComponent implements OnInit {
   private async handleUserNotFound(): Promise<void> {
     // 嘗試從其他地方取得用戶資料
     const token = localStorage.getItem('token') || sessionStorage.getItem('token');
-    console.log('Token 存在:', !!token);
+    // console.log('Token 存在:', !!token);
 
     if (token) {
-      console.log('嘗試延遲重新取得用戶資料...');
+      // console.log('嘗試延遲重新取得用戶資料...');
 
       // 多次重試
       for (let i = 0; i < 5; i++) {
@@ -147,7 +147,7 @@ export class SidebarPageComponent implements OnInit {
 
         try {
           const retryUser = await this.authService.get_usr_obj();
-          console.log(`第 ${i + 1} 次重試取得的用戶資料:`, retryUser);
+          // console.log(`第 ${i + 1} 次重試取得的用戶資料:`, retryUser);
 
           if (retryUser && typeof retryUser === 'object' && !Array.isArray(retryUser)) {
             this.user_obj = retryUser;
