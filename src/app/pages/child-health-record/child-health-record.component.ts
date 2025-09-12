@@ -24,10 +24,15 @@ export class ChildHealthRecordComponent {
   CaseInfo: any;
   VISIT_DISTANCE_LIST = [];
   ori_data: any;
-  Questionslength: number = 0;
-  RecordTitle = '';
-  QuestionTitle = '';
+
+
   Form!: FormGroup;
+
+  Questionslength: number = 0;
+  QuestionData: any;
+  QuestionList: any = [];
+  QuestionTitle = '';
+  FormTitle = '';
 
   //表單類別
   // Form!: FormGroup;
@@ -80,15 +85,30 @@ export class ChildHealthRecordComponent {
     this.start = true;
     this.CaseInfo = this.childCaseService.getChildCaseInfo();
 
-    // 建立表單
-    this.createForm();
-
     // 取得資料
     this.ori_data = this.data.HealthData;
+    this.QuestionData = await this.getHealthQuestion();
 
-    // 資料帶入
-    this.form_item_init();
+    if (this.QuestionData) {
+      this.questionSelect(this.QuestionData);
+      this.FormTitle = this.QuestionData.Title;
+      this.QuestionTitle = this.getQuestionTitle();
+      this.Questionslength = 2 + this.QuestionList.length;
 
+      // 題目資料有了再建立表單
+      this.createForm();
+
+      this.GrowConversion();
+      this.BodyConversion();
+
+      // 帶入資料
+      this.Form.patchValue(this.ori_data, { emitEvent: false });
+      const Age = this.commonService.getAgeString(this.ori_data.Birthday)
+      this.Form.get('Age')?.setValue(Age);
+
+    }
+    console.log(this.ori_data)
+    console.log(this.QuestionData)
   }
   //#endregion
 
@@ -113,70 +133,44 @@ export class ChildHealthRecordComponent {
       Head: new FormControl({ value: '', disabled: false }),
       HeadPercent: new FormControl({ value: '', disabled: false }),
       HealthResult: new FormControl({ value: '', disabled: false }),
-      GrowCheck: new FormControl({ value: '', disabled: false }),
       GrowResult: new FormControl({ value: '', disabled: false }),
-      BodyCheck: new FormControl({ value: '', disabled: false }),
       BodyResult: new FormControl({ value: '', disabled: false }),
-      DevelopCheck: new FormControl({ value: '', disabled: false }),
       DevelopResult: new FormControl({ value: '', disabled: false }),
       GrowType1: new FormControl({ value: null, disabled: false }),
       GrowType2: new FormControl({ value: null, disabled: false }),
       GrowType3: new FormControl({ value: null, disabled: false }),
       GrowReason: new FormControl({ value: '', disabled: false }),
-      BobyType1: new FormControl({ value: null, disabled: false }),
-      BobyType1Text: new FormControl({ value: '', disabled: false }),
-      BobyType2: new FormControl({ value: null, disabled: false }),
-      BobyType3: new FormControl({ value: null, disabled: false }),
-      BobyType4: new FormControl({ value: null, disabled: false }),
+      BodyType0: new FormControl({ value: null, disabled: false }),
+      BodyType1: new FormControl({ value: null, disabled: false }),
+      BodyType2: new FormControl({ value: null, disabled: false }),
+      BodyType3: new FormControl({ value: null, disabled: false }),
       BobyReason: new FormControl({ value: '', disabled: false }),
+      BodyGeneralReason: new FormControl({ value: '', disabled: false }),
       Question7: new FormControl({ value: null, disabled: false }),
       Question8: new FormControl({ value: null, disabled: false }),
       Question9: new FormControl({ value: null, disabled: false }),
       Question10: new FormControl({ value: null, disabled: false }),
       Question11: new FormControl({ value: null, disabled: false }),
       ICCode: new FormControl({ value: null, disabled: false }),
-      IC15Check: new FormControl({ value: null, disabled: false }),
-      ICCodeCheck: new FormControl({ value: null, disabled: false }),
+      HospitalID: new FormControl({ value: null, disabled: false }),
 
-      Questions: new FormControl({ value: this.Questions, disabled: false }),
+      Questions: new FormControl({ value: this.QuestionList, disabled: false }),
     };
 
     // 動態根據題目數量建立 Col1 ~ ColN
-    this.Questions.forEach((q, idx) => {
-      group['Col' + (idx + 1)] = new FormControl({ value: null, disabled: false });
+    this.QuestionList.forEach((item: any, index: number) => {
+      group['Col' + (index + 1)] = new FormControl(null);
     });
 
     this.Form = new FormGroup(group);
 
-    // 設定[發展異常提項]欄位跨越長度
-    const q = this.Questions.length
-    this.Questionslength = 2 + q
-  }
 
-  form_item_init() {
-    // 更新表單資料
-    this.Form.patchValue(this.ori_data, { emitEvent: false });
-
-    console.log(this.Form.get('Sex')?.value)
-
-    // 欄位全部鎖定
-    // this.Form.disable();
-
-    // 取得題目Title
-    const Birthday = this.CaseInfo.BirthDay
-    const Funcdate = this.ori_data.FuncDate
-    this.RecordTitle = this.getRecordTitle(Birthday, Funcdate)
-    this.QuestionTitle = this.getQuestionTitle(Birthday)
-
-    // 計算年紀
-    // const age = this.commonService.getAgeString(this.Form.get('Birthday')?.value)
-    // this.Form.get('Age')?.setValue(age);
   }
   //#endregion
 
   //#region 取得資料
   // 取得題目
-  async get_Health_question() {
+  async getHealthQuestion() {
     const ICCode = this.ori_data.ICCode
 
     return new Promise((resolve, reject) => {
@@ -198,57 +192,35 @@ export class ChildHealthRecordComponent {
 
   //#region 資料處理
   // 取得訪視單名稱
-  getRecordTitle(BirthDay: string, FuncDate: string): string {
-    if (!BirthDay) return '兒童預防保健檢查紀錄表';
-    // 假設 Birthday 格式為 "YYYY/MM/DD"
-    const today = new Date();
-    const [year, month, day] = BirthDay.split('/').map(Number);
-    const birthDate = new Date(year, month - 1, day);
-    // 計算已滿月齡
-    let months =
-      (today.getFullYear() - birthDate.getFullYear()) * 12 +
-      (today.getMonth() - birthDate.getMonth());
-    if (today.getDate() < birthDate.getDate()) {
-      months -= 1;
-    }
-    // 六次分組
-    if (months >= 0 && months <= 1) {
-      return '第一次『0至2個月』兒童預防保健檢查紀錄表';
-    } else if (months >= 2 && months <= 3) {
-      return '第二次『2至4個月』兒童預防保健檢查紀錄表';
-    } else if (months >= 4 && months <= 10) {
-      return '第三次『4至10個月』兒童預防保健檢查紀錄表';
-    } else if (months >= 11 && months <= 17) {
-      return '第四次『10個月至1.5歲』兒童預防保健檢查紀錄表';
-    } else if (months >= 18 && months <= 23) {
-      return '第五次『1.5至2歲』兒童預防保健檢查紀錄表';
-    } else if (months >= 24 && months <= 35) {
-      return '第六次『2至3歲』兒童預防保健檢查紀錄表';
-    } else {
-      return '兒童預防保健檢查紀錄表';
-    }
-  }
+  getQuestionTitle(): string {
+    const ICCode = this.ori_data.ICCode;
+    const BirthDay = this.ori_data.Birthday;
+    const FuncDate = this.ori_data.FuncDate;
 
-  getQuestionTitle(BirthDay: string): string {
-    if (!BirthDay) return '';
-    // 假設 Birthday 格式為 "YYYY/MM/DD"
-    const today = new Date();
-    const [year, month, day] = BirthDay.split('/').map(Number);
-    const birthDate = new Date(year, month - 1, day);
-    // 計算月齡
+    // 不是第3次就不執行
+    if (ICCode !== 'IC73') return '';
+    // 沒有生日或就診日不執行
+    if (!BirthDay || !FuncDate) return '';
+
+    const [birthYear, birthMonth, birthDay] = BirthDay.split('-').map(Number);
+    const [funcYear, funcMonth, funcDay] = FuncDate.split('-').map(Number);
+    const birthDate = new Date(birthYear, birthMonth - 1, birthDay);
+    const funcDate = new Date(funcYear, funcMonth - 1, funcDay);
+
+    // 計算就診當日已滿月齡
     let months =
-      (today.getFullYear() - birthDate.getFullYear()) * 12 +
-      (today.getMonth() - birthDate.getMonth());
-    if (today.getDate() < birthDate.getDate()) {
+      (funcDate.getFullYear() - birthDate.getFullYear()) * 12 +
+      (funcDate.getMonth() - birthDate.getMonth());
+    if (funcDate.getDate() < birthDate.getDate()) {
       months -= 1;
     }
-    // 判斷標題
-    if (months >= 4 && months < 5) {
+
+    if (months >= 4 && months <= 5) {
       return '4-5個月';
-    } else if (months >= 6 && months < 8) {
-      return '6至8個月';
-    } else if (months >= 9 && months < 10) {
-      return '9至10個月';
+    } else if (months >= 6 && months <= 8) {
+      return '6-8個月';
+    } else if (months >= 9 && months <= 10) {
+      return '9-10個月';
     } else {
       return '';
     }
@@ -265,6 +237,89 @@ export class ChildHealthRecordComponent {
     return this.sanitizer.bypassSecurityTrustHtml(result);
   }
 
+  questionSelect(data: any) {
+    if (data.ICCode !== 'IC73') {
+      this.QuestionList = data.questions[0];
+    } else {
+      const BirthDay = this.ori_data.Birthday;
+      const FuncDate = this.ori_data.FuncDate;
+
+      const [birthYear, birthMonth, birthDay] = BirthDay.split('-').map(Number);
+      const [funcYear, funcMonth, funcDay] = FuncDate.split('-').map(Number);
+      const birthDate = new Date(birthYear, birthMonth - 1, birthDay);
+      const funcDate = new Date(funcYear, funcMonth - 1, funcDay);
+
+      // 計算就診當日已滿月齡
+      let months =
+        (funcDate.getFullYear() - birthDate.getFullYear()) * 12 +
+        (funcDate.getMonth() - birthDate.getMonth());
+      if (funcDate.getDate() < birthDate.getDate()) {
+        months -= 1;
+      }
+
+      if (months >= 4 && months <= 5) {
+        this.QuestionList = data.questions[0];
+      } else if (months >= 6 && months <= 8) {
+        this.QuestionList = data.questions[1];
+      } else if (months >= 9 && months <= 10) {
+        this.QuestionList = data.questions[2];
+      }
+    }
+  }
+
+  GrowConversion() {
+    const growResult = this.ori_data.GrowReason;
+    if (growResult) {
+      const arr = growResult.split(',');
+      // 先全部欄位都清空
+      this.Form.get('GrowType1')?.setValue(null);
+      this.Form.get('GrowType2')?.setValue(null);
+      this.Form.get('GrowType3')?.setValue(null);
+
+      arr.forEach((val: any) => {
+        switch (val) {
+          case '1':
+            this.Form.get('GrowType1')?.setValue('1');
+            break;
+          case '2':
+            this.Form.get('GrowType2')?.setValue('1');
+            break;
+          case '3':
+            this.Form.get('GrowType3')?.setValue('1');
+            break;
+        }
+      });
+    }
+  }
+
+  BodyConversion() {
+    const bodyResult = this.ori_data.BobyReason;
+    if (bodyResult) {
+      const arr = bodyResult.split(',');
+      // 先全部欄位都清空
+      this.Form.get('BodyType0')?.setValue(null);
+      this.Form.get('BodyType1')?.setValue(null);
+      this.Form.get('BodyType2')?.setValue(null);
+      this.Form.get('BodyType3')?.setValue(null);
+
+      arr.forEach((val: any) => {
+        switch (val) {
+          case '0':
+            this.Form.get('BodyType0')?.setValue('1');
+            break;
+          case '1':
+            this.Form.get('BodyType1')?.setValue('1');
+            break;
+          case '2':
+            this.Form.get('BodyType2')?.setValue('1');
+            break;
+          case '3':
+            this.Form.get('BodyType3')?.setValue('1');
+            break;
+        }
+      });
+    }
+  }
   //#endregion
 
   //#region 按鈕功能
