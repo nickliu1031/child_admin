@@ -1,5 +1,8 @@
 import { Component, OnInit } from '@angular/core';
 import { FormBuilder, Validators } from '@angular/forms';
+import { MAT_DATE_FORMATS } from '@angular/material/core';
+import { MatDatepicker } from '@angular/material/datepicker';
+
 import { CommonApiService } from '../../providers/services/common-api.service';
 import { CityArea } from '../../../models/city-area.model';
 import { HospitalOrgan } from '../../../models/hospital-organ.model'
@@ -17,6 +20,16 @@ import { CreditSearchViewComponent } from './credit_search_view/credit_search_vi
 import { ExportToExcelService } from '../../providers/services/json-to-excel.service';
 import { CommonService } from '../../providers/services/common.service';
 
+export const YEAR_ONLY_FORMATS = {
+  parse: { dateInput: 'YYYY' },
+  display: {
+    dateInput: 'YYYY',
+    monthYearLabel: 'YYYY',
+    dateA11yLabel: 'YYYY',
+    monthYearA11yLabel: 'YYYY',
+  },
+};
+
 interface CodeDtl {
   name: string;
   value: string;
@@ -26,7 +39,9 @@ interface CodeDtl {
   selector: 'credit_search',
   templateUrl: './credit_search.component.html',
   styleUrls: ['./credit_search.component.scss'],
-
+  providers: [
+    { provide: MAT_DATE_FORMATS, useValue: YEAR_ONLY_FORMATS }
+  ]
 })
 export class CreditSearchComponent implements OnInit {
   cityAreaA: CityArea[] = [];
@@ -121,6 +136,8 @@ export class CreditSearchComponent implements OnInit {
     division: [{ value: null, disabled: false }], // 專科別
     credit_status: [{ value: null, disabled: false }], // 教育訓練狀態
     citycode: [null], // 縣市別
+    other_sdate: [new Date(new Date().getFullYear(), 0, 1)],
+    other_edate: [new Date(new Date().getFullYear(), 11, 31)],
   });
 
   FromClear() {
@@ -142,6 +159,13 @@ export class CreditSearchComponent implements OnInit {
     const user = this.user_obj;
     const roleType = user.role_type;
 
+    // 確保（若需要重新套用）日期仍為當年度 1/1、12/31
+    const currentYear = new Date().getFullYear();
+    this.Form.patchValue({
+      other_sdate: new Date(currentYear, 0, 1),
+      other_edate: new Date(currentYear, 11, 31),
+    });
+
     // 根據角色設定表單
     if (roleType === '3' || roleType === '4') {
       // 衛生局：只能查詢自己轄區
@@ -159,6 +183,19 @@ export class CreditSearchComponent implements OnInit {
   }
   //#endregion
 
+  chooseStartYear(normalizedYear: Date, datepicker: MatDatepicker<Date>) {
+    const year = normalizedYear.getFullYear();
+    // 起年設為當年第一天 (如僅需年份可改存 year)
+    this.Form.get('other_sdate')?.setValue(new Date(year, 0, 1));
+    datepicker.close();
+  }
+
+  chooseEndYear(normalizedYear: Date, datepicker: MatDatepicker<Date>) {
+    const year = normalizedYear.getFullYear();
+    // 迄年設為當年最後一天 (僅需年份可改存 year)
+    this.Form.get('other_edate')?.setValue(new Date(year, 11, 31));
+    datepicker.close();
+  }
   //#region 獲取資料功能
 
   get_code_id(code_id: string) {
@@ -196,7 +233,10 @@ export class CreditSearchComponent implements OnInit {
     this.loadingService.OpenLoading();
     try {
       const data_import = this.Form.getRawValue();
-      data_import.credit_year = this.credit_year;
+      const sYearCtrl = this.Form.get('other_sdate')?.value;
+      const eYearCtrl = this.Form.get('other_edate')?.value;
+      data_import.other_sdate = sYearCtrl ? new Date(sYearCtrl).getFullYear() : null;
+      data_import.other_edate = eYearCtrl ? new Date(eYearCtrl).getFullYear() : null;
 
       const response = await firstValueFrom(this.commonApiService.get_credit(data_import));
       this.credit_list = response || [];
