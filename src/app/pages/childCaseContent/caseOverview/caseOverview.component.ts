@@ -48,6 +48,7 @@ export class CaseOverviewComponent implements OnInit {
   visitdata: any[] = [];
   caredata: any[] = [];
   reportdata: any[] = [];
+  healthdata: any[] = [];
 
   UserRoleType_list: CodeDtl[] = [];
   AccountStatus_list: CodeDtl[] = [];
@@ -177,6 +178,9 @@ export class CaseOverviewComponent implements OnInit {
 
     // 個案通報轉介單
     this.reportdata = await this.getReportTitle();
+
+    // 預防保健紀錄
+    this.healthdata = await this.getHealthtData();
   }
 
   getUserTypeName(): void {
@@ -253,57 +257,6 @@ export class CaseOverviewComponent implements OnInit {
   //#endregion
 
   //#region 個案通報轉介單
-  // async getReportTitle() {
-  //   const caseList = await this.getReportData() as any[];
-  //   this.data = caseList.map(item => {
-  //     let reports: { reportDate: string, reportTitle: string }[] = [];
-
-  //     // 牙齒塗氟
-  //     if (item.ToothExcuteDate) {
-  //       reports.push({
-  //         reportDate: item.ToothExcuteDate,
-  //         reportTitle: "牙齒塗氟"
-  //       });
-  //     }
-
-  //     // 新生兒延長性黃疸
-  //     if (item.JaundiceExcuteDate || item.CheckJaundice4) {
-  //       let dateDisplay = item.CheckJaundice4 ? "出生後6個月停止追蹤" : item.JaundiceExcuteDate;
-  //       reports.push({
-  //         reportDate: dateDisplay,
-  //         reportTitle: "新生兒延長性黃疸"
-  //       });
-  //     }
-
-  //     // 疑似發展遲緩
-  //     if (item.SDExcuteDate) {
-  //       reports.push({
-  //         reportDate: item.SDExcuteDate,
-  //         reportTitle: "疑似發展遲緩"
-  //       });
-  //     }
-
-  //     // 疑似脆弱家庭或無法聯繫/不當對待、疏忽
-  //     if (item.SuspectedExcuteDate) {
-  //       reports.push({
-  //         reportDate: item.SuspectedExcuteDate,
-  //         reportTitle: "疑似脆弱家庭或無法聯繫/不當對待、疏忽"
-  //       });
-  //     }
-
-  //     // 如果你仍然需要 titleText 與 titleHtml，可以從 reports 組合回來
-  //     const titleText = reports.map(r => `${r.reportDate} - ${r.reportTitle}`).join("\n");
-  //     const titleHtml = titleText.replace(/\n/g, '<br>');
-
-  //     return {
-  //       ...item,
-  //       reports,      // [{reportDate, reportTitle}, ...]
-  //       titleText,    // 字串格式
-  //       titleHtml     // html格式（如有需要）
-  //     }
-  //   });
-  // }
-
   async getReportTitle() {
     const caseList = await this.getReportData() as any[];
     return caseList.map(item => {
@@ -375,63 +328,6 @@ export class CaseOverviewComponent implements OnInit {
       return this.referralList
     }
   }
-
-  // getReportTitle(items: any[]): string {
-  //   const lines: string[] = [];
-
-  //   items.forEach(item => {
-  //     const date = item.date?.[0]?.trim();
-  //     if (!date) return; // 無日期不處理
-
-  //     const visibleTitles = (item.title ?? []).filter((t: any) => t.show === true);
-  //     if (visibleTitles.length === 0) return; // 無顯示項跳過
-
-  //     // 合併多個標題
-  //     const titleText = visibleTitles.map((t: any) => t.text).join(' / ');
-  //     lines.push(`${titleText}`);
-  //   });
-
-  //   return lines.join('<br>'); // 多筆跳行顯示
-  // }
-
-  // async getReportData() {
-  //   // 原本的 case 資料
-  //   this.ChildCaseData = this.childCaseService.getChildCaseInfo();
-
-  //   if (!this.ChildCaseData?.CaseID) {
-  //     return;
-  //   }
-
-  //   try {
-  //     const referral_list = await firstValueFrom(
-  //       this.childCaseService.getReferralList({ CaseID: this.ChildCaseData.CaseID })
-  //     );
-  //     this.referralList = referral_list ?? []; // 存到元件變數（可根據你目前使用邏輯調整）
-  //     return this.referralList
-  //   } catch (error) {
-  //     console.error('取得訪視資料失敗:', error);
-  //     this.referralList = [];
-  //     return this.referralList
-  //   }
-  // }
-
-  // getReportTitle(items: any[]): string {
-  //   const lines: string[] = [];
-
-  //   items.forEach(item => {
-  //     const date = item.date?.[0]?.trim();
-  //     if (!date) return; // 無日期不處理
-
-  //     const visibleTitles = (item.title ?? []).filter((t: any) => t.show === true);
-  //     if (visibleTitles.length === 0) return; // 無顯示項跳過
-
-  //     // 合併多個標題
-  //     const titleText = visibleTitles.map((t: any) => t.text).join(' / ');
-  //     lines.push(`${date} - ${titleText}`);
-  //   });
-
-  //   return lines.join('<br>'); // 多筆跳行顯示
-  // }
   //#endregion
 
   //#region 居家訪視紀錄單
@@ -459,12 +355,37 @@ export class CaseOverviewComponent implements OnInit {
   //#endregion
 
   //#region 預防保健紀錄
+  async getHealthtData() {
+    const CaseID = this.ChildCaseData.CaseID;
+    if (!CaseID) return [];
+    try {
+      const response = await firstValueFrom(this.childCaseService.getHealthAnswer({ FormHeadID: CaseID }));
+      return response || [];
+    } catch (error) {
+      return [];
+    }
+  }
 
+  // 按鈕顏色選擇
+  getBtnClass(ICCode: string): string {
+    if (!this.healthdata || !Array.isArray(this.healthdata)) {
+      return 'btn btn-view';
+    }
+    const item = this.healthdata.find(x => x.ICCode === ICCode);
+    if (!item) {
+      return 'btn btn-view';
+    } else {
+      if (item.HealthResult === '1') {
+        return 'btn btn-green';
+      } else {
+        return 'btn btn-red';
+      }
+    }
+  }
   //#endregion
 
   //#region 按鈕相關功能
   addAccount() {
-    // this.router.navigate(['/organContent/organDoctorCheck']);
     this.router.navigate(['/organContent/organAccountAdded'], { queryParams: { mode: 'add' } });
   }
 
@@ -479,99 +400,11 @@ export class CaseOverviewComponent implements OnInit {
     this.router.navigateByUrl('/childCaseManagement');
   }
 
-  // onEdit(item: any) {
-  //   this.dialog.open(CaseMgmtComponent, {
-  //     width: '90vw',
-  //     maxHeight: '90vh',
-  //     panelClass: 'custom-dialog',
-  //     data: {
-  //       mode: 'edit',
-  //       FormItem: item
-  //     }
-  //   }).afterClosed().subscribe(result => {
-  //     if (result === 'refresh') {
-  //       this.refresh_data();
-  //     }
-  //   });
+  // getBtnClass(no: string): string {
+  //   const healthForms = this.caseCareList && this.caseCareList.length > 0 ? (this.caseCareList[0].HealthForm || []) : [];
+  //   const formNos = healthForms.map((f: any) => f.FormNo);
+  //   return formNos.includes(no) ? 'btn btn-green' : 'btn btn-view';
   // }
-
-  // async onAdd(): Promise<void> {
-  //   // 取得目前所有已存在的「管理日期」
-  //   const existingDates = (this.mgmtdata || [])
-  //     .map(d => {
-  //       const dateItem = (d.mgmt_items || []).find((item: { title: string; }) => item.title === '管理日期');
-  //       const rawDate = dateItem?.contain?.[0]?.date;
-  //       return rawDate ? dayjs(rawDate).format('YYYY-MM-DD') : null;
-  //     })
-  //     .filter((d): d is string => !!d); // 過濾 null
-
-  //   let selectedDate: string | null = null;
-
-  //   while (true) {
-  //     const { isConfirmed, value } = await this.sweetAlertService.showDatePicker('請選擇管理日期', '管理日期');
-
-  //     if (!isConfirmed || !value) return; // 使用者取消
-
-  //     const date = dayjs(value).format('YYYY-MM-DD');
-
-  //     if (existingDates.includes(date)) {
-  //       await this.sweetAlertService.showWarning('該管理日期已存在，請重新選擇');
-  //       continue;
-  //     }
-
-  //     selectedDate = date;
-  //     break;
-  //   }
-
-  //   const newItem = {
-  //     MgmtDate: selectedDate, // ✅ 如果你要傳到下一層，也可以加上
-  //   };
-
-  //   this.dialog.open(CaseMgmtComponent, {
-  //     width: '90vw',
-  //     maxHeight: '90vh',
-  //     panelClass: 'custom-dialog',
-  //     data: {
-  //       mode: 'add',
-  //       mgmtDate: selectedDate // ✅ 傳遞選好的日期（可選）
-  //     }
-  //   }).afterClosed().subscribe(result => {
-  //     if (result === 'refresh') {
-  //       this.refresh_data();
-  //     }
-  //   });
-  // }
-
-  // async onDelete(MgmtID: string): Promise<void> {
-  //   const CaseID = this.caseList[0].CaseID;
-
-  //   const confirm = await this.sweetAlertService.showConfirm(
-  //     '刪除確認',
-  //     '確定要刪除這筆資料嗎？'
-  //   );
-
-  //   if (!confirm.isConfirmed) return;
-
-  //   try {
-  //     const result = await firstValueFrom(this.childCaseService.deleteMgmtForm(CaseID, MgmtID));
-
-  //     if (result === true) {
-  //       await this.sweetAlertService.showSuccess('資料刪除成功');
-  //       this.refresh_data(); // ✅ 建議確認這會重新載入訪視清單
-  //     } else {
-  //       await this.sweetAlertService.showError('刪除失敗，請稍後再試');
-  //     }
-  //   } catch (error) {
-  //     console.error('刪除資料時發生錯誤:', error);
-  //     await this.sweetAlertService.showError('刪除資料失敗，請稍後再試');
-  //   }
-  // }
-
-  getBtnClass(no: string): string {
-    const healthForms = this.caseCareList && this.caseCareList.length > 0 ? (this.caseCareList[0].HealthForm || []) : [];
-    const formNos = healthForms.map((f: any) => f.FormNo);
-    return formNos.includes(no) ? 'btn btn-green' : 'btn btn-view';
-  }
   //#endregion
 
   //#region 頁數切換功能

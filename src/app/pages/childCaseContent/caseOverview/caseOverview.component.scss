@@ -316,15 +316,58 @@ td {
 
 .monitor-table-grid {
   display: grid;
-  grid-template-columns: 1fr 1fr; /* 一排兩個欄位 */
-  gap: 24px; /* 兩格之間間距，可依需求調整 */
+  grid-template-columns: 1fr 1fr;
+  /* 一排兩個欄位 */
+  gap: 24px;
+  /* 兩格之間間距，可依需求調整 */
   margin-bottom: 24px;
   padding: 20px;
 }
 
-.monitor-table-grid > div {
+.monitor-table-grid>div {
   background: #fff;
-  border-radius: 8px; /* 圓角 */
-  box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+  border-radius: 8px;
+  /* 圓角 */
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
   padding: 16px;
+}
+
+/* =========================================
+ * 預防保健記錄狀態文字顏色顯示
+ * ========================================= */
+.icon-label-group {
+  display: flex;
+  align-items: center;
+  margin-top: 5px;
+  margin-left: 20px;
+
+  .icon-green {
+    color: #31c15c;
+    font-size: 22px;
+    margin-right: 4px;
+  }
+
+  .icon-red {
+    color: #f39524;
+    font-size: 22px;
+    margin-right: 4px;
+  }
+
+  .icon-gray {
+    color: #838383;
+    font-size: 22px;
+    margin-right: 4px;
+  }
+
+  .label {
+    margin-right: 12px;
+    font-size: 16px;
+    color: #4b4b4b;
+    /* 你可以再依需求調整字型大小、顏色等 */
+  }
+
+  // 最後一個 label 可以不要右邊間距
+  .label:last-child {
+    margin-right: 0;
+  }
 }
