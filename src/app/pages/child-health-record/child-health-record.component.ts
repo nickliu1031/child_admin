@@ -34,39 +34,6 @@ export class ChildHealthRecordComponent {
   QuestionTitle = '';
   FormTitle = '';
 
-  //表單類別
-  // Form!: FormGroup;
-  today = new Date().toISOString().split('T')[0];
-  // form: any;
-
-  Questions = [
-    {
-      code: "1",
-      text: "清醒時俯臥，是否能將頭稍微抬離床面",
-      highlight: ["清醒時"]
-    },
-    {
-      code: "2",
-      text: "出現巨大聲音時，是否會驚嚇得手腳伸開或哭出來?",
-      highlight: []
-    },
-    {
-      code: "3",
-      text: "用手電筒照射寶寶的眼睛，他是否會眨眼?",
-      highlight: []
-    },
-    {
-      code: "4",
-      text: "在手邊搖動鈴鐺或其他會發出聲音的東西，事法會有反應(眨眼、驚嚇、忽然安靜下來、稍微轉頭等)?",
-      highlight: ["俯臥時"]
-    },
-    {
-      code: "5",
-      text: "用手電筒照射眼睛，是法有角膜(黑眼球部分)混濁或白瞳孔嗎?",
-      highlight: ["用手電筒照射眼睛，是法有角膜(黑眼球部分)混濁或白瞳孔嗎?"]
-    }
-  ]
-
   constructor(
     private router: Router,
     private route: ActivatedRoute,
@@ -85,9 +52,16 @@ export class ChildHealthRecordComponent {
     this.start = true;
     this.CaseInfo = this.childCaseService.getChildCaseInfo();
 
+
+
     // 取得資料
     this.ori_data = this.data.HealthData;
     this.QuestionData = await this.getHealthQuestion();
+
+    // 第五次TAB
+    // if (this.ori_data.ICCode !== 'IC76') {
+    //   this.tabs = '2';
+    // }
 
     if (this.QuestionData) {
       this.questionSelect(this.QuestionData);
@@ -133,19 +107,22 @@ export class ChildHealthRecordComponent {
       Head: new FormControl({ value: '', disabled: false }),
       HeadPercent: new FormControl({ value: '', disabled: false }),
       HealthResult: new FormControl({ value: '', disabled: false }),
+      GrowCheck: new FormControl({ value: null, disabled: false }),
       GrowResult: new FormControl({ value: '', disabled: false }),
+      BodyCheck: new FormControl({ value: null, disabled: false }),
       BodyResult: new FormControl({ value: '', disabled: false }),
+      DevelopCheck: new FormControl({ value: null, disabled: false }),
       DevelopResult: new FormControl({ value: '', disabled: false }),
-      GrowType1: new FormControl({ value: null, disabled: false }),
-      GrowType2: new FormControl({ value: null, disabled: false }),
-      GrowType3: new FormControl({ value: null, disabled: false }),
+      GrowReason1: new FormControl({ value: null, disabled: false }),
+      GrowReason2: new FormControl({ value: null, disabled: false }),
+      GrowReason3: new FormControl({ value: null, disabled: false }),
       GrowReason: new FormControl({ value: '', disabled: false }),
-      BodyType0: new FormControl({ value: null, disabled: false }),
-      BodyType1: new FormControl({ value: null, disabled: false }),
-      BodyType2: new FormControl({ value: null, disabled: false }),
-      BodyType3: new FormControl({ value: null, disabled: false }),
+      BodyReason0: new FormControl({ value: null, disabled: false }),
+      BodyReason1: new FormControl({ value: null, disabled: false }),
+      BodyReason2: new FormControl({ value: null, disabled: false }),
+      BodyReason3: new FormControl({ value: null, disabled: false }),
       BobyReason: new FormControl({ value: '', disabled: false }),
-      BodyGeneralReason: new FormControl({ value: '', disabled: false }),
+      BodyGeneralReasonStr: new FormControl({ value: '', disabled: false }),
       Question7: new FormControl({ value: null, disabled: false }),
       Question8: new FormControl({ value: null, disabled: false }),
       Question9: new FormControl({ value: null, disabled: false }),
@@ -272,20 +249,20 @@ export class ChildHealthRecordComponent {
     if (growResult) {
       const arr = growResult.split(',');
       // 先全部欄位都清空
-      this.Form.get('GrowType1')?.setValue(null);
-      this.Form.get('GrowType2')?.setValue(null);
-      this.Form.get('GrowType3')?.setValue(null);
+      this.Form.get('GrowReason1')?.setValue(null);
+      this.Form.get('GrowReason2')?.setValue(null);
+      this.Form.get('GrowReason3')?.setValue(null);
 
       arr.forEach((val: any) => {
         switch (val) {
           case '1':
-            this.Form.get('GrowType1')?.setValue('1');
+            this.Form.get('GrowReason1')?.setValue('1');
             break;
           case '2':
-            this.Form.get('GrowType2')?.setValue('1');
+            this.Form.get('GrowReason2')?.setValue('1');
             break;
           case '3':
-            this.Form.get('GrowType3')?.setValue('1');
+            this.Form.get('GrowReason3')?.setValue('1');
             break;
         }
       });
@@ -297,24 +274,24 @@ export class ChildHealthRecordComponent {
     if (bodyResult) {
       const arr = bodyResult.split(',');
       // 先全部欄位都清空
-      this.Form.get('BodyType0')?.setValue(null);
-      this.Form.get('BodyType1')?.setValue(null);
-      this.Form.get('BodyType2')?.setValue(null);
-      this.Form.get('BodyType3')?.setValue(null);
+      this.Form.get('BodyReason0')?.setValue(null);
+      this.Form.get('BodyReason1')?.setValue(null);
+      this.Form.get('BodyReason2')?.setValue(null);
+      this.Form.get('BodyReason3')?.setValue(null);
 
       arr.forEach((val: any) => {
         switch (val) {
           case '0':
-            this.Form.get('BodyType0')?.setValue('1');
+            this.Form.get('BodyReason0')?.setValue('1');
             break;
           case '1':
-            this.Form.get('BodyType1')?.setValue('1');
+            this.Form.get('BodyReason1')?.setValue('1');
             break;
           case '2':
-            this.Form.get('BodyType2')?.setValue('1');
+            this.Form.get('BodyReason2')?.setValue('1');
             break;
           case '3':
-            this.Form.get('BodyType3')?.setValue('1');
+            this.Form.get('BodyReason3')?.setValue('1');
             break;
         }
       });

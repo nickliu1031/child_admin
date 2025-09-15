@@ -34,6 +34,291 @@
                   <td>{{ Form.get('Phone1')?.value }}</td>
                 </tr>
                 <tr>
+                  <td class="td_title">性別</td>
+                  <td>
+                    <label>
+                      <input class="radio-no-gary" type="radio" formControlName="Sex" [value]="1" />男
+                    </label>
+
+                    <label>
+                      <input class="radio-no-gary" type="radio" formControlName="Sex" [value]="2" />女
+                    </label>
+                  </td>
+
+                  <td class="td_title">出生日期</td>
+                  <td>
+                    {{ Form.get('Birthday')?.value }}<br />
+                    (年齡：{{ Form.get('Age')?.value }})
+                  </td>
+
+                  <td class="td_title"
+                    *ngIf="Form.get('ICCode')?.value !== 'IC76' && Form.get('ICCode')?.value !== 'IC77'">早產兒</td>
+                  <td class="td_title"
+                    *ngIf="Form.get('ICCode')?.value === 'IC76' || Form.get('ICCode')?.value === 'IC77'"></td>
+
+                  <td *ngIf="Form.get('ICCode')?.value !== 'IC76' && Form.get('ICCode')?.value !== 'IC77'">
+                    矯正年齡：
+                    {{ Form.get('PrematureYear')?.value || '_____' }} 歲
+                    {{ Form.get('PrematureMonth')?.value || '_____' }} 月<br />
+                    預產期：
+                    {{ Form.get('PrematureDate')?.value || '_____年_____月_____日' }}
+                  </td>
+                  <td *ngIf="Form.get('ICCode')?.value === 'IC76' || Form.get('ICCode')?.value === 'IC77'"></td>
+                </tr>
+                <tr>
+                  <td class="td_title">現住地址</td>
+                  <td colspan="5">
+                    {{ Form.get('Address')?.value }}
+                  </td>
+                </tr>
+                <tr>
+                  <td class="td_title">身長/身高</td>
+                  <td>
+                    {{ Form.get('Height')?.value }} 公分
+                    ({{ Form.get('HeightPercent')?.value }} 百分位)
+                  </td>
+                  <td class="td_title">體重</td>
+                  <td>
+                    {{ Form.get('Weight')?.value }} 公斤
+                    ({{ Form.get('WeightPercent')?.value }} 百分位)
+                  </td>
+                  <td class="td_title">頭圍</td>
+                  <td>
+                    {{ Form.get('Head')?.value }} 公分
+                    ({{ Form.get('HeadPercent')?.value }} 百分位)
+                  </td>
+                </tr>
+              </table>
+
+
+              <table class="form_question">
+                <tr>
+                  <th colspan="8" style="background: #faebd4; text-align: left;">健康評估及建議措施</th>
+                </tr>
+                <tr>
+                  <td colspan="5">
+                    <div style="margin-top: 8px; text-align: left;">
+                      <label>
+                        <input type="radio" formControlName="HealthResult" value="1" />
+                        無明顯異常
+                      </label>
+                      <label style="margin-left: 10px;">
+                        <input type="radio" formControlName="HealthResult" value="2" />
+                        需注意或異常項目
+                      </label>
+                      <div style="margin-left: 144px;">
+                        <div>
+                          <label>
+                            <input type="radio" formControlName="GrowCheck" value="1" />生長評估：
+                            <label>
+                              <input type="radio" formControlName="GrowResult" value="1" />
+                              建議定期追蹤
+                            </label>
+                            <label>
+                              <input type="radio" formControlName="GrowResult" value="2" />
+                              建議轉介，進一步檢查
+                            </label>
+                          </label>
+                        </div>
+
+                        <div>
+                          <label>
+                            <input type="radio" formControlName="BodyCheck" value="1" />身體檢查：
+                            <label>
+                              <input type="radio" formControlName="BodyResult" value="1" />
+                              建議定期追蹤
+                            </label>
+                            <label>
+                              <input type="radio" formControlName="BodyResult" value="2" />
+                              建議轉介，進一步檢查
+                            </label>
+                          </label>
+                        </div>
+
+                        <div>
+                          <label>
+                            <input type="radio" formControlName="DevelopCheck" value="1" />發展評估：
+                            <label>
+                              <input type="radio" formControlName="DevelopResult" value="1" />
+                              建議定期追蹤
+                            </label>
+                            <label>
+                              <input type="radio" formControlName="DevelopResult" value="2" />
+                              建議轉介，進一步檢查
+                            </label>
+                          </label>
+                        </div>
+                      </div>
+                    </div>
+                  </td>
+                </tr>
+              </table>
+
+
+              <table class="form_question">
+                <tr>
+                  <th colspan="8" style="background: #faebd4; text-align: left;">需注意或異常項目</th>
+                </tr>
+
+                <tr>
+                  <td rowspan="1" class="td_title">生長評估</td>
+                  <td colspan="6">
+                    <div class="dev-question-block" style="display: flex; gap: 16px;">
+                      <label>
+                        <input type="radio" formControlName="GrowReason1" value="1" /> 身高問題
+                      </label>
+                      <label>
+                        <input type="radio" formControlName="GrowReason2" value="1" /> 體重問題
+                      </label>
+                      <label>
+                        <input type="radio" formControlName="GrowReason3" value="1" /> 頭圍問題
+                      </label>
+                    </div>
+                  </td>
+                </tr>
+
+                <tr>
+                  <td rowspan="1" class="td_title">身體檢查</td>
+                  <td colspan="5">
+                    <div class="dev-question-block" style="display: flex; gap: 16px;">
+                      <!-- <label>
+                        <input type="radio" formControlName="BodyReason0" value="1" /> 一般檢查：{{
+                        Form.get('BodyGeneralReasonStr')?.value
+                        || '____________' }}
+                      </label> -->
+                      <label>
+                        <input type="radio" formControlName="BodyReason0" value="1" />
+                        一般檢查：
+                        <span [ngStyle]="Form.get('BodyGeneralReasonStr')?.value ? {'color': 'gray'} : {}">
+                          {{ Form.get('BodyGeneralReasonStr')?.value || '____________' }}
+                        </span>
+                      </label>
+                      <label>
+                        <input type="radio" formControlName="BodyReason1" value="1" /> 眼睛檢查
+                      </label>
+                      <label>
+                        <input type="radio" formControlName="BodyReason2" value="1" /> 對聲音反應
+                      </label>
+                      <label>
+                        <input type="radio" formControlName="BodyReason3" value="1" /> 口腔檢查
+                      </label>
+                    </div>
+                  </td>
+                </tr>
+
+
+                <tr>
+                  <td [attr.rowspan]="Questionslength" class="td_title">
+                    發展異常題項
+                  </td>
+                  <td colspan="6">
+                    <div style="display: flex; gap: 16px;">
+                      <label>
+                        <input type="radio" formControlName="Question7" [value]="1" /> 動作
+                      </label>
+                      <label>
+                        <input type="radio" formControlName="Question8" [value]="1" /> 語言
+                      </label>
+                      <label>
+                        <input type="radio" formControlName="Question9" [value]="1" /> 認知
+                      </label>
+                      <label>
+                        <input type="radio" formControlName="Question10" [value]="1" /> 社會情緒
+                      </label>
+                      <label>
+                        <input type="radio" formControlName="Question11" [value]="1" /> 其他
+                      </label>
+                    </div>
+                  </td>
+                </tr>
+
+                <ng-container *ngIf="QuestionList.length > 0">
+                  <tr>
+                    <td colspan="6">
+                      <div class="question-title">
+                        <div>
+                          {{ getQuestionTitle() }}家長記錄事項「發展狀況」選項
+                        </div>
+                        <div style="margin-right: 5px;">異常</div>
+                      </div>
+                    </td>
+                  </tr>
+                  <tr *ngFor="let item of QuestionList; let i = index">
+                    <td colspan="6">
+                      <div class="question">
+                        <div>
+                          {{ item.code }}. <span [innerHTML]="highlightText(item.text, item.highlight)"></span>
+                        </div>
+                        <div style="margin-right: 10px;">
+                          <input type="radio" [formControlName]="'Col' + (i + 1)" [value]="1" />
+                        </div>
+                      </div>
+                    </td>
+                  </tr>
+                </ng-container>
+              </table>
+
+              <table class="form_question">
+                <tr>
+                  <th colspan="5" style="text-align: left;">健保卡</th>
+                </tr>
+                <tr>
+                  <td class="td_title">健保卡就醫序號</td>
+                  <td>
+                    <label *ngIf="Form.get('ICCode')?.value === 'IC75' || Form.get('ICCode')?.value === 'IC15'">
+                      <input type="radio" formControlName="ICCode" value="IC15" />
+                      IC15(醫院)
+                    </label>
+                    <label *ngIf="Form.get('ICCode')?.value === 'IC75' || Form.get('ICCode')?.value === 'IC15'"
+                      style="margin-left: 16px;">
+                      <input type="radio" formControlName="ICCode" value="IC75" />
+                      {{ Form.get('ICCode')?.value }}(診所)
+                    </label>
+                    <label *ngIf="Form.get('ICCode')?.value !== 'IC75'">
+                      {{ Form.get('ICCode')?.value }}
+                    </label>
+                  </td>
+                  <td class="td_title">特約醫事機構代碼</td>
+                  <td>{{ Form.get('HospitalID')?.value }}</td>
+                </tr>
+              </table>
+
+              <div style="text-align: left;">
+                註:本記錄表填表方式請參照「兒童預防保健健檢查紀錄電子檔申報格式；並留存乙份於病歷」
+              </div>
+            </div>
+            <div class="button-container">
+              <button class="back-button" (click)="onClose()">關閉</button>
+            </div>
+          </form>
+        </div>
+      </ng-container>
+    </div>
+    <div *ngSwitchCase="'2'">
+      <ng-container *ngIf="start">
+        <div class="child-form">
+          <form *ngIf="Form && QuestionList.length > 0" [formGroup]="Form">
+
+
+            <div class="medical-form-block">
+              <div class="mask"></div>
+
+              <div style="text-align: right;">就醫日期：{{ Form.get('FuncDate')?.value }}</div>
+
+
+              <table class="form_question">
+                <tr>
+                  <th colspan="8" style="text-align: left;">基本資料</th>
+                </tr>
+                <tr>
+                  <td class="td_title">姓名</td>
+                  <td>{{ Form.get('Name')?.value }}</td>
+                  <td class="td_title">身分證字號</td>
+                  <td>{{ Form.get('PersonalID')?.value }}</td>
+                  <td class="td_title">連絡電話</td>
+                  <td>{{ Form.get('Phone1')?.value }}</td>
+                </tr>
+                <tr>
                   <td class="td_title">出生日期</td>
                   <td>
                     {{ Form.get('Birthday')?.value }}<br />
@@ -158,13 +443,13 @@
                   <td colspan="6">
                     <div class="dev-question-block" style="display: flex; gap: 16px;">
                       <label>
-                        <input type="radio" formControlName="GrowType1" value="1" /> 身高問題
+                        <input type="radio" formControlName="GrowReason1" value="1" /> 身高問題
                       </label>
                       <label>
-                        <input type="radio" formControlName="GrowType2" value="1" /> 體重問題
+                        <input type="radio" formControlName="GrowReason2" value="1" /> 體重問題
                       </label>
                       <label>
-                        <input type="radio" formControlName="GrowType3" value="1" /> 頭圍問題
+                        <input type="radio" formControlName="GrowReason3" value="1" /> 頭圍問題
                       </label>
                     </div>
                   </td>
@@ -175,18 +460,18 @@
                   <td colspan="5">
                     <div class="dev-question-block" style="display: flex; gap: 16px;">
                       <label>
-                        <input type="radio" formControlName="BodyType0" value="1" /> 一般檢查：{{
+                        <input type="radio" formControlName="BodyReason0" value="1" /> 一般檢查：{{
                         Form.get('BodyGeneralReason')?.value
                         || '____________' }}
                       </label>
                       <label>
-                        <input type="radio" formControlName="BodyType1" value="1" /> 眼睛檢查
+                        <input type="radio" formControlName="BodyReason1" value="1" /> 眼睛檢查
                       </label>
                       <label>
-                        <input type="radio" formControlName="BodyType2" value="1" /> 對聲音反應
+                        <input type="radio" formControlName="BodyReason2" value="1" /> 對聲音反應
                       </label>
                       <label>
-                        <input type="radio" formControlName="BodyType3" value="1" /> 口腔檢查
+                        <input type="radio" formControlName="BodyReason3" value="1" /> 口腔檢查
                       </label>
                     </div>
                   </td>
@@ -280,10 +565,7 @@
         </div>
       </ng-container>
     </div>
-    <div *ngSwitchCase="'2'">
-    </div>
-    <div *ngSwitchDefault>
-      no tabs
-    </div>
   </ng-container>
+
+
 </div>
