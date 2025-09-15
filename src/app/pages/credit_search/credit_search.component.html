@@ -33,6 +33,23 @@
               bindValue="value" placeholder="教育訓練狀態" [searchable]="false" [clearable]="true">
             </ng-select>
           </div>
+
+          <div class="form_item">
+            <div class="item-name">年度</div>
+            <input matInput class="custom-date-input" [matDatepicker]="other_sdate_datepicker" placeholder="年/月/日"
+              formControlName="other_sdate" readonly>
+            <mat-datepicker-toggle matSuffix [for]="other_sdate_datepicker"></mat-datepicker-toggle>
+            <mat-datepicker #other_sdate_datepicker startView="multi-year" panelClass="year-picker"
+              (yearSelected)="chooseStartYear($event, other_sdate_datepicker)"></mat-datepicker>
+
+            <span style="padding: 0 10px;">～</span>
+
+            <input matInput class="custom-date-input" [matDatepicker]="other_edate_datepicker" placeholder="年/月/日"
+              formControlName="other_edate" readonly>
+            <mat-datepicker-toggle matSuffix [for]="other_edate_datepicker"></mat-datepicker-toggle>
+            <mat-datepicker #other_edate_datepicker startView="multi-year" panelClass="year-picker"
+              (yearSelected)="chooseEndYear($event, other_edate_datepicker)"></mat-datepicker>
+          </div>
         </form>
       </div>
       <div class="button-container">
@@ -43,7 +60,7 @@
 
     <div class="table-header">
       <mat-icon class="icon_style">list</mat-icon>
-      <span>{{credit_year}}年學分數查詢</span>
+      <span>學分數查詢</span>
       <button class="export-function" (click)="exportData()">匯出學分</button>
     </div>
 
@@ -56,8 +73,7 @@
               <th>No</th>
               <th>醫師名稱</th>
               <th>醫師證號</th>
-              <th>所屬醫療院所</th>
-              <th>所屬衛生局</th>
+              <th>年度</th>
               <th>核心訓練(已取得/總學分)</th>
               <th>專業訓練(已取得/總學分)</th>
               <th>系統操作(已取得/總學分)</th>
@@ -70,8 +86,7 @@
               <td>{{ item.no }}</td>
               <td>{{ item.doctorName }}</td>
               <td>{{ item.doctorId }}</td>
-              <td>{{ item.hospital }}</td>
-              <td>{{ item.healthBureau }}</td>
+              <td>{{ item.year }}</td>
               <td>{{ item.coreTraining.acquired }} / {{ item.coreTraining.total }}</td>
               <td>{{ item.specialTraining.acquired }} / {{ item.specialTraining.total }}</td>
               <td>{{ item.systemOperation.acquired }} / {{ item.systemOperation.total }}</td>
