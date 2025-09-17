@@ -169,7 +169,7 @@
               <td>{{ item.ContactStatusDesc }}</td>
               <td>
                 <div class="action-buttons">
-                  <button *ngIf="item.STATUS === '3'" class="btn btn-edit">
+                  <button *ngIf="item.STATUS === '3'" class="btn btn-edit" (click)="onAccept(item)">
                     <i class="fas fa-edit"></i> 收案
                   </button>
                 </div>

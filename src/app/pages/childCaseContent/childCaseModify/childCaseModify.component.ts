@@ -112,6 +112,10 @@ export class ChildCaseModifyComponent implements OnInit {
           // 編輯模式才取得原始資料
           this.ori_data = await this.get_data();
           this.ori_data_save = { ...this.ori_data };
+        } else if (this.mode === 'accept') {
+          const CaseInfo = this.childCaseService.getChildCaseInfo()
+          this.ori_data = CaseInfo;
+          this.ori_data_save = { ...CaseInfo }; // 建議也備份
         } else {
           const CaseInfo = this.childCaseService.getChildCaseInfo()
           if (CaseInfo) {
@@ -255,6 +259,24 @@ export class ChildCaseModifyComponent implements OnInit {
       MotherIdnoControl.updateValueAndValidity();
       MDirectionsControl.updateValueAndValidity();
     }
+
+    // 帶入父親資料
+    if (this.Form.get('isFDataSource')?.value === true) {
+      const ContactNameControl = this.Form.get('ContactName');
+      const ContactIdnoControl = this.Form.get('ContactIdno');
+      this.Form.get('FatherName').setValue(ContactNameControl?.value);
+      this.Form.get('FatherIdno').setValue(ContactIdnoControl?.value);
+    }
+
+
+    // 帶入母親資料
+    if (this.Form.get('isMDataSource')?.value === true) {
+      const ContactNameControl = this.Form.get('ContactName');
+      const ContactIdnoControl = this.Form.get('ContactIdno');
+      this.Form.get('MotherName').setValue(ContactNameControl?.value);
+      this.Form.get('MotherIdno').setValue(ContactIdnoControl?.value);
+    }
+
 
     // 單獨將通知函檔名帶入uploadedFileName
     if (this.ori_data.ReferralFileID) {
@@ -568,23 +590,6 @@ export class ChildCaseModifyComponent implements OnInit {
         }
       });
     });
-
-    // return new Promise((resolve, reject) => {
-    //   this.childCaseService.searchCaseData(data_import).subscribe({
-    //     next: (response: any) => {
-    //       if (response && response.length > 0) {
-    //         // 將陣列第一筆轉成物件回傳
-    //         const obj = { ...response[0] };
-    //         resolve(obj);
-    //       } else {
-    //         resolve({});
-    //       }
-    //     },
-    //     error: (error: any) => {
-    //       reject(error);
-    //     }
-    //   });
-    // });
   }
 
   async get_city_area_code() {
@@ -792,11 +797,11 @@ export class ChildCaseModifyComponent implements OnInit {
         isFDataSource: !!formValues.isFDataSource,
         FatherName: formValues.FatherName,
         FatherScCode: formValues.FatherIdno,
-        FDirections: formValues.Fdirections,
+        FDirections: formValues.FDirections,
         isMDataSource: !!formValues.isMDataSource,
         MotherName: formValues.MotherName,
         MotherScCode: formValues.MotherIdno,
-        MDirections: formValues.Mdirections,
+        MDirections: formValues.MDirections,
         MultipleBirths: String(formValues.parity),
         Fetus: String(formValues.parity_num),
         IsAccept: !!formValues.IsAccept,
@@ -809,8 +814,10 @@ export class ChildCaseModifyComponent implements OnInit {
         CaseSourceText4: formValues.CaseSourceText4,
         CaseSourceText6: formValues.CaseSourceText6,
         Summary: formValues.Summary,
-        //  Module_File & Module_Image Data
-        WebControlID: 'FormHead'
+        // Module_File & Module_Image Data
+        WebControlID: 'FormHead',
+        // 媒合狀態變更
+        mode: this.mode,
       }
 
       // 行政審查重新送審
@@ -865,7 +872,7 @@ export class ChildCaseModifyComponent implements OnInit {
         }
       }
 
-      if (this.mode === 'add') {
+      if (this.mode !== 'edit') {
         data.CreateUserID = user?.account_id,
           data.CreateDate = new Date(),
           data.CreateUserName = user.username,
@@ -873,6 +880,10 @@ export class ChildCaseModifyComponent implements OnInit {
           data.MID = user?.unit_id
       }
 
+      if (this.mode === 'accept') {
+        data.Sno = this.ori_data.Sno,
+          data.CaseAcceptListId = this.ori_data.CaseAcceptListId
+      }
 
       // ✅ 呼叫 API 傳送到後端
       const requestDataArray = [data]; // 如果有多筆可以調整為多筆

@@ -601,54 +601,15 @@ export class ChildCaseManagementComponent implements OnInit, CacheAware {
       this.Form.patchValue({ caseTracking_b: queryObj.caseTracking_b }, { emitEvent: false });
     }
 
-    // 收案滿月幼兒身分證仍為空白
-    // if (queryObj.NoId) {
-    //   form_values.NoId = queryObj.NoId
-    //   this.Form.controls['NoId'].setValue(form_values.NoId);
-    // }
     if (queryObj.NoId) {
       form_values.NoId = queryObj.NoId
       this.Form.patchValue({ NoId: queryObj.NoId }, { emitEvent: false });
     }
 
-    // 審查狀態
-    // if (queryObj.reviewStatus) {
-    //   form_values.reviewStatus = queryObj.reviewStatus
-    //   this.Form.controls['reviewStatus'].setValue(form_values.reviewStatus);
-    // }
     if (queryObj.reviewStatus) {
       form_values.reviewStatus = queryObj.reviewStatus
       this.Form.patchValue({ reviewStatus: queryObj.reviewStatus }, { emitEvent: false });
     }
-
-    // 檢查日期區間
-    // if (form_values.GetCaseStart && form_values.GetCaseEnd) {
-    //   if (new Date(form_values.GetCaseStart) > new Date(form_values.GetCaseEnd)) {
-    //     this.sweetAlertService.showError('起始日期不能大於結束日期');
-    //     return;
-    //   }
-    // }
-
-    // 給予GetCaseDate的查詢區間(衛生局)
-    // if (this.searchMode === 'A') {
-    //   if (form_values.schedule === '1') {
-    //     const careend = this.Form.get('careEnd').value;
-    //     const todayTWFormat = this.formatToTWDate(this.today.toISOString().split('T')[0]);
-    //     const careendTWFormat = this.formatToTWDate(careend);
-
-    //     if (careendTWFormat === todayTWFormat) {
-    //       form_values.GetCaseEnd = this.today;
-    //     } else {
-    //       form_values.GetCaseEnd = new Date(this.custom);
-    //     }
-    //     form_values.GetCaseStart = new Date(this.careStart);
-    //   } else if (form_values.schedule === '2') {
-    //     form_values.caseTracking_b = '1';
-    //     delete form_values.GetCaseStart;
-    //     delete form_values.GetCaseEnd;
-    //   }
-    //   delete form_values.careEnd;
-    // }
 
     // 根據角色設定查詢條件
     if (this.isADSearch === '0') {

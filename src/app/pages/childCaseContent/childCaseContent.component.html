@@ -1,10 +1,10 @@
 <div class="buttons">
   <button class="tab-btn tab1" [class.active]="isActive('childCaseModify') && mode === 'edit' && showTab1()"
-    (click)="goModify('edit')" *ngIf="mode !== 'add'">
+    (click)="goModify('edit')" *ngIf="mode === 'edit'">
     幼兒基本資料
   </button>
 
-  <button class="tab-btn tab1" [class.active]="isActive('childCaseModify')" *ngIf="mode === 'add' && showTab1()">
+  <button class="tab-btn tab1" [class.active]="isActive('childCaseModify')" *ngIf="(mode === 'add' || mode === 'accept') && showTab1()">
     建立個案
   </button>
 

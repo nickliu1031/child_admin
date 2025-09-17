@@ -11,6 +11,9 @@ import { Router } from '@angular/router';
 import { AppInitializationService } from '../../providers/services/app-initialization';
 import { LoadingService } from '../../providers/services/loading.service';
 import { CacheAware } from '../../cache-aware'
+import { AccountService } from '../../providers/services/account.service'
+import { ChildCaseService } from '../../providers/services/child-case.service';
+import dayjs from 'dayjs';
 
 @Component({
   selector: 'app-parents-apply',
@@ -52,6 +55,8 @@ export class ParentsApplyComponent implements OnInit, CacheAware {
     private loadingService: LoadingService,
     private formBuilder: FormBuilder,
     private esxportToExcelService: ExportToExcelService,
+    private childCaseService: ChildCaseService,
+    private accountService: AccountService,
   ) { }
 
   //#region 初始化
@@ -252,6 +257,51 @@ export class ParentsApplyComponent implements OnInit, CacheAware {
         console.error('查詢失敗:', error);
       }
     );
+  }
+
+  onAccept(item: any) {
+    let isMDataSource = false;
+    let isFDataSource = false;
+
+    if (item.Relation === '1') {
+      isMDataSource = true;
+    } else if (item.Relation === '2') {
+      isFDataSource = true;
+    }
+
+    const data_import = {
+      //幼兒基本資料
+      KidsName: item.ChildName,
+      ChildIdno: item.ChildIdno,
+      noChildIdno: !item.ChildIdno,
+      ChildSex: item.ChildSex,
+      parity: item.Parity,
+      parity_num: item.Parity_num,
+      BirthDay: item.KidsBD,
+      getCaseDate: new Date(),
+      ContactName: item.ContactName,
+      ContactIdno: item.ContactIdno,
+      Relation: item.Relation,
+      RelationOther: item.RelationOther,
+      ContactTel: item.ContactTel,
+      LivingCityCode: item.LivingCityCode,
+      LivingAreaCode: item.LivingAreaCode,
+      LivingAdressZip: item.LivingAdressZip,
+      LivingAdress: item.LivingAdress,
+      MotherIdno: item.MomIdno,
+      isMDataSource: isMDataSource,
+      isFDataSource: isFDataSource,
+      //媒合資料
+      Sno: item.Sno,
+      CaseAcceptListId: item.CaseAcceptListId,
+    }
+
+    // 資料存入Storgae
+    this.childCaseService.setChildCaseInfo(data_import);
+
+
+    //直接導航，不傳 `state`
+    this.router.navigate(['/childCaseContent/childCaseModify'], { queryParams: { mode: 'accept' } });
   }
 
   // 匯出excel表
