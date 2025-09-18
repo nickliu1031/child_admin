@@ -2,7 +2,7 @@
 
   <mat-card>
     <mat-card-header>
-      <mat-card-title>全國幼兒未媒合清冊</mat-card-title>
+      <mat-card-title>全國幼兒清冊</mat-card-title>
     </mat-card-header>
 
     <div class="table-header">
@@ -57,7 +57,7 @@
           <thead>
             <tr>
               <th>狀態</th>
-              <th>狀態原因</th>
+              <!-- <th>狀態原因</th> -->
               <th>低體重</th>
               <th>地方</th>
               <th>出生縣市</th>
@@ -75,8 +75,8 @@
           </thead>
           <tbody *ngIf="pagedData.length > 0; else noData">
             <tr *ngFor="let item of pagedData; let i = index">
-              <td>{{ (item.ajc_Sno) ? item.cd_CODE_DTL_DESC : '未申請' }}</td>
-              <td>{{ (item.ajc_Sno) ? item.cal_STATUS_OTHER : '未申請' }}</td>
+              <td>{{ getStatus(item) }}</td>
+              <!-- <td>{{ (item.ajc_Sno) ? item.cal_STATUS_OTHER : '未申請' }}</td> -->
               <td [style.color]="(item.lbw_CaseSno) ? 'red': ''">{{ (item.lbw_CaseSno) ? '是' : '否' }}</td>
               <td>{{ item.bn_NBBIRTHPLACE }}</td>
               <td>{{ item.bn_NBBIRTHADDRNAME }}</td>

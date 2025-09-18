@@ -230,6 +230,16 @@ export class BirthNotificationComponent implements OnInit {
     }
   }
 
+  getStatus(item: any) {
+    if(item.fh_ID && item.fh_GetCaseDate) {
+      return '已完成收案'
+    } else if (item.fh_ID && !item.fh_GetCaseDate) {
+      return '衛生局已派案醫師尚未收案'
+    } else {
+      return '衛生局尚未派案'
+    }
+  }
+
 
 
   exportData() {
@@ -417,9 +427,11 @@ export class BirthNotificationComponent implements OnInit {
   }
   //#endregion
 
-  // 將身分證字號後三碼遮蔽為***
+  // 將身分證字號中間三碼遮蔽為***
   maskId(id: string): string {
     if (!id) return '';
-    return id.length > 3 ? id.slice(0, -3) + '***' : '***';
+    if (id.length < 6) return id.slice(0, 3) + '***'; // 長度不足還是遮到最後
+    // 前3碼 + *** + 後面
+    return id.slice(0, 3) + '***' + id.slice(6);
   }
 }
