@@ -1,9 +1,5 @@
 export const list = [
     {
-        name: '幼兒個案清單',
-        value: 'R01'
-    },
-    {
         name: '各行政區資源布建情形',
         value: 'R02'
     },
@@ -46,9 +42,5 @@ export const list = [
     {
         name: '個案變更專責醫師次數統計',
         value: 'R12'
-    },
-    {
-        name: '通報轉介及居家訪視個案名單',
-        value: 'R13'
     }
 ]
