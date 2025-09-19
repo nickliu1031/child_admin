@@ -211,6 +211,8 @@ export class CaseMgmtRecordComponent implements OnInit {
 
       const date = dayjs(value).format('YYYY-MM-DD');
       const today = dayjs().format('YYYY-MM-DD');
+      const getCaseDate = dayjs(this.ChildCaseData.GetCaseDate).format('YYYY-MM-DD');
+      const birthDay = dayjs(this.ChildCaseData.BirthDay).format('YYYY-MM-DD');
 
       // 新增：判斷選擇日期是否大於今日
       if (date > today) {
@@ -220,6 +222,16 @@ export class CaseMgmtRecordComponent implements OnInit {
 
       if (existingDates.includes(date)) {
         await this.sweetAlertService.showWarning('該管理日期已存在，請重新選擇');
+        continue;
+      }
+
+      if (date < getCaseDate) {
+        await this.sweetAlertService.showWarning('選擇日期不可小於收案日期，請重新選擇');
+        continue;
+      }
+
+      if (date < birthDay) {
+        await this.sweetAlertService.showWarning('選擇日期不可小於幼兒生日，請重新選擇');
         continue;
       }
 

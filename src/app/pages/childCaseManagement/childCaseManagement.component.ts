@@ -660,7 +660,8 @@ export class ChildCaseManagementComponent implements OnInit, CacheAware {
       OwnerID: item.OwnerID,
       ChildIdno: item.ChildIdno,
       KidsName: item.KidsName,
-      BirthDay: item.BirthDay ? dayjs(item.BirthDay).format('YYYY/MM/DD') : ''
+      BirthDay: item.BirthDay ? dayjs(item.BirthDay).format('YYYY/MM/DD') : '',
+      GetCaseDate: item.GetCaseDate
     });
 
     // 直接導航，不傳 `state`
