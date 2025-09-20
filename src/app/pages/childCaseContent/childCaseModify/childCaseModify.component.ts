@@ -1,3 +1,4 @@
+import { resolve } from 'node:path';
 import { ChildCaseService } from './../../../providers/services/child-case.service';
 import { AccountService } from '../../../providers/services/account.service'
 import { Component, Injector, OnInit } from '@angular/core';
@@ -17,8 +18,14 @@ import { SignaturePadDialogComponent } from '../../../components/signature_pad/s
 import { IdNumberValidator } from '../../../providers/services/verification.service';
 import { DomSanitizer, SafeUrl } from '@angular/platform-browser';
 import dayjs from 'dayjs';
+import utc from 'dayjs/plugin/utc';
+import timezone from 'dayjs/plugin/timezone';
 import { RouteReuseStrategy } from '@angular/router';
 import { RouterStrategy } from '../../../routecache';
+import { MatMonthView } from '@angular/material/datepicker';
+
+dayjs.extend(utc);
+dayjs.extend(timezone);
 
 @Component({
   selector: 'app-childCaseModify',
@@ -258,6 +265,12 @@ export class ChildCaseModifyComponent implements OnInit {
 
       MotherIdnoControl.updateValueAndValidity();
       MDirectionsControl.updateValueAndValidity();
+    }
+
+    const Relation = this.Form.get('Relation')?.value;
+    if (Relation === '4' || Relation === '5' || Relation === '6') {
+      this.Form.get('RelationOther').enable()
+      this.Form.get('RelationOther').updateValueAndValidity();
     }
 
     // 帶入父親資料
@@ -889,12 +902,79 @@ export class ChildCaseModifyComponent implements OnInit {
       const requestDataArray = [data]; // 如果有多筆可以調整為多筆
       await firstValueFrom(this.childCaseService.updateCaseInfo(requestDataArray));
 
+      await this.downloadAgreementPdf(data);
+
       await this.sweetAlertService.showSuccess('資料儲存成功');
       this.router.navigateByUrl('/childCaseManagement');
     } catch (error) {
       console.error('檔案上傳或資料儲存失敗:', error);
       await this.sweetAlertService.showError('檔案上傳或資料儲存失敗');
     }
+  }
+
+  async downloadAgreementPdf(Casedata: any) {
+    const formData = this.Form.getRawValue();
+    const user = this.user_obj;
+
+    const fullAddress = this.buildFullAddressSimple(
+      formData.LivingCityCode,
+      formData.LivingAreaCode,
+      formData.LivingAdress
+    );
+
+    const TransOrganCode = formData.TransMedicalInstitutionCode;
+    let TransOrganName;
+    let TransOrganTel;
+    if (TransOrganCode) {
+      const organdataArr: any[] = await firstValueFrom(this.commonApiService.get_organname_by_organcode({ OrganCode: TransOrganCode }));
+      TransOrganName = organdataArr[0].OrganName;
+      TransOrganTel = organdataArr[0].OrganTel;
+    }
+
+
+
+    const Age = this.toYMDInTaipei(formData.BirthDay)
+
+    const data: any = {
+      KidsName: formData.KidsName,
+      ChildIdno: formData.ChildIdno,
+      ChildSex: formData.ChildSex === '1' ? '男' : formData.ChildSex === '2' ? '女' : '',
+      ContactName: formData.ContactName,
+      ContactIdno: formData.ContactIdno,
+      FatherName: formData.FatherName,
+      FatherIdno: formData.FatherIdno,
+      FDirections: formData.FDirections,
+      MotherName: formData.MotherName,
+      MotherIdno: formData.MotherIdno,
+      MDirections: formData.MDirections,
+      getCaseDate: formData.getCaseDate ? new Date(formData.getCaseDate).toISOString().slice(0, 10) : '',
+      ContactTel: formData.ContactTel,
+      parity: formData.parity,
+      parity_num: formData.parity_num,
+      Relation: formData.Relation,
+      RelationOther1: formData.Relation === '4' ? formData.RelationOther : '',
+      RelationOther2: (formData.Relation === '5' || formData.Relation === '6') ? formData.RelationOther : '',
+      isMDataSource1: formData.isMDataSource ? '1' : '',
+      isMDataSource2: formData.isMDataSource ? '1' : '',
+      isFDataSource1: formData.isFDataSource ? '1' : '',
+      isFDataSource2: formData.isFDataSource ? '1' : '',
+      Year: Age.year,
+      Month: Age.month,
+      Day: Age.day,
+      Address: fullAddress,
+      Doctor: formData.TransDoctorName ? formData.TransDoctorName : user.username,
+      OrganName: TransOrganName ? TransOrganName : user.userHospsName,
+      OrganTel: TransOrganTel ? TransOrganTel : user.OrganTel,
+      SigFileName: Casedata.SigFileName ? Casedata.SigFileName : this.sigFileName,
+    }
+    this.http.post('/admin/api/kids-case-base/generateAgreementPdf', data, { responseType: 'blob' })
+      .subscribe(blob => {
+        const url = window.URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = '家長同意書.pdf';
+        a.click();
+      });
   }
 
   async onDelete(): Promise<void> {
@@ -1024,7 +1104,25 @@ export class ChildCaseModifyComponent implements OnInit {
   //#endregion
 
   //#region 其他功能
+  toYMDInTaipei(iso: string) {
+    const d = dayjs.utc(iso).tz('Asia/Taipei');
+    return {
+      year: d.year(),
+      month: d.month() + 1, // month() 從 0 開始
+      day: d.date()
+    };
+  }
 
+  buildFullAddressSimple(
+    cityCode: string,
+    areaCode: string,
+    address: string,
+  ): string {
+    const city = this.cityAreaA.find(c => c.areaCode === cityCode)?.areaName || '';
+    const area = this.cityAreaB.find(a => a.areaCode === areaCode)?.areaName || '';
+    // 若 city / area 找不到可視需求決定是否保留原代碼或留空
+    return `${city}${area}${address || ''}`;
+  }
 
   // 同居住地址 Checkbox
   same_address(event: any, type: string) {

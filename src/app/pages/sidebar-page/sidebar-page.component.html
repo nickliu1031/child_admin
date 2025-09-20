@@ -33,7 +33,7 @@
 
     <div class="sub-menu" *ngIf="isAccountMenuOpen12">
       <ng-container [ngSwitch]="ProcessUnit">
-        <ng-container *ngSwitchCase="'1'">
+        <ng-container *ngSwitchCase="'0' || '1'">
           <ul>
             <li *ngIf="permissions['dashboard-Bureau']">
               <a [routerLink]="['/dashboard-Bureau']">● 業務儀表板</a>

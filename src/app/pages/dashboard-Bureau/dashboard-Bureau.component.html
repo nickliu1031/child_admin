@@ -61,15 +61,17 @@
           <div class="doctor-function-wrapper">
             <div class="report-block">
               <div class="report-function-title">報表匯出</div>
-              <button class="func-button" type="button">院所匯出</button>
-              <button class="func-button" type="button">醫師匯出</button>
-              <button class="func-button" type="button">收案總數總表</button>
-              <button class="func-button" type="button">通報轉介及居家訪視個案名單</button>
-              <button class="func-button" type="button">個案結案理由統計</button>
-              <button class="func-button" type="button">個案管理細項統計</button>
-              <button class="func-button" type="button">各區院所醫師及收案數統計</button>
-              <button class="func-button" type="button">團體衛教資料表統計</button>
-              <button class="func-button" type="button">行政審查狀態統計</button>
+              <button class="func-button" type="button" [routerLink]="'/report/R02'">各行政區資源布建情形</button>
+              <button class="func-button" type="button" [routerLink]="'/report/R03'">指定收案媒合狀況統計</button>
+              <button class="func-button" type="button" [routerLink]="'/report/R04'">院所新生兒轉介成效統計</button>
+              <button class="func-button" type="button" [routerLink]="'/report/R05'">媒合平台使用情形統計</button>
+              <button class="func-button" type="button" [routerLink]="'/report/R06'">各區院所年度收案情形</button>
+              <button class="func-button" type="button" [routerLink]="'/report/R07'">醫師收案總數與年齡分布統計</button>
+              <button class="func-button" type="button" [routerLink]="'/report/R08'">個案管理細項統計</button>
+              <button class="func-button" type="button" [routerLink]="'/report/R09'">個案逾期未完成管理項目統計</button>
+              <button class="func-button" type="button" [routerLink]="'/report/R10'">個案結案理由統計</button>
+              <button class="func-button" type="button" [routerLink]="'/report/R11'">行政審查狀態統計</button>
+              <button class="func-button" type="button" [routerLink]="'/report/R12'">個案變更專責醫師次數統計</button>
             </div>
           </div>
 

@@ -375,6 +375,7 @@
               <th>幼兒年齡</th>
               <th>幼兒身分證</th>
               <th>個案來源</th>
+              <th>收案日期</th>
               <th>管理功能</th>
               <th>結案日期</th>
             </tr>
@@ -405,6 +406,7 @@
                 </ng-template>
               </td>
               <td>{{ getCaseTypeName(item.CaseType) }}</td>
+              <td>{{ item.GetCaseDate | date: 'yyyy-MM-dd' }}</td>
               <td>
                 <div class="action-buttons">
                   <button class="btn btn-edit" (click)="onEdit(item)">
