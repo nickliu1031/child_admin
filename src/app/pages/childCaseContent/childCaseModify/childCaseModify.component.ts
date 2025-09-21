@@ -678,8 +678,9 @@ export class ChildCaseModifyComponent implements OnInit {
   //#region 按鈕相關功能
   async onAcceptCase(reSendReveiw: string) {
     const formValues = this.Form.getRawValue();
-
     const user = this.user_obj;
+
+    this.loadingService.OpenLoading();
 
     // 檢查年齡是否超過3歲
     if (formValues.BirthDay) {
@@ -864,23 +865,39 @@ export class ChildCaseModifyComponent implements OnInit {
             await firstValueFrom(this.commonApiService.deleteReferralFile(oldFileName));
           }
         }
-      }
+      } else {
+        // 存入線上簽名檔
+        if (this.signatureUrl) {
+          // 上傳新簽名
+          const response = await firstValueFrom(this.commonApiService.uploadSignature(this.signatureUrl));
 
-      // 存入線上簽名檔
-      if (this.signatureUrl) {
-        // 上傳新簽名
-        const response = await firstValueFrom(this.commonApiService.uploadSignature(this.signatureUrl));
+          // 處理檔案上傳回傳訊息
+          if (response.success) {
+            data.SigFileName = response.fileName;
+            data.SigDescription = this.sigDescription;
+            data.SigSort = 0;
+            data.oldSigFileID = this.sigFileID
 
-        // 處理檔案上傳回傳訊息
-        if (response.success) {
-          data.SigFileName = response.fileName;
-          data.SigDescription = this.sigDescription;
-          data.SigSort = 0;
-          data.oldSigFileID = this.sigFileID
+            // 移除舊檔
+            if (this.sigFileName) {
+              await firstValueFrom(this.commonApiService.deleteSignature(this.sigFileName));
+            }
+          }
 
-          // 移除舊檔
-          if (this.sigFileName) {
-            await firstValueFrom(this.commonApiService.deleteSignature(this.sigFileName));
+          // 產出有簽名檔的同意書
+          const fileName = await this.downloadAgreementPdf(data);
+
+          if (fileName) {
+            data.RefFileName = fileName;
+            data.RefDescription = this.refDescription;
+            data.RefSort = 0;
+            data.oldRefFileID = this.refFileID;
+
+            // 移除舊檔
+            const oldFileName = this.Form.get('ReferralFileName')?.value
+            if (oldFileName) {
+              await firstValueFrom(this.commonApiService.deleteReferralFile(oldFileName));
+            }
           }
         }
       }
@@ -902,17 +919,19 @@ export class ChildCaseModifyComponent implements OnInit {
       const requestDataArray = [data]; // 如果有多筆可以調整為多筆
       await firstValueFrom(this.childCaseService.updateCaseInfo(requestDataArray));
 
-      await this.downloadAgreementPdf(data);
+
 
       await this.sweetAlertService.showSuccess('資料儲存成功');
       this.router.navigateByUrl('/childCaseManagement');
     } catch (error) {
       console.error('檔案上傳或資料儲存失敗:', error);
       await this.sweetAlertService.showError('檔案上傳或資料儲存失敗');
+    } finally {
+      this.loadingService.CloseLoading();
     }
   }
 
-  async downloadAgreementPdf(Casedata: any) {
+  async downloadAgreementPdf(Casedata: any): Promise<string> {
     const formData = this.Form.getRawValue();
     const user = this.user_obj;
 
@@ -926,14 +945,14 @@ export class ChildCaseModifyComponent implements OnInit {
     let TransOrganName;
     let TransOrganTel;
     if (TransOrganCode) {
-      const organdataArr: any[] = await firstValueFrom(this.commonApiService.get_organname_by_organcode({ OrganCode: TransOrganCode }));
+      const organdataArr: any[] = await firstValueFrom(
+        this.commonApiService.get_organname_by_organcode({ OrganCode: TransOrganCode })
+      );
       TransOrganName = organdataArr[0].OrganName;
       TransOrganTel = organdataArr[0].OrganTel;
     }
 
-
-
-    const Age = this.toYMDInTaipei(formData.BirthDay)
+    const Age = this.toYMDInTaipei(formData.BirthDay);
 
     const data: any = {
       KidsName: formData.KidsName,
@@ -966,15 +985,15 @@ export class ChildCaseModifyComponent implements OnInit {
       OrganName: TransOrganName ? TransOrganName : user.userHospsName,
       OrganTel: TransOrganTel ? TransOrganTel : user.OrganTel,
       SigFileName: Casedata.SigFileName ? Casedata.SigFileName : this.sigFileName,
-    }
-    this.http.post('/admin/api/kids-case-base/generateAgreementPdf', data, { responseType: 'blob' })
-      .subscribe(blob => {
-        const url = window.URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = '家長同意書.pdf';
-        a.click();
-      });
+    };
+
+    // 呼叫後端產生 PDF，取得檔名
+    const fileName: string = await firstValueFrom(
+      this.http.post('/admin/api/kids-case-base/generateAgreementPdf', data, { responseType: 'text' })
+    );
+
+    // 回傳檔名
+    return fileName;
   }
 
   async onDelete(): Promise<void> {
