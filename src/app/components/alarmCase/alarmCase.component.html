@@ -1,0 +1,45 @@
+<div class="left-section">
+  <div class="tabs">
+    <button class="active">個案警示清單</button>
+  </div>
+
+  <div id="print-section">
+    <table class="job-table">
+      <thead>
+        <tr>
+          <th>No</th>
+          <th>幼兒姓名</th>
+          <th>幼兒年齡</th>
+          <th>幼兒身分證</th>
+          <th>收案日期</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let item of data.list; let i = index">
+          <td>{{ i + 1 }}</td>
+          <td>{{ item.KidsName }}</td>
+          <td>{{ getAgeString(item.BirthDay) }}</td>
+          <td>
+            <ng-container *ngIf="item.ChildIdno; else noId">
+              {{ item.ChildIdno }}
+            </ng-container>
+            <ng-template #noId>
+              <span class="red-point-text">[幼兒暫無身分證]</span>
+            </ng-template>
+          </td>
+          <td>{{ item.GetCaseDate | date: 'yyyy-MM-dd' }}</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+
+  <div class="button-flex">
+    <button class="btnApply" (click)="onClose()">關閉</button>
+    <!-- <button class="btnApply print" (click)="printBlankForm()">列印</button> -->
+    <button class="btnApply print" ngxPrint printSectionId="print-section">
+      列印
+    </button>
+  </div>
+
+</div>

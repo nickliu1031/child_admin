@@ -272,7 +272,9 @@ label {
       display: flex; // 加入 flexbox
       align-items: center; // 垂直置中
       justify-content: center; // 水平置中
-      // padding: 4px 0; // 可加一點上下內距
+      font-weight: bold;
+      color: #1eaf1e;
+      cursor: pointer;
     }
 
     .label {
@@ -280,10 +282,7 @@ label {
       color: #666;
     }
 
-    .value {
-      font-weight: bold;
-      color: #1eaf1e;
-    }
+
   }
 }
 
@@ -352,14 +351,6 @@ label {
     padding-left: 4px;
   }
 }
-
-
-
-/* 移除最後一列底線（根據 4 欄設定） */
-// .label:nth-last-child(-n+6),
-// .value:nth-last-child(-n+6) {
-//   border-bottom: none;
-// }
 
 /* =========================================
  * 即將滿額標籤（紅色）
@@ -655,5 +646,3 @@ label {
   height: 36px;
   font-size: 14px;
 }
-
-

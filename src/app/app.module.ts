@@ -21,6 +21,7 @@ import { MatProgressBarModule } from '@angular/material/progress-bar';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { DatePipe } from '@angular/common';
 import { MatDialogModule } from '@angular/material/dialog';
+import { NgxPrintModule } from 'ngx-print';
 
 
 import { MaskIdPipe } from './providers/validators/mask-id.pipe';
@@ -75,6 +76,7 @@ import { AnnouncementManagementComponent } from './pages/announcement-management
 import { OldCaseManagementComponent } from './pages/old_case_management/old_case_management.component';
 import { DoctorJobsComponent } from './components/doctorjobs/doctorjobs.component'
 import { CaseCloseedComponent } from './components/case-closeed/case-closeed.component'
+import { AlarmCaseComponent } from './components/alarmCase/alarmCase.component'
 
 import { ChildCaseManagementComponent } from './pages/childCaseManagement/childCaseManagement.component';
 import { ChildCaseContentComponent } from './pages/childCaseContent/childCaseContent.component';
@@ -196,6 +198,7 @@ export const CUSTOM_DATE_FORMATS = {
     AccountAddedComponent,
     DoctorJobsComponent,
     CaseCloseedComponent,
+    AlarmCaseComponent,
 
     OrganManagementComponent,
     OrganContentComponent,
@@ -260,7 +263,8 @@ export const CUSTOM_DATE_FORMATS = {
     MatProgressSpinnerModule,
     ReactiveFormsModule,
     NgSelectModule,
-    MatDialogModule
+    MatDialogModule,
+    NgxPrintModule
   ],
   providers: [
     // provideClientHydration(),

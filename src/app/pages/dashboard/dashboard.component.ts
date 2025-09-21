@@ -10,7 +10,7 @@ import { OrganService } from '../../providers/services/organ.service';
 import { AccountService } from '../../providers/services/account.service';
 import { SweetAlertService } from '../../providers/services/sweetalert.service';
 import { HttpClient, HttpErrorResponse } from '@angular/common/http';
-import { firstValueFrom, lastValueFrom } from 'rxjs';
+import { finalize, firstValueFrom, lastValueFrom } from 'rxjs';
 import { BindingModifyComponent } from '../../components/binding_modify/binding_modify.component';
 import { MatDialog } from '@angular/material/dialog';
 import { ChildCaseService } from './../../providers/services/child-case.service';
@@ -18,6 +18,7 @@ import { IdNumberValidator } from '../../providers/services/verification.service
 import dayjs from 'dayjs';
 import { RouteReuseStrategy } from '@angular/router';
 import { RouterStrategy } from '../../routecache';
+import { AlarmCaseComponent } from '../../components/alarmCase/alarmCase.component'
 
 interface CodeDtl {
   name: string;
@@ -28,6 +29,12 @@ interface OrganDtl {
   name: string;
   value: string;
   role: string;
+}
+
+interface Alarm {
+  label: string;
+  value: number;
+  list: any[];
 }
 
 @Component({
@@ -53,37 +60,36 @@ export class DashboardComponent implements OnInit {
   isDialogOpen = false; // 控制彈窗顯示
   // selectedorgantype = ''; // 存儲選擇的類別
 
-  // 測試資料
-  expiringCases = [
-    { label: '第一次', value: 0 },
-    { label: '第二次', value: 0 },
-    { label: '第三次', value: 0 },
-    { label: '第四次', value: 0 },
-    { label: '第五次', value: 0 },
-    { label: '第六次', value: 0 },
+  FirstTime: any[] = [];
+  SecondTime: any[] = [];
+  ThirdTime: any[] = [];
+  FourthTime: any[] = [];
+  FifthTime: any[] = [];
+  SixthTime: any[] = [];
+
+  expiringCases: Alarm[] = [
+    { label: '第一次', value: 0, list: [] },
+    { label: '第二次', value: 0, list: [] },
+    { label: '第三次', value: 0, list: [] },
+    { label: '第四次', value: 0, list: [] },
+    { label: '第五次', value: 0, list: [] },
+    { label: '第六次', value: 0, list: [] },
   ];
 
-  teethCases = [
-    { label: '年齡已滿6個月尚未轉介', value: 0 },
-    { label: '距離上次轉介已滿6個月', value: 0 },
+  teethCases: Alarm[] = [
+    { label: '年齡已滿6個月尚未轉介', value: 0, list: [] },
+    { label: '距離上次轉介已滿6個月', value: 0, list: [] },
   ];
 
-  casesMgmt = [
-    { label: '收案滿3個月尚未新增紀錄', value: 0 },
-    { label: '距離上次紀錄已超過3個月', value: 0 },
+  casesMgmt: Alarm[] = [
+    { label: '收案滿3個月尚未新增紀錄', value: 0, list: [] },
+    { label: '距離上次紀錄已超過3個月', value: 0, list: [] },
   ];
 
-  other = [
-    { label: '滿三歲未結案(請自行結案)', value: 0 },
+  other: Alarm[] = [
+    { label: '滿三歲未結案(請自行結案)', value: 0, list: [] },
   ];
 
-  doctorList = [
-    { name: '胡國全', value: "M111" },
-    { name: '張育希', value: "M222" },
-    { name: '莊意秀', value: "M333" },
-    { name: '林婉韻', value: "M444" },
-    { name: '傅思瑋', value: "M555" }
-  ];
 
   constructor(
     private fb: FormBuilder,
@@ -106,6 +112,7 @@ export class DashboardComponent implements OnInit {
   ngOnInit(): void {
     this.appInitializationService.onAppInitialized().subscribe(async () => {
       this.start = true;
+      this.loadingService.OpenLoading();
 
       // 初始化登入用戶資料
       this.user_obj = this.authService.get_usr_obj();
@@ -113,6 +120,51 @@ export class DashboardComponent implements OnInit {
 
       // 取得資料
       await this.getBindingDoctor();
+
+      // 滿三歲未結案(請自行結案)
+      const otherdata = await this.getOtherlist();
+      this.other[0].value = Array.isArray(otherdata) ? otherdata.length : 0;
+      this.other[0].list = Array.isArray(otherdata) ? otherdata : [];
+
+      // 收案滿3個月尚未新增紀錄
+      const Mgmt1data = await this.getMgmt1List();
+      this.casesMgmt[0].value = Array.isArray(Mgmt1data) ? Mgmt1data.length : 0;
+      this.casesMgmt[0].list = Array.isArray(Mgmt1data) ? Mgmt1data : [];
+
+      // 距離上次紀錄已超過3個月
+      const Mgmt2data = await this.getMgmt2List();
+      this.casesMgmt[1].value = Array.isArray(Mgmt2data) ? Mgmt2data.length : 0;
+      this.casesMgmt[1].list = Array.isArray(Mgmt2data) ? Mgmt2data : [];
+
+      // 年齡已滿6個月尚未轉介
+      const Teeth1data = await this.getTeeth1List();
+      this.teethCases[0].value = Array.isArray(Teeth1data) ? Teeth1data.length : 0;
+      this.teethCases[0].list = Array.isArray(Teeth1data) ? Teeth1data : [];
+
+      // 距離上次轉介已滿6個月
+      const Teeth2data = await this.getTeeth2List();
+      this.teethCases[1].value = Array.isArray(Teeth2data) ? Teeth2data.length : 0;
+      this.teethCases[1].list = Array.isArray(Teeth2data) ? Teeth2data : [];
+
+      // 第X次
+      const Caredata = await this.getCareList();
+      this.expiringCases[0].value = Caredata.FirstTime ? Caredata.FirstTime.length : 0;
+      this.expiringCases[0].list = Array.isArray(Caredata.FirstTime) ? Caredata.FirstTime : [];
+
+      this.expiringCases[1].value = Caredata.SecondTime ? Caredata.SecondTime.length : 0;
+      this.expiringCases[1].list = Array.isArray(Caredata.SecondTime) ? Caredata.SecondTime : [];
+
+      this.expiringCases[2].value = Caredata.ThirdTime ? Caredata.ThirdTime.length : 0;
+      this.expiringCases[2].list = Array.isArray(Caredata.ThirdTime) ? Caredata.ThirdTime : [];
+
+      this.expiringCases[3].value = Caredata.FourthTime ? Caredata.FourthTime.length : 0;
+      this.expiringCases[3].list = Array.isArray(Caredata.FourthTime) ? Caredata.FourthTime : [];
+
+      this.expiringCases[4].value = Caredata.FifthTime ? Caredata.FifthTime.length : 0;
+      this.expiringCases[4].list = Array.isArray(Caredata.FifthTime) ? Caredata.FifthTime : [];
+
+      this.expiringCases[5].value = Caredata.SixthTime ? Caredata.SixthTime.length : 0;
+      this.expiringCases[5].list = Array.isArray(Caredata.SixthTime) ? Caredata.SixthTime : [];
 
 
       // 選擇頁面
@@ -125,6 +177,8 @@ export class DashboardComponent implements OnInit {
 
       this.get_code_id('BINDING_STATUS');
       this.get_code_id('USER_ROLE_TYPE');
+
+      this.loadingService.CloseLoading();
     });
   }
 
@@ -151,7 +205,6 @@ export class DashboardComponent implements OnInit {
   });
 
   FromClear() {
-    const user = this.user_obj
     // 重置整個表單
     this.Form.reset();
 
@@ -223,6 +276,117 @@ export class DashboardComponent implements OnInit {
     );
   }
 
+  async getOtherlist(): Promise<any> {
+    const data = {
+      OwnerID: this.user_obj.account_id,
+      caseTracking: '1',
+    };
+
+    try {
+      const res = await firstValueFrom(
+        this.childCaseService.searchCaseData(data)
+          .pipe(finalize(() => this.loadingService.CloseLoading()))
+      );
+      return res;
+    } catch (err) {
+      console.error('查詢失敗:', err);
+      throw err;
+    }
+  }
+
+  async getMgmt1List(): Promise<any> {
+    const data = {
+      OwnerID: this.user_obj.account_id,
+      caseTracking: '3',
+    };
+
+    try {
+      const res = await firstValueFrom(
+        this.childCaseService.searchCaseData(data)
+          .pipe(finalize(() => this.loadingService.CloseLoading()))
+      );
+      return res;
+    } catch (err) {
+      console.error('查詢失敗:', err);
+      throw err;
+    }
+  }
+
+  async getMgmt2List(): Promise<any> {
+    const data = {
+      OwnerID: this.user_obj.account_id,
+      caseTracking: '4',
+    };
+
+    try {
+      const res = await firstValueFrom(
+        this.childCaseService.searchCaseData(data)
+          .pipe(finalize(() => this.loadingService.CloseLoading()))
+      );
+      return res;
+    } catch (err) {
+      console.error('查詢失敗:', err);
+      throw err;
+    }
+  }
+
+  async getTeeth1List(): Promise<any> {
+    const data = {
+      OwnerID: this.user_obj.account_id,
+      caseTracking: '5',
+    };
+
+    try {
+      const res = await firstValueFrom(
+        this.childCaseService.searchCaseData(data)
+          .pipe(finalize(() => this.loadingService.CloseLoading()))
+      );
+      return res;
+    } catch (err) {
+      console.error('查詢失敗:', err);
+      throw err;
+    }
+  }
+
+  async getTeeth2List(): Promise<any> {
+    const data = {
+      OwnerID: this.user_obj.account_id,
+      caseTracking: '6',
+    };
+
+    try {
+      const res = await firstValueFrom(
+        this.childCaseService.searchCaseData(data)
+          .pipe(finalize(() => this.loadingService.CloseLoading()))
+      );
+      return res;
+    } catch (err) {
+      console.error('查詢失敗:', err);
+      throw err;
+    }
+  }
+
+  async getCareList(): Promise<any> {
+    const data = {
+      OwnerID: this.user_obj.account_id,
+      caseTracking: '7',
+    };
+
+    try {
+      const res = await firstValueFrom(
+        this.childCaseService.searchCaseData(data)
+          .pipe(finalize(() => this.loadingService.CloseLoading()))
+      );
+      const classified = this.classifyCareList(Array.isArray(res) ? res : []);
+
+      return classified;
+    } catch (err) {
+      console.error('查詢失敗:', err);
+      throw err;
+    }
+  }
+
+
   getBindingStatusName(): void {
     this.data = this.data.map((item) => {
       const status = this.status_list.find(status => status.value === item.status);
@@ -272,6 +436,62 @@ export class DashboardComponent implements OnInit {
     } finally {
       this.loadingService.CloseLoading();
     }
+  }
+  //#endregion
+
+  //#region 預防保健年齡對應
+  getMonthDiff(birthDay: string): number {
+    const birth = new Date(birthDay);
+    const now = new Date();
+    return (now.getFullYear() - birth.getFullYear()) * 12 + (now.getMonth() - birth.getMonth());
+  }
+
+  getDayDiff(target: Date): number {
+    const now = new Date();
+    // 只取日期部分
+    const utc1 = Date.UTC(now.getFullYear(), now.getMonth(), now.getDate());
+    const utc2 = Date.UTC(target.getFullYear(), target.getMonth(), target.getDate());
+    return Math.floor((utc2 - utc1) / (1000 * 60 * 60 * 24));
+  }
+
+  classifyCareList(res: any[]) {
+    const FirstTime: any[] = [];
+    const SecondTime: any[] = [];
+    const ThirdTime: any[] = [];
+    const FourthTime: any[] = [];
+    const FifthTime: any[] = [];
+    const SixthTime: any[] = [];
+
+    res.forEach(item => {
+      const birthDay = item.BirthDay;
+      const monthAge = this.getMonthDiff(birthDay);
+
+      // 各階段對應的目標日
+      let targetMonth = 0;
+      if (monthAge >= 0 && monthAge < 2) targetMonth = 2;
+      else if (monthAge >= 2 && monthAge < 4) targetMonth = 4;
+      else if (monthAge >= 4 && monthAge < 10) targetMonth = 10;
+      else if (monthAge >= 10 && monthAge < 18) targetMonth = 18;
+      else if (monthAge >= 18 && monthAge < 24) targetMonth = 24;
+      else if (monthAge >= 24 && monthAge < 36) targetMonth = 36;
+
+      if (targetMonth > 0) {
+        const birth = new Date(birthDay);
+        const targetDate = new Date(birth.getFullYear(), birth.getMonth() + targetMonth, birth.getDate());
+        const dayDiff = this.getDayDiff(targetDate);
+        // 只保留距離目標日 0~14 天內
+        if (dayDiff > 0 && dayDiff <= 14) {
+          if (targetMonth === 2) FirstTime.push(item);
+          else if (targetMonth === 4) SecondTime.push(item);
+          else if (targetMonth === 10) ThirdTime.push(item);
+          else if (targetMonth === 18) FourthTime.push(item);
+          else if (targetMonth === 24) FifthTime.push(item);
+          else if (targetMonth === 36) SixthTime.push(item);
+        }
+      }
+    });
+
+    return { FirstTime, SecondTime, ThirdTime, FourthTime, FifthTime, SixthTime };
   }
   //#endregion
 
@@ -361,296 +581,13 @@ export class DashboardComponent implements OnInit {
   //#endregion
 
   //#region 彈跳表單
-  async binding_Modify_dialog(item: any, mode: 'edit' | 'add' | 'view') {
-    // 開啟輸入表單
-    const dialogRef = this.matDialog.open(BindingModifyComponent, {
-      hasBackdrop: true,
-      backdropClass: 'popup_form_backdrop',
+  otherList(item: any) {
+    this.matDialog.open(AlarmCaseComponent, {
       panelClass: 'popup_form_dialog',
       data: {
-        account_id: item ? item.account_id : '',
-        mode: mode
+        list: item.list
       }
     });
-
-    const dialogData: any = await lastValueFrom(dialogRef.afterClosed());
-    const user = this.user_obj;
-    const caseMagdata = this.data;
-
-    if (!dialogData) {
-      return false;
-    }
-
-    if (mode === 'add') {
-      try {
-        this.loadingService.OpenLoading();
-
-        // 檢查個管員資料是否存在
-        const CaseData: any = await firstValueFrom(this.commonApiService.getCaseManagerData(dialogData.username));
-        if (CaseData) {
-          const NameCheck = CaseData.Name !== dialogData.c_name;
-          const OrganCodeCheck = CaseData.OrganCode !== dialogData.organcode;
-
-          if (NameCheck) {
-            await this.sweetAlertService.showError(`輸入的個管員姓名與帳號不符，請確認後重新輸入`);
-            this.loadingService.CloseLoading();
-            return
-          }
-
-          if (OrganCodeCheck) {
-            await this.sweetAlertService.showError(`輸入的個管員單位與帳號不符，請確認後重新輸入`);
-            this.loadingService.CloseLoading();
-            return
-          }
-
-          // 檢查醫師資料是否存在，不存在則建立
-          const doctorInfo = {
-            USERNAME: user.useraccount,
-            OrganCode: user.userHospcode,
-            C_NAME: user.username
-          };
-
-          const DoctorData = await firstValueFrom(this.commonApiService.addDoctorData(doctorInfo));
-
-
-          // 檢查是否已經有相同綁定資料
-          const isExist = caseMagdata.some(item =>
-            item.DoctorId === DoctorData.HospitalDoctorId &&
-            item.CaseManagerId === CaseData.CaseManagerId
-          );
-
-          if (isExist) {
-            await this.sweetAlertService.showError(`綁定資料已存在`);
-            this.loadingService.CloseLoading();
-            return;
-          }
-
-          const data_import = {
-            HospitalDoctorId: DoctorData.HospitalDoctorId,
-            CaseManagerId: CaseData.CaseManagerId
-          };
-
-          // 創建綁定資料
-          const bindingData = await this.CreateBinding(data_import);
-
-          if (!bindingData) {
-            this.loadingService.CloseLoading();
-            return;
-          }
-          this.router.navigate(['/bindingManagement']);
-
-        } else {
-          // 查詢個管員 OrganCode
-          const organ_import = {
-            OrganSno: dialogData.unit_id,
-          }
-          const organdata = await firstValueFrom(this.commonApiService.get_organ_list_by(organ_import));
-
-          if (!organdata || organdata.length === 0) {
-            this.loadingService.CloseLoading();
-            return false;
-          }
-
-          const organcode = organdata[0].OrganCode;
-
-          // 無帳號先創建個管員資料檔
-          const data_import = {
-            CREATED_BY: user.account_id,
-            LAST_UPDATED_BY: user.account_id,
-            UNIT_ID: dialogData.unit_id,
-            USERNAME: dialogData.username,
-            C_NAME: dialogData.c_name,
-            EMAIL: dialogData.username,
-            OrganCode: organcode,
-            CELLPHONE: '',
-            STATUS: 'Y',
-            ROLE_TYPE: '7',
-            FailedLoginAttempts: 0
-          };
-
-          // 儲存個管員資料檔
-          const caseData = await this.CreateAccount(data_import);
-
-          if (!caseData) {
-            this.loadingService.CloseLoading();
-            return;
-          }
-
-          // 檢查醫師資料是否存在，不存在則建立
-          const doctorInfo = {
-            USERNAME: user.useraccount,
-            OrganCode: user.userHospcode,
-            C_NAME: user.username
-          };
-
-          const DoctorData = await firstValueFrom(this.commonApiService.addDoctorData(doctorInfo));
-
-          // 創建綁定資料檔
-          const binding_data = {
-            HospitalDoctorId: DoctorData.HospitalDoctorId,
-            CaseManagerId: caseData.CaseManagerId
-          };
-
-          // 儲存綁定資料檔，建立綁定
-          const bindingData = await this.CreateBinding(binding_data);
-
-          if (!bindingData) {
-            this.loadingService.CloseLoading();
-            return;
-          }
-
-          this.router.navigate(['/bindingManagement']);
-        }
-      } catch (error) {
-        const errorMessage = this.sweetAlertService.getHttpErrorMessage(error);
-        await this.sweetAlertService.showError(`個管員綁定失敗: ${errorMessage}`);
-      } finally {
-        this.loadingService.CloseLoading();
-      }
-    } else if (mode === 'edit') {
-      const USERNAME = item.username;
-
-      // 檢查個管員資料是否存在
-      const CaseData: any = await firstValueFrom(this.commonApiService.getCaseManagerData(USERNAME));
-      if (CaseData) {
-        const data_import = {
-          CaseManagerId: CaseData.CaseManagerId,
-          C_NAME: dialogData.c_name,
-          OrganCode: dialogData.organcode,
-          UNIT_ID: dialogData.unit_id,
-          NEW_USERNAME: dialogData.username,
-          EMAIL: dialogData.username,
-          USERNAME: USERNAME,
-          LAST_UPDATED_BY: user.account_id,
-          ROLE_TYPE: item.role_type
-        };
-        const response = await this.UpdateAccount(data_import);
-        if (response) {
-          this.sweetAlertService.showSuccess(`帳號【${response.user_name}】資料更新成功`);
-
-          //更新查詢結果(刷新頁面)
-          this.onSearch()
-        }
-      }
-    }
-    return dialogData;
-  }
-  //#endregion
-
-  //#region 資料儲存
-  async CreateAccount(data: any) {
-    try {
-      const response: any = await firstValueFrom(this.commonApiService.addAccount(data));
-
-      if (response) {
-        return response
-      } else {
-        await this.sweetAlertService.showError(`帳號新增失敗`);
-        return null;
-      }
-    } catch (error) {
-      const errorMessage = this.sweetAlertService.getHttpErrorMessage(error);
-      await this.sweetAlertService.showError(`帳號新增失敗: ${errorMessage}`);
-      return null;
-    }
-  }
-
-  async UpdateAccount(data: any) {
-    try {
-      const response: any = await firstValueFrom(this.commonApiService.updateAccount(data));
-
-      if (response) {
-        return response
-      } else {
-        await this.sweetAlertService.showError(`帳號更新失敗`);
-        return null;
-      }
-    } catch (error) {
-      const errorMessage = this.sweetAlertService.getHttpErrorMessage(error);
-      await this.sweetAlertService.showError(`帳號更新失敗: ${errorMessage}`);
-      return null;
-    }
-  }
-
-  async CreateBinding(data: any) {
-    try {
-      const response: any = await firstValueFrom(this.commonApiService.creatBinding(data));
-
-      if (response && response.success) {
-        await this.sweetAlertService.showSuccess(`個管員${response.message}`);
-        return response;
-      } else {
-        await this.sweetAlertService.showError(`綁定失敗: ${response?.message || '請稍後再試'}`);
-        return null;
-      }
-
-    } catch (error) {
-      const errorMessage = this.sweetAlertService.getHttpErrorMessage(error);
-      await this.sweetAlertService.showError(`個管員綁定失敗: ${errorMessage}`);
-      return null;
-    }
-  }
-  //#endregion
-
-  //#region 狀態相關功能
-  // 開啟原因輸入對話框
-  async openReasonModal(item: any, newStatus: '0' | '1') {
-    // 如果當前狀態已經是目標狀態，直接返回，不繼續執行
-    if (item.status === newStatus) {
-      return;
-    }
-
-    // 送出前顯示確認對話框
-    const result = await this.sweetAlertService.showConfirm(
-      '解除確認',
-      '請問您確定要解除綁定嗎？'
-    );
-
-    if (result.isConfirmed) {
-      this.changeStatus(item, newStatus);
-    }
-
-  }
-
-  async changeStatus(item: any, newStatus: '0' | '1') {
-    const getDate = new Date()
-
-    this.loadingService.OpenLoading();
-
-    try {
-      const updateData = {
-        BindingId: item.BindingId,
-        status: newStatus,
-        UnbindingDT: getDate,
-        account_id: item.account_id,
-        account_status: 'N',
-        account_ModifyUser: 1,
-        account_note: '系統偵測到該個管員未綁定任何醫師，已自動將其帳號設為停用狀態。'
-      };
-
-      await firstValueFrom(this.commonApiService.changeBindingStatus(updateData));
-
-      // 更新前端表格內的狀態，讓 UI 立即變更
-      item.status = newStatus;
-      item.statusName = newStatus === '1' ? '綁定' : '解除綁定';
-      item.UnbindingDT = getDate;
-
-    } catch (error) {
-      await this.commonService.handleError(error);
-    } finally {
-      this.loadingService.CloseLoading();
-    }
-  }
-
-  getStatusClass(status: string): string {
-    switch (status) {
-      case '1':
-        return 'text-green'; // 綠色
-      case '0':
-        return 'text-red'; // 紅色
-      default:
-        return ''; // 預設無顏色
-    }
   }
 
   //#endregion
