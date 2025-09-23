@@ -234,9 +234,9 @@ export class BirthNotificationComponent implements OnInit {
     if(item.fh_ID && item.fh_GetCaseDate) {
       return '已完成收案'
     } else if (item.fh_ID && !item.fh_GetCaseDate) {
-      return '衛生局已派案醫師尚未收案'
+      return '已派案醫師未收案'
     } else {
-      return '衛生局尚未派案'
+      return '衛生局未派案'
     }
   }
 

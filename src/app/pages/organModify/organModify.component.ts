@@ -151,6 +151,10 @@ export class OrganModifyComponent implements OnInit {
 
     const user = this.user_obj;
 
+    if (user.role_type === '4') {
+      this.Form.disable();
+    }
+
     if (!this.ori_data.OrganAreaCode) {
       this.Form.controls['OrganAreaCode'].setValue(null, { emitEvent: false });
     }
@@ -158,11 +162,11 @@ export class OrganModifyComponent implements OnInit {
     // 處理特定字段的邏輯，如城市和區域的關聯
     if (this.ori_data.OrganCityCode) {
       this.OrganAreaCode_list = this.cityAreaB.filter((option1: any) => option1.areaCode.slice(0, 2) === this.ori_data.OrganCityCode);
-      if (user.role_type === '3' || user.role_type === '5') {
+      if (user.role_type === '3' || user.role_type === '4' || user.role_type === '5') {
         this.Form.controls['OrganCityCode'].disable();
       }
     } else {
-      if (user.role_type === '3' || user.role_type === '5') {
+      if (user.role_type === '3'|| user.role_type === '4' || user.role_type === '5') {
         this.Form.controls['OrganCityCode'].disable();
         this.Form.controls['OrganCityCode'].setValue(user.userCitycode);
         this.OrganAreaCode_list = this.cityAreaB.filter((option1: any) => option1.areaCode.slice(0, 2) === user.userCitycode);

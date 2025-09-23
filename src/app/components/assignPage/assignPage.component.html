@@ -1,0 +1,68 @@
+<div class="title" *ngIf="Form">
+  <h3>國健署-低(含極低)出生體重兒居家照護計畫個案資料與派案作業</h3>
+</div>
+
+<div class="content print_content">
+  <div class="child-form">
+    <form *ngIf="Form" [formGroup]="Form">
+      <div class="form-row">
+        <div class="form-column">
+          <div class="form-item">
+            <div class="item-name">家長姓名</div>
+            <input class="input_noborder" type="text" formControlName="fh_ContactName">
+          </div>
+          <div class="form-item">
+            <div class="item-name">聯絡電話</div>
+            <input class="input_noborder" type="text" formControlName="fh_ContactTel">
+          </div>
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-column">
+          <div class="form-item">
+            <div class="item-name required-field">※聯繫情形</div>
+            <mat-slide-toggle formControlName="fh_ContactParent" style="padding-left: 10px">
+              {{ Form.get('ContactParent')?.value ? '已聯絡' : '未聯絡' }}
+            </mat-slide-toggle>
+          </div>
+          <div class="form-item">
+            <div class="item-name">備註</div>
+            <textarea class="input_noborder" formControlName="fh_ContactParentMemo" placeholder="聯繫情形之備註"></textarea>
+          </div>
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div class="form-column">
+          <div class="form-item">
+            <div class="item-name required-field">※派案院所</div>
+            <ng-select formControlName="fh_TransMedicalInstitutionCode" name="fh_TransMedicalInstitutionCode"
+              [items]="organ_list" bindLabel="name" bindValue="code" placeholder="選擇單位 或 輸入名稱搜尋" [clearable]="true">
+            </ng-select>
+          </div>
+          <div class="form-item">
+            <div class="item-name required-field">※派案醫師</div>
+            <ng-select formControlName="DoctorCode" name="DoctorCode" [items]="doctor_list" bindLabel="name"
+              bindValue="value" placeholder="選擇醫師 或 輸入名稱搜尋" [clearable]="true" [disabled]="!doctor_list.length">
+            </ng-select>
+          </div>
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-column">
+          <div class="form-item single-col">
+            <div class="item-name">個案備註</div>
+            <textarea class="input_noborder" formControlName="fh_CaseMemoForAreaSpec"
+              placeholder="僅供衛生局端紀錄、查看之個案備註"></textarea>
+          </div>
+        </div>
+      </div>
+
+      <div class="button-container">
+        <button class="accept-button" (click)="onSave()">進度暫存</button>
+        <button [disabled]="!Form.get('fh_ContactParent')?.value" class="sendreview-button" (click)="onAssign()"
+          style="margin-left:10px;">儲存並送出派案</button>
+        <button class="back-button" (click)="onClose()" style="margin-left:10px;">關閉視窗</button>
+      </div>
+    </form>
+  </div>

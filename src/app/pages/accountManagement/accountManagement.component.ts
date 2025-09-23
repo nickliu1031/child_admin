@@ -149,9 +149,9 @@ export class AccountManagementComponent implements OnInit {
 
     if (user.role_type === '1' || user.role_type === '2') {
       OrganType = ['0', '1', '2'];
-    } else if (user.role_type === '3' || user.role_type === '4') {
+    } else if (user.role_type === '3') {
       OrganType = ['1', '2'];
-    } else if (user.role_type === '5' || user.role_type === '6') {
+    } else if (user.role_type === '4' || user.role_type === '5' || user.role_type === '6') {
       OrganType = ['2'];
     }
 

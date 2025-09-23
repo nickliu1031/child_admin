@@ -22,6 +22,7 @@ import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { DatePipe } from '@angular/common';
 import { MatDialogModule } from '@angular/material/dialog';
 import { NgxPrintModule } from 'ngx-print';
+import { MatSlideToggleModule } from '@angular/material/slide-toggle';
 
 
 import { MaskIdPipe } from './providers/validators/mask-id.pipe';
@@ -77,6 +78,7 @@ import { OldCaseManagementComponent } from './pages/old_case_management/old_case
 import { DoctorJobsComponent } from './components/doctorjobs/doctorjobs.component'
 import { CaseCloseedComponent } from './components/case-closeed/case-closeed.component'
 import { AlarmCaseComponent } from './components/alarmCase/alarmCase.component'
+import { AssignPageComponent } from './components/assignPage/assignPage.component'
 
 import { ChildCaseManagementComponent } from './pages/childCaseManagement/childCaseManagement.component';
 import { ChildCaseContentComponent } from './pages/childCaseContent/childCaseContent.component';
@@ -86,6 +88,7 @@ import { HomeVisitRecordComponent } from './pages/childCaseContent/homeVisitReco
 import { CaseReportComponent } from './pages/childCaseContent/caseReport/caseReport.component';
 import { CaseMgmtRecordComponent } from './pages/childCaseContent/caseMgmtRecord/caseMgmtRecord.component'
 import { CaseOverviewComponent } from './pages/childCaseContent/caseOverview/caseOverview.component'
+import { LBWInfantMgmtComponent } from './pages/LBWInfantMgmt/LBWInfantMgmt.component';
 
 
 // import { GuardService } from './guard/guard.service';
@@ -199,6 +202,7 @@ export const CUSTOM_DATE_FORMATS = {
     DoctorJobsComponent,
     CaseCloseedComponent,
     AlarmCaseComponent,
+    AssignPageComponent,
 
     OrganManagementComponent,
     OrganContentComponent,
@@ -232,7 +236,8 @@ export const CUSTOM_DATE_FORMATS = {
     CaseMgmtRecordComponent,
     CaseOverviewComponent,
     MaskIdPipe,
-    ReportComponent
+    ReportComponent,
+    LBWInfantMgmtComponent
   ],
   imports: [
     IonicStorageModule.forRoot(),
@@ -264,7 +269,8 @@ export const CUSTOM_DATE_FORMATS = {
     ReactiveFormsModule,
     NgSelectModule,
     MatDialogModule,
-    NgxPrintModule
+    NgxPrintModule,
+    MatSlideToggleModule
   ],
   providers: [
     // provideClientHydration(),

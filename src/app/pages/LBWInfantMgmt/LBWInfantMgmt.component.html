@@ -1,0 +1,357 @@
+<ng-container *ngIf="start">
+  <!-- 模式 A 衛生局 -->
+  <mat-card *ngIf="this.searchMode === 'A'">
+    <mat-card-header>
+      <mat-card-title>國健署-低(含極低)出生體重兒居家照護計畫個案資料與派案作業</mat-card-title>
+    </mat-card-header>
+
+    <div class="table-header">
+      <mat-icon class="icon_style">search</mat-icon>
+      <span>查詢條件</span>
+    </div>
+
+    <!-- 查詢 -->
+    <div class="user-search-container" [ngSwitch]="searchMode">
+      <ng-container>
+        <div class="search-form">
+          <form [formGroup]="Form">
+            <!-- 身分證 -->
+            <div class="form_item">
+              <div class="item-name">身分證</div>
+              <input placeholder="(幼兒/父/母/監護人)" formControlName="ChildIdno">
+            </div>
+
+            <!-- 聯繫狀態 -->
+            <div class="form_item">
+              <div class="item-name">聯繫狀態</div>
+              <mat-form-field>
+                <mat-select formControlName="ContactStatus" placeholder="選擇聯繫狀態">
+                  <mat-option *ngFor="let item of ContactStatusList" [value]="item.value">
+                    {{ item.name }}
+                  </mat-option>
+                </mat-select>
+              </mat-form-field>
+            </div>
+
+            <!-- 收案狀態 -->
+            <div class="form_item">
+              <div class="item-name">收案狀態</div>
+              <mat-form-field>
+                <mat-select formControlName="AssignStatus" placeholder="選擇收案狀態">
+                  <mat-option *ngFor="let item of AssignStatusList" [value]="item.value">
+                    {{ item.name }}
+                  </mat-option>
+                </mat-select>
+              </mat-form-field>
+            </div>
+
+            <!-- 低體重計畫基本資料 -->
+            <div class="form_item">
+              <div class="item-name">低體重計畫<br>基本資料</div>
+              <mat-form-field>
+                <mat-select formControlName="ConnieStatus" placeholder="選擇介接狀態">
+                  <mat-option *ngFor="let item of ConnieStatusList" [value]="item.value">
+                    {{ item.name }}
+                  </mat-option>
+                </mat-select>
+              </mat-form-field>
+              <mat-form-field>
+                <mat-select formControlName="PlanStatus" placeholder="選擇低體重計畫狀態" multiple>
+                  <mat-option *ngFor="let item of PlanStatusList" [value]="item.value">
+                    {{ item.name }}
+                  </mat-option>
+                </mat-select>
+              </mat-form-field>
+            </div>
+          </form>
+        </div>
+      </ng-container>
+
+      <div class="button-container">
+        <button mat-raised-button color="primary" (click)="onSearch()">查詢</button>
+        <button mat-raised-button color="primary" (click)="FromClear()" style="margin-left:5px;">清除查詢條件</button>
+        <button mat-raised-button color="primary" (click)="onAdd()" style="margin-left:5px;">建立個案</button>
+      </div>
+    </div>
+
+    <!-- 功能按鈕-->
+    <div class="table-header">
+      <mat-icon class="icon_style">list</mat-icon>
+      <span>查詢結果</span>
+      <button class="export-function" (click)="exportData()">匯出個案清單</button>
+      <button class="export-function" (click)="exportData()">匯出個案清單(odf)</button>
+    </div>
+
+    <!-- 表格 -->
+    <div>
+      <mat-card class="table-section">
+        <table class="table table-bordered">
+          <thead>
+            <tr>
+              <th>
+                <input type="checkbox" (change)="toggleSelectAll($event)"> 全選
+              </th>
+              <th>No</th>
+              <th>收案狀態</th>
+              <th>居住縣市</th>
+              <th>幼兒姓名</th>
+              <th>幼兒身分證</th>
+              <th>幼兒年齡</th>
+              <th>低體重服務院所帶碼</th>
+              <th>低體重服務院所名稱</th>
+              <th>聯繫聯絡人</th>
+              <th>已派案院所</th>
+              <th>已派案醫師</th>
+              <th>低體重計畫基本資料</th>
+            </tr>
+          </thead>
+          <tbody *ngIf="pagedData.length > 0; else noData">
+            <tr *ngFor="let item of pagedData; let i = index">
+              <td>
+                <input type="checkbox" [(ngModel)]="item.selected">
+              </td>
+              <td>{{ i + 1 }}</td>
+              <td>
+                <span class="clickable-age" (click)="openAssignPage(item)">
+                  {{ getAssignStatus(item) }}
+                </span>
+              </td>
+              <td>{{ getCityName(item.lbw_County_1) }}</td>
+              <td>
+                <span class="clickable-age" (click)="openAssignPage(item)">
+                  {{ item.lbw_CaseName }}
+                </span>
+              <td>
+                <ng-container *ngIf="item.lbw_Caregiver_ID_1; else noId">
+                  {{ item.lbw_Caregiver_ID_1 | maskId }}
+                </ng-container>
+                <ng-template #noId>
+                  <span class="red-point-text">[幼兒暫無身分證]</span>
+                </ng-template>
+              </td>
+              <td>{{ getAgeString(item.lbw_NBBirth) }}</td>
+              <td>{{ item.lbw_NowHospID }}</td>
+              <td>{{ item.ho_lbwNowHospName }}</td>
+              <td>{{ item.ContactStatus }}</td>
+              <td>{{ item.fh_MID }}</td>
+              <td>{{ item.fh_OwnerID }}</td>
+              <td *ngIf="isADSearch === '0'">
+                <!-- <div class="action-buttons">
+                  <button class="btn btn-green" (click)="onView(item)">
+                    <i class="fas fa-eye"></i> 檢視
+                  </button>
+                </div> -->
+              </td>
+            </tr>
+          </tbody>
+          <ng-template #noData>
+            <string colspan="10" class="text-center">無資料</string>
+          </ng-template>
+        </table>
+      </mat-card>
+    </div>
+
+    <!-- 頁數切換 -->
+    <div class="pagination" *ngIf="pagedData?.length > 0">
+      <button (click)="goToFirstPage()" [disabled]="currentPage === 1">回第一頁</button>
+      <button (click)="prevPage()" [disabled]="currentPage === 1">上一頁</button>
+      <span *ngIf="totalPages"> 第 {{ currentPage }} 頁 / {{ totalPages }} 頁 </span>
+      <button (click)="nextPage()" [disabled]="currentPage >= totalPages">下一頁</button>
+      <button (click)="goToLastPage()" [disabled]="currentPage >= totalPages">最後一頁</button>
+    </div>
+  </mat-card>
+
+  <!-- 模式 B 醫師 -->
+  <mat-card *ngIf="this.searchMode === 'B'">
+    <mat-card-header>
+      <mat-card-title>幼兒個案管理</mat-card-title>
+    </mat-card-header>
+
+    <div class="table-header">
+      <mat-icon class="icon_style">search</mat-icon>
+      <span>查詢條件</span>
+    </div>
+
+    <!-- 查詢 -->
+    <div class="user-search-container" [ngSwitch]="searchMode">
+      <ng-container>
+        <div class="search-form">
+          <form [formGroup]="Form">
+            <div class="form_item">
+              <div class="item-name">身分證</div>
+              <input placeholder="(幼兒/父/母/聯絡人)" formControlName="ChildIdno">
+            </div>
+
+            <div class="form_item">
+              <div class="item-name">幼兒生日</div>
+              <input matInput [matDatepicker]="child_born_datepicker" placeholder="年/月/日" formControlName="BirthDay">
+              <mat-datepicker-toggle matSuffix [for]="child_born_datepicker"></mat-datepicker-toggle>
+              <mat-datepicker #child_born_datepicker></mat-datepicker>
+            </div>
+
+            <div class="form_item">
+              <div class="item-name">個案狀態</div>
+              <mat-form-field>
+                <mat-select formControlName="closedStatus" placeholder="選擇個案狀態">
+                  <mat-option *ngFor="let item of CLOSED_STATUS_list" [value]="item.value">
+                    {{ item.name }}
+                  </mat-option>
+                </mat-select>
+              </mat-form-field>
+            </div>
+
+            <div class="form_item">
+              <div class="item-name">審查狀態</div>
+              <mat-form-field>
+                <mat-select formControlName="reviewStatus" placeholder="選擇審查狀態">
+                  <mat-option *ngFor="let item of REVIEW_STATUS_list" [value]="item.value">
+                    {{ item.name }}
+                  </mat-option>
+                </mat-select>
+              </mat-form-field>
+            </div>
+
+            <div class="form_item">
+              <div class="item-name">收案類型</div>
+              <mat-form-field>
+                <mat-select formControlName="CaseType" placeholder="選擇收案類型">
+                  <mat-option *ngFor="let item of CASE_SOURCE_list" [value]="item.value">
+                    {{ item.name }}
+                  </mat-option>
+                </mat-select>
+              </mat-form-field>
+            </div>
+
+            <div class="form_item">
+              <div class="item-name">追蹤管理事項</div>
+              <mat-form-field>
+                <mat-select formControlName="caseTracking" placeholder="選擇追蹤管理事項">
+                  <mat-option *ngFor="let item of TRACKING_LIST_list" [value]="item.value">
+                    {{ item.name }}
+                  </mat-option>
+                </mat-select>
+              </mat-form-field>
+            </div>
+
+            <div class="form_item">
+              <div class="item-name">收案日期</div>
+              <input matInput [matDatepicker]="GetCaseStart_datepicker" placeholder="年/月/日"
+                formControlName="GetCaseStart" name="GetCaseStart">
+              <mat-datepicker-toggle matSuffix [for]="GetCaseStart_datepicker"></mat-datepicker-toggle>
+              <mat-datepicker #GetCaseStart_datepicker></mat-datepicker>
+              <span style="padding: 0 10px;">~</span>
+              <input matInput [matDatepicker]="GetCaseEnd_datepicker" placeholder="年/月/日"
+                formControlName="GetCaseEnd" name="GetCaseEnd">
+              <mat-datepicker-toggle matSuffix [for]="GetCaseEnd_datepicker"></mat-datepicker-toggle>
+              <mat-datepicker #GetCaseEnd_datepicker></mat-datepicker>
+            </div>
+
+          </form>
+        </div>
+      </ng-container>
+
+      <div class="button-container">
+        <button mat-raised-button color="primary" (click)="onSearch()">查詢</button>
+        <button mat-raised-button color="primary" (click)="FromClear()" style="margin-left:5px;">清除查詢條件</button>
+        <button mat-raised-button color="primary" (click)="onAdd()" style="margin-left:5px;">建立個案</button>
+      </div>
+    </div>
+
+    <!-- 功能按鈕 -->
+    <div class="table-header">
+      <mat-icon class="icon_style">list</mat-icon>
+      <span>查詢結果</span>
+      <button class="export-function" (click)="exportData()">匯出個案清單</button>
+      <button class="export-function" (click)="exportData()">匯出個案清單(odf)</button>
+    </div>
+
+    <!-- 表格 -->
+    <div>
+      <mat-card class="table-section">
+        <table class="table table-bordered">
+          <thead>
+            <tr>
+              <th>
+                <input type="checkbox" (change)="toggleSelectAll($event)"> 全選
+              </th>
+              <th>No</th>
+              <th>幼兒姓名</th>
+              <th>審查狀態</th>
+              <th>幼兒年齡</th>
+              <th>幼兒身分證</th>
+              <th>個案來源</th>
+              <th>收案日期</th>
+              <th>管理功能</th>
+              <th>結案日期</th>
+            </tr>
+          </thead>
+          <tbody *ngIf="pagedData.length > 0; else noData">
+            <tr *ngFor="let item of pagedData; let i = index">
+              <td>
+                <input type="checkbox" [(ngModel)]="item.selected">
+              </td>
+              <td>{{ i + 1 }}</td>
+              <td>{{ item.KidsName }}</td>
+              <td matTooltip="{{ getReviewStatusTooltip(item) }}">
+                <span [ngClass]="item.Review === '3' ? 'red-point-text' : ''">
+                  {{ item.reviewStatusDesc }}
+                </span>
+              </td>
+              <td>
+                <span class="clickable-age" (click)="openDocJobs(item)">
+                  {{ getAgeString(item.BirthDay) }}
+                </span>
+              </td>
+              <td>
+                <ng-container *ngIf="item.ChildIdno; else noId">
+                  {{ item.ChildIdno | maskId }}
+                </ng-container>
+                <ng-template #noId>
+                  <span class="red-point-text">[幼兒暫無身分證]</span>
+                </ng-template>
+              </td>
+              <td>{{ getCaseTypeName(item.CaseType) }}</td>
+              <td>{{ item.GetCaseDate | date: 'yyyy-MM-dd' }}</td>
+              <td>
+                <div class="action-buttons">
+                  <button class="btn btn-edit" (click)="onEdit(item)">
+                    <i class="fas fa-edit"></i> 編輯
+                  </button>
+                </div>
+              </td>
+              <td>
+                <ng-container *ngIf="item.CaseEndDate; else showCaseEndButton">
+                  {{ item.CaseEndDate | date: 'yyyy-MM-dd' }}
+                  <div class="case-end-wrapper" style="margin-top: 4px;">
+                    <button class="btn btn-view" (click)="onClosed(item, '2')">
+                      <i class="fas fa-times"></i> 取消結案
+                    </button>
+                  </div>
+                </ng-container>
+                <ng-template #showCaseEndButton>
+                  <div class="case-end-wrapper">
+                    <button class="btn btn-enable" (click)="onClosed(item, '1')">
+                      <i class="fas fa-check"></i> 結案
+                    </button>
+                  </div>
+                </ng-template>
+              </td>
+            </tr>
+          </tbody>
+          <ng-template #noData>
+            <string colspan="10" class="text-center">無資料</string>
+          </ng-template>
+        </table>
+      </mat-card>
+    </div>
+
+    <!-- 頁數切換 -->
+    <div class="pagination" *ngIf="pagedData?.length > 0">
+      <button (click)="goToFirstPage()" [disabled]="currentPage === 1">回第一頁</button>
+      <button (click)="prevPage()" [disabled]="currentPage === 1">上一頁</button>
+      <span *ngIf="totalPages"> 第 {{ currentPage }} 頁 / {{ totalPages }} 頁 </span>
+      <button (click)="nextPage()" [disabled]="currentPage >= totalPages">下一頁</button>
+      <button (click)="goToLastPage()" [disabled]="currentPage >= totalPages">最後一頁</button>
+    </div>
+  </mat-card>
+</ng-container>

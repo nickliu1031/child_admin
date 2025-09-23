@@ -64,6 +64,7 @@ import { BirthNotificationComponent } from './pages/BirthNotification/BirthNotif
 import { CaseReportComponent } from './pages/childCaseContent/caseReport/caseReport.component';
 import { CaseMgmtRecordComponent } from './pages/childCaseContent/caseMgmtRecord/caseMgmtRecord.component'
 import { ChildHealthRecordComponent } from './pages/child-health-record/child-health-record.component'
+import { LBWInfantMgmtComponent } from './pages/LBWInfantMgmt/LBWInfantMgmt.component';
 
 import { RouterStrategy } from './routecache';
 
@@ -125,6 +126,7 @@ const routes: Routes = [
   { path: 'case-base', component: CaseBaseComponent, canActivate: [AuthGuard], data: { noReuse: true } },
   { path: 'case-query', component: CaseQueryComponent, canActivate: [AuthGuard], data: { noReuse: true } },
   { path: 'prophylaxis-record', component: ProphylaxisRecordComponent, canActivate: [AuthGuard], data: { noReuse: true } },
+  { path: 'LBWInfantMgmt', component: LBWInfantMgmtComponent, canActivate: [AuthGuard], data: { noReuse: true } },
 
   {
     path: 'organContent',

@@ -941,7 +941,7 @@ input::placeholder {
 /* 修改 ng-select 整體的字體大小 */
 ng-select {
   flex-grow: 1;
-  margin-right: 5px;
+  // margin-right: 5px;
   font-size: 14px;
 }
 
@@ -1009,6 +1009,20 @@ ng-select .ng-option {
  * ========================================= */
 .popup_form_dialog {
   width: 40%;
+  max-height: 90vh;
+
+  .mat-dialog-container {
+    padding: 8px;
+    overflow-y: auto;
+    overflow-x: hidden;
+    display: flex;
+    flex-direction: column;
+    max-height: 85vh;
+  }
+}
+
+.assign_form_dialog {
+  width: 60%;
   max-height: 90vh;
 
   .mat-dialog-container {

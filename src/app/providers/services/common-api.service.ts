@@ -38,6 +38,10 @@ export class CommonApiService {
     return this.http.post<Account[]>(`/admin/api/account/accountMgmtOrganList`, data_import);
   }
 
+  get_account_mgmt_Doctor_list(data_import: any): Observable<any[]> {
+    return this.http.post<Account[]>(`/admin/api/account/accountMgmtDoctorList`, data_import);
+  }
+
   // 綁定管理平台(醫療院所登入)取得Binding資料
   get_binding_mgmt_Search_Hospital(data_import: any): Observable<any[]> {
     return this.http.post<Account[]>(`/admin/api/CaseManagerBinding/bindingMgmtSearchForHospital`, data_import);
@@ -202,6 +206,10 @@ export class CommonApiService {
   //#region 全國幼兒清冊
   get_BirthNotification(data_import: any): Observable<any> {
     return this.http.post<any>(`/admin/api/BirthNotification/get_BirthNotification`, data_import);
+  }
+
+  get_BirthNotification_Assign(data_import: any): Observable<any> {
+    return this.http.post<any>(`/admin/api/BirthNotification/get_BirthNotification_Assign`, data_import);
   }
   //#endregion
 

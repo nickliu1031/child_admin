@@ -95,17 +95,6 @@
 }
 
 //------
-
-// .form-row {
-//   display: flex;
-//   justify-content: space-between;
-//   margin-bottom: 15px;
-//   flex-wrap: wrap;
-//   gap: 1px;
-//   min-width: 80%;
-//   width: auto;
-// }
-
 .form-column {
   display: flex;
   flex-direction: row;
@@ -116,34 +105,12 @@
   flex: 1;
 }
 
-// .form-item {
-//   display: flex;
-//   align-items: center;
-//   gap: 5px;
-//   color: #328f82;
-//   min-width: 100px;
-//   flex-wrap: wrap;
-//   max-width: 100%;
-//   /* 確保不會超出父容器 */
-// }
-
-// .item-name {
-//   min-width: 80px;
-//   font-weight: 500;
-// }
-
 .item-pname {
   min-width: 100px;
   font-weight: 500;
   text-align: center;
   font-size: 18px;
 }
-
-// .input_noborder {
-//   padding: 8px;
-//   border: 1px solid #ddd;
-//   border-radius: 4px;
-// }
 
 .button-container {
   display: flex;
@@ -337,25 +304,6 @@
     color: #fff !important;
   }
 }
-
-// .print_button {
-//   display: flex;
-//   align-items: center;
-//   justify-content: center;
-//   margin-left: auto;
-//   font-size: 20px;
-//   background-color: #4fcf5a;
-//   border: none;
-//   border-radius: 5px;
-//   color: white;
-//   width: 100px;
-//   height: 40px;
-
-//   &:hover {
-//     background-color: #46b950;
-//   }
-// }
-
 //#endregion
 
 //#region 分頁按鈕
@@ -490,11 +438,6 @@ input[type="checkbox"] {
   widows: 2;
 }
 
-// input[type="checkbox"] {
-//   width: 24px;
-//   height: 24px;
-// }
-
 // 列印專用
 @media print {
 
@@ -574,9 +517,6 @@ input[type="checkbox"] {
 
   .form_question th:nth-child(n+4):nth-child(-n+7),
   .form_question td:nth-child(n+4):nth-child(-n+7) {
-    // min-width: 36px;
-    // max-width: 48px;
-    // width: 40px;
     min-width: 50px;
     max-width: 65px;
     width: 55px;
@@ -621,9 +561,6 @@ input[type="checkbox"] {
     appearance: none !important;
   }
 
-  // [formGroupName="view_object"] {
-  //   display: none !important;
-  // }
 
   .button-container {
     display: none !important;

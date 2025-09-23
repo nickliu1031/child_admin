@@ -111,7 +111,7 @@ export class OrganManagementComponent implements OnInit {
     this.data = [];
 
     // 如果登入者為[衛生局]，Form清除後需要再把縣市塞回去
-    if (this.user_obj.role_type === '3') {
+    if (this.user_obj.role_type === '3' || user.role_type === '4') {
       this.Form.controls['city_area_a'].setValue(user.userCitycode);
     }
 
@@ -124,7 +124,7 @@ export class OrganManagementComponent implements OnInit {
     const user = this.user_obj;
 
     // 縣市欄位控制
-    if (user.role_type === '3') {
+    if (user.role_type === '3' || user.role_type === '4') {
       this.Form.controls['city_area_a'].disable();
       this.Form.controls['city_area_a'].setValue(user.userCitycode);
       this.city_area_b_list = this.cityAreaB.filter((option1: any) => option1.areaCode.slice(0, 2) === user.userCitycode);
@@ -176,7 +176,9 @@ export class OrganManagementComponent implements OnInit {
         // 限制衛生局不能搜尋到上層單位
         if (this.OrganType_list) {
           if (user.role_type === '3') {
-            this.OrganType_list = this.OrganType_list.filter(item => item.value !== "0");
+            this.OrganType_list = this.OrganType_list.filter(item => item.value !== "0"); //只查衛生局跟醫療院所
+          } else if (user.role_type === '4') {
+            this.OrganType_list = this.OrganType_list.filter(item => item.value === "2"); //只查醫療院所
           }
         }
       },
@@ -243,8 +245,11 @@ export class OrganManagementComponent implements OnInit {
     try {
       const data_import = this.Form.getRawValue();
 
+      // 帶入查詢類別限制
       if (!data_import.OrganType) {
         if (user.role_type === '3') {
+          data_import.OrganType = this.OrganType_list.map(item => item.value);
+        } else if ( user.role_type === '4') {
           data_import.OrganType = this.OrganType_list.map(item => item.value);
         }
       }
