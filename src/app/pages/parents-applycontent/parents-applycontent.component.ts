@@ -8,6 +8,7 @@ import { HttpClient } from '@angular/common/http';
 import { ActivatedRoute, Router } from '@angular/router';
 import { AppInitializationService } from '../../providers/services/app-initialization';
 import { LoadingService } from '../../providers/services/loading.service';
+import { AccountService } from '../../providers/services/account.service'
 import { firstValueFrom } from 'rxjs';
 
 interface ProcessingUnit {
@@ -60,6 +61,8 @@ export class ParentsApplycontentComponent implements OnInit {
   hosp_code_list: any = [];
   childDoc_list: any = [];
 
+  dbdoctor: any = {};
+
   // 定義下拉選單選項**
   rejectionReasonOptions = [
     { value: '收案員額已滿', label: '收案員額已滿' },
@@ -81,6 +84,7 @@ export class ParentsApplycontentComponent implements OnInit {
     private loadingService: LoadingService,
     private commonApiService: CommonApiService,
     private authService: AuthService,
+    private accountService: AccountService,
   ) {
     let param: any = {};
     param = router.getCurrentNavigation()?.extras.state ?? {};
@@ -94,6 +98,8 @@ export class ParentsApplycontentComponent implements OnInit {
   async ngOnInit(): Promise<void> {
     this.appInitializationService.onAppInitialized().subscribe(async () => {
       this.start = true;
+
+      this.dbdoctor = this.accountService.getBdDoctor();
 
       await Promise.all([
         this.get_code_id('RELATION_TYPE'),
@@ -121,10 +127,19 @@ export class ParentsApplycontentComponent implements OnInit {
 
   //#region 獲取資料
   async get_data() {
-    const data_import: any = {
-      ContacCaseNO: this.Page_Param.ContacCaseNO,
+    const user = this.authService.get_usr_obj();
+
+    let data_import: any = {
+      caseNumber: this.Page_Param.ContacCaseNO,
       caseAcceptListId: this.Page_Param.caseAcceptListId,
+      ProcessUnit: user.ProcessUnit,
     };
+
+    if (user.role_type === '7') {
+      data_import.hospCode = this.dbdoctor.docOrganCode;
+    } else {
+      data_import.hospCode = user.userHospcode;
+    }
 
     return new Promise((resolve, reject) => {
       this.parentApplyService.findhosp(data_import).subscribe(

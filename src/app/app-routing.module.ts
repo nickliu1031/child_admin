@@ -65,6 +65,9 @@ import { CaseReportComponent } from './pages/childCaseContent/caseReport/caseRep
 import { CaseMgmtRecordComponent } from './pages/childCaseContent/caseMgmtRecord/caseMgmtRecord.component'
 import { ChildHealthRecordComponent } from './pages/child-health-record/child-health-record.component'
 import { LBWInfantMgmtComponent } from './pages/LBWInfantMgmt/LBWInfantMgmt.component';
+import { HRPregnancyMgmtComponent } from  './pages/HRPregnancyMgmt/HRPregnancyMgmt.component';
+import { SSafetyNetMgmtComponent } from  './pages/SSafetyNetMgmt/SSafetyNetMgmt.component';
+import { LDesignatedMgmtComponent } from  './pages/LDesignatedMgmt/LDesignatedMgmt.component';
 
 import { RouterStrategy } from './routecache';
 
@@ -127,6 +130,9 @@ const routes: Routes = [
   { path: 'case-query', component: CaseQueryComponent, canActivate: [AuthGuard], data: { noReuse: true } },
   { path: 'prophylaxis-record', component: ProphylaxisRecordComponent, canActivate: [AuthGuard], data: { noReuse: true } },
   { path: 'LBWInfantMgmt', component: LBWInfantMgmtComponent, canActivate: [AuthGuard], data: { noReuse: true } },
+  { path: 'HRPregnancyMgmt', component: HRPregnancyMgmtComponent, canActivate: [AuthGuard], data: { noReuse: true } },
+  { path: 'SSafetyNetMgmt', component: SSafetyNetMgmtComponent, canActivate: [AuthGuard], data: { noReuse: true } },
+  { path: 'LDesignatedMgmt', component: LDesignatedMgmtComponent, canActivate: [AuthGuard], data: { noReuse: true } },
 
   {
     path: 'organContent',

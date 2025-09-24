@@ -297,7 +297,6 @@ export class AccountAddedComponent implements OnInit {
         this.filteredUserRoleList = fullList;
       }
     }
-    console.log(this.filteredUserRoleList);
   }
 
   // 基本資料 Title 套用 RoleType Name

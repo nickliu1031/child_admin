@@ -18,6 +18,7 @@ export class AccountService {
 
   ) { }
   private accountStorageKey = 'AccountInfo';
+  private bddoctorStorageKey = 'bddoctor';
 
   setAccountInfo(data: any): void {
     sessionStorage.setItem(this.accountStorageKey, JSON.stringify(data));
@@ -32,17 +33,31 @@ export class AccountService {
     sessionStorage.removeItem(this.accountStorageKey);
   }
 
+  // 存個管員切換醫師
+  setBdDoctor(data: any): void {
+    sessionStorage.setItem(this.bddoctorStorageKey, JSON.stringify(data));
+  }
+
+  getBdDoctor(): any | null {
+    const raw = sessionStorage.getItem(this.bddoctorStorageKey);
+    return raw ? JSON.parse(raw) : null;
+  }
+
+  clearBdDoctor(): void {
+    sessionStorage.removeItem(this.bddoctorStorageKey);
+  }
+
   search(searchParams: any): Observable<any> {
-  return this.http.post(`/admin/api/account/search`, searchParams).pipe(
-    catchError((error) => {
-      if (error.status === 401) {
-        this.commonService.timeout_alert();
-      } else {
-        alert(error.statusText || error.message);
-      }
-      return throwError(() => new Error('Failed to fetch search results. Please try again later.'));
-    })
-  );
-}
+    return this.http.post(`/admin/api/account/search`, searchParams).pipe(
+      catchError((error) => {
+        if (error.status === 401) {
+          this.commonService.timeout_alert();
+        } else {
+          alert(error.statusText || error.message);
+        }
+        return throwError(() => new Error('Failed to fetch search results. Please try again later.'));
+      })
+    );
+  }
 
 }

@@ -18,7 +18,8 @@ import { MatDialog } from '@angular/material/dialog';
 import { BreakpointObserver, Breakpoints } from '@angular/cdk/layout';
 import dayjs from 'dayjs';
 import { ActivatedRoute } from '@angular/router';
-import { CacheAware} from '../../cache-aware'
+import { CacheAware } from '../../cache-aware'
+import { firstValueFrom } from 'rxjs';
 
 interface CaseItem {
   ReviewStatus: string;
@@ -44,7 +45,7 @@ interface CodeDtl {
 })
 
 export class ChildCaseManagementComponent implements OnInit, CacheAware {
-  searchMode: string = 'A'; // 預設完整查詢
+  searchMode: string = 'B'; // 預設完整查詢
   roleType: string = '';
   isADSearch: string = '0'; // 0.轄區查詢 1.跨縣市查詢
 
@@ -65,8 +66,11 @@ export class ChildCaseManagementComponent implements OnInit, CacheAware {
   CLOSED_STATUS_list: CodeDtl[] = [];
   CHILD_AGE_list: CodeDtl[] = [];
   TRACKING_LIST_BUREAU_list: CodeDtl[] = [];
+  CONTACT_STATUS_list: CodeDtl[] = [];
 
   user_obj: any = {};
+  dbdoctor: any = {};
+  doctor_list: any[] = [];
 
   newDay = new Date(); // 取得今天日期
   lastYear = this.newDay.getFullYear(); // 民國今年 - 1 = 去年
@@ -96,12 +100,21 @@ export class ChildCaseManagementComponent implements OnInit, CacheAware {
     this.appInitializationService.onAppInitialized().subscribe(async () => {
       this.start = true;
 
+      // 根據角色決定查詢模式
+      this.tabSwitch();
+
       // 初始化用戶資料
       this.user_obj = this.authService.get_usr_obj();
       this.roleType = this.user_obj.role_type;
+      this.dbdoctor = this.accountService.getBdDoctor();
 
-      // 根據角色決定查詢模式
-      this.tabSwitch();
+      // 取得資料
+      await this.getBindingDoctor();
+
+      // 初始化綁定醫師
+      if (this.dbdoctor) {
+        this.Form.get('switchdoctor')?.setValue(this.dbdoctor.docAccountId);
+      }
 
       this.form_change();
 
@@ -122,6 +135,7 @@ export class ChildCaseManagementComponent implements OnInit, CacheAware {
       this.get_code_id('CLOSED_STATUS');
       this.get_code_id('CHILD_AGE');
       this.get_code_id('TRACKING_LIST_BUREAU');
+      this.get_code_id('CONTACT_STATUS');
     });
   }
 
@@ -139,13 +153,16 @@ export class ChildCaseManagementComponent implements OnInit, CacheAware {
     }
   }
 
-  form_item_init() {
-    const user = this.authService.get_usr_obj();
-    this.Form.controls['city_area_a'].setValue(user.userCitycode);
-    this.city_area_b_list = this.cityAreaB.filter((option1: any) => option1.areaCode.slice(0, 2) === user.userCitycode);
-  }
-
   form_change() {
+    this.Form.get('switchdoctor')?.valueChanges.subscribe((value: number) => {
+      const targetDoctor = this.doctor_list.find(d => d.docAccountId === value);
+      if (targetDoctor) {
+        this.accountService.setBdDoctor(targetDoctor);
+        this.dbdoctor = targetDoctor;
+        this.onSearch()
+      }
+    });
+
     // 個案身分別
     this.Form.get('CaseType')?.valueChanges.subscribe((value: string) => {
       const CaseTypeRadioControl = this.Form.get('CaseTypeRadio');
@@ -197,7 +214,9 @@ export class ChildCaseManagementComponent implements OnInit, CacheAware {
     // CaseTypeRadio: new FormControl({ value: [], disabled: true }), // 初始為 disabled
     GetCaseStart: '',
     GetCaseEnd: '',
-    NoId: ''
+    NoId: '',
+    ContactStatus: '',
+    switchdoctor: [{ value: '', disabled: false }], // 切換醫師
   });
 
   FromClear() {
@@ -225,7 +244,8 @@ export class ChildCaseManagementComponent implements OnInit, CacheAware {
       // CaseTypeRadio: new FormControl({ value: [], disabled: true }), // 初始為 disabled
       GetCaseStart: '',
       GetCaseEnd: '',
-      NoId: ''
+      NoId: '',
+      ContactStatus: '',
     });
 
     // 清空搜尋結果
@@ -277,7 +297,9 @@ export class ChildCaseManagementComponent implements OnInit, CacheAware {
   }
 
   exportData() {
+    return
     this.loadingService.OpenLoading();
+
 
     // 定義前三列固定值
     const fixedRows = [
@@ -455,6 +477,8 @@ export class ChildCaseManagementComponent implements OnInit, CacheAware {
           this.CHILD_AGE_list = list;
         } else if (code_id === 'TRACKING_LIST_BUREAU') {
           this.TRACKING_LIST_BUREAU_list = list;
+        } else if (code_id === 'CONTACT_STATUS') {
+          this.CONTACT_STATUS_list = list;
         }
       },
       (error) => {
@@ -478,6 +502,33 @@ export class ChildCaseManagementComponent implements OnInit, CacheAware {
         console.error('查詢失敗:', error);
       }
     );
+  }
+
+  async getBindingDoctor() {
+    let response: any;
+    const user = this.user_obj;
+    try {
+      if (user) {
+        const data_import = {
+          status: ['1'],
+          username: user.useraccount
+        }
+
+        // 個管員
+        if (user.role_type === '7') {
+          response = await firstValueFrom(this.commonApiService.get_binding_mgmt_Search_Doctor(data_import));
+        }
+      }
+
+      this.doctor_list = response || [];
+
+      // this.getBindingStatusName();
+      // this.getRoleTypeName();
+    } catch (error) {
+      await this.commonService.handleError(error);
+    } finally {
+      this.loadingService.CloseLoading();
+    }
   }
   //#endregion
 
@@ -565,8 +616,10 @@ export class ChildCaseManagementComponent implements OnInit, CacheAware {
         form_values.City = user.userCitycode;
       } else if (user.role_type === '5') {
         form_values.MID = user.unit_id;
-      } else if (user.role_type === '6' || user.role_type === '7') {
+      } else if (user.role_type === '6') {
         form_values.OwnerID = user.account_id;
+      } else if (user.role_type === '7') {
+        form_values.OwnerID = this.dbdoctor.docAccountId;
       }
     }
 
@@ -611,14 +664,26 @@ export class ChildCaseManagementComponent implements OnInit, CacheAware {
       this.Form.patchValue({ reviewStatus: queryObj.reviewStatus }, { emitEvent: false });
     }
 
+    if (queryObj.CaseType) {
+      form_values.CaseType = queryObj.CaseType
+      this.Form.patchValue({ CaseType: queryObj.CaseType }, { emitEvent: false });
+    }
+
+    if (queryObj.ContactStatus) {
+      form_values.ContactStatus = queryObj.ContactStatus
+      this.Form.patchValue({ ContactStatus: queryObj.ContactStatus }, { emitEvent: false });
+    }
+
     // 根據角色設定查詢條件
     if (this.isADSearch === '0') {
       if (user.role_type === '4' || user.role_type === '3') {
         form_values.City = user.userCitycode;
       } else if (user.role_type === '5') {
         form_values.MID = user.unit_id;
-      } else if (user.role_type === '6' || user.role_type === '7') {
+      } else if (user.role_type === '6') {
         form_values.OwnerID = user.account_id;
+      } else if (user.role_type === '7') {
+        form_values.OwnerID = this.dbdoctor.docAccountId;
       }
     }
 

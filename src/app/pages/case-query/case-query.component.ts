@@ -115,7 +115,6 @@ export class CaseQueryComponent implements OnInit {
     const today = new Date();
     const matdate = this.date_change(today);
     this.casequeryForm.get('case_takecare_date')?.setValue(matdate); // 設定預設值為今天日期
-    console.log('今天日期:', matdate);
     this.fetchData(); // 初始化時獲取數據
     this.user_obj = this.authService.get_usr_obj();
     // 呼叫 getCityAreaA 獲取家長居住城市清單

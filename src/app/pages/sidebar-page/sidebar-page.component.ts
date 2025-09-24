@@ -277,6 +277,11 @@ export class SidebarPageComponent implements OnInit {
       { path: '/videos', key: 'maintain' },
       { path: '/dashboard', key: 'dashboard' },
       { path: '/dashboard-Bureau', key: 'dashboard-Bureau' },
+      { path: '/HRPregnancyMgmt', key: 'HRPregnancyMgmt' },
+      { path: '/LBWInfantMgmt', key: 'LBWInfantMgmt' },
+      { path: '/SSafetyNetMgmt', key: 'SSafetyNetMgmt' },
+      { path: '/LDesignatedMgmt', key: 'LDesignatedMgmt' },
+      { path: '/creditsearch', key: 'creditsearch' },
     ];
 
     // 使用 Promise.all 並行處理所有權限檢查

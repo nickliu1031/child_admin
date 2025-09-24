@@ -1,3 +1,4 @@
+import { Role } from './../role/role.component';
 import { Component, ElementRef, OnInit, ViewChild, Injector } from '@angular/core';
 import { FormBuilder, Validators } from '@angular/forms';
 import { CommonApiService } from '../../providers/services/common-api.service';
@@ -67,6 +68,8 @@ export class DashboardComponent implements OnInit {
   FifthTime: any[] = [];
   SixthTime: any[] = [];
 
+  dbdoctor: any = {};
+
   expiringCases: Alarm[] = [
     { label: '第一次', value: 0, list: [] },
     { label: '第二次', value: 0, list: [] },
@@ -117,69 +120,69 @@ export class DashboardComponent implements OnInit {
       // 初始化登入用戶資料
       this.user_obj = this.authService.get_usr_obj();
       this.roleType = this.user_obj.role_type;
+      this.dbdoctor = this.accountService.getBdDoctor();
+
+      // 初始化綁定醫師
+      if (this.dbdoctor) {
+        this.Form.get('switchdoctor')?.setValue(this.dbdoctor.docAccountId);
+        this.getAllList(this.dbdoctor.docAccountId)
+      } else {
+        // 給初始值
+        if (this.roleType === '7' && this.doctor_list?.length > 0) {
+          if (!this.Form.controls['switchdoctor'].value) {
+            this.Form.get('switchdoctor')?.setValue(this.doctor_list[0].docAccountId);
+            this.accountService.setBdDoctor(this.doctor_list[0]);
+            this.getAllList(this.doctor_list[0].docAccountId)
+          }
+        } else {
+          this.getAllList(this.user_obj.account_id)
+        }
+      }
 
       // 取得資料
       await this.getBindingDoctor();
 
-      // 滿三歲未結案(請自行結案)
-      const otherdata = await this.getOtherlist();
-      this.other[0].value = Array.isArray(otherdata) ? otherdata.length : 0;
-      this.other[0].list = Array.isArray(otherdata) ? otherdata : [];
-
-      // 收案滿3個月尚未新增紀錄
-      const Mgmt1data = await this.getMgmt1List();
-      this.casesMgmt[0].value = Array.isArray(Mgmt1data) ? Mgmt1data.length : 0;
-      this.casesMgmt[0].list = Array.isArray(Mgmt1data) ? Mgmt1data : [];
-
-      // 距離上次紀錄已超過3個月
-      const Mgmt2data = await this.getMgmt2List();
-      this.casesMgmt[1].value = Array.isArray(Mgmt2data) ? Mgmt2data.length : 0;
-      this.casesMgmt[1].list = Array.isArray(Mgmt2data) ? Mgmt2data : [];
-
-      // 年齡已滿6個月尚未轉介
-      const Teeth1data = await this.getTeeth1List();
-      this.teethCases[0].value = Array.isArray(Teeth1data) ? Teeth1data.length : 0;
-      this.teethCases[0].list = Array.isArray(Teeth1data) ? Teeth1data : [];
-
-      // 距離上次轉介已滿6個月
-      const Teeth2data = await this.getTeeth2List();
-      this.teethCases[1].value = Array.isArray(Teeth2data) ? Teeth2data.length : 0;
-      this.teethCases[1].list = Array.isArray(Teeth2data) ? Teeth2data : [];
-
-      // 第X次
-      const Caredata = await this.getCareList();
-      this.expiringCases[0].value = Caredata.FirstTime ? Caredata.FirstTime.length : 0;
-      this.expiringCases[0].list = Array.isArray(Caredata.FirstTime) ? Caredata.FirstTime : [];
-
-      this.expiringCases[1].value = Caredata.SecondTime ? Caredata.SecondTime.length : 0;
-      this.expiringCases[1].list = Array.isArray(Caredata.SecondTime) ? Caredata.SecondTime : [];
-
-      this.expiringCases[2].value = Caredata.ThirdTime ? Caredata.ThirdTime.length : 0;
-      this.expiringCases[2].list = Array.isArray(Caredata.ThirdTime) ? Caredata.ThirdTime : [];
-
-      this.expiringCases[3].value = Caredata.FourthTime ? Caredata.FourthTime.length : 0;
-      this.expiringCases[3].list = Array.isArray(Caredata.FourthTime) ? Caredata.FourthTime : [];
-
-      this.expiringCases[4].value = Caredata.FifthTime ? Caredata.FifthTime.length : 0;
-      this.expiringCases[4].list = Array.isArray(Caredata.FifthTime) ? Caredata.FifthTime : [];
-
-      this.expiringCases[5].value = Caredata.SixthTime ? Caredata.SixthTime.length : 0;
-      this.expiringCases[5].list = Array.isArray(Caredata.SixthTime) ? Caredata.SixthTime : [];
 
 
       // 選擇頁面
       this.tabSwitch()
 
-      // 給初始值
-      if (this.roleType === '7' && this.doctor_list?.length > 0) {
-        this.Form.get('switchdoctor')?.setValue(this.doctor_list[0].doctoraccount);
-      }
-
       this.get_code_id('BINDING_STATUS');
       this.get_code_id('USER_ROLE_TYPE');
 
+      // 訂閱
+      this.form_change()
+
       this.loadingService.CloseLoading();
     });
+  }
+
+  form_change() {
+    this.Form.get('switchdoctor')?.valueChanges.subscribe((value: number) => {
+      this.loadingService.OpenLoading();
+      const docAccountId = this.Form.get('switchdoctor')?.value
+      const targetDoctor = this.doctor_list.find(d => d.docAccountId === docAccountId);
+      if (targetDoctor) {
+        this.accountService.setBdDoctor(targetDoctor);
+      }
+      this.getAllList(value)
+        .then(() => {
+          // 處理結果
+        })
+        .catch(() => {
+          // 錯誤處理
+          this.loadingService.CloseLoading();
+        })
+        .finally(() => {
+          this.loadingService.CloseLoading();
+        });
+    });
+
+    // this.Form.get('switchdoctor')?.valueChanges.subscribe((value: number) => {
+    //   this.loadingService.OpenLoading();
+    //   this.getAllList(value)
+    //   this.loadingService.CloseLoading();
+    // });
   }
 
   tabSwitch() {
@@ -276,9 +279,58 @@ export class DashboardComponent implements OnInit {
     );
   }
 
-  async getOtherlist(): Promise<any> {
+  async getAllList(id: number) {
+
+    // 滿三歲未結案(請自行結案)
+    const otherdata = await this.getOtherlist(id);
+    this.other[0].value = Array.isArray(otherdata) ? otherdata.length : 0;
+    this.other[0].list = Array.isArray(otherdata) ? otherdata : [];
+
+    // 收案滿3個月尚未新增紀錄
+    const Mgmt1data = await this.getMgmt1List(id);
+    this.casesMgmt[0].value = Array.isArray(Mgmt1data) ? Mgmt1data.length : 0;
+    this.casesMgmt[0].list = Array.isArray(Mgmt1data) ? Mgmt1data : [];
+
+    // 距離上次紀錄已超過3個月
+    const Mgmt2data = await this.getMgmt2List(id);
+    this.casesMgmt[1].value = Array.isArray(Mgmt2data) ? Mgmt2data.length : 0;
+    this.casesMgmt[1].list = Array.isArray(Mgmt2data) ? Mgmt2data : [];
+
+    // 年齡已滿6個月尚未轉介
+    const Teeth1data = await this.getTeeth1List(id);
+    this.teethCases[0].value = Array.isArray(Teeth1data) ? Teeth1data.length : 0;
+    this.teethCases[0].list = Array.isArray(Teeth1data) ? Teeth1data : [];
+
+    // 距離上次轉介已滿6個月
+    const Teeth2data = await this.getTeeth2List(id);
+    this.teethCases[1].value = Array.isArray(Teeth2data) ? Teeth2data.length : 0;
+    this.teethCases[1].list = Array.isArray(Teeth2data) ? Teeth2data : [];
+
+    // 第X次
+    const Caredata = await this.getCareList(id);
+    this.expiringCases[0].value = Caredata.FirstTime ? Caredata.FirstTime.length : 0;
+    this.expiringCases[0].list = Array.isArray(Caredata.FirstTime) ? Caredata.FirstTime : [];
+
+    this.expiringCases[1].value = Caredata.SecondTime ? Caredata.SecondTime.length : 0;
+    this.expiringCases[1].list = Array.isArray(Caredata.SecondTime) ? Caredata.SecondTime : [];
+
+    this.expiringCases[2].value = Caredata.ThirdTime ? Caredata.ThirdTime.length : 0;
+    this.expiringCases[2].list = Array.isArray(Caredata.ThirdTime) ? Caredata.ThirdTime : [];
+
+    this.expiringCases[3].value = Caredata.FourthTime ? Caredata.FourthTime.length : 0;
+    this.expiringCases[3].list = Array.isArray(Caredata.FourthTime) ? Caredata.FourthTime : [];
+
+    this.expiringCases[4].value = Caredata.FifthTime ? Caredata.FifthTime.length : 0;
+    this.expiringCases[4].list = Array.isArray(Caredata.FifthTime) ? Caredata.FifthTime : [];
+
+    this.expiringCases[5].value = Caredata.SixthTime ? Caredata.SixthTime.length : 0;
+    this.expiringCases[5].list = Array.isArray(Caredata.SixthTime) ? Caredata.SixthTime : [];
+  }
+
+  async getOtherlist(id: number): Promise<any> {
+
     const data = {
-      OwnerID: this.user_obj.account_id,
+      OwnerID: id,
       caseTracking: '1',
     };
 
@@ -294,9 +346,9 @@ export class DashboardComponent implements OnInit {
     }
   }
 
-  async getMgmt1List(): Promise<any> {
+  async getMgmt1List(id: number): Promise<any> {
     const data = {
-      OwnerID: this.user_obj.account_id,
+      OwnerID: id,
       caseTracking: '3',
     };
 
@@ -312,9 +364,9 @@ export class DashboardComponent implements OnInit {
     }
   }
 
-  async getMgmt2List(): Promise<any> {
+  async getMgmt2List(id: number): Promise<any> {
     const data = {
-      OwnerID: this.user_obj.account_id,
+      OwnerID: id,
       caseTracking: '4',
     };
 
@@ -330,9 +382,9 @@ export class DashboardComponent implements OnInit {
     }
   }
 
-  async getTeeth1List(): Promise<any> {
+  async getTeeth1List(id: number): Promise<any> {
     const data = {
-      OwnerID: this.user_obj.account_id,
+      OwnerID: id,
       caseTracking: '5',
     };
 
@@ -348,9 +400,9 @@ export class DashboardComponent implements OnInit {
     }
   }
 
-  async getTeeth2List(): Promise<any> {
+  async getTeeth2List(id: number): Promise<any> {
     const data = {
-      OwnerID: this.user_obj.account_id,
+      OwnerID: id,
       caseTracking: '6',
     };
 
@@ -366,9 +418,9 @@ export class DashboardComponent implements OnInit {
     }
   }
 
-  async getCareList(): Promise<any> {
+  async getCareList(id: number): Promise<any> {
     const data = {
-      OwnerID: this.user_obj.account_id,
+      OwnerID: id,
       caseTracking: '7',
     };
 
@@ -554,19 +606,6 @@ export class DashboardComponent implements OnInit {
     } catch (error) {
       await this.sweetAlertService.showError('查詢時發生錯誤，請稍後再試');
     }
-
-    // try {
-    //   const isReceived = await lastValueFrom(this.childCaseService.checkCaseReceived(data_import));
-
-    //   if (isReceived) {
-    //     await this.sweetAlertService.showWarning('此幼兒已有收案紀錄');
-    //   } else {
-    //     this.childCaseService.clearChildCaseInfo();
-    //     this.router.navigate(['/childCaseContent/childCaseModify'], { queryParams: { mode: 'add' } });
-    //   }
-    // } catch (error) {
-    //   await this.sweetAlertService.showError('查詢時發生錯誤，請稍後再試');
-    // }
   }
 
 
@@ -600,12 +639,12 @@ export class DashboardComponent implements OnInit {
 
     if (Num === 1) {
       // 家長申請媒合待收案
-      sessionStorage.setItem('ChildCaseQuery', JSON.stringify({ ccase_status: '3', SEQ: [1, 2, 3] }));
+      sessionStorage.setItem('ChildCaseQuery', JSON.stringify({ ccase_status: '3' }));
       this.router.navigate(['/parentsapply']);
     } else if (Num === 2) {
       // 衛生局指定個案待收案
-      sessionStorage.setItem('ChildCaseQuery', JSON.stringify({ ccase_status: '3', SEQ: [4] }));
-      this.router.navigate(['/parentsapply']);
+      sessionStorage.setItem('ChildCaseQuery', JSON.stringify({ CaseType: '2', ContactStatus: '1' }));
+      this.router.navigate(['/childCaseManagement']);
     } else if (Num === 3) {
       // 滿三歲未結案(請自行結案)
       sessionStorage.setItem('ChildCaseQuery', JSON.stringify({ caseTracking: '1' }));

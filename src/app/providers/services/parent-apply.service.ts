@@ -22,14 +22,7 @@ export class ParentApplyService {
   ) { }
 
   findhosp(data_import: any): Observable<any> {
-    const user: any = this.authService.get_usr_obj();
-
-    return this.http.post('/admin/api/applyjoincontact/findhosp', {
-      hospCode: user.userHospcode,
-      ProcessUnit: user.ProcessUnit,
-      caseNumber: data_import.ContacCaseNO,
-      caseAcceptListId: data_import.caseAcceptListId
-    }).pipe(
+    return this.http.post('/admin/api/applyjoincontact/findhosp', data_import).pipe(
       catchError((error) => {
         if (error.status === 401) {
           this.commonService.timeout_alert();

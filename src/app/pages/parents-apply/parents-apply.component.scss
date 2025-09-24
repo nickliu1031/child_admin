@@ -178,3 +178,40 @@ label {
   /* 滑鼠移過去時變色 */
   transition: background-color 0.3s ease;
 }
+
+/* =========================================
+ * 切換醫師
+ * ========================================= */
+.custom-card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 14px;
+  background-color: #44839e;
+  color: #ffffff;
+
+  .mat-card-title-a {
+    font-family: '微軟正黑體', 'PingFangTC-Medium';
+    font-weight: bold;
+    font-size: 20px;
+    color: #ffffff;
+  }
+
+  .doctor-select-inline {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+
+    label {
+      font-weight: bold;
+      font-size: 16px;
+      color: #ffffff;
+    }
+  }
+}
+
+::ng-deep .ng-select {
+  min-width: 150px;
+  height: 36px;
+  font-size: 14px;
+}

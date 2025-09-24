@@ -258,9 +258,18 @@
 
   <!-- 模式 B 醫師 -->
   <mat-card *ngIf="this.searchMode === 'B'">
-    <mat-card-header>
-      <mat-card-title>幼兒個案管理</mat-card-title>
-    </mat-card-header>
+    <form [formGroup]="Form">
+      <div class="custom-card-header">
+        <div class="mat-card-title-a">個案提醒警示</div>
+
+        <div class="doctor-select-inline" *ngIf="this.user_obj?.role_type === '7'">
+          <label for="doctorSelect">切換醫師：</label>
+          <ng-select id="doctorSelect" formControlName="switchdoctor" [items]="doctor_list" bindLabel="doctorname"
+            bindValue="docAccountId" placeholder="請選擇醫師" [searchable]="false">
+          </ng-select>
+        </div>
+      </div>
+    </form>
 
     <div class="table-header">
       <mat-icon class="icon_style">search</mat-icon>
@@ -329,14 +338,25 @@
             </div>
 
             <div class="form_item">
+              <div class="item-name">收案狀態</div>
+              <mat-form-field>
+                <mat-select formControlName="ContactStatus" placeholder="選擇收案狀態">
+                  <mat-option *ngFor="let item of CONTACT_STATUS_list" [value]="item.value">
+                    {{ item.name }}
+                  </mat-option>
+                </mat-select>
+              </mat-form-field>
+            </div>
+
+            <div class="form_item">
               <div class="item-name">收案日期</div>
               <input matInput [matDatepicker]="GetCaseStart_datepicker" placeholder="年/月/日"
                 formControlName="GetCaseStart" name="GetCaseStart">
               <mat-datepicker-toggle matSuffix [for]="GetCaseStart_datepicker"></mat-datepicker-toggle>
               <mat-datepicker #GetCaseStart_datepicker></mat-datepicker>
               <span style="padding: 0 10px;">~</span>
-              <input matInput [matDatepicker]="GetCaseEnd_datepicker" placeholder="年/月/日"
-                formControlName="GetCaseEnd" name="GetCaseEnd">
+              <input matInput [matDatepicker]="GetCaseEnd_datepicker" placeholder="年/月/日" formControlName="GetCaseEnd"
+                name="GetCaseEnd">
               <mat-datepicker-toggle matSuffix [for]="GetCaseEnd_datepicker"></mat-datepicker-toggle>
               <mat-datepicker #GetCaseEnd_datepicker></mat-datepicker>
             </div>

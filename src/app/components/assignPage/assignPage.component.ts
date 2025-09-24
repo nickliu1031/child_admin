@@ -81,8 +81,8 @@ export class AssignPageComponent {
 
     // 帶入資料
     if (!caseData.fh_ID) {
-      this.Form.get('fh_ContactName')?.setValue(caseData.lbw_M_Name);
-      this.Form.get('fh_ContactTel')?.setValue(caseData.lbw_Phone_1);
+      this.Form.get('fh_ContactName')?.setValue(caseData.bn_NBMOTHERNAME);
+      this.Form.get('fh_ContactTel')?.setValue(caseData.bn_NBMOLITEL);
     } else {
       this.Form.patchValue(caseData, { emitEvent: false });
     }
@@ -102,7 +102,7 @@ export class AssignPageComponent {
     // Name 轉 Code
     if (this.Form.get('fh_TransDoctorName')?.value) {
       const tdname = this.Form.get('fh_TransDoctorName')?.value;
-      const selectedDoctor: any  = this.doctor_list.find(item => item.name === tdname);
+      const selectedDoctor: any = this.doctor_list.find(item => item.name === tdname);
       if (selectedDoctor) {
         this.Form.get('DoctorCode')?.setValue(selectedDoctor.value);
       }
@@ -262,12 +262,78 @@ export class AssignPageComponent {
     return age;
   }
 
-  onAssign() {
-    // this.Form.patchValue({
-    //   organcode: this.selectedUnitCode
-    // });
-    // const raw = this.Form.getRawValue();
-    // return this.matDialogRef.close(raw);
+  async onAssign() {
+    const formValues = this.Form.getRawValue();
+
+    // 取得MID
+    const tmiicode = this.Form.get('fh_TransMedicalInstitutionCode')?.value;
+    const organ: any = this.organ_list.find(item => item.code === tmiicode);
+    const organValue = organ ? organ.value : null;
+
+    // 取得OwnerID
+    const tdname = this.Form.get('fh_TransDoctorName')?.value;
+    const doctor: any = this.doctor_list.find(item => item.name === tdname);
+    const doctorValue = doctor ? doctor.value : null;
+
+    const data: any = {
+      ContactName: formValues.fh_ContactName,
+      ContactTel: formValues.fh_ContactTel,
+      ContactParent: formValues.fh_ContactParent,
+      ContactParentMemo: formValues.fh_ContactParentMemo,
+      CaseMemoForAreaSpec: formValues.fh_CaseMemoForAreaSpec,
+      TransMedicalInstitutionCode: formValues.fh_TransMedicalInstitutionCode,
+      TransDoctorName: formValues.fh_TransDoctorName,
+      IsAssign: true,
+      IsTemp: false,
+      MID: organValue,
+      OwnerID: doctorValue
+    }
+
+    const user = this.user_obj
+    const caseData: any = this.data.list
+
+    const zipCode = this.cityAreaB.find(b => b.areaCode === caseData.lbw_County_1)?.zipCode || '';
+    const value = Number(caseData.bn_NBTI_SU);
+
+    if (caseData.fh_ID) {
+      data.CaseID = caseData.fh_ID;
+      data.ModifyDate = new Date();
+      data.ModifyUserID = user.account_id;
+      data.ModifyUserName = user.username;
+    } else {
+      data.CreateDate = new Date();
+      data.CreateUserID = user.account_id;
+      data.CreateUserName = user.username;
+      data.MotherName = caseData.bn_NBMOTHERNAME;
+      data.MotherScCode = caseData.bn_NBMID; //母親身分證
+      data.BirthDay = caseData.bn_NBBIRTHDAY; //幼兒生日
+      data.MultipleBirths = caseData.bn_NBTI === "單胎" ? '1' : '2';
+      data.Fetus = isNaN(value) ? null : (value - 1).toString();
+      data.Sex = caseData.bn_NBSEX === "男生" ? '1' : '2';
+      data.City = caseData.lbw_County_1.substring(0, 2);
+      data.Country = caseData.lbw_County_1;
+      data.ZipCode = zipCode;
+      data.Address = caseData.lbw_Address_1;
+      data.Name = caseData.lbw_CaseName;
+      data.Types = '2';
+      data.Types_Sub = '5';
+    }
+
+    try {
+      // ✅ 呼叫 API 傳送到後端
+      const requestDataArray = [data]; // 如果有多筆可以調整為多筆
+      await firstValueFrom(this.childCaseService.updateCaseInfo(requestDataArray));
+      this.router.navigate(['/admin/LBWInfantMgmt']);
+
+      await this.sweetAlertService.showSuccess('個案已派送完成');
+    } catch (error) {
+      console.error('個案已派送失敗:', error);
+      await this.sweetAlertService.showError('個案已派送失敗');
+    } finally {
+      this.loadingService.CloseLoading();
+    }
+    this.dialogRef.close('refresh');
+
   }
 
   async onSave() {
@@ -297,6 +363,8 @@ export class AssignPageComponent {
       data.ModifyDate = new Date();
       data.ModifyUserID = user.account_id;
       data.ModifyUserName = user.username;
+      data.Types = '2';
+      data.Types_Sub = '5';
     } else {
       data.CreateDate = new Date();
       data.CreateUserID = user.account_id;
@@ -313,6 +381,9 @@ export class AssignPageComponent {
       data.ZipCode = zipCode;
       data.Address = caseData.lbw_Address_1;
       data.Name = caseData.lbw_CaseName;
+      data.ContactTypes = '1',
+      data.Types = '2';
+      data.Types_Sub = '5';
     }
 
     try {

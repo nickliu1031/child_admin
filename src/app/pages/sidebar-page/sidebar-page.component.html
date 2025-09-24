@@ -25,7 +25,6 @@
   <div class="menu-container" *ngIf="permissions['dashboard'] || permissions['dashboard-Bureau']">
     <div class="menu-item" (click)="toggleAccountMenu('12')">
       <mat-icon class="icon_style">home</mat-icon>
-      <!-- <span>{{ getRolePrefix() }}首頁</span> -->
       <span>業務儀表板</span>
       <mat-icon class="icon_style" *ngIf="!isAccountMenuOpen12">expand_more</mat-icon>
       <mat-icon class="icon_style" *ngIf="isAccountMenuOpen12">expand_less</mat-icon>
@@ -33,11 +32,18 @@
 
     <div class="sub-menu" *ngIf="isAccountMenuOpen12">
       <ng-container [ngSwitch]="ProcessUnit">
-        <ng-container *ngSwitchCase="'0' || '1'">
+        <ng-container *ngSwitchCase="'0'">
           <ul>
             <li *ngIf="permissions['dashboard-Bureau']">
               <a [routerLink]="['/dashboard-Bureau']">● 業務儀表板</a>
-              <!-- <a [routerLink]="['/dashboard-Bureau']">● {{ getRolePrefix() }}首頁</a> -->
+            </li>
+          </ul>
+        </ng-container>
+
+        <ng-container *ngSwitchCase="'1'">
+          <ul>
+            <li *ngIf="permissions['dashboard-Bureau']">
+              <a [routerLink]="['/dashboard-Bureau']">● 業務儀表板</a>
             </li>
           </ul>
         </ng-container>
@@ -46,7 +52,6 @@
           <ul>
             <li *ngIf="permissions['dashboard']">
               <a [routerLink]="['/dashboard']">● 業務儀表板</a>
-              <!-- <a [routerLink]="['/dashboard']">● {{ getRolePrefix() }}首頁</a> -->
             </li>
           </ul>
         </ng-container>
@@ -103,7 +108,7 @@
     </div>
   </div>
 
-  <div class="menu-container">
+  <div class="menu-container" *ngIf="permissions['HRPregnancyMgmt'] || permissions['LBWInfantMgmt'] || permissions['SSafetyNetMgmt'] || permissions['LDesignatedMgmt']" >
     <div class="menu-item" (click)="toggleAccountMenu('2')">
       <mat-icon class="icon_style">content_paste_go</mat-icon>
       <span>派案管理專區</span>
@@ -114,10 +119,10 @@
 
     <div class="sub-menu" *ngIf="isAccountMenuOpen2">
       <ul>
-        <li><a>● 周產期高風險孕產婦(兒)追蹤關懷計畫個案資料與派案作業</a></li>
-        <li><a>● 低(含極低)出生體重兒居家照護計畫個案資料與派案作業</a></li>
-        <li><a>● 社會安全網收案管理</a></li>
-        <li><a>● 地方指定收案管理</a></li>
+        <li><a [routerLink]="['/HRPregnancyMgmt']">● 周產期高風險孕產婦(兒)追蹤關懷計畫個案資料與派案作業</a></li>
+        <li><a [routerLink]="['/LBWInfantMgmt']">● 低(含極低)出生體重兒居家照護計畫個案資料與派案作業</a></li>
+        <li><a [routerLink]="['/SSafetyNetMgmt']">● 社會安全網收案管理</a></li>
+        <li><a [routerLink]="['/LDesignatedMgmt']">● 地方指定收案管理</a></li>
       </ul>
     </div>
   </div>
@@ -275,7 +280,7 @@
     </div>
   </div>
 
-  <div class="menu-container">
+  <div class="menu-container" *ngIf="permissions['creditsearch']">
     <div class="menu-item" (click)="toggleAccountMenu('9')">
       <mat-icon class="icon_style">chat</mat-icon>
       <span>教育訓練</span>
@@ -365,6 +370,11 @@
         <li>
           <a [routerLink]="['/organManagement']">● 醫療院所管理</a>
         </li>
+
+        <li>
+          <a [routerLink]="['/accountManagement']">● 帳號管理</a>
+        </li>
+
         <li>
           <a [routerLink]="['/bindingManagement']">● 醫師個管員綁定管理</a>
         </li>

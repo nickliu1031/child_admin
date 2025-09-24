@@ -226,10 +226,6 @@ export class HomeVisitRecordComponent implements OnInit {
     const role = this.user_obj?.role_type;
     return role !== '1' && role !== '2';
   }
-
-  onHealthRecords(times: string) {
-    console.log(times)
-  }
   //#endregion
 
   //#region 頁數切換功能

@@ -1,8 +1,17 @@
 <ng-container *ngIf="start">
   <mat-card>
-    <mat-card-header>
-      <mat-card-title>醫療院所-家長媒合工具申請案件查詢</mat-card-title>
-    </mat-card-header>
+    <form [formGroup]="Form">
+      <div class="custom-card-header">
+        <div class="mat-card-title-a">個案提醒警示</div>
+
+        <div class="doctor-select-inline" *ngIf="this.user_obj?.role_type === '7'">
+          <label for="doctorSelect">切換醫師：</label>
+          <ng-select id="doctorSelect" formControlName="switchdoctor" [items]="doctor_list" bindLabel="doctorname"
+            bindValue="docAccountId" placeholder="請選擇醫師" [searchable]="false">
+          </ng-select>
+        </div>
+      </div>
+    </form>
 
     <div class="table-header">
       <mat-icon class="icon_style">search</mat-icon>

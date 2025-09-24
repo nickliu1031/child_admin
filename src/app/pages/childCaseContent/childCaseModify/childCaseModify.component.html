@@ -1,7 +1,276 @@
 <div class="formcontent-form">
   <form [formGroup]="Form">
     <ng-container [ngSwitch]="selectedTab">
+      <!-- 派案專區新增個案 -->
+      <ng-container *ngSwitchCase="'1'">
+        <!-- 編輯幼兒基本資料 -->
+        <div class="area_title" style="display: flex; align-items: center; justify-content: space-between;">
+          <div style="display: flex; align-items: center;">
+            <mat-icon class="icon_style">edit_note</mat-icon>
+            新增幼兒基本資料
+          </div>
+        </div>
 
+        <div class="area_content">
+          <div class="form-section-title">
+            <div class="section-title">
+              幼兒資料
+              <mat-icon class="section-icon">arrow_drop_down</mat-icon>
+            </div>
+          </div>
+          <!-- 幼兒姓名 -->
+          <div class="form_item">
+            <div class="item-name required-field">＊姓名</div>
+            <input type="text" formControlName="KidsName" class="form-control" placeholder="輸入幼兒姓名">
+          </div>
+          <!-- 身分證字號 -->
+          <div class="form_item">
+            <div class="item-name required-field">＊身分證字號</div>
+            <input type="text" formControlName="ChildIdno" class="form-control" placeholder="輸入幼兒身分證字號">
+            <label class="noid-checkbox">
+              <mat-checkbox formControlName="noChildIdno">
+                <span class="father-same-contact-text">暫無身分證請勾選，幼兒身分證欄位可空白</span>
+              </mat-checkbox>
+            </label>
+          </div>
+          <!-- 性別 -->
+          <div class="form_item">
+            <div class="item-name required-field">＊性別</div>
+            <mat-radio-group formControlName="ChildSex" class="form-control">
+              <mat-radio-button [value]="'1'">男</mat-radio-button>
+              <mat-radio-button [value]="'2'">女</mat-radio-button>
+            </mat-radio-group>
+          </div>
+          <!-- 是否為多胞胎 -->
+          <div class="form_item">
+            <div class="item-name required-field">＊是否為多胞胎</div>
+            <mat-radio-group formControlName="parity" class="form-control">
+              <mat-radio-button value="2">是</mat-radio-button>
+              <mat-radio-button value="1">否</mat-radio-button>
+            </mat-radio-group>
+          </div>
+          <!-- 出生日期 -->
+          <div class="form_item">
+            <div class="item-name required-field">＊出生日期</div>
+            <input matInput [matDatepicker]="BirthDay_datepicker" placeholder="年/月/日" formControlName="BirthDay">
+            <mat-datepicker-toggle matSuffix [for]="BirthDay_datepicker"></mat-datepicker-toggle>
+            <mat-datepicker #BirthDay_datepicker></mat-datepicker>
+          </div>
+          <!-- 同胎次序 -->
+          <div class="form_item">
+            <div class="item-name parity-label required-field">＊同胎次序</div>
+            <input type="number" min="1" max="99" formControlName="parity_num" style="max-width:100px;" />
+            <!-- 錯誤訊息顯示區塊 -->
+            <div class="error-message" *ngIf="Form.get('parity_num')?.touched && Form.get('parity_num')?.invalid">
+              <span *ngIf="Form.get('parity_num')?.hasError('required')">請輸入同胎次序</span>
+              <span *ngIf="Form.get('parity_num')?.hasError('min')">同胎次序不可小於 1</span>
+              <span *ngIf="Form.get('parity_num')?.hasError('max')">同胎次序不可大於 99</span>
+            </div>
+          </div>
+
+          <div class="form-section-title">
+            <div class="section-title">
+              聯絡人資料
+              <mat-icon class="section-icon">arrow_drop_down</mat-icon>
+            </div>
+          </div>
+
+          <!-- 聯絡人姓名 -->
+          <div class="form_item">
+            <div class="item-name">聯絡人姓名</div>
+            <input type="text" formControlName="ContactName" class="form-control" placeholder="輸入聯絡人姓名">
+          </div>
+          <!-- 聯絡人身分證字號 -->
+          <div class="form_item">
+            <div class="item-name">身分證字號</div>
+            <input type="text" formControlName="ContactIdno" class="form-control" placeholder="輸入身分證字號">
+          </div>
+          <!-- 關係 -->
+          <div class="form_item">
+            <div class="item-name">關係</div>
+            <ng-select [items]="RelationType_list" bindLabel="name" bindValue="value" formControlName="Relation"
+              [searchable]="false" placeholder="選擇關係" class="form-control">
+            </ng-select>
+            <input type="text" formControlName="RelationOther" class="form-control long"
+              placeholder="選擇監護人、主責社工、其他，需填寫說明">
+          </div>
+
+          <!-- 聯絡電話 -->
+          <div class="form_item">
+            <div class="item-name">聯絡電話</div>
+            <input type="text" formControlName="ContactTel" class="form-control" placeholder="輸入聯絡電話">
+          </div>
+
+          <!-- 地址 -->
+          <div class="form_item">
+            <div class="item-name" style="width: 15%;">聯絡地址</div>
+            <ng-select [items]="cityAreaA" bindLabel="areaName" bindValue="areaCode" formControlName="LivingCityCode"
+              [searchable]="false" placeholder="選擇市" class="form-control" style="width: 8%;">
+            </ng-select>
+            <ng-select [items]="LivingAreaCode_list" bindLabel="areaName" bindValue="areaCode"
+              formControlName="LivingAreaCode" [searchable]="false" placeholder="選擇區" class="form-control"
+              style="width: 8%;">
+            </ng-select>
+            <input type="text" formControlName="LivingAdressZip" class="form-control long" placeholder="郵遞區號"
+              style="width: 4%;" readonly>
+            <input type="text" formControlName="LivingAdress" class="form-control long" placeholder="輸入詳細地址"
+              style="width: 15%;">
+          </div>
+
+          <div class="form-section-title">
+            <div class="section-title">
+              父親資料
+              <mat-icon class="section-icon">arrow_drop_down</mat-icon>
+              <span>
+                <label class="simple-checkbox">
+                  <mat-checkbox formControlName="isFDataSource" class="father-same-contact-checkbox">
+                    <span class="father-same-contact-text">同聯絡人資料</span>
+                  </mat-checkbox>
+                  <mat-checkbox formControlName="noFatherIdno" class="father-same-contact-checkbox">
+                    <span class="father-same-contact-text">暫無父親資料，待後補</span>
+                  </mat-checkbox>
+                </label>
+              </span>
+            </div>
+          </div>
+
+          <!-- 父親姓名 -->
+          <div class="form_item">
+            <div class="item-name">姓名</div>
+            <input type="text" formControlName="FatherName" class="form-control" placeholder="輸入聯絡人姓名">
+          </div>
+          <!-- 父親身分證字號 -->
+          <div class="form_item">
+            <div class="item-name">身分證字號</div>
+            <input type="text" formControlName="FatherIdno" class="form-control" placeholder="輸入身分證字號">
+          </div>
+          <!-- 無法取得父親資料之原因 -->
+          <div class="form_item">
+            <div class="item-name">無法取得父親資料<br>之原因</div>
+            <input type="text" formControlName="FDirections" class="form-control" placeholder="輸入原因">
+          </div>
+
+          <div class="form-section-title">
+            <div class="section-title">
+              母親資料
+              <mat-icon class="section-icon">arrow_drop_down</mat-icon>
+              <span>
+                <label class="simple-checkbox">
+                  <mat-checkbox formControlName="isMDataSource">
+                    <span class="father-same-contact-text">同聯絡人資料</span>
+                  </mat-checkbox>
+                  <mat-checkbox formControlName="noMotherIdno" class="father-same-contact-checkbox">
+                    <span class="father-same-contact-text">暫無母親資料，待後補</span>
+                  </mat-checkbox>
+                </label>
+              </span>
+            </div>
+          </div>
+
+          <!-- 母親姓名 -->
+          <div class="form_item">
+            <div class="item-name">姓名</div>
+            <input type="text" formControlName="MotherName" class="form-control" placeholder="輸入聯絡人姓名">
+          </div>
+          <!-- 母親身分證字號 -->
+          <div class="form_item">
+            <div class="item-name">身分證字號</div>
+            <input type="text" formControlName="MotherIdno" class="form-control" placeholder="輸入身分證字號">
+          </div>
+          <!-- 無法取得母親資料之原因 -->
+          <div class="form_item">
+            <div class="item-name">無法取得母親資料<br>之原因</div>
+            <input type="text" formControlName="MDirections" class="form-control" placeholder="輸入原因">
+          </div>
+
+          <div class="form-section-title">
+            <div class="section-title">
+              新生兒轉介卡資料
+              <mat-icon class="section-icon">arrow_drop_down</mat-icon>
+            </div>
+            <div class="notes">(若有填寫，請將轉介卡附於通知函一同上傳)</div>
+          </div>
+
+          <!-- 轉介院所醫事機構代碼 -->
+          <div class="form_item">
+            <div class="item-name">轉介院所醫事機構<br>代碼</div>
+            <input type="text" formControlName="TransMedicalInstitutionCode" class="form-control" placeholder="輸入機構代碼">
+          </div>
+          <!-- 轉介院所醫師姓名 -->
+          <div class="form_item">
+            <div class="item-name">轉介院所醫師姓名</div>
+            <input type="text" formControlName="TransDoctorName" class="form-control" placeholder="輸入醫師姓名">
+          </div>
+          <!-- 衛福部醫事查詢 -->
+          <div class="form_item">
+            <div class="item-name"></div>
+            <button type="button" class="upload-btn" (click)="openMohwQuery()">
+              衛福部醫事查詢
+            </button>
+          </div>
+
+          <div class="form-section-title">
+            <div class="section-title">
+              身分類別
+              <mat-icon class="section-icon">arrow_drop_down</mat-icon>
+            </div>
+          </div>
+
+          <div class="form_item">
+            <div class="item-name required-field">＊個案身分別</div>
+            <mat-radio-group formControlName="CaseType" style="display: flex; align-items: center; gap: 12px;">
+              <mat-radio-button value="1">自行收案</mat-radio-button>
+              <div style="display: flex; align-items: center; gap: 8px;">
+                <mat-radio-button value="2">指定收案</mat-radio-button>
+                <mat-form-field appearance="fill" style="max-width: 300px; margin: 0;"
+                  [matTooltip]="getCaseTypeTooltip()" matTooltipPosition="above">
+                  <mat-select formControlName="CaseTypeRadio" multiple placeholder="選擇">
+                    <mat-option *ngFor="let item of CASE_SOURCE_list" [value]="item.value">
+                      {{ item.sub }}
+                    </mat-option>
+                  </mat-select>
+                </mat-form-field>
+                <ng-select [items]="SOCIAL_SAFETY_list" bindLabel="name" bindValue="value"
+                  formControlName="CaseSouce6Type" [searchable]="false" placeholder="請選擇" class="form-control"
+                  style="min-width: 150px;">
+                </ng-select>
+              </div>
+            </mat-radio-group>
+          </div>
+
+          <!-- 其他中央主管機關指定收案(請說明) -->
+          <!-- <div class="form_item">
+            <div class="item-name">其他中央主管機關<br>指定收案</div>
+            <input type="text" formControlName="CaseSourceText3" class="form-control" placeholder="請說明">
+          </div> -->
+          <!-- 地方衛生局指定收案(請說明) -->
+          <div class="form_item">
+            <div class="item-name">地方衛生局指定<br>收案</div>
+            <input type="text" formControlName="CaseSourceText4" class="form-control" placeholder="請說明">
+          </div>
+          <!-- 社會安全網(請說明) -->
+          <div class="form_item">
+            <div class="item-name">社會安全網</div>
+            <input type="text" formControlName="CaseSourceText6" class="form-control" placeholder="請說明">
+          </div>
+          <!-- 幼兒醫療史或健康相關說明 -->
+          <div class="form_item">
+            <div class="item-name">幼兒醫療史或健康<br>相關說明</div>
+            <input type="text" formControlName="Summary" class="form-control"
+              placeholder="(填寫範例:領有重大傷病卡、特殊慢性病 ......等)">
+          </div>
+        </div>
+
+        <div class="form-group button-group">
+          <button size="medium" type="button" (click)="onAcceptCase('0')" class="accept-button">儲存資料
+          </button>
+          <button size="medium" type="button" (click)="back()" class="back-button">
+            關閉分頁
+          </button>
+        </div>
+      </ng-container>
+
+      <!-- 個案管理新增個案 -->
       <ng-container *ngSwitchCase="'2'">
         <!-- 編輯幼兒基本資料 -->
         <div class="area_title" style="display: flex; align-items: center; justify-content: space-between;">

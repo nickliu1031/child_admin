@@ -71,6 +71,8 @@ export class ChildCaseModifyComponent implements OnInit {
   CASE_SOURCE_list: { value: string; sub: string; name: string }[] = [];
   SOCIAL_SAFETY_list = [];
 
+  dbdoctor: any = {};
+
   constructor(
     private fb: FormBuilder,
     private http: HttpClient,
@@ -98,6 +100,10 @@ export class ChildCaseModifyComponent implements OnInit {
     this.user_obj = this.authService.get_usr_obj();
     this.roleType = this.user_obj.role_type;
     this.ChildCaseData = this.childCaseService.getChildCaseInfo();
+
+    if (this.user_obj.role_type === '7') {
+      this.dbdoctor = this.accountService.getBdDoctor();
+    }
 
     this.appInitializationService.onAppInitialized().subscribe(async () => {
       try {
@@ -139,10 +145,17 @@ export class ChildCaseModifyComponent implements OnInit {
         }
 
         // 頁籤狀態
-        this.selectedTab = (await this.getSelectedTab()) || '2';
+        const path = this.ChildCaseData?.httpPath;
+        if (path) {
+          this.selectedTab = '1';
+        } else {
+          this.selectedTab = (await this.getSelectedTab()) || '2';
+        }
+
 
         // 初始化表單 → 空 or 編輯用資料
         await this.form_item_init();
+        await this.form_item_init_assign();
 
         // 套用欄位邏輯
         this.form_change();
@@ -217,6 +230,8 @@ export class ChildCaseModifyComponent implements OnInit {
     CreateDT: [{ value: '', disabled: true }], // 建立時間
     ModifyUserName: [{ value: '', disabled: true }], // 最後異動人員
     ModifyDT: [{ value: '', disabled: true }], // 最後異動時間
+
+    IsTemp: [{ value: false, disabled: false }], //是否為暫存
   });
 
   async form_item_init() {
@@ -324,6 +339,10 @@ export class ChildCaseModifyComponent implements OnInit {
     // 個案身分別-指定收案選單
     const CaseTypeValue = this.Form.get('CaseType')?.value;
     const CaseTypeRadioControl = this.Form.get('CaseTypeRadio');
+    // if (CaseTypeValue === '1') {
+    //   this.Form.get('CaseType').setValue('1');
+    // }
+
     if (CaseTypeValue === '2') {
       CaseTypeRadioControl?.enable();
     } else {
@@ -579,6 +598,180 @@ export class ChildCaseModifyComponent implements OnInit {
       }
     });
   }
+
+  async form_item_init_assign() {
+    const user = this.user_obj;
+
+    if (!this.ori_data) return;
+
+    // 先使用 patchValue 來更新整個表單
+    this.Form.patchValue(this.ori_data, { emitEvent: false });
+
+    // 改非必填
+    const getCaseDateControl = this.Form.get('getCaseDate');
+    getCaseDateControl.clearValidators();
+    getCaseDateControl.updateValueAndValidity();
+
+    const ContactNameControl = this.Form.get('ContactName');
+    ContactNameControl.clearValidators();
+    ContactNameControl.updateValueAndValidity();
+
+    const ContactIdnoControl = this.Form.get('ContactIdno');
+    ContactIdnoControl.clearValidators();
+    ContactIdnoControl.updateValueAndValidity();
+
+    const RelationControl = this.Form.get('Relation');
+    RelationControl.clearValidators();
+    RelationControl.updateValueAndValidity();
+
+    const ContactTelControl = this.Form.get('ContactTel');
+    ContactTelControl.clearValidators();
+    ContactTelControl.updateValueAndValidity();
+
+    const LivingCityCodeControl = this.Form.get('LivingCityCode');
+    LivingCityCodeControl.clearValidators();
+    LivingCityCodeControl.updateValueAndValidity();
+
+    const LivingAreaCodeControl = this.Form.get('LivingAreaCode');
+    LivingAreaCodeControl.clearValidators();
+    LivingAreaCodeControl.updateValueAndValidity();
+
+    const LivingAdressZipControl = this.Form.get('LivingAdressZip');
+    LivingAdressZipControl.clearValidators();
+    LivingAdressZipControl.updateValueAndValidity();
+
+    const LivingAdressControl = this.Form.get('LivingAdress');
+    LivingAdressControl.clearValidators();
+    LivingAdressControl.updateValueAndValidity();
+
+
+
+    // 更新noChildIdno
+    if (this.Form.get('noChildIdno')?.value === true) {
+      const childIdnoControl = this.Form.get('ChildIdno');
+      childIdnoControl.clearValidators();
+      childIdnoControl.disable();
+      childIdnoControl.setValue('');
+
+      childIdnoControl.updateValueAndValidity();
+    }
+
+    // 更新noFatherIdno
+    if (this.Form.get('noFatherIdno')?.value === true) {
+      const FatherIdnoControl = this.Form.get('FatherIdno');
+      const FDirectionsControl = this.Form.get('FDirections');
+      FatherIdnoControl.clearValidators();
+      FatherIdnoControl.disable();
+      FatherIdnoControl.setValue('');
+
+      FDirectionsControl.setValidators([Validators.required]);
+      FDirectionsControl.enable();
+
+      FatherIdnoControl.updateValueAndValidity();
+      FDirectionsControl.updateValueAndValidity();
+    }
+
+    // 更新noMotherIdno
+    if (this.Form.get('noMotherIdno')?.value === true) {
+      const MotherIdnoControl = this.Form.get('MotherIdno');
+      const MDirectionsControl = this.Form.get('MDirections');
+      MotherIdnoControl.clearValidators();
+      MotherIdnoControl.disable();
+      MotherIdnoControl.setValue('');
+
+      MDirectionsControl.setValidators([Validators.required]);
+      MDirectionsControl.enable();
+
+      MotherIdnoControl.updateValueAndValidity();
+      MDirectionsControl.updateValueAndValidity();
+    }
+
+    const Relation = this.Form.get('Relation')?.value;
+    if (Relation === '4' || Relation === '5' || Relation === '6') {
+      this.Form.get('RelationOther').enable()
+      this.Form.get('RelationOther').updateValueAndValidity();
+    }
+
+    // 帶入父親資料
+    if (this.Form.get('isFDataSource')?.value === true) {
+      const ContactNameControl = this.Form.get('ContactName');
+      const ContactIdnoControl = this.Form.get('ContactIdno');
+      this.Form.get('FatherName').setValue(ContactNameControl?.value);
+      this.Form.get('FatherIdno').setValue(ContactIdnoControl?.value);
+    }
+
+    // 帶入母親資料
+    if (this.Form.get('isMDataSource')?.value === true) {
+      const ContactNameControl = this.Form.get('ContactName');
+      const ContactIdnoControl = this.Form.get('ContactIdno');
+      this.Form.get('MotherName').setValue(ContactNameControl?.value);
+      this.Form.get('MotherIdno').setValue(ContactIdnoControl?.value);
+    }
+
+    if (!this.ori_data.LivingAreaCode) {
+      this.Form.controls['LivingAreaCode'].setValue(null, { emitEvent: false });
+    }
+
+    // 初始化居住地區域列表
+    if (this.ori_data.LivingCityCode) {
+      this.LivingAreaCode_list = this.cityAreaB.filter((option1: any) => option1.areaCode.slice(0, 2) === this.ori_data.LivingCityCode);
+    }
+
+    // 個案身分別-指定收案選單
+    const CaseTypeValue = this.Form.get('CaseType')?.value;
+    const CaseTypeRadioControl = this.Form.get('CaseTypeRadio');
+    // if (CaseTypeValue === '1') {
+    //   this.Form.get('CaseType').setValue('1');
+    // }
+
+    if (CaseTypeValue === '2') {
+      CaseTypeRadioControl?.enable();
+    } else {
+      CaseTypeRadioControl?.disable();
+      CaseTypeRadioControl?.setValue([]);
+    }
+
+    // 指定收案類別說明
+    const CaseTypeRadioValue = this.Form.get('CaseTypeRadio')?.value;
+    // const CaseSourceText3Control = this.Form.get('CaseSourceText3');
+    const CaseSourceText4Control = this.Form.get('CaseSourceText4');
+    const CaseSourceText6Control = this.Form.get('CaseSourceText6');
+    const CaseSouce6TypeControl = this.Form.get('CaseSouce6Type');
+
+    // if (Array.isArray(CaseTypeRadioValue) && CaseTypeRadioValue.includes('3')) {
+    //   CaseSourceText3Control?.enable();
+    // } else {
+    //   CaseSourceText3Control?.disable();
+    //   CaseSourceText3Control?.setValue('');
+    // }
+    if (Array.isArray(CaseTypeRadioValue) && CaseTypeRadioValue.includes('4')) {
+      CaseSourceText4Control?.enable();
+    } else {
+      CaseSourceText4Control?.disable();
+      CaseSourceText4Control?.setValue('');
+    }
+    if (Array.isArray(CaseTypeRadioValue) && CaseTypeRadioValue.includes('6')) {
+      CaseSourceText6Control?.enable();
+      CaseSouce6TypeControl?.enable();
+    } else {
+      CaseSourceText6Control?.disable();
+      CaseSourceText6Control?.setValue('');
+      CaseSouce6TypeControl?.disable();
+      CaseSouce6TypeControl?.setValue(null);
+    }
+
+    // 停用身分類別區塊欄位(擺最後)
+    if (user.ProcessUnit === '2') {
+      if (this.mode === 'edit') {
+        this.Form.get('CaseType')?.disable();
+        this.Form.get('CaseTypeRadio')?.disable();
+        this.Form.get('CaseSouce6Type')?.disable();
+        // this.Form.get('CaseSourceText3')?.disable();
+        this.Form.get('CaseSourceText6')?.disable();
+        this.Form.get('Summary')?.disable();
+      }
+    }
+  }
   //#endregion
 
   //#region 獲取資料功能
@@ -689,6 +882,7 @@ export class ChildCaseModifyComponent implements OnInit {
       const age = today.diff(birthDate, 'year');
       if (age > 3 || (age === 3 && today.isAfter(birthDate.add(3, 'year')))) {
         await this.sweetAlertService.showError('幼兒已超過3歲不可收案');
+        this.loadingService.CloseLoading();
         return;
       }
     }
@@ -728,6 +922,7 @@ export class ChildCaseModifyComponent implements OnInit {
       const invalidFields = Object.keys(this.Form.controls)
         .filter(key => {
           const control = this.Form.controls[key];
+          this.loadingService.CloseLoading();
           return control.enabled && control.hasError('required');
         });
 
@@ -774,6 +969,7 @@ export class ChildCaseModifyComponent implements OnInit {
 
       const missingFields = invalidFields.map(key => fieldNames[key] || key);
       await this.sweetAlertService.showError(`請填寫以下欄位：<br>${missingFields.join('、')}`);
+      this.loadingService.CloseLoading();
       return;
     }
 
@@ -903,26 +1099,29 @@ export class ChildCaseModifyComponent implements OnInit {
       }
 
       if (this.mode !== 'edit') {
-        data.CreateUserID = user?.account_id,
-          data.CreateDate = new Date(),
-          data.CreateUserName = user.username,
-          data.OwnerID = user?.account_id,
-          data.MID = user?.unit_id
+        data.CreateUserID = user?.account_id;
+        data.CreateDate = new Date();
+        data.CreateUserName = user.username;;
+        if (this.user_obj.role_type === '7') {
+          data.OwnerID = this.dbdoctor.docAccountId;
+          data.MID = this.dbdoctor.docOrganSno;
+        } else {
+          data.OwnerID = user?.account_id;
+          data.MID = user?.unit_id;
+        }
       }
 
       if (this.mode === 'accept') {
-        data.Sno = this.ori_data.Sno,
-          data.CaseAcceptListId = this.ori_data.CaseAcceptListId
+        data.Sno = this.ori_data.Sno;
+        data.CaseAcceptListId = this.ori_data.CaseAcceptListId;
       }
 
       // ✅ 呼叫 API 傳送到後端
       const requestDataArray = [data]; // 如果有多筆可以調整為多筆
       await firstValueFrom(this.childCaseService.updateCaseInfo(requestDataArray));
 
-
-
       await this.sweetAlertService.showSuccess('資料儲存成功');
-      this.router.navigateByUrl('/childCaseManagement');
+      this.back()
     } catch (error) {
       console.error('檔案上傳或資料儲存失敗:', error);
       await this.sweetAlertService.showError('檔案上傳或資料儲存失敗');
@@ -1029,14 +1228,20 @@ export class ChildCaseModifyComponent implements OnInit {
   }
 
   back() {
+    const path = this.ChildCaseData?.httpPath
+
+    // 清除Storge資料
+    this.childCaseService.clearChildCaseInfo()
+
     // 清空暫存資料
     this.ori_data = [];
 
-    // 清除Storge資料
-    this.childCaseService.clearChildCaseInfo();
+    if (path) {
+      this.router.navigateByUrl(path);
+    } else {
+      this.router.navigateByUrl('/childCaseManagement');
+    }
 
-    // 導航回 /organManagement
-    this.router.navigateByUrl('/childCaseManagement');
   }
 
   async openSignaturePad() {

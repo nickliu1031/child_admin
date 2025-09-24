@@ -81,8 +81,6 @@ export class ChildHealthRecordComponent {
       this.Form.get('Age')?.setValue(Age);
 
     }
-    console.log(this.ori_data)
-    console.log(this.QuestionData)
   }
   //#endregion
 

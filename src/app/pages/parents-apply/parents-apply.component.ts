@@ -13,7 +13,7 @@ import { LoadingService } from '../../providers/services/loading.service';
 import { CacheAware } from '../../cache-aware'
 import { AccountService } from '../../providers/services/account.service'
 import { ChildCaseService } from '../../providers/services/child-case.service';
-import dayjs from 'dayjs';
+import { firstValueFrom } from 'rxjs';
 
 @Component({
   selector: 'app-parents-apply',
@@ -43,7 +43,9 @@ export class ParentsApplyComponent implements OnInit, CacheAware {
   endDate: string = '';
   caseno: string = '';
 
+  dbdoctor: any = {};
   user_obj: any = {};
+  doctor_list: any[] = [];
 
   constructor(
     private appInitializationService: AppInitializationService,
@@ -66,35 +68,29 @@ export class ParentsApplyComponent implements OnInit, CacheAware {
 
       // 初始化用戶資料
       this.user_obj = this.authService.get_usr_obj();
-      this.match_hosp_code_list = [{
-        OrganCode: this.user_obj['userHospcode'],
-        OrganName: this.user_obj['userHospsName'],
-      }]
+      this.dbdoctor = this.accountService.getBdDoctor();
 
-      // 呼叫 getCityAreaA 獲取家長居住城市清單
-      this.commonApiService.getCityArea().subscribe(
-        (data) => {
-          this.cityAreaA = data.filter((options: any) => options.areaType === 'A');
-          this.cityAreaB = data.filter((options: any) => options.areaType === 'B');
+      // 取得資料
+      this.get_city();
+      await this.getBindingDoctor();
 
-          this.match_hosp_city_area_b_list = this.cityAreaB;
-          this.form_item_init();
-          this.form_change()
+      // 初始化綁定醫師
+      if (this.dbdoctor) {
+        this.Form.get('switchdoctor')?.setValue(this.dbdoctor.docAccountId);
+      }
 
-          // 讀取查詢條件
-          const queryStr: any = sessionStorage.getItem('ChildCaseQuery');
-          if (queryStr) {
-            // 自動查詢
-            this.onSearchByQuery(queryStr);
+      this.form_item_init();
+      this.form_change()
 
-            // 清掉 storage，避免重複查詢
-            sessionStorage.removeItem('ChildCaseQuery')
-          }
-        },
-        (error) => {
-          console.error('Error fetching cityarea:', error);
-        }
-      );
+      // 讀取查詢條件
+      const queryStr: any = sessionStorage.getItem('ChildCaseQuery');
+      if (queryStr) {
+        // 自動查詢
+        this.onSearchByQuery(queryStr);
+
+        // 清掉 storage，避免重複查詢
+        sessionStorage.removeItem('ChildCaseQuery')
+      }
 
       // 獲取選項清單
       this.get_code_id('CONTACT_STATUS');
@@ -127,26 +123,66 @@ export class ParentsApplyComponent implements OnInit, CacheAware {
     parity: [null],
     parity_num: [''],
     useraccount: [''],
+    switchdoctor: [{ value: '', disabled: false }], // 切換醫師
   });
 
   form_item_init() {
     const user = this.authService.get_usr_obj();
 
+    this.Form.controls['match_hosp_city_area_a'].enable({ emitEvent: false });
+    this.Form.controls['match_hosp_city_area_b'].enable({ emitEvent: false });
+    this.Form.controls['match_hosp_code'].enable({ emitEvent: false });
+
+    if (this.user_obj.role_type === '7') {
+      this.Form.controls['match_hosp_city_area_a'].setValue(this.dbdoctor['docOrganCityCode']);
+      this.Form.controls['match_hosp_city_area_b'].setValue(this.dbdoctor['docOrganAreaCode']);
+      this.Form.controls['match_hosp_code'].setValue(this.dbdoctor['docOrganCode']);
+    } else {
+      this.Form.controls['match_hosp_city_area_a'].setValue(user['userCitycode']);
+      this.Form.controls['match_hosp_city_area_b'].setValue(user['userAreacode']);
+      this.Form.controls['match_hosp_code'].setValue(user['userHospcode']);
+    }
+
+    const match_hosp_city_area_a = this.Form.controls['match_hosp_city_area_a'].value;
+    const match_hosp_city_area_b = this.Form.controls['match_hosp_city_area_b'].value;
+    if (match_hosp_city_area_a && match_hosp_city_area_b) {
+      this.search_match_hosp_code();
+    }
+
+    // 更新欄位資料
+    this.Form.controls['match_hosp_city_area_a'].updateValueAndValidity({ emitEvent: false });
+    this.Form.controls['match_hosp_city_area_b'].updateValueAndValidity({ emitEvent: false });
+    this.Form.controls['match_hosp_code'].updateValueAndValidity({ emitEvent: false });
+
     // 若院所登入，則鎖定查詢條件
     this.Form.controls['match_hosp_city_area_a'].disable();
     this.Form.controls['match_hosp_city_area_b'].disable();
     this.Form.controls['match_hosp_code'].disable();
-
-    this.Form.controls['match_hosp_city_area_a'].setValue(user['userCitycode']);
-    this.Form.controls['match_hosp_city_area_b'].setValue(user['userAreacode']);
-    this.Form.controls['match_hosp_code'].setValue(user['userHospcode']);
-
   }
 
   form_change() {
     this.Form.get('city_area_a').valueChanges.subscribe((option: any) => {
       this.city_area_b_list = this.cityAreaB.filter((option1: any) => option1.areaCode.slice(0, 2) === option);
       this.Form.controls['city_area_b'].setValue(null);
+    });
+
+    this.Form.get('match_hosp_city_area_a').valueChanges.subscribe((option: any) => {
+      const match_hosp_city_area_a = this.Form.controls['match_hosp_city_area_a'].value;
+      const match_hosp_city_area_b = this.Form.controls['match_hosp_city_area_b'].value;
+
+      if (match_hosp_city_area_a && match_hosp_city_area_b) {
+        this.search_match_hosp_code();
+      }
+    });
+
+    this.Form.get('switchdoctor')?.valueChanges.subscribe((value: number) => {
+      const targetDoctor = this.doctor_list.find(d => d.docAccountId === value);
+      if (targetDoctor) {
+        this.accountService.setBdDoctor(targetDoctor);
+        this.dbdoctor = targetDoctor;
+        this.form_item_init()
+        this.onSearch()
+      }
     });
   }
 
@@ -206,14 +242,89 @@ export class ParentsApplyComponent implements OnInit, CacheAware {
       }
     );
   }
+
+  async getBindingDoctor() {
+    let response: any;
+    const user = this.user_obj;
+    try {
+      if (user) {
+        const data_import = {
+          status: ['1'],
+          username: user.useraccount
+        }
+
+        // 個管員
+        if (user.role_type === '7') {
+          response = await firstValueFrom(this.commonApiService.get_binding_mgmt_Search_Doctor(data_import));
+        }
+      }
+
+      this.doctor_list = response || [];
+
+      // this.getBindingStatusName();
+      // this.getRoleTypeName();
+    } catch (error) {
+      await this.commonService.handleError(error);
+    } finally {
+      this.loadingService.CloseLoading();
+    }
+  }
+
+  search_match_hosp_code() {
+    const data_import = {
+      cityCode: this.Form.controls['match_hosp_city_area_a'].value,
+      areaCode: this.Form.controls['match_hosp_city_area_b'].value,
+      roleCode: this.Form.controls['match_hosp_role_code']?.value ?? '2'
+    };
+
+    if (this.user_obj.role_type === '7') {
+      this.match_hosp_code_list = [{
+        OrganCode: this.dbdoctor['docOrganCode'],
+        OrganName: this.dbdoctor['docOrganName'],
+      }]
+    } else {
+      this.match_hosp_code_list = [{
+        OrganCode: this.user_obj['userHospcode'],
+        OrganName: this.user_obj['userHospsName'],
+      }]
+    }
+
+    this.commonApiService.get_hosp_list(data_import).subscribe(
+      (response: any) => {
+        this.match_hosp_code_list = response; // 將查詢結果賦值到 data 中，顯示在表格內
+      },
+      (error) => {
+        console.error('查詢失敗:', error);
+      }
+    );
+  }
+
+  get_city() {
+    this.commonApiService.getCityArea().subscribe(
+      (data) => {
+        this.cityAreaA = data.filter((options: any) => options.areaType === 'A');
+        this.cityAreaB = data.filter((options: any) => options.areaType === 'B');
+        this.match_hosp_city_area_b_list = this.cityAreaB;
+      },
+      (error) => {
+        console.error('Error fetching cityarea:', error);
+      }
+    );
+  }
   //#endregion
 
   //#region 按鈕相關功能
   onSearch(): void {
     const form_values = this.Form.getRawValue();
+    if (this.user_obj.role_type === '7') {
+      form_values['role_type'] = this.dbdoctor['docROLE_TYPE'];
+      form_values['useraccount'] = this.dbdoctor['doctoraccount'];
+    } else {
+      form_values['role_type'] = this.user_obj['role_type'];
+      form_values['useraccount'] = this.user_obj['useraccount'];
+    }
+
     form_values['ProcessUnit'] = this.user_obj['ProcessUnit'];
-    form_values['useraccount'] = this.user_obj['useraccount'];
-    form_values['role_type'] = this.user_obj['role_type'];
     form_values['IsActive'] = ['1'];
 
     // 呼叫 API 進行查詢
@@ -278,7 +389,6 @@ export class ParentsApplyComponent implements OnInit, CacheAware {
       parity: item.Parity,
       parity_num: item.Parity_num,
       BirthDay: item.KidsBD,
-      getCaseDate: new Date(),
       ContactName: item.ContactName,
       ContactIdno: item.ContactIdno,
       Relation: item.Relation,
@@ -291,13 +401,16 @@ export class ParentsApplyComponent implements OnInit, CacheAware {
       MotherIdno: item.MomIdno,
       isMDataSource: isMDataSource,
       isFDataSource: isFDataSource,
+      CaseType: '1',
       //媒合資料
       Sno: item.Sno,
       CaseAcceptListId: item.CaseAcceptListId,
     }
 
     // 資料存入Storgae
-    this.childCaseService.setChildCaseInfo(data_import);
+    this.childCaseService.setChildCaseInfo(
+      data_import,
+    );
 
 
     //直接導航，不傳 `state`

@@ -89,6 +89,9 @@ import { CaseReportComponent } from './pages/childCaseContent/caseReport/caseRep
 import { CaseMgmtRecordComponent } from './pages/childCaseContent/caseMgmtRecord/caseMgmtRecord.component'
 import { CaseOverviewComponent } from './pages/childCaseContent/caseOverview/caseOverview.component'
 import { LBWInfantMgmtComponent } from './pages/LBWInfantMgmt/LBWInfantMgmt.component';
+import { HRPregnancyMgmtComponent } from './pages/HRPregnancyMgmt/HRPregnancyMgmt.component';
+import { SSafetyNetMgmtComponent } from './pages/SSafetyNetMgmt/SSafetyNetMgmt.component';
+import { LDesignatedMgmtComponent } from './pages/LDesignatedMgmt/LDesignatedMgmt.component'
 
 
 // import { GuardService } from './guard/guard.service';
@@ -237,7 +240,10 @@ export const CUSTOM_DATE_FORMATS = {
     CaseOverviewComponent,
     MaskIdPipe,
     ReportComponent,
-    LBWInfantMgmtComponent
+    LBWInfantMgmtComponent,
+    HRPregnancyMgmtComponent,
+    SSafetyNetMgmtComponent,
+    LDesignatedMgmtComponent,
   ],
   imports: [
     IonicStorageModule.forRoot(),

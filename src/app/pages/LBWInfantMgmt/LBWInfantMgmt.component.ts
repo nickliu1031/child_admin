@@ -33,6 +33,13 @@ interface CaseItem {
   CaseEndDate: string;
 }
 
+interface OrganDtl {
+  name: string;
+  value: string;
+  role: string;
+  code: number;
+}
+
 interface CodeDtl {
   name: string;
   value: string;
@@ -67,6 +74,9 @@ export class LBWInfantMgmtComponent implements OnInit, CacheAware {
   ConnieStatusList: CodeDtl[] = [];
   AssignStatusList: CodeDtl[] = [];
   ContactStatusList: CodeDtl[] = [];
+
+  organ_list: OrganDtl[] = [];
+  doctor_list: OrganDtl[] = [];
 
   PlanStatusList = [
     {
@@ -122,16 +132,6 @@ export class LBWInfantMgmtComponent implements OnInit, CacheAware {
       this.tabSwitch();
 
       this.form_change();
-
-      // 讀取查詢條件
-      // const queryStr: any = sessionStorage.getItem('ChildCaseQuery');
-      // if (queryStr) {
-      //   // 自動查詢
-      //   this.onSearchByQuery(queryStr);
-
-      //   // 清掉 storage，避免重複查詢
-      //   sessionStorage.removeItem('ChildCaseQuery')
-      // }
 
       // 查詢下拉清單
       this.get_city();
@@ -362,6 +362,54 @@ export class LBWInfantMgmtComponent implements OnInit, CacheAware {
   //#endregion
 
   //#region 取得資料
+  async get_organ(ID: number): Promise<OrganDtl[]> { // 明確指定回傳 Promise<CodeDtl[]>
+
+    return new Promise((resolve, reject) => {
+      this.commonApiService.get_account_mgmt_Organ_list({ OrganSno: ID }).subscribe(
+        (response: any[]) => {
+          if (Array.isArray(response) && response.length > 0) {
+            const codeDtlArray: OrganDtl[] = response.map(item => ({
+              name: item.OrganName,
+              value: item.OrganSno,
+              role: item.OrganRole,
+              code: item.OrganCode
+            }));
+            resolve(codeDtlArray);
+          } else {
+            resolve([]);
+          }
+        },
+        (error) => {
+          reject(error);
+        }
+      );
+    });
+  }
+
+  async get_doctor(ID: number): Promise<OrganDtl[]> { // 明確指定回傳 Promise<CodeDtl[]>
+
+    return new Promise((resolve, reject) => {
+      this.commonApiService.get_account_mgmt_Doctor_list({ ACCOUNT_ID: ID }).subscribe(
+        (response: any[]) => {
+          if (Array.isArray(response) && response.length > 0) {
+            const codeDtlArray: OrganDtl[] = response.map(item => ({
+              name: item.C_NAME,
+              value: item.ACCOUNT_ID,
+              role: item.ROLE_TYPE,
+              code: item.USERNAME
+            }));
+            resolve(codeDtlArray);
+          } else {
+            resolve([]);
+          }
+        },
+        (error) => {
+          reject(error);
+        }
+      );
+    });
+  }
+
   get_city() {
     this.commonApiService.getCityArea().subscribe(
       (data) => {
@@ -422,6 +470,14 @@ export class LBWInfantMgmtComponent implements OnInit, CacheAware {
     }
   }
 
+  getContactStatus(value: any) {
+    if (value) {
+      return '已聯繫'
+    } else {
+      return '未聯繫'
+    }
+  }
+
   getCityName(code: string) {
     // 取前兩碼
     const cityCode = code.substring(0, 2);
@@ -475,12 +531,16 @@ export class LBWInfantMgmtComponent implements OnInit, CacheAware {
     this.data = [];
     this.goToFirstPage();
 
+    const data_import = this.Form.getRawValue();
+
+    // 衛生局限制查詢縣市
+    if (this.user_obj.role_type === '3' || this.user_obj.role_type === '4') {
+      data_import.city = this.user_obj.userCitycode
+    }
+
     this.loadingService.OpenLoading();
     try {
-      const data_import = this.Form.getRawValue();
-      // data_import.credit_year = this.credit_year;
-      // data_import.BirthDay1 = this.commonService.getTodayDate('yyyy-mm-dd', data_import.BirthDay1);
-      // data_import.BirthDay2 = this.commonService.getTodayDate('yyyy-mm-dd', data_import.BirthDay2);
+
 
       const response = await firstValueFrom(this.commonApiService.get_BirthNotification_Assign(data_import));
       this.data = response || [];
@@ -533,6 +593,49 @@ export class LBWInfantMgmtComponent implements OnInit, CacheAware {
         this.refresh_data();
       }
     });
+  }
+
+  openCaseModify(item: any) {
+
+    if (item.fh_ID) {
+      this.childCaseService.setChildCaseInfo({
+        CaseID: item.fh_ID,
+        httpPath: '/LBWInfantMgmt'
+      });
+
+      this.router.navigate(['/childCaseContent/childCaseModify'], { queryParams: { mode: 'edit' } });
+    } else {
+      const zipCode = this.cityAreaB.find(b => b.areaCode === item.lbw_County_1)?.zipCode || '';
+      const value = Number(item.bn_NBTI_SU);
+
+      const data_import = {
+        MotherName: item.bn_NBMOTHERNAME,
+        MotherIdno: item.bn_NBMID, //母親身分證
+        BirthDay: item.bn_NBBIRTHDAY, //幼兒生日
+        parity: item.bn_NBTI === "單胎" ? '1' : '2',
+        parity_num: isNaN(value) ? null : (value - 1).toString(),
+        IsTemp: true,
+        ChildSex: item.bn_NBSEX === "男生" ? '1' : '2',
+        LivingCityCode: item.lbw_County_1.substring(0, 2),
+        LivingAreaCode: item.lbw_County_1,
+        LivingAdressZip: zipCode,
+        LivingAdress: item.lbw_Address_1,
+        KidsName: item.lbw_CaseName,
+        ContactTel: item.bn_NBMOLITEL,
+        ContactName: item.bn_NBMOTHERNAME,
+        Relation: '1',
+        CaseType: '2',
+        CaseTypeRadio: '5',
+        httpPath: '/LBWInfantMgmt'
+      }
+
+      // 資料存入Storgae
+      this.childCaseService.setChildCaseInfo(data_import);
+
+
+      //直接導航，不傳 `state`
+      this.router.navigate(['/childCaseContent/childCaseModify'], { queryParams: { mode: 'accept' } });
+    }
   }
 
   isADSearchBtn() {

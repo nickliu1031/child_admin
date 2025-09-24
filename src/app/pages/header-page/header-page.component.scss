@@ -89,7 +89,7 @@ $text-color-light: #ffffff;
 // 標題區域(手機板)
 @media screen and (max-width: 768px) {
   .header-title {
-    font-size: 20px;
+    display: none;
   }
 }
 
@@ -222,30 +222,3 @@ mat-icon:hover {
   /* 滑鼠移過變藍 */
 }
 
-
-// @media screen and (max-width: 768px) {
-//   .header-title {
-//     font-size: 18px;
-//     margin-left: 10px; /* 調整邊距 */
-//   }
-
-//   /* 只針對 login 頁面進行調整 */
-//   body.login-page {
-//     background-color: lightblue; /* 針對 login 頁面進行特殊樣式 */
-//   }
-
-//   .logout-section {
-//     .logout-button {
-//       .text {
-//         font-size: 12px;
-//       }
-
-//       .logout-icon {
-//         img {
-//           width: 20px;
-//           height: 20px;
-//         }
-//       }
-//     }
-//   }
-// }

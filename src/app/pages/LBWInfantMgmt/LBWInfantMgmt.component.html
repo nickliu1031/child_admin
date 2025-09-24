@@ -93,13 +93,13 @@
               </th>
               <th>No</th>
               <th>收案狀態</th>
-              <th>居住縣市</th>
+              <th>出生縣市</th>
               <th>幼兒姓名</th>
               <th>幼兒身分證</th>
               <th>幼兒年齡</th>
-              <th>低體重服務院所帶碼</th>
+              <th>低體重服務院所代碼</th>
               <th>低體重服務院所名稱</th>
-              <th>聯繫聯絡人</th>
+              <th>聯繫狀態</th>
               <th>已派案院所</th>
               <th>已派案醫師</th>
               <th>低體重計畫基本資料</th>
@@ -116,14 +116,14 @@
                   {{ getAssignStatus(item) }}
                 </span>
               </td>
-              <td>{{ getCityName(item.lbw_County_1) }}</td>
+              <td>{{ item.bn_NBBIRTHADDRNAME }}</td>
               <td>
-                <span class="clickable-age" (click)="openAssignPage(item)">
+                <span class="clickable-age" (click)="openCaseModify(item)">
                   {{ item.lbw_CaseName }}
                 </span>
               <td>
-                <ng-container *ngIf="item.lbw_Caregiver_ID_1; else noId">
-                  {{ item.lbw_Caregiver_ID_1 | maskId }}
+                <ng-container *ngIf="item.fh_ScCode; else noId">
+                  {{ item.fh_ScCode | maskId }}
                 </ng-container>
                 <ng-template #noId>
                   <span class="red-point-text">[幼兒暫無身分證]</span>
@@ -132,9 +132,9 @@
               <td>{{ getAgeString(item.lbw_NBBirth) }}</td>
               <td>{{ item.lbw_NowHospID }}</td>
               <td>{{ item.ho_lbwNowHospName }}</td>
-              <td>{{ item.ContactStatus }}</td>
-              <td>{{ item.fh_MID }}</td>
-              <td>{{ item.fh_OwnerID }}</td>
+              <td>{{ getContactStatus(item.fh_ContactParent) }}</td>
+              <td>{{ item.ogn_AssignOrgan }}</td>
+              <td>{{ item.acc_AssignDoctor }}</td>
               <td *ngIf="isADSearch === '0'">
                 <!-- <div class="action-buttons">
                   <button class="btn btn-green" (click)="onView(item)">
