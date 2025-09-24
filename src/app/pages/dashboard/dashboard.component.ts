@@ -122,6 +122,9 @@ export class DashboardComponent implements OnInit {
       this.roleType = this.user_obj.role_type;
       this.dbdoctor = this.accountService.getBdDoctor();
 
+      // 取得資料
+      await this.getBindingDoctor();
+
       // 初始化綁定醫師
       if (this.dbdoctor) {
         this.Form.get('switchdoctor')?.setValue(this.dbdoctor.docAccountId);
