@@ -189,18 +189,26 @@ export class ReportComponent implements OnInit {
 
   //#region 按鈕相關功能
   async get_report() {
-    const raw = this.Form.getRawValue();
-    raw.careStart = this.careStart;
-    raw.careEnd = this.formatDateToString(raw.careEnd);
-    raw.other_sdate = this.formatDateToString(raw.other_sdate);
-    raw.other_edate = this.formatDateToString(raw.other_edate);
+    this.loadingService.OpenLoading()
+    try {
+      const raw = this.Form.getRawValue();
+      raw.careStart = this.careStart;
+      raw.careEnd = this.formatDateToString(raw.careEnd);
+      raw.other_sdate = this.formatDateToString(raw.other_sdate);
+      raw.other_edate = this.formatDateToString(raw.other_edate);
 
-    const data_import = {
-      type: this.report_id,
-      condition: raw,
-      account: this.user_obj.username ?? ''
-    };
-    const res = await this.commonApiService.get_report(data_import);
+      const data_import = {
+        type: this.report_id,
+        condition: raw,
+        account: this.user_obj.username ?? ''
+      };
+      const res = await this.commonApiService.get_report(data_import);
+    } catch {
+
+    } finally {
+      this.loadingService.CloseLoading()
+    }
+
   }
   //#endregion
 
