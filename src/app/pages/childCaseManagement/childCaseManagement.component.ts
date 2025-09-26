@@ -100,13 +100,13 @@ export class ChildCaseManagementComponent implements OnInit, CacheAware {
     this.appInitializationService.onAppInitialized().subscribe(async () => {
       this.start = true;
 
-      // 根據角色決定查詢模式
-      this.tabSwitch();
-
       // 初始化用戶資料
       this.user_obj = this.authService.get_usr_obj();
       this.roleType = this.user_obj.role_type;
       this.dbdoctor = this.accountService.getBdDoctor();
+
+      // 根據角色決定查詢模式
+      this.tabSwitch();
 
       // 取得資料
       await this.getBindingDoctor();
