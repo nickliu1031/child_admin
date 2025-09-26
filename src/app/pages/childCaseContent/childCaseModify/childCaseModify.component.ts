@@ -889,32 +889,32 @@ export class ChildCaseModifyComponent implements OnInit {
 
     //#region
     // 身分證檢查
-    // const childIdno = this.Form.get('ChildIdno');
-    // const contactIdno = this.Form.get('ContactIdno');
-    // const motherIdno = this.Form.get('MotherIdno');
-    // const fatherIdno = this.Form.get('FatherIdno');
-    // let errorMsg = '';
+    const childIdno = this.Form.get('ChildIdno');
+    const contactIdno = this.Form.get('ContactIdno');
+    const motherIdno = this.Form.get('MotherIdno');
+    const fatherIdno = this.Form.get('FatherIdno');
+    let errorMsg = '';
 
-    // if (childIdno.value && childIdno.hasError('invalidIdNumber')) {
-    //   errorMsg += '幼兒身分證字號格式錯誤<br>';
-    // }
+    if (childIdno.value && childIdno.hasError('invalidIdNumber')) {
+      errorMsg += '幼兒身分證字號格式錯誤<br>';
+    }
 
-    // if (contactIdno.value && contactIdno.hasError('invalidIdNumber')) {
-    //   errorMsg += '聯絡人身分證字號格式錯誤<br>';
-    // }
+    if (contactIdno.value && contactIdno.hasError('invalidIdNumber')) {
+      errorMsg += '聯絡人身分證字號格式錯誤<br>';
+    }
 
-    // if (motherIdno.value && motherIdno.hasError('invalidIdNumber')) {
-    //   errorMsg += '母親身分證字號格式錯誤<br>';
-    // }
+    if (motherIdno.value && motherIdno.hasError('invalidIdNumber')) {
+      errorMsg += '母親身分證字號格式錯誤<br>';
+    }
 
-    // if (fatherIdno.value && fatherIdno.hasError('invalidIdNumber')) {
-    //   errorMsg += '父親身分證字號格式錯誤<br>';
-    // }
+    if (fatherIdno.value && fatherIdno.hasError('invalidIdNumber')) {
+      errorMsg += '父親身分證字號格式錯誤<br>';
+    }
 
-    // if (errorMsg) {
-    //   await this.sweetAlertService.showError(errorMsg);
-    //   return;
-    // }
+    if (errorMsg) {
+      await this.sweetAlertService.showError(errorMsg);
+      return;
+    }
     //#endregion
 
     // 表單驗證失敗則跳出
