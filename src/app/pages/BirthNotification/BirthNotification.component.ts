@@ -139,10 +139,25 @@ export class BirthNotificationComponent implements OnInit {
     // 重新設定 city_area_a 的值
     this.Form.patchValue({
       doc_name: '',
-      OrganName: '',
+      HOSTNAME: '',
+      NBBIRTHADDRNAME: '',
       division: null,
       credit_status: null
     });
+
+    const roleType = user.role_type;
+
+    // Form清除後需要再把值塞回去
+    if (roleType === '3' || roleType === '4') {
+      // 衛生局：只能查詢自己轄區
+      this.Form.patchValue({ NBBIRTHADDRNAME: user.userCitycode });
+    } else if (roleType === '5') {
+      // 院所：只能查詢自己院所
+      this.Form.patchValue({ HOSTNAME: user.userHospcode });
+    } else if (roleType === '6' || roleType === '7') {
+      // 綁定醫師：只能查詢自己
+      this.Form.patchValue({ doc_name: user.useraccount });
+    }
   }
 
   form_item_init() {
@@ -152,12 +167,12 @@ export class BirthNotificationComponent implements OnInit {
     // 根據角色設定表單
     if (roleType === '3' || roleType === '4') {
       // 衛生局：只能查詢自己轄區
-      this.Form.patchValue({ citycode: user.userCitycode });
-      this.Form.get('citycode')?.disable();
+      this.Form.patchValue({ NBBIRTHADDRNAME: user.userCitycode });
+      this.Form.get('NBBIRTHADDRNAME')?.disable();
     } else if (roleType === '5') {
       // 院所：只能查詢自己院所
-      this.Form.patchValue({ OrganName: user.userHospcode });
-      this.Form.get('OrganName')?.disable();
+      this.Form.patchValue({ HOSTNAME: user.userHospcode });
+      this.Form.get('HOSTNAME')?.disable();
     } else if (roleType === '6' || roleType === '7') {
       // 綁定醫師：只能查詢自己
       this.Form.patchValue({ doc_name: user.useraccount });

@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectorRef } from '@angular/core';
 import { FormBuilder, Validators } from '@angular/forms';
 import { CommonApiService } from '../../providers/services/common-api.service';
 import { CommonService } from '../../providers/services/common.service';
@@ -44,6 +44,8 @@ export class AccountManagementComponent implements OnInit {
   isDialogOpen = false; // 控制彈窗顯示
   selectedorgantype = ''; // 存儲選擇的類別
 
+  isUnitReadonly = false;
+
   constructor(
     private fb: FormBuilder,
     private http: HttpClient,
@@ -56,6 +58,7 @@ export class AccountManagementComponent implements OnInit {
     private sweetAlertService: SweetAlertService,
     private accountService: AccountService,
     private commonService: CommonService,
+    private cd: ChangeDetectorRef
   ) { }
 
   //#region 初始化
@@ -68,24 +71,28 @@ export class AccountManagementComponent implements OnInit {
       const user = this.user_obj
 
       // 獲取所屬單位清單
-      if (user) {
-        if (user.role_type === '5') {
-          this.organ_list = [
-            {
-              name: user.userHospsName,
-              value: user.unit_id,
-              role: user.organtype
-            }
-          ];
-        }
-        this.organ_list = await this.get_data();
-      }
+      // if (user) {
+      //   if (user.role_type === '5') {
+      //     this.organ_list = [
+      //       {
+      //         name: user.userHospsName,
+      //         value: user.unit_id,
+      //         role: user.ProcessUnit
+      //       }
+      //     ];
+      //   } else {
+      //     this.organ_list = await this.get_data();
+      //   }
+      // }
+      this.organ_list = await this.get_data();
 
       this.form_item_init();
-      // this.form_change()
 
       this.get_code_id('ACCOUNT_STATUS');
       this.get_code_id('USER_ROLE_TYPE');
+
+      // 預設查詢
+      // this.onSearch()
     });
   }
   //#endregion
@@ -118,9 +125,7 @@ export class AccountManagementComponent implements OnInit {
 
     // Form清除後需要再把值塞回去
     if (user.role_type === '5') {
-      this.Form.get('unit_id')?.enable({ emitEvent: false });
       this.Form.get('unit_id')?.setValue(user.unit_id);
-      this.Form.get('unit_id')?.disable({ emitEvent: false });
     }
   }
 
@@ -128,10 +133,7 @@ export class AccountManagementComponent implements OnInit {
     const user = this.user_obj;
 
     if (user.role_type === '5') {
-      this.FromClear();
-      this.Form.get('unit_id')?.enable({ emitEvent: false });
       this.Form.get('unit_id')?.setValue(user.unit_id);
-      this.Form.get('unit_id')?.disable({ emitEvent: false });
     }
   }
   //#endregion
@@ -146,18 +148,22 @@ export class AccountManagementComponent implements OnInit {
     }
 
     let OrganType: string[] = [];
+    let OrganSno: number = 0; // Initialize with a default value
 
     if (user.role_type === '1' || user.role_type === '2') {
       OrganType = ['0', '1', '2'];
     } else if (user.role_type === '3') {
       OrganType = ['1', '2'];
-    } else if (user.role_type === '4' || user.role_type === '5' || user.role_type === '6') {
+    } else if (user.role_type === '4') {
       OrganType = ['2'];
+    } else {
+      OrganSno = user.unit_id;
     }
 
     const data_import = {
       CityCode: user.userCitycode ?? '',
-      OrganType: OrganType
+      OrganType: OrganType,
+      OrganSno: OrganSno
     };
 
     return new Promise((resolve, reject) => {
@@ -351,6 +357,7 @@ export class AccountManagementComponent implements OnInit {
         const note = `${prefix} ${result.value}`; // 在原因前加上對應的文字
         // 調用狀態變更函數，並傳入原因
         this.changeStatus(item, newStatus, note);
+        this.onSearch()
       }
     });
   }
@@ -369,10 +376,6 @@ export class AccountManagementComponent implements OnInit {
       };
 
       await firstValueFrom(this.commonApiService.changeStatus(updateData));
-
-      // 更新前端表格內的狀態，讓 UI 立即變更
-      item.status = newStatus;
-      item.statusName = newStatus === 'Y' ? '啟用' : '停用';
 
     } catch (error) {
       await this.commonService.handleError(error);

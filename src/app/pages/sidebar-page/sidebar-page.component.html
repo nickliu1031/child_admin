@@ -22,45 +22,48 @@
     </div>
   </div>
 
-  <div class="menu-container" *ngIf="permissions['dashboard'] || permissions['dashboard-Bureau']">
-    <div class="menu-item" (click)="toggleAccountMenu('12')">
-      <mat-icon class="icon_style">home</mat-icon>
-      <span>業務儀表板</span>
-      <mat-icon class="icon_style" *ngIf="!isAccountMenuOpen12">expand_more</mat-icon>
-      <mat-icon class="icon_style" *ngIf="isAccountMenuOpen12">expand_less</mat-icon>
-    </div>
+  <!-- 業務儀表板 -->
+  <div *ngIf="isRoleAllow()">
+    <div class="menu-container" *ngIf="permissions['dashboard'] || permissions['dashboard-Bureau']">
+      <div class="menu-item" (click)="toggleAccountMenu('12')">
+        <mat-icon class="icon_style">home</mat-icon>
+        <span>業務儀表板</span>
+        <mat-icon class="icon_style" *ngIf="!isAccountMenuOpen12">expand_more</mat-icon>
+        <mat-icon class="icon_style" *ngIf="isAccountMenuOpen12">expand_less</mat-icon>
+      </div>
 
-    <div class="sub-menu" *ngIf="isAccountMenuOpen12">
-      <ng-container [ngSwitch]="ProcessUnit">
-        <ng-container *ngSwitchCase="'0'">
-          <ul>
-            <li *ngIf="permissions['dashboard-Bureau']">
-              <a [routerLink]="['/dashboard-Bureau']">● 業務儀表板</a>
-            </li>
-          </ul>
-        </ng-container>
+      <div class="sub-menu" *ngIf="isAccountMenuOpen12">
+        <ng-container [ngSwitch]="ProcessUnit">
+          <ng-container *ngSwitchCase="'0'">
+            <ul>
+              <li *ngIf="permissions['dashboard-Bureau']">
+                <a [routerLink]="['/dashboard-Bureau']">● 業務儀表板</a>
+              </li>
+            </ul>
+          </ng-container>
 
-        <ng-container *ngSwitchCase="'1'">
-          <ul>
-            <li *ngIf="permissions['dashboard-Bureau']">
-              <a [routerLink]="['/dashboard-Bureau']">● 業務儀表板</a>
-            </li>
-          </ul>
-        </ng-container>
+          <ng-container *ngSwitchCase="'1'">
+            <ul>
+              <li *ngIf="permissions['dashboard-Bureau']">
+                <a [routerLink]="['/dashboard-Bureau']">● 業務儀表板</a>
+              </li>
+            </ul>
+          </ng-container>
 
-        <ng-container *ngSwitchCase="'2'">
-          <ul>
-            <li *ngIf="permissions['dashboard']">
-              <a [routerLink]="['/dashboard']">● 業務儀表板</a>
-            </li>
-          </ul>
+          <ng-container *ngSwitchCase="'2'">
+            <ul>
+              <li *ngIf="permissions['dashboard']">
+                <a [routerLink]="['/dashboard']">● 業務儀表板</a>
+              </li>
+            </ul>
+          </ng-container>
         </ng-container>
-      </ng-container>
+      </div>
     </div>
   </div>
 
 
-
+  <!-- 幼兒個案管理 -->
   <div class="menu-container">
     <div class="menu-item" (click)="toggleAccountMenu('3')">
       <mat-icon class="icon_style">content_paste</mat-icon>
@@ -76,8 +79,9 @@
             <li *ngIf="permissions['parentsapplyAdmin']">
               <a [routerLink]="['/parentsapplyAdmin']">● 家長媒合工具申請管理</a>
             </li>
-            <!-- <li><a [routerLink]="['/kidCaseBase']">● 幼兒個案管理</a></li> -->
-            <li><a [routerLink]="['/childCaseManagement']">● 幼兒個案管理</a></li>
+            <li *ngIf="isRoleAllow()">
+              <a [routerLink]="['/childCaseManagement']">● 幼兒個案管理</a>
+            </li>
           </ul>
         </ng-container>
 
@@ -86,8 +90,9 @@
             <li *ngIf="permissions['parentsapplyHB']">
               <a [routerLink]="['/parentsapplyHB']">● 家長媒合工具申請管理</a>
             </li>
-            <!-- <li><a [routerLink]="['/kidCaseBase']">● 幼兒個案管理</a></li> -->
-            <li><a [routerLink]="['/childCaseManagement']">● 幼兒個案管理</a></li>
+            <li *ngIf="isRoleAllow()">
+              <a [routerLink]="['/childCaseManagement']">● 幼兒個案管理</a>
+            </li>
           </ul>
         </ng-container>
 
@@ -96,8 +101,9 @@
             <li *ngIf="permissions['parentsapply']">
               <a [routerLink]="['/parentsapply']">● 家長媒合工具申請管理</a>
             </li>
-            <!-- <li><a [routerLink]="['/kidCaseBase']">● 幼兒個案管理</a></li> -->
-            <li><a [routerLink]="['/childCaseManagement']">● 幼兒個案管理</a></li>
+            <li *ngIf="isRoleAllow()">
+              <a [routerLink]="['/childCaseManagement']">● 幼兒個案管理</a>
+            </li>
           </ul>
         </ng-container>
 
@@ -108,94 +114,74 @@
     </div>
   </div>
 
-  <div class="menu-container" *ngIf="permissions['HRPregnancyMgmt'] || permissions['LBWInfantMgmt'] || permissions['SSafetyNetMgmt'] || permissions['LDesignatedMgmt']" >
-    <div class="menu-item" (click)="toggleAccountMenu('2')">
-      <mat-icon class="icon_style">content_paste_go</mat-icon>
-      <span>派案管理專區</span>
-      <mat-icon class="icon_style" *ngIf="!isAccountMenuOpen2">expand_more</mat-icon>
-      <mat-icon class="icon_style" *ngIf="isAccountMenuOpen2">expand_less</mat-icon>
-    </div>
+  <!-- 派案管理專區 -->
+  <div *ngIf="isRoleAllow()">
+    <div class="menu-container"
+      *ngIf="permissions['HRPregnancyMgmt'] || permissions['LBWInfantMgmt'] || permissions['SSafetyNetMgmt'] || permissions['LDesignatedMgmt']">
+      <div class="menu-item" (click)="toggleAccountMenu('2')">
+        <mat-icon class="icon_style">content_paste_go</mat-icon>
+        <span>派案管理專區</span>
+        <mat-icon class="icon_style" *ngIf="!isAccountMenuOpen2">expand_more</mat-icon>
+        <mat-icon class="icon_style" *ngIf="isAccountMenuOpen2">expand_less</mat-icon>
+      </div>
 
 
-    <div class="sub-menu" *ngIf="isAccountMenuOpen2">
-      <ul>
-        <li><a [routerLink]="['/HRPregnancyMgmt']">● 周產期高風險孕產婦(兒)追蹤關懷計畫個案資料與派案作業</a></li>
-        <li><a [routerLink]="['/LBWInfantMgmt']">● 低(含極低)出生體重兒居家照護計畫個案資料與派案作業</a></li>
-        <li><a [routerLink]="['/SSafetyNetMgmt']">● 社會安全網收案管理</a></li>
-        <li><a [routerLink]="['/LDesignatedMgmt']">● 地方指定收案管理</a></li>
-      </ul>
-    </div>
-  </div>
-
-  <!-- <div class="menu-container">
-    <div class="menu-item" (click)="toggleAccountMenu('4')">
-      <mat-icon class="icon_style">folder_open</mat-icon>
-      <span>承辦縣市管理</span>
-      <mat-icon class="icon_style" *ngIf="!isAccountMenuOpen4">expand_more</mat-icon>
-      <mat-icon class="icon_style"*ngIf="isAccountMenuOpen4">expand_less</mat-icon>
-    </div>
-
-    <div class="sub-menu" *ngIf="isAccountMenuOpen4">
-      <ul>
-        <li><a [routerLink]="['/cityContact']">● 承辦縣市管理</a></li>
-      </ul>
-    </div>
-  </div> -->
-
-  <div class="menu-container" *ngIf="permissions['organManagement']">
-    <div class="menu-item" (click)="toggleAccountMenu('5')">
-      <mat-icon class="icon_style">local_hospital</mat-icon>
-      <span>醫療院所管理</span>
-      <mat-icon class="icon_style" *ngIf="!isAccountMenuOpen5">expand_more</mat-icon>
-      <mat-icon class="icon_style" *ngIf="isAccountMenuOpen5">expand_less</mat-icon>
-    </div>
-
-    <div class="sub-menu" *ngIf="isAccountMenuOpen5">
-      <ul>
-        <li *ngIf="permissions['organManagement']">
-          <a [routerLink]="['/organManagement']">● 醫療院所管理</a>
-        </li>
-      </ul>
+      <div class="sub-menu" *ngIf="isAccountMenuOpen2">
+        <ul>
+          <li><a [routerLink]="['/HRPregnancyMgmt']">● 周產期高風險孕產婦(兒)追蹤關懷計畫個案資料與派案作業</a></li>
+          <li><a [routerLink]="['/LBWInfantMgmt']">● 低(含極低)出生體重兒居家照護計畫個案資料與派案作業</a></li>
+          <li><a [routerLink]="['/SSafetyNetMgmt']">● 社會安全網收案管理</a></li>
+          <li><a [routerLink]="['/LDesignatedMgmt']">● 地方指定收案管理</a></li>
+        </ul>
+      </div>
     </div>
   </div>
 
-  <div class="menu-container" *ngIf="permissions['accountManagement'] || permissions['bindingManagement']">
-    <div class="menu-item" (click)="toggleAccountMenu('1')">
-      <mat-icon class="icon_style">account_circle</mat-icon>
-      <span>帳號管理</span>
-      <mat-icon class="icon_style" *ngIf="!isAccountMenuOpen1">expand_more</mat-icon>
-      <mat-icon class="icon_style" *ngIf="isAccountMenuOpen1">expand_less</mat-icon>
-    </div>
+  <!-- 醫療院所管理 -->
+  <div *ngIf="isRoleAllow()">
+    <div class="menu-container" *ngIf="permissions['organManagement']">
+      <div class="menu-item" (click)="toggleAccountMenu('5')">
+        <mat-icon class="icon_style">local_hospital</mat-icon>
+        <span>醫療院所管理</span>
+        <mat-icon class="icon_style" *ngIf="!isAccountMenuOpen5">expand_more</mat-icon>
+        <mat-icon class="icon_style" *ngIf="isAccountMenuOpen5">expand_less</mat-icon>
+      </div>
 
-    <div class="sub-menu" *ngIf="isAccountMenuOpen1">
-      <ul>
-        <li *ngIf="permissions['accountManagement']">
-          <a [routerLink]="['/accountManagement']">● 帳號管理</a>
-        </li>
-        <li *ngIf="permissions['bindingManagement']">
-          <a [routerLink]="['/bindingManagement']">● 醫師個管員管理</a>
-        </li>
-        <!-- <li><a [routerLink]="['/case-view-list']">● 幼兒安全健康諮詢</a></li> -->
-      </ul>
+      <div class="sub-menu" *ngIf="isAccountMenuOpen5">
+        <ul>
+          <li *ngIf="permissions['organManagement']">
+            <a [routerLink]="['/organManagement']">● 醫療院所管理</a>
+          </li>
+        </ul>
+      </div>
     </div>
   </div>
 
-  <!-- <div class="menu-container">
-    <div class="menu-item" (click)="toggleAccountMenu('6')">
-      <mat-icon class="icon_style">bar_chart</mat-icon>
-      <span>統計報表匯出</span>
-      <mat-icon class="icon_style" *ngIf="!isAccountMenuOpen6">expand_more</mat-icon>
-      <mat-icon class="icon_style"*ngIf="isAccountMenuOpen6">expand_less</mat-icon>
+  <!-- 帳號管理 -->
+  <div *ngIf="isRoleAllow()">
+    <div class="menu-container" *ngIf="permissions['accountManagement'] || permissions['bindingManagement']">
+      <div class="menu-item" (click)="toggleAccountMenu('1')">
+        <mat-icon class="icon_style">account_circle</mat-icon>
+        <span>帳號管理</span>
+        <mat-icon class="icon_style" *ngIf="!isAccountMenuOpen1">expand_more</mat-icon>
+        <mat-icon class="icon_style" *ngIf="isAccountMenuOpen1">expand_less</mat-icon>
+      </div>
+
+      <div class="sub-menu" *ngIf="isAccountMenuOpen1">
+        <ul>
+          <li *ngIf="permissions['accountManagement']">
+            <a [routerLink]="['/accountManagement']">● 帳號管理</a>
+          </li>
+          <li *ngIf="permissions['bindingManagement']">
+            <a [routerLink]="['/bindingManagement']">● 醫師個管員管理</a>
+          </li>
+          <!-- <li><a [routerLink]="['/case-view-list']">● 幼兒安全健康諮詢</a></li> -->
+        </ul>
+      </div>
     </div>
+  </div>
 
-
-    <div class="sub-menu" *ngIf="isAccountMenuOpen6">
-      <ul>
-        <li><a [routerLink]="['/parentsapply']">● 統計報表匯出</a></li>
-      </ul>
-    </div>
-  </div> -->
-
+  <!-- 系統設定 -->
   <!-- <div class="menu-container">
     <div class="menu-item" (click)="toggleAccountMenu('7')">
       <mat-icon class="icon_style">settings</mat-icon>
@@ -221,100 +207,115 @@
     </div>
   </div> -->
 
-  <div class="menu-container" *ngIf="permissions['maintain']">
-    <div class="menu-item" (click)="toggleAccountMenu('8')">
-      <mat-icon class="icon_style">laptop</mat-icon>
-      <span>網站功能維護</span>
-      <mat-icon class="icon_style" *ngIf="!isAccountMenuOpen8">expand_more</mat-icon>
-      <mat-icon class="icon_style" *ngIf="isAccountMenuOpen8">expand_less</mat-icon>
-    </div>
+  <!-- 網站功能維護 -->
+  <div *ngIf="isRoleAllow()">
+    <div class="menu-container" *ngIf="permissions['maintain']">
+      <div class="menu-item" (click)="toggleAccountMenu('8')">
+        <mat-icon class="icon_style">laptop</mat-icon>
+        <span>網站功能維護</span>
+        <mat-icon class="icon_style" *ngIf="!isAccountMenuOpen8">expand_more</mat-icon>
+        <mat-icon class="icon_style" *ngIf="isAccountMenuOpen8">expand_less</mat-icon>
+      </div>
 
 
-    <!-- <div class="sub-menu" *ngIf="isAccountMenuOpen8">
-      <ul>
-        <li><a [routerLink]="['/navbar']">● 導覽列管理功能</a></li>
-      </ul>
-    </div>
-    <div class="sub-menu" *ngIf="isAccountMenuOpen8">
-      <ul>
-        <li><a [routerLink]="['/news']">● 最新消息管理</a></li>
-      </ul>
-    </div>
-    <div class="sub-menu" *ngIf="isAccountMenuOpen8">
-      <ul>
-        <li><a [routerLink]="['/parentsapply']">● 首頁圖片輪播功能</a></li>
-      </ul>
-    </div> -->
-    <div class="sub-menu" *ngIf="isAccountMenuOpen8">
-      <ul>
-        <li><a [routerLink]="['/videos']">● 影音宣傳專區</a></li>
-      </ul>
-    </div>
-    <!-- <div class="sub-menu" *ngIf="isAccountMenuOpen8">
-      <ul>
-        <li><a [routerLink]="['/parentsapply']">● 宣傳資源專區</a></li>
-      </ul>
-    </div>
-    <div class="sub-menu" *ngIf="isAccountMenuOpen8">
-      <ul>
-        <li><a [routerLink]="['/parentsapply']">● 友善連結</a></li>
-      </ul>
-    </div> -->
-  </div>
+      <!-- <div class="sub-menu" *ngIf="isAccountMenuOpen8">
+        <ul>
+          <li><a [routerLink]="['/navbar']">● 導覽列管理功能</a></li>
+        </ul>
+      </div>
+      <div class="sub-menu" *ngIf="isAccountMenuOpen8">
+        <ul>
+          <li><a [routerLink]="['/news']">● 最新消息管理</a></li>
+        </ul>
+      </div>
+      <div class="sub-menu" *ngIf="isAccountMenuOpen8">
+        <ul>
+          <li><a [routerLink]="['/parentsapply']">● 首頁圖片輪播功能</a></li>
+        </ul>
+      </div> -->
 
-  <div class="menu-container" *ngIf="permissions['nationlists']">
-    <div class="menu-item" (click)="toggleAccountMenu('13')">
-      <mat-icon class="icon_style">menu_book</mat-icon>
-      <span>全國清冊</span>
-      <mat-icon class="icon_style" *ngIf="!isAccountMenuOpen13">expand_more</mat-icon>
-      <mat-icon class="icon_style" *ngIf="isAccountMenuOpen13">expand_less</mat-icon>
-    </div>
+      <div class="sub-menu" *ngIf="isAccountMenuOpen8">
+        <ul>
+          <li><a [routerLink]="['/videos']">● 影音宣傳專區</a></li>
+        </ul>
+      </div>
 
-
-    <div class="sub-menu" *ngIf="isAccountMenuOpen13">
-      <ul>
-        <li>
-          <a [routerLink]="['/birthnotification']">● 全國幼兒清冊</a>
-        </li>
-      </ul>
+      <!-- <div class="sub-menu" *ngIf="isAccountMenuOpen8">
+        <ul>
+          <li><a [routerLink]="['/parentsapply']">● 宣傳資源專區</a></li>
+        </ul>
+      </div>
+      <div class="sub-menu" *ngIf="isAccountMenuOpen8">
+        <ul>
+          <li><a [routerLink]="['/parentsapply']">● 友善連結</a></li>
+        </ul>
+      </div> -->
     </div>
   </div>
 
-  <div class="menu-container" *ngIf="permissions['creditsearch']">
-    <div class="menu-item" (click)="toggleAccountMenu('9')">
-      <mat-icon class="icon_style">chat</mat-icon>
-      <span>教育訓練</span>
-      <mat-icon class="icon_style" *ngIf="!isAccountMenuOpen9">expand_more</mat-icon>
-      <mat-icon class="icon_style" *ngIf="isAccountMenuOpen9">expand_less</mat-icon>
-    </div>
+  <!-- 全國清冊 -->
+  <div *ngIf="isRoleAllow()">
+    <div class="menu-container" *ngIf="permissions['nationlists']">
+      <div class="menu-item" (click)="toggleAccountMenu('13')">
+        <mat-icon class="icon_style">menu_book</mat-icon>
+        <span>全國清冊</span>
+        <mat-icon class="icon_style" *ngIf="!isAccountMenuOpen13">expand_more</mat-icon>
+        <mat-icon class="icon_style" *ngIf="isAccountMenuOpen13">expand_less</mat-icon>
+      </div>
 
 
-    <div class="sub-menu" *ngIf="isAccountMenuOpen9">
-      <ul>
-        <li><a (click)="openNewWindow()" style="cursor: pointer;">● 教育訓練連結</a></li>
-        <li><a [routerLink]="['/creditsearch']">● 學分查詢</a></li>
-      </ul>
-    </div>
-  </div>
-
-  <div class="menu-container">
-    <div class="menu-item" (click)="toggleAccountMenu('14')">
-      <mat-icon class="icon_style">text_snippet</mat-icon>
-      <span>統計報表匯出</span>
-      <mat-icon class="icon_style" *ngIf="!isAccountMenuOpen14">expand_more</mat-icon>
-      <mat-icon class="icon_style" *ngIf="isAccountMenuOpen14">expand_less</mat-icon>
-    </div>
-
-
-    <div class="sub-menu" *ngIf="isAccountMenuOpen14">
-      <ul>
-        <ng-container *ngFor="let item of reports">
-          <li><a [routerLink]="['/report/' + item['value']]">{{item['name']}}</a></li>
-        </ng-container>
-      </ul>
+      <div class="sub-menu" *ngIf="isAccountMenuOpen13">
+        <ul>
+          <li>
+            <a [routerLink]="['/birthnotification']">● 全國幼兒清冊</a>
+          </li>
+        </ul>
+      </div>
     </div>
   </div>
 
+  <!-- 教育訓練 -->
+  <div *ngIf="isRoleAllow()">
+    <div class="menu-container" *ngIf="permissions['creditsearch']">
+      <div class="menu-item" (click)="toggleAccountMenu('9')">
+        <mat-icon class="icon_style">chat</mat-icon>
+        <span>教育訓練</span>
+        <mat-icon class="icon_style" *ngIf="!isAccountMenuOpen9">expand_more</mat-icon>
+        <mat-icon class="icon_style" *ngIf="isAccountMenuOpen9">expand_less</mat-icon>
+      </div>
+
+
+      <div class="sub-menu" *ngIf="isAccountMenuOpen9">
+        <ul>
+          <li><a (click)="openNewWindow()" style="cursor: pointer;">● 教育訓練連結</a></li>
+          <li><a [routerLink]="['/creditsearch']">● 學分查詢</a></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- 統計報表匯出 -->
+  <div *ngIf="isRoleAllow()">
+    <div class="menu-container">
+      <div class="menu-item" (click)="toggleAccountMenu('14')">
+        <mat-icon class="icon_style">text_snippet</mat-icon>
+        <span>統計報表匯出</span>
+        <mat-icon class="icon_style" *ngIf="!isAccountMenuOpen14">expand_more</mat-icon>
+        <mat-icon class="icon_style" *ngIf="isAccountMenuOpen14">expand_less</mat-icon>
+      </div>
+
+
+      <div class="sub-menu" *ngIf="isAccountMenuOpen14">
+        <ul>
+          <ng-container *ngFor="let item of reports">
+            <li><a [routerLink]="['/report/' + item['value']]">{{item['name']}}</a></li>
+          </ng-container>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- 下載專區 -->
   <div class="menu-container">
     <div class="menu-item" (click)="toggleAccountMenu('10')">
       <mat-icon class="icon_style">download</mat-icon>
@@ -349,7 +350,8 @@
     </div>
   </div>
 
-  <div class="menu-container" *ngIf="isRoleAllow()">
+  <!-- 測試功能 -->
+  <div class="menu-container" *ngIf="user_obj.useraccount === 'devadmin'">
     <div class="menu-item" (click)="toggleAccountMenu('11')">
       <mat-icon class="icon_style">build</mat-icon>
       <span>測試功能</span>
@@ -360,52 +362,10 @@
     <div class="sub-menu" *ngIf="isAccountMenuOpen11">
       <ul>
         <li>
-          <a [routerLink]="['/LBWInfantMgmt']">● 低(含極低)出生體重兒居家照護計畫個案資料與派案作業</a>
-        </li>
-
-        <li>
-          <a [routerLink]="['/accountHCA']">● 綁定醫事憑證卡</a>
-        </li>
-
-        <li>
-          <a [routerLink]="['/organManagement']">● 醫療院所管理</a>
-        </li>
-
-        <li>
-          <a [routerLink]="['/accountManagement']">● 帳號管理</a>
-        </li>
-
-        <li>
-          <a [routerLink]="['/bindingManagement']">● 醫師個管員綁定管理</a>
-        </li>
-
-        <li>
-          <a [routerLink]="['/case-view-list']">● 幼兒安全健康諮詢</a>
-        </li>
-
-        <li>
           <a [routerLink]="['/announcementManagement']">● 公告管理</a>
         </li>
         <li>
           <a [routerLink]="['/oldCaseManagement']">● 舊個案管理查詢</a>
-        </li>
-
-        <li>
-          <a [routerLink]="['/creditsearch']">● 教育訓練列表</a>
-        </li>
-        <li>
-          <a [routerLink]="['/creditsearch']">● 學分查詢</a>
-        </li>
-        <li>
-          <a [routerLink]="['/videos']">● 影片列表</a>
-        </li>
-
-        <li>
-          <a [routerLink]="['/birthnotification']">● 全國幼兒未媒合清單</a>
-        </li>
-
-        <li>
-          <a [routerLink]="['/dashboard']">● 醫師首頁</a>
         </li>
       </ul>
     </div>

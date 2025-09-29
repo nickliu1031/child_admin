@@ -8,6 +8,7 @@ import { OrganService } from '../../providers/services/organ.service';
 import { CommonApiService } from '../../providers/services/common-api.service';
 import { list } from '../../providers/report_list';
 import { distinctUntilChanged, filter } from 'rxjs';
+import { CommonService } from '../../providers/services/common.service';
 
 // 介面定義
 interface GroupedPrograms {
@@ -51,36 +52,10 @@ export class SidebarPageComponent implements OnInit {
     private organService: OrganService,
     private commonApiService: CommonApiService,
     private sweetAlertService: SweetAlertService,
+    private commonService: CommonService,
   ) {
     this.reports = list;
   }
-
-  // ngOnInit(): void {
-  //   // ✅ 動態監聽登入使用者變更（首次或切換帳號皆會觸發）
-  //   this.authService.getUserObservable()
-  //     .pipe(
-  //       filter(user => !!user), // 過濾 null
-  //       distinctUntilChanged()  // 避免同一個 user 重複觸發
-  //     )
-  //     .subscribe(user => {
-  //       this.user_obj = user;
-  //       this.ProcessUnit = user.ProcessUnit || '0';
-  //       this.updatePermissions(user);
-  //     });
-
-  //   // ✅ 系統初始化完成時額外處理（如首次登入、重新整理）
-  //   this.appInitializationService.onAppInitialized().subscribe(async () => {
-  //     this.listenForLoginEvents();
-
-  //     const user = this.authService.get_usr_obj();
-  //     if (user) {
-  //       this.user_obj = user;
-  //       this.ProcessUnit = user.ProcessUnit || '0';
-  //       await this.checkLoginStatus();
-  //       this.updatePermissions(user);
-  //     }
-  //   });
-  // }
 
   ngOnInit(): void {
     // 先等待系統初始化完成
@@ -183,41 +158,6 @@ export class SidebarPageComponent implements OnInit {
       }
     });
   }
-  // ngOnInit(): void {
-  //   // 🔔 訂閱使用者資訊，一旦變更就重新處理權限
-  //   this.authService.getUserObservable().subscribe(user => {
-  //     if (user) {
-  //       this.user_obj = user;
-  //       this.ProcessUnit = this.user_obj?.ProcessUnit || '0';
-
-  //       // 重新取得權限
-  //       this.loadPermissions('/organManagement', user.role_type, 'organManagement');
-  //       this.loadPermissions('/accountManagement', user.role_type, 'accountManagement');
-  //       this.loadPermissions('/bindingManagement', user.role_type, 'bindingManagement');
-  //       this.loadPermissions('/parentsapplyAdmin', user.role_type, 'parentsapplyAdmin');
-  //       this.loadPermissions('/parentsapplyHB', user.role_type, 'parentsapplyHB');
-  //       this.loadPermissions('/parentsapply', user.role_type, 'parentsapply');
-  //     }
-  //   });
-
-  //   this.appInitializationService.onAppInitialized().subscribe(async () => {
-  //     this.listenForLoginEvents();
-
-  //     this.user_obj = this.authService.get_usr_obj();
-  //     this.ProcessUnit = this.user_obj?.ProcessUnit || '0';
-
-  //     await this.checkLoginStatus();
-
-  //     if (this.user_obj) {
-  //       await this.loadPermissions('/organManagement', this.user_obj.role_type, 'organManagement');
-  //       await this.loadPermissions('/accountManagement', this.user_obj.role_type, 'accountManagement');
-  //       await this.loadPermissions('/bindingManagement', this.user_obj.role_type, 'bindingManagement');
-  //       await this.loadPermissions('/parentsapplyAdmin', this.user_obj.role_type, 'parentsapplyAdmin');
-  //       await this.loadPermissions('/parentsapplyHB', this.user_obj.role_type, 'parentsapplyHB');
-  //       await this.loadPermissions('/parentsapply', this.user_obj.role_type, 'parentsapply');
-  //     }
-  //   });
-  // }
 
   getRolePrefix(): string {
     const roleType = this.user_obj.role_type;
@@ -291,44 +231,6 @@ export class SidebarPageComponent implements OnInit {
       )
     );
   }
-
-  // private async updatePermissions(user: any): Promise<void> {
-  //   const roleType = user?.role_type;
-  //   if (!roleType) return;
-
-  //   const permissionsToCheck = [
-  //     { path: '/organManagement', key: 'organManagement' },
-  //     { path: '/accountManagement', key: 'accountManagement' },
-  //     { path: '/bindingManagement', key: 'bindingManagement' },
-  //     { path: '/parentsapplyAdmin', key: 'parentsapplyAdmin' },
-  //     { path: '/parentsapplyHB', key: 'parentsapplyHB' },
-  //     { path: '/parentsapply', key: 'parentsapply' },
-  //     { path: '/birthnotification', key: 'nationlists' },
-  //     { path: '/videos', key: 'maintain' },
-  //     { path: '/dashboard', key: 'dashboard' },
-  //     { path: '/dashboard-Bureau', key: 'dashboard-Bureau' },
-  //   ];
-
-  //   for (const { path, key } of permissionsToCheck) {
-  //     await this.loadPermissions(path, roleType, key);
-  //   }
-  // }
-
-
-  // async loadPermissions(path: string, roletype: string, key: string): Promise<void> {
-  //   const data_import = {
-  //     basePath: path,
-  //     role_type: roletype
-  //   };
-
-  //   try {
-  //     const allowed = await this.authService.getAllowedRoles(data_import);
-  //     this.permissions[key] = allowed === true;
-  //   } catch (error) {
-  //     console.error(`取得 ${key} 權限失敗`, error);
-  //     this.permissions[key] = false;
-  //   }
-  // }
 
   listenForLoginEvents() {
     if (typeof window !== 'undefined') {
@@ -479,20 +381,10 @@ export class SidebarPageComponent implements OnInit {
     this.isMenuOpen[groupName] = true;
   }
 
+  // 測試功能(測試帳號)
   isRoleAllow(): boolean {
     const useraccount = this.user_obj?.useraccount;
-    return useraccount === 'devadmin';
+    const allowAccounts = this.commonService.isRoleAllow();
+    return allowAccounts.includes(useraccount);
   }
-
-  // organNavigateToPage(): void {
-  //   this.router.navigate(['/organManagement']);
-  // }
-
-  // accountNavigateToPage(): void {
-  //   this.router.navigate(['/accountManagement']);
-  // }
-
-  // bindingNavigateToPage(): void {
-  //   this.router.navigate(['/bindingManagement']);
-  // }
 }

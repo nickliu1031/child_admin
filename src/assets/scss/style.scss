@@ -265,7 +265,7 @@ label {
         align-items: center;
         margin: 2px 0;
         position: relative;
-        gap: 8px;
+        gap: 5px;
 
         .item-name {
           // white-space: nowrap;
@@ -309,7 +309,7 @@ label {
           display: flex;
           flex-grow: 1;
           flex-wrap: wrap;
-          gap: 8px;
+          gap: 5px;
 
           // * {
           // 	width: 50%;

@@ -265,7 +265,7 @@
         <div class="doctor-select-inline" *ngIf="this.user_obj?.role_type === '7'">
           <label for="doctorSelect">切換醫師：</label>
           <ng-select id="doctorSelect" formControlName="switchdoctor" [items]="doctor_list" bindLabel="doctorname"
-            bindValue="docAccountId" placeholder="請選擇醫師" [searchable]="false">
+            bindValue="docAccountId" placeholder="請選擇醫師" [searchable]="false" [clearable]="false">
           </ng-select>
         </div>
       </div>

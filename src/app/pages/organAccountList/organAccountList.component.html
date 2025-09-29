@@ -54,7 +54,8 @@
   </div>
 
   <div class="form-group button-group">
-    <button (click)="addAccount()" class="accept-button"  *ngIf="isRoleAllowAdded()">
+    <button (click)="addAccount()" class="accept-button"
+      *ngIf="isRoleAllowAdded() || user_obj.useraccount === 'devadmin'">
       新增
     </button>
     <button (click)="back()" class="back-button" type="button" size="medium">

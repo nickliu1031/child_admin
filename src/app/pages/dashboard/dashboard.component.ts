@@ -128,17 +128,19 @@ export class DashboardComponent implements OnInit {
       // 初始化綁定醫師
       if (this.dbdoctor) {
         this.Form.get('switchdoctor')?.setValue(this.dbdoctor.docAccountId);
-        this.getAllList(this.dbdoctor.docAccountId)
+        this.getAllList(this.dbdoctor.docOrganSno, this.dbdoctor.docAccountId)
       } else {
         // 給初始值
         if (this.roleType === '7' && this.doctor_list?.length > 0) {
           if (!this.Form.controls['switchdoctor'].value) {
             this.Form.get('switchdoctor')?.setValue(this.doctor_list[0].docAccountId);
             this.accountService.setBdDoctor(this.doctor_list[0]);
-            this.getAllList(this.doctor_list[0].docAccountId)
+            this.getAllList(this.doctor_list[0].docOrganSno, this.doctor_list[0].docAccountId)
           }
+        } else if (this.roleType === '5') {
+          this.getAllList(this.user_obj.unit_id, undefined)
         } else {
-          this.getAllList(this.user_obj.account_id)
+          this.getAllList(this.user_obj.unit_id, this.user_obj.account_id)
         }
       }
 
@@ -161,14 +163,14 @@ export class DashboardComponent implements OnInit {
   }
 
   form_change() {
-    this.Form.get('switchdoctor')?.valueChanges.subscribe((value: number) => {
+    this.Form.get('switchdoctor')?.valueChanges.subscribe((ownerid: number) => {
       this.loadingService.OpenLoading();
-      const docAccountId = this.Form.get('switchdoctor')?.value
-      const targetDoctor = this.doctor_list.find(d => d.docAccountId === docAccountId);
+      // const docAccountId = this.Form.get('switchdoctor')?.value
+      const targetDoctor = this.doctor_list.find(d => d.docAccountId === ownerid);
       if (targetDoctor) {
         this.accountService.setBdDoctor(targetDoctor);
       }
-      this.getAllList(value)
+      this.getAllList(targetDoctor.docOrganSno, ownerid)
         .then(() => {
           // 處理結果
         })
@@ -282,35 +284,35 @@ export class DashboardComponent implements OnInit {
     );
   }
 
-  async getAllList(id: number) {
+  async getAllList(mid: number, ownerid?: number) {
 
     // 滿三歲未結案(請自行結案)
-    const otherdata = await this.getOtherlist(id);
+    const otherdata = await this.getOtherlist(mid, ownerid);
     this.other[0].value = Array.isArray(otherdata) ? otherdata.length : 0;
     this.other[0].list = Array.isArray(otherdata) ? otherdata : [];
 
     // 收案滿3個月尚未新增紀錄
-    const Mgmt1data = await this.getMgmt1List(id);
+    const Mgmt1data = await this.getMgmt1List(mid, ownerid);
     this.casesMgmt[0].value = Array.isArray(Mgmt1data) ? Mgmt1data.length : 0;
     this.casesMgmt[0].list = Array.isArray(Mgmt1data) ? Mgmt1data : [];
 
     // 距離上次紀錄已超過3個月
-    const Mgmt2data = await this.getMgmt2List(id);
+    const Mgmt2data = await this.getMgmt2List(mid, ownerid);
     this.casesMgmt[1].value = Array.isArray(Mgmt2data) ? Mgmt2data.length : 0;
     this.casesMgmt[1].list = Array.isArray(Mgmt2data) ? Mgmt2data : [];
 
     // 年齡已滿6個月尚未轉介
-    const Teeth1data = await this.getTeeth1List(id);
+    const Teeth1data = await this.getTeeth1List(mid, ownerid);
     this.teethCases[0].value = Array.isArray(Teeth1data) ? Teeth1data.length : 0;
     this.teethCases[0].list = Array.isArray(Teeth1data) ? Teeth1data : [];
 
     // 距離上次轉介已滿6個月
-    const Teeth2data = await this.getTeeth2List(id);
+    const Teeth2data = await this.getTeeth2List(mid, ownerid);
     this.teethCases[1].value = Array.isArray(Teeth2data) ? Teeth2data.length : 0;
     this.teethCases[1].list = Array.isArray(Teeth2data) ? Teeth2data : [];
 
     // 第X次
-    const Caredata = await this.getCareList(id);
+    const Caredata = await this.getCareList(mid, ownerid);
     this.expiringCases[0].value = Caredata.FirstTime ? Caredata.FirstTime.length : 0;
     this.expiringCases[0].list = Array.isArray(Caredata.FirstTime) ? Caredata.FirstTime : [];
 
@@ -330,10 +332,11 @@ export class DashboardComponent implements OnInit {
     this.expiringCases[5].list = Array.isArray(Caredata.SixthTime) ? Caredata.SixthTime : [];
   }
 
-  async getOtherlist(id: number): Promise<any> {
+  async getOtherlist(mid: number, ownerid?: number): Promise<any> {
 
     const data = {
-      OwnerID: id,
+      OwnerID: ownerid,
+      MID: mid,
       caseTracking: '1',
     };
 
@@ -349,9 +352,10 @@ export class DashboardComponent implements OnInit {
     }
   }
 
-  async getMgmt1List(id: number): Promise<any> {
+  async getMgmt1List(mid: number, ownerid?: number): Promise<any> {
     const data = {
-      OwnerID: id,
+      OwnerID: ownerid,
+      MID: mid,
       caseTracking: '3',
     };
 
@@ -367,9 +371,10 @@ export class DashboardComponent implements OnInit {
     }
   }
 
-  async getMgmt2List(id: number): Promise<any> {
+  async getMgmt2List(mid: number, ownerid?: number): Promise<any> {
     const data = {
-      OwnerID: id,
+      OwnerID: ownerid,
+      MID: mid,
       caseTracking: '4',
     };
 
@@ -385,9 +390,10 @@ export class DashboardComponent implements OnInit {
     }
   }
 
-  async getTeeth1List(id: number): Promise<any> {
+  async getTeeth1List(mid: number, ownerid?: number): Promise<any> {
     const data = {
-      OwnerID: id,
+      OwnerID: ownerid,
+      MID: mid,
       caseTracking: '5',
     };
 
@@ -403,9 +409,10 @@ export class DashboardComponent implements OnInit {
     }
   }
 
-  async getTeeth2List(id: number): Promise<any> {
+  async getTeeth2List(mid: number, ownerid?: number): Promise<any> {
     const data = {
-      OwnerID: id,
+      OwnerID: ownerid,
+      MID: mid,
       caseTracking: '6',
     };
 
@@ -421,9 +428,10 @@ export class DashboardComponent implements OnInit {
     }
   }
 
-  async getCareList(id: number): Promise<any> {
+  async getCareList(mid: number, ownerid?: number): Promise<any> {
     const data = {
-      OwnerID: id,
+      OwnerID: ownerid,
+      MID: mid,
       caseTracking: '7',
     };
 

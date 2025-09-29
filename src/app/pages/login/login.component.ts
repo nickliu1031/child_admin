@@ -17,6 +17,7 @@ import { SweetAlertService } from '../../providers/services/sweetalert.service';
 import { LoadingService } from '../../providers/services/loading.service';
 import { HcaService } from '../../providers/services/hca.service';
 import { MoicaService } from '../../providers/services/moica.service';
+import { CommonService } from '../../providers/services/common.service';
 
 @Component({
   selector: 'app-login',
@@ -56,6 +57,7 @@ export class LoginComponent implements OnInit {
     private loadingService: LoadingService,
     private hcaService: HcaService,
     private moicaService: MoicaService,
+    private commonService: CommonService,
   ) {
   }
 
@@ -68,6 +70,7 @@ export class LoginComponent implements OnInit {
     // 清除 sessionStorage
     this.organService.clearOrganInfo();
     this.accountService.clearAccountInfo();
+    this.accountService.clearBdDoctor();
 
     // 清除後端 session
     this.authService.clearSession();
@@ -106,6 +109,14 @@ export class LoginComponent implements OnInit {
     this.loadingService.OpenLoading();
 
     try {
+      // --- 1. 系統維護檢查 ---
+      const loginAllow = await firstValueFrom(this.authService.loginCheck());
+      if (!loginAllow.allow) {
+        await this.sweetAlertService.showError('系統維護中，暫時無法登入');
+        return;
+      }
+
+      // --- 2. 忘記密碼流程 ---
       if (buttonType === 'forget') {
         const change_pass = await this.open_change_pass_dialog();
         if (!change_pass) return;
@@ -123,6 +134,7 @@ export class LoginComponent implements OnInit {
         return; // 完成密碼修改流程後返回，不繼續登入
       }
 
+      // --- 3. 登入流程 ---
       if (buttonType === 'login') {
         // 1. 檢查帳號是否允許登入
         const response = await firstValueFrom(this.authService.check_status(form_values.username));
@@ -179,14 +191,24 @@ export class LoginComponent implements OnInit {
 
             // 導頁邏輯
             if (res.role_type) {
-              if (['1', '2'].includes(res.role_type)) {
-                this.router.navigate(['/dashboard-Bureau']);
-              } else if (['3', '4'].includes(res.role_type)) {
-                this.router.navigate(['/dashboard-Bureau']);
-              } else if (['5', '6', '7'].includes(res.role_type)) {
-                this.router.navigate(['/dashboard']);
+              const allowAccounts = this.commonService.isRoleAllow();
+              if (allowAccounts.includes(res.useraccount)) {
+                if (['1', '2'].includes(res.role_type)) {
+                  this.router.navigate(['/dashboard-Bureau']);
+                } else if (['3', '4'].includes(res.role_type)) {
+                  this.router.navigate(['/dashboard-Bureau']);
+                } else if (['5', '6', '7'].includes(res.role_type)) {
+                  this.router.navigate(['/dashboard']);
+                }
+              } else {
+                if (['1', '2'].includes(res.role_type)) {
+                  this.router.navigate(['/parentsapplyAdmin']);
+                } else if (['3', '4'].includes(res.role_type)) {
+                  this.router.navigate(['/parentsapplyHB']);
+                } else if (['5', '6', '7'].includes(res.role_type)) {
+                  this.router.navigate(['/parentsapply']);
+                }
               }
-
             } else {
               if (res.ProcessUnit === '0') {
                 this.router.navigate(['/parentsapplyAdmin']);
@@ -396,17 +418,25 @@ export class LoginComponent implements OnInit {
         await this.authService.set_usr_obj(res);
         window.dispatchEvent(new CustomEvent('sidebar-page:updatemenu'));
 
-
         // 導頁邏輯
         if (res.role_type) {
-          if (res.role_type === '1' || res.role_type === '2') {
-            this.router.navigate(['/parentsapplyAdmin']);
-          } else if (res.role_type === '3' || res.role_type === '4') {
-            this.router.navigate(['/parentsapplyHB']);
-          } else if (['5', '6'].includes(res.role_type)) {
-            this.router.navigate(['/parentsapply']);
-          } else if (['7'].includes(res.role_type)) {
-            this.router.navigate(['/bindingManagement']);
+          const allowAccounts = this.commonService.isRoleAllow();
+          if (allowAccounts.includes(res.useraccount)) {
+            if (['1', '2'].includes(res.role_type)) {
+              this.router.navigate(['/dashboard-Bureau']);
+            } else if (['3', '4'].includes(res.role_type)) {
+              this.router.navigate(['/dashboard-Bureau']);
+            } else if (['5', '6', '7'].includes(res.role_type)) {
+              this.router.navigate(['/dashboard']);
+            }
+          } else {
+            if (['1', '2'].includes(res.role_type)) {
+              this.router.navigate(['/parentsapplyAdmin']);
+            } else if (['3', '4'].includes(res.role_type)) {
+              this.router.navigate(['/parentsapplyHB']);
+            } else if (['5', '6', '7'].includes(res.role_type)) {
+              this.router.navigate(['/parentsapply']);
+            }
           }
         } else {
           if (res.ProcessUnit === '0') {
@@ -417,6 +447,27 @@ export class LoginComponent implements OnInit {
             this.router.navigate(['/parentsapply']);
           }
         }
+
+        // // 導頁邏輯
+        // if (res.role_type) {
+        //   if (res.role_type === '1' || res.role_type === '2') {
+        //     this.router.navigate(['/parentsapplyAdmin']);
+        //   } else if (res.role_type === '3' || res.role_type === '4') {
+        //     this.router.navigate(['/parentsapplyHB']);
+        //   } else if (['5', '6'].includes(res.role_type)) {
+        //     this.router.navigate(['/parentsapply']);
+        //   } else if (['7'].includes(res.role_type)) {
+        //     this.router.navigate(['/bindingManagement']);
+        //   }
+        // } else {
+        //   if (res.ProcessUnit === '0') {
+        //     this.router.navigate(['/parentsapplyAdmin']);
+        //   } else if (res.ProcessUnit === '1') {
+        //     this.router.navigate(['/parentsapplyHB']);
+        //   } else if (res.ProcessUnit === '2') {
+        //     this.router.navigate(['/parentsapply']);
+        //   }
+        // }
       },
       error: async (error) => {
         console.error('登入錯誤:', error);
@@ -457,17 +508,25 @@ export class LoginComponent implements OnInit {
         await this.authService.set_usr_obj(res);
         window.dispatchEvent(new CustomEvent('sidebar-page:updatemenu'));
 
-
         // 導頁邏輯
         if (res.role_type) {
-          if (res.role_type === '1' || res.role_type === '2') {
-            this.router.navigate(['/parentsapplyAdmin']);
-          } else if (res.role_type === '3' || res.role_type === '4') {
-            this.router.navigate(['/parentsapplyHB']);
-          } else if (['5', '6'].includes(res.role_type)) {
-            this.router.navigate(['/parentsapply']);
-          } else if (['7'].includes(res.role_type)) {
-            this.router.navigate(['/bindingManagement']);
+          const allowAccounts = this.commonService.isRoleAllow();
+          if (allowAccounts.includes(res.useraccount)) {
+            if (['1', '2'].includes(res.role_type)) {
+              this.router.navigate(['/dashboard-Bureau']);
+            } else if (['3', '4'].includes(res.role_type)) {
+              this.router.navigate(['/dashboard-Bureau']);
+            } else if (['5', '6', '7'].includes(res.role_type)) {
+              this.router.navigate(['/dashboard']);
+            }
+          } else {
+            if (['1', '2'].includes(res.role_type)) {
+              this.router.navigate(['/parentsapplyAdmin']);
+            } else if (['3', '4'].includes(res.role_type)) {
+              this.router.navigate(['/parentsapplyHB']);
+            } else if (['5', '6', '7'].includes(res.role_type)) {
+              this.router.navigate(['/parentsapply']);
+            }
           }
         } else {
           if (res.ProcessUnit === '0') {
@@ -478,6 +537,27 @@ export class LoginComponent implements OnInit {
             this.router.navigate(['/parentsapply']);
           }
         }
+
+        // 導頁邏輯
+        // if (res.role_type) {
+        //   if (res.role_type === '1' || res.role_type === '2') {
+        //     this.router.navigate(['/parentsapplyAdmin']);
+        //   } else if (res.role_type === '3' || res.role_type === '4') {
+        //     this.router.navigate(['/parentsapplyHB']);
+        //   } else if (['5', '6'].includes(res.role_type)) {
+        //     this.router.navigate(['/parentsapply']);
+        //   } else if (['7'].includes(res.role_type)) {
+        //     this.router.navigate(['/bindingManagement']);
+        //   }
+        // } else {
+        //   if (res.ProcessUnit === '0') {
+        //     this.router.navigate(['/parentsapplyAdmin']);
+        //   } else if (res.ProcessUnit === '1') {
+        //     this.router.navigate(['/parentsapplyHB']);
+        //   } else if (res.ProcessUnit === '2') {
+        //     this.router.navigate(['/parentsapply']);
+        //   }
+        // }
       },
       error: async (error) => {
         console.error('登入錯誤:', error);

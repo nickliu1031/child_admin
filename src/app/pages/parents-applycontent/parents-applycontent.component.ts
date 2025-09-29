@@ -62,6 +62,7 @@ export class ParentsApplycontentComponent implements OnInit {
   childDoc_list: any = [];
 
   dbdoctor: any = {};
+  user_obj: any = {};
 
   // 定義下拉選單選項**
   rejectionReasonOptions = [
@@ -98,6 +99,9 @@ export class ParentsApplycontentComponent implements OnInit {
   async ngOnInit(): Promise<void> {
     this.appInitializationService.onAppInitialized().subscribe(async () => {
       this.start = true;
+
+      // 初始化用戶資料
+      this.user_obj = this.authService.get_usr_obj();
 
       this.dbdoctor = this.accountService.getBdDoctor();
 

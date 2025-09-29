@@ -42,6 +42,7 @@ export class ParentsApplyComponent implements OnInit, CacheAware {
   startDate: string = '';
   endDate: string = '';
   caseno: string = '';
+  roleType: string = '';
 
   dbdoctor: any = {};
   user_obj: any = {};
@@ -68,15 +69,29 @@ export class ParentsApplyComponent implements OnInit, CacheAware {
 
       // 初始化用戶資料
       this.user_obj = this.authService.get_usr_obj();
+      this.roleType = this.user_obj.role_type;
       this.dbdoctor = this.accountService.getBdDoctor();
 
       // 取得資料
       this.get_city();
       await this.getBindingDoctor();
 
+      // // 初始化綁定醫師
+      // if (this.dbdoctor) {
+      //   this.Form.get('switchdoctor')?.setValue(this.dbdoctor.docAccountId);
+      // }
+
       // 初始化綁定醫師
       if (this.dbdoctor) {
         this.Form.get('switchdoctor')?.setValue(this.dbdoctor.docAccountId);
+      } else {
+        // 給初始值
+        if (this.roleType === '7' && this.doctor_list?.length > 0) {
+          if (!this.Form.controls['switchdoctor'].value) {
+            this.Form.get('switchdoctor')?.setValue(this.doctor_list[0].docAccountId);
+            this.accountService.setBdDoctor(this.doctor_list[0]);
+          }
+        }
       }
 
       this.form_item_init();
@@ -572,6 +587,15 @@ export class ParentsApplyComponent implements OnInit, CacheAware {
         item.selected = checked;
       }
     });
+  }
+  //#endregion
+
+  //#region 其他功能
+  // 測試功能(測試帳號)
+  isRoleAllow(): boolean {
+    const useraccount = this.user_obj?.useraccount;
+    const allowAccounts = this.commonService.isRoleAllow();
+    return allowAccounts.includes(useraccount);
   }
   //#endregion
 

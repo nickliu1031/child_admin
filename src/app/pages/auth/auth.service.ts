@@ -121,6 +121,10 @@ export class AuthService {
     );
   }
 
+  loginCheck(): Observable<{ allow: boolean }> {
+    return this.http.post<{ allow: boolean }>('/admin/api/auth/loginCheck', {});
+  }
+
   logout(kick: boolean): void {
     // 清除使用者資訊
     this.storageService.remove('user');

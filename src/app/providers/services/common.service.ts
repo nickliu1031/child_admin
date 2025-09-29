@@ -225,4 +225,18 @@ export class CommonService {
     return `${years}Y/${months}M/${days}D`;
   }
 
+  // 測試功能可用帳號
+  isRoleAllow() {
+    const allowAccounts = [
+      'devadmin',
+      'admin',
+      'role1test',
+      'role3test',
+      'role4test',
+      'role5test',
+      'role6test',
+      'n4874790@gmail.com',
+    ];
+    return allowAccounts;
+  }
 }
