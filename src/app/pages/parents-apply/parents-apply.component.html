@@ -153,7 +153,7 @@
               <th>媒合狀態</th>
               <th>未能同意收案原因</th>
               <th>收案狀態</th>
-              <th>功能</th>
+              <th *ngIf="user_obj.role_type === '6' || user_obj.role_type === '7'">功能</th>
             </tr>
           </thead>
           <tbody *ngIf="pagedData.length > 0; else noData">
@@ -176,7 +176,7 @@
               <td>{{ item.STATUS_DESC }}</td>
               <td>{{ item.STATUS_OTHER }}</td>
               <td>{{ item.ContactStatusDesc }}</td>
-              <td>
+              <td *ngIf="user_obj.role_type === '6' || user_obj.role_type === '7'">
                 <div class="action-buttons">
                   <button *ngIf="item.STATUS === '3'" class="btn btn-edit" (click)="onAccept(item)">
                     <i class="fas fa-edit"></i> 收案
