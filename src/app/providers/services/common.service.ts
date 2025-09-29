@@ -230,7 +230,7 @@ export class CommonService {
     const allowAccounts = [
       'devadmin',
       'admin',
-      'role1test',
+      'admin2',
       'role3test',
       'role4test',
       'role5test',

@@ -37,6 +37,8 @@ export class LoginComponent implements OnInit {
   captchaToken: string = ''; // 從後端取得的驗證碼 token
   captchaInput: string = '';
 
+  allowAccounts: any;
+
   setActiveTab(tab: string) {
     this.activeTab = tab;
   }
@@ -62,6 +64,8 @@ export class LoginComponent implements OnInit {
   }
 
   ngOnInit(): void {
+    this.allowAccounts = this.commonService.isRoleAllow();
+
     // 清空欄位
     this.loginForm.get('username')?.setValue('');
     this.loginForm.get('password')?.setValue('');
@@ -110,10 +114,12 @@ export class LoginComponent implements OnInit {
 
     try {
       // --- 1. 系統維護檢查 ---
-      const loginAllow = await firstValueFrom(this.authService.loginCheck());
-      if (!loginAllow.allow) {
-        await this.sweetAlertService.showError('系統維護中，暫時無法登入');
-        return;
+      if (!this.allowAccounts.includes(form_values.username)) {
+        const loginAllow = await firstValueFrom(this.authService.loginCheck());
+        if (!loginAllow.allow) {
+          await this.sweetAlertService.showError('系統維護中，暫時無法登入');
+          return;
+        }
       }
 
       // --- 2. 忘記密碼流程 ---
@@ -191,8 +197,7 @@ export class LoginComponent implements OnInit {
 
             // 導頁邏輯
             if (res.role_type) {
-              const allowAccounts = this.commonService.isRoleAllow();
-              if (allowAccounts.includes(res.useraccount)) {
+              if (this.allowAccounts.includes(res.useraccount)) {
                 if (['1', '2'].includes(res.role_type)) {
                   this.router.navigate(['/dashboard-Bureau']);
                 } else if (['3', '4'].includes(res.role_type)) {
@@ -420,8 +425,7 @@ export class LoginComponent implements OnInit {
 
         // 導頁邏輯
         if (res.role_type) {
-          const allowAccounts = this.commonService.isRoleAllow();
-          if (allowAccounts.includes(res.useraccount)) {
+          if (this.allowAccounts.includes(res.useraccount)) {
             if (['1', '2'].includes(res.role_type)) {
               this.router.navigate(['/dashboard-Bureau']);
             } else if (['3', '4'].includes(res.role_type)) {
@@ -510,8 +514,7 @@ export class LoginComponent implements OnInit {
 
         // 導頁邏輯
         if (res.role_type) {
-          const allowAccounts = this.commonService.isRoleAllow();
-          if (allowAccounts.includes(res.useraccount)) {
+          if (this.allowAccounts.includes(res.useraccount)) {
             if (['1', '2'].includes(res.role_type)) {
               this.router.navigate(['/dashboard-Bureau']);
             } else if (['3', '4'].includes(res.role_type)) {
